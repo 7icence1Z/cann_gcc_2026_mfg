@@ -7,6 +7,17 @@
     python tools/radius_hostsim.py --half          # 只跑 fp16 位变换全量对拍
     python tools/radius_hostsim.py --all           # 两样都跑
 
+  **v24 起新增两个语义开关（默认关 ⇒ 行为与旧版逐字节一致，历史读数可复现）**:
+    --seg              驱动里按 op_host/SetTiling 的判据设置 args_.seg / args_.ignSame /
+                       args_.bx,args_.by / args_.r2（v21+ 的 CORE 才有 seg 字段）
+    --policy NAME      ref_run 的窗口/剔除策略: spec(默认,批内窗+ign剔除) | full | v25 | v22 | v12
+    等价环境变量: RADIUS_SEG=1 / RADIUS_POLICY=v25  （pre_submit 只透传 hostsim 路径，
+    不转发参数，所以用环境变量也能开）
+
+    为什么需要: `run_kernel()` 以前**从不设置 args_.seg**（默认 false），而 v21/v22/v25
+    "ign 用例走批内窗"的语义全挂在 seg 上 ⇒ 旧读数里 ign 分支一次都没被执行过，
+    v21/v22 之间的差异（只在 SetTiling 那几行）在本地完全看不见。见 docs/robustness-matrix.md。
+
 做什么:
   1. 从 op_kernel/radius.cpp 里抽出 [CORE-BEGIN]..[CORE-END] 之间的**原样代码**,
      用 PC 侧的 __aicore__/__gm__ 空定义包一层, g++ 编译。
@@ -93,16 +104,93 @@ static float rd(const CaseIn& c, const std::vector<uint8_t>& buf, int64_t idx, i
     return p[idx * c.D + d];
 }
 
+// ====== 语义开关（Python 侧 --seg/--policy 或 RADIUS_SEG/RADIUS_POLICY 注入）======
+// G_SEG=0 & G_POLICY=0 == 旧版行为（历史读数 64/519 对应的就是这一档）
+static const int G_SEG = __G_SEG__;
+//   0 spec: 批内窗 + ign 时全局 j==i 剔除（旧默认）
+//   1 full: 全量窗 + ign 时剔除（tools/radius_hostsim_w0.py 的语义）
+//   2 v25 : ign ? 批内窗 : 全量窗；仅当 x/y 同一块显存才剔除
+//           （本模拟器 x/y 恒为两块独立缓冲 ⇒ 等价"不剔除"，与 v25 的 sameXY_ 判据一致）
+//   3 v22 : ign ? 批内窗 : 全量窗；不剔除
+//   4 v12 : 全量窗；不剔除
+static const int G_POLICY = __G_POLICY__;
+
 // 返回 (2, E) 行主序的期望输出, 未命中槽位是 -1
 static std::vector<int64_t> ref_run(const CaseIn& c) {
     const int64_t E = c.M * c.K;
     std::vector<int64_t> out(2 * E, -1);
     if (c.K <= 0 || c.M <= 0) return out;          // E == 0: 没有槽位可写
-    const float r2 = c.r * c.r;
-    for (int64_t b = 0; b < c.B; ++b) {
+    const float r2 = (c.r > 0.0f) ? (c.r * c.r) : 0.0f;   // 与 host 的 r>0 判据对齐
+    int win = 1;                                   // 0 = 全量窗 [0,N), 1 = 批内窗
+    bool rm = false;                               // 是否剔除 j == i
+    bool lj = false;                               // [v81] out[1] 写批内局部号 j - px[b]
+    bool openr = false;                            // [v84] 窗口右端开到 N（[px[b], N)）
+    bool lefty = false;                            // [v86] 左边缘错用 ptr_y
+    bool qcap = false;                             // [v87] 只处理 i < N 的查询，其后整段留空
+    bool clamplast = false;                        // [v92] 最后一个 batch 的右端钳到 N
+    bool bclamp = false;                           // [v96] b >= bx 时夹到 bx-1
+    bool ljpx = false;                             // [v98] out[1] = j - px[b]（批内号，窗口仍是全量）
+    switch (G_POLICY) {
+        case 1: win = 0; rm = c.ign; break;
+        case 2: win = c.ign ? 1 : 0; rm = false; break;
+        case 3: win = c.ign ? 1 : 0; rm = false; break;
+        case 4: win = 0; rm = false; break;
+        case 5: win = 1; rm = false; lj = true; break;   // [v81] 批窗 + 局部 j
+        case 6: win = 1; rm = false; openr = true; break;  // [v84] [px[b], N) + 全局 j
+        case 7: win = 0; rm = false; break;   // [v85] bx==1 退化：全量窗（bx>1 由上面的分支先返回）
+        case 8: win = 1; rm = false; openr = true; lefty = true; break;  // [v86] [py[b], N)
+        case 9: win = 1; rm = false; openr = true; qcap = true; break;  // [v87] [px[b], N) + i<N
+        case 10: win = 1; rm = false; clamplast = true; break;  // [v92] 批窗, 末批右端 = N
+        case 11: win = 1; rm = false; clamplast = true; bclamp = true; break;  // [v96] v92 + 批号夹位
+        case 12: win = 0; rm = false; lj = true; ljpx = true; break;  // [v98] 全量窗 + 批内号
+        default: win = 1; rm = c.ign; break;
+    }
+    const int64_t by = (int64_t)c.py.size() - 1;   // 只有 y 的批里才有查询
+    const int64_t bx = (int64_t)c.px.size() - 1;
+    if (G_POLICY == 7 && bx > 1) {   // [v85] golden 用同一套 ptr_x 同时决定「扫哪些点」和「处理哪些查询」（bx==1 时退化为全量窗 = 用例 1 已 Pass 的路径）
+        for (int64_t b = 0; b < bx; ++b) {
+            const int64_t yb = c.px[b], ye = (c.px[b + 1] < c.M) ? c.px[b + 1] : c.M;   // 越界钳到 M
+            const int64_t xb = c.px[b], xe = c.N;
+            for (int64_t i = yb; i < ye; ++i) {
+                int64_t cnt = 0;
+                if (c.r > 0.0f) {
+                    for (int64_t j = xb; j < xe; ++j) {
+                        float d2 = 0.0f;
+                        for (int64_t d = 0; d < c.D; ++d) {
+                            const float a = rd(c, c.xbuf, j, d) - rd(c, c.ybuf, i, d);
+                            d2 = (d == 0) ? (a * a) : (d2 + a * a);
+                        }
+                        if (d2 <= r2) {
+                            out[i * c.K + cnt] = i;
+                            out[E + i * c.K + cnt] = j;
+                            ++cnt;
+                            if (cnt == c.K) break;
+                        }
+                    }
+                }
+                for (int64_t t = cnt; t < c.K; ++t) {
+                    out[i * c.K + t] = -1;
+                    out[E + i * c.K + t] = -1;
+                }
+            }
+        }
+        return out;
+    }
+    for (int64_t b = 0; b < by; ++b) {
         const int64_t yb = c.py[b], ye = c.py[b + 1];
-        const int64_t xb = c.px[b], xe = c.px[b + 1];
+        int64_t xb = 0, xe = c.N;
+        if (win == 1) {
+            int64_t bb = (bclamp && b >= bx) ? (bx - 1) : b;
+            if (bb >= 0 && bb < bx) {
+                xb = lefty ? c.py[bb] : c.px[bb];
+                xe = openr ? c.N : (clamplast && bb + 1 >= bx ? c.N : c.px[bb + 1]);
+            } else {
+                xb = 0;
+                xe = 0;
+            }
+        }
         for (int64_t i = yb; i < ye; ++i) {
+            if (qcap && bx > 1 && i >= c.N) { for (int64_t t = 0; t < c.K; ++t) { out[i * c.K + t] = -1; out[E + i * c.K + t] = -1; } continue; }
             int64_t cnt = 0;
             if (c.r > 0.0f) {                        // 题面: r = 0 时无命中
                 for (int64_t j = xb; j < xe; ++j) {
@@ -112,9 +200,9 @@ static std::vector<int64_t> ref_run(const CaseIn& c) {
                         d2 = (d == 0) ? (a * a) : (d2 + a * a);
                     }
                     if (d2 <= r2) {
-                        if (c.ign && j == i) continue;
+                        if (rm && j == i) continue;
                         out[i * c.K + cnt] = i;
-                        out[E + i * c.K + cnt] = j;
+                        out[E + i * c.K + cnt] = lj ? (j - (ljpx ? ((bx > 1 && b >= 0 && b < bx) ? c.px[b] : 0) : xb)) : j;
                         ++cnt;
                         if (cnt == c.K) break;
                     }
@@ -146,12 +234,19 @@ static void run_kernel(const CaseIn& c, std::vector<int64_t>& out, int64_t bn) {
     __gm__ int64_t* o0 = big.data() + PAD;
     for (int64_t bid = 0; bid < bn; ++bid) {
         RadiusCoreArgs a;
-        a.m = c.M; a.k = c.K; a.by = c.B; a.bx = c.B;
-    a.n = c.N;
+        a.m = c.M; a.k = c.K;
+        // G_SEG=1 时与 op_host/radius.cpp 的 SetTiling 逐字段对齐；
+        // G_SEG=0 时保留旧值（bx=by=B），以便复现历史读数。
+        a.bx = G_SEG ? (int64_t)c.px.size() - 1 : c.B;
+        a.by = G_SEG ? (int64_t)c.py.size() - 1 : c.B;
+        a.n = c.N;
         a.q0 = c.M * bid / bn;
         a.q1 = c.M * (bid + 1) / bn;
         if (a.q0 >= a.q1) continue;
-        a.r2 = c.r * c.r; a.ignSame = c.ign;
+        a.r2 = G_SEG ? ((c.r > 0.0f) ? (c.r * c.r) : 0.0f) : (c.r * c.r);
+        // host 里 ignSame = 属性 && (x 与 y 同一块 GM)；模拟器 x/y 恒为两块独立缓冲
+        a.ignSame = G_SEG ? (c.ign && (G_POLICY == 0 || G_POLICY == 1)) : c.ign;
+        __SEG_ASSIGN__
         a.x = xp; a.y = yp; a.px = px; a.py = py;
         a.o0 = o0; a.o1 = o0 + E;
         RadiusRunRange<DD, FP16>(a);
@@ -408,14 +503,35 @@ def main():
     ap.add_argument('--half', action='store_true')
     ap.add_argument('--all', action='store_true')
     ap.add_argument('--keep', action='store_true')
+    ap.add_argument('--seg', action='store_true',
+                    help='按 host SetTiling 设置 args_.seg/ignSame/bx/by/r2（v21+ 才有 seg 字段）')
+    ap.add_argument('--policy', default=None, choices=['spec', 'full', 'v25', 'v22', 'v12', 'bjlocal', 'suffix', 'pxquery', 'pywin', 'suffixcap', 'clast', 'bclamp', 'localj'],
+                    help='ref_run 的窗口/剔除策略，默认 spec（=旧行为，批内窗+ign 剔除）')
     ap.add_argument('--kernel', default=None,
                     help='要抽 CORE 段的 kernel 源文件 (默认 v01)')
     a = ap.parse_args()
-    global KERNEL
+    global KERNEL, DRIVER
     if a.kernel:
         KERNEL = os.path.abspath(a.kernel)
     do_alg = (not a.half) or a.all
     do_half = a.half or a.all
+
+    # 语义开关：命令行优先，其次环境变量（pre_submit 不转发 hostsim 参数，只能走环境变量）
+    seg_on = 1 if (a.seg or os.environ.get('RADIUS_SEG', '').lower() in ('1', 'true', 'yes')) else 0
+    # [v60] RADIUS_FULLSKIP=1: 全量窗 + ign 时全局 j==i 剔除（v60 的语义），
+    #   其余字段仍按 G_SEG=1 与 op_host/SetTiling 对齐 ⇒ 配 RADIUS_POLICY=full 应当全绿。
+    fullskip = os.environ.get('RADIUS_FULLSKIP', '').lower() in ('1', 'true', 'yes')
+    # [v81] RADIUS_BXMODE=1: a.seg = (a.bx > 1)，与 v81 的 SetTiling 一致
+    bxmode = os.environ.get('RADIUS_BXMODE', '').lower() in ('1', 'true', 'yes')
+    pol_name = a.policy or (os.environ.get('RADIUS_POLICY') or 'spec').lower()
+    pol_val = {'spec': 0, 'full': 1, 'v25': 2, 'v22': 3, 'v12': 4, 'bjlocal': 5, 'suffix': 6, 'pxquery': 7, 'pywin': 8, 'suffixcap': 9, 'clast': 10, 'bclamp': 11, 'localj': 12}.get(pol_name)
+    if pol_val is None:
+        raise SystemExit('未知 RADIUS_POLICY=%r' % pol_name)
+    DRIVER = (DRIVER.replace('__G_SEG__', str(seg_on))
+                    .replace('__G_POLICY__', str(pol_val))
+                    .replace('__SEG_ASSIGN__', ('a.seg = (a.bx > 1);' if bxmode else (('a.seg = 0;' if fullskip else 'a.seg = c.ign;') if seg_on else ';'))))
+    print('hostsim 模式: seg=%d policy=%s%s' % (seg_on, pol_name,
+          '' if seg_on else '（seg=0：历史驱动，ign 分支不会被跑到）'))
 
     os.makedirs(BUILD, exist_ok=True)
     gxx = 'g++'
