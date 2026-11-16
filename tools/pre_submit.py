@@ -114,15 +114,16 @@ def main():
 
     # ---- S5 probe 声明
     if args.semantics == 'probe':
-        pm = vdir / 'PROBE.md'
-        if not pm.is_file():
-            bad('S5', 'probe 语义必须在包内写 PROBE.md（预期偏差 + 读法）')
+        cand = [vdir / 'PROBE.md', vdir / 'NOTES.md']
+        found = next((c for c in cand if c.is_file()), None)
+        if found is None:
+            bad('S5', 'probe 语义必须在包内 PROBE.md 或 NOTES.md 写清「预期」+「读法」')
         else:
-            txt = pm.read_text(encoding='utf-8')
+            txt = found.read_text(encoding='utf-8')
             if '预期' not in txt or '读法' not in txt:
-                bad('S5', 'PROBE.md 缺少「预期」或「读法」小节')
+                bad('S5', '%s 缺少「预期」或「读法」小节' % found.name)
             else:
-                good('S5', 'PROBE.md 已声明预期与读法')
+                good('S5', '%s 已声明预期与读法' % found.name)
 
     print('== 提交前门禁: %s (%s 语义, 参考 %s) ==' % (args.variant, args.semantics, args.hostsim))
     for n in notes:
