@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ascend C Audit"
+  short_description: "无需 NPU 的 Ascend C 算子竞赛违规静态审查与泛化风险审查"
+  default_prompt: "使用 $ascend-c-audit 审查当前 Ascend C 算子工程，自动报告明确违规、违规风险及证据缺口。"
