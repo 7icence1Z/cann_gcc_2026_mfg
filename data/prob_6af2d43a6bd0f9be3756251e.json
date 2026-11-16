@@ -1,0 +1,107 @@
+{
+ "_id": "6af2d43a6bd0f9be3756251e",
+ "ID": 3181,
+ "contest_id": "6aed4926a5348dcef5dd8d0c",
+ "user_id": "6a915aaf98561350244a424d",
+ "name": "complexdiv",
+ "canonical_name": "complexdiv",
+ "version_no": 1,
+ "version_label": "v1",
+ "title": "仿真计算：ComplexDiv",
+ "desc": "## 算子说明\r\n\r\n### 算子功能\r\n\r\n复数除法广泛用于阻抗与导纳变换、滤波器系数计算、通信信道均衡等场景。CPU `torch.div`（aten::Div）对同 dtype 张量即逐点除法，支持广播。\r\n\r\n`ComplexDiv` 算子计算 `(a + b·i) / (c + d·i)`，两个输入与输出必须同 dtype，不做隐式类型提升。\r\n\r\n计算规则：\r\n\r\n```\r\nout = (a + b·i) / (c + d·i) = (a + b·i)(c - d·i) / (c² + d²)\r\n```\r\n\r\n### 输入输出规格\r\n\r\n| 张量 | 形状 | 数据类型 | 含义 |\r\n|------|------|---------|------|\r\n| dividend | [N, M] | float16 / float32 / complex64 | 被除数 |\r\n| divisor | [N, M] | 与 dividend 相同 | 除数（非零） |\r\n| out | [N, M] | 与 dividend 相同 | 逐点商 |\r\n\r\ndtype 必须一致：float16 ÷ float16 输出 float16，float32 ÷ float32 输出 float32，complex64 ÷ complex64 输出 complex64。不允许 fp32 与 complex64 混用。\r\n\r\n维度约束：各输入 N, M ∈ [1, 65536]。分量绝对值不超过 10。\r\n\r\n广播：dividend 与 divisor 按 NumPy / torch 广播规则逐点相除——两者 shape 从末维对齐，各维相等或其一为 1；输出 shape 为广播结果。\r\n\r\n除数非零；除零行为未定义。\r\n\r\n### 属性参数\r\n\r\n无。\r\n\r\n### 功能示例\r\n\r\n除法：dividend = (3 + 4·i)、divisor = (2 - 1·i)（均为 complex64），则 out = 0.4 + 2.2·i。\r\n\r\n广播：dividend=[1,1]、divisor=[8,8] 输出 [8,8]；dividend=[2048,2048]、divisor=[1,2048] 输出 [2048,2048]。此时输出所有元素相等，等于 dividend 的单元素值除以 divisor 各元素。\r\n\r\n### 任务要求\r\n\r\n针对不同 shape、广播组合与输入 dtype，设计算子逻辑，保证精度正确：float32 / complex64 配置满足 atol = 1e-4、rtol = 1e-4，float16 配置满足 atol = 1e-3、rtol = 1e-3。\r\n\r\n充分发挥 NPU 带宽能力（逐点算子），向量化处理、多核均分元素；广播输入应按输出 shape 做索引映射。\r\n\r\n**禁止事项**：禁止调用覆盖完整语义的现成复数除法接口，禁止回退到 CPU，禁止做隐式类型提升。",
+ "code_template": "custom_template",
+ "cann_version": "9.0.0",
+ "create_time": "2026-11-10T08:22:18.986Z",
+ "score_mode": 1,
+ "ranking_testcase_count": 8,
+ "use_baseline": false,
+ "enable_cannlab": false,
+ "iterations": 5,
+ "difficulty": 3,
+ "soc_version": null,
+ "ddk_version": null,
+ "tags": [],
+ "judge_revision": 0,
+ "judge_baseline_verified": true,
+ "testcases": [
+  {
+   "testcase_id": {
+    "_id": "6af2d43a6bd0f9be37562523",
+    "type": "default",
+    "baseline": null,
+    "ID": 25423
+   }
+  },
+  {
+   "testcase_id": {
+    "_id": "6af2d43a6bd0f9be37562527",
+    "type": "default",
+    "baseline": null,
+    "ID": 25424
+   }
+  },
+  {
+   "testcase_id": {
+    "_id": "6af2d43a6bd0f9be3756252b",
+    "type": "default",
+    "baseline": null,
+    "ID": 25425
+   }
+  },
+  {
+   "testcase_id": {
+    "_id": "6af2d43a6bd0f9be3756252f",
+    "type": "default",
+    "baseline": null,
+    "ID": 25426
+   }
+  },
+  {
+   "testcase_id": {
+    "_id": "6af2d43a6bd0f9be37562533",
+    "type": "default",
+    "baseline": null,
+    "ID": 25427
+   }
+  },
+  {
+   "testcase_id": {
+    "_id": "6af2d43a6bd0f9be37562537",
+    "type": "default",
+    "baseline": null,
+    "ID": 25428
+   }
+  },
+  {
+   "testcase_id": {
+    "_id": "6af2d43a6bd0f9be3756253c",
+    "type": "default",
+    "baseline": null,
+    "ID": 25429
+   }
+  },
+  {
+   "testcase_id": {
+    "_id": "6af2d43b6bd0f9be37562540",
+    "type": "default",
+    "baseline": null,
+    "ID": 25430
+   }
+  }
+ ],
+ "ranking_submission_mode": "best",
+ "theory_show_answer": false,
+ "theory_max_attempts": null,
+ "theory_quota_days": 1,
+ "theory_quota_limit": 50,
+ "theory_pass_score": 60,
+ "theory_shuffle_questions": false,
+ "theory_shuffle_options": false,
+ "theory_selection_mode": "fixed",
+ "theory_questions": [],
+ "theory_quota_reset_at": "2026-11-10T08:22:18.986Z",
+ "theory_selection_rules": [],
+ "__v": 1,
+ "version_root_id": "6af2d43a6bd0f9be3756251e",
+ "total_testcase_count": 18
+}

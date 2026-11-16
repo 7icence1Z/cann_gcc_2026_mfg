@@ -1,0 +1,37 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# --- 构建产物 ---
+build/
+build_*/
+dist/
+*.tar.gz
+*.tgz
+*.zip
+*.o
+*.so
+*.a
+
+# --- 上机闭环的临时目录（pack_upload 生成） ---
+_upload/
+_pkg/
+_tmp/
+tmp/
+*.log
+
+# --- 编辑器 / 系统 ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- 本地私密（账号、token 一律不进仓） ---
+.env
+secrets.*
+*.token
+cookie*.txt

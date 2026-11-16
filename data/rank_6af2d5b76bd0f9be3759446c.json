@@ -1,0 +1,1964 @@
+{
+ "total": 21,
+ "rows": [
+  {
+   "rank": 1,
+   "user_id": "6ad30d8e193e507d8e536fb3",
+   "user": {
+    "_id": "6ad30d8e193e507d8e536fb3",
+    "nickname": "yushanxuanfeng",
+    "ID": 10886,
+    "group_nickname": null
+   },
+   "submitter": {
+    "_id": "6ad30d8e193e507d8e536fb3",
+    "nickname": "yushanxuanfeng",
+    "ID": 10886,
+    "group_nickname": null
+   },
+   "team": {
+    "_id": "6af72b9e6bd0f9be37933184",
+    "ID": 5554,
+    "team_id": "2121262737344237570",
+    "team_name": "Piggy343288 的队伍"
+   },
+   "submission_id": "6afa869b6bd0f9be379833b2",
+   "submission": {
+    "_id": "6afa869b6bd0f9be379833b2",
+    "ID": 1357583,
+    "status": "Pass",
+    "create_time": "2026-11-16T04:29:15.824Z"
+   },
+   "status": "Pass",
+   "create_time": "2026-11-16T04:29:15.824Z",
+   "score": 91.97,
+   "result": [
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594471",
+     "time": 4.903333333333333,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594475",
+     "time": 8.143333333333333,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594479",
+     "time": 73.391,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759447d",
+     "time": 371.09683333333334,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594481",
+     "time": 1314.7558333333334,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594485",
+     "time": 1726.801,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594489",
+     "time": 4.713333333333333,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759448d",
+     "time": 8.22,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "user_id": "6a9e40edbf41025d60f7c1e7",
+   "user": {
+    "_id": "6a9e40edbf41025d60f7c1e7",
+    "nickname": "Buery",
+    "ID": 3847,
+    "group_nickname": null
+   },
+   "submitter": {
+    "_id": "6a9e40edbf41025d60f7c1e7",
+    "nickname": "Buery",
+    "ID": 3847,
+    "group_nickname": null
+   },
+   "team": {
+    "_id": "6af3f5676bd0f9be375900cd",
+    "ID": 5416,
+    "team_id": "2120005157785546754",
+    "team_name": "tifuen"
+   },
+   "submission_id": "6af66b0f6bd0f9be37e9f5c4",
+   "submission": {
+    "_id": "6af66b0f6bd0f9be37e9f5c4",
+    "ID": 1306919,
+    "status": "Pass",
+    "create_time": "2026-11-13T01:42:39.088Z"
+   },
+   "status": "Pass",
+   "create_time": "2026-11-13T01:42:39.088Z",
+   "score": 38.51,
+   "result": [
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594471",
+     "time": 15.860166666666666,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594475",
+     "time": 19.853666666666665,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594479",
+     "time": 191.684,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759447d",
+     "time": 452.72433333333333,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594481",
+     "time": 1929.26,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594485",
+     "time": 2006.383,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594489",
+     "time": 15.416666666666666,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759448d",
+     "time": 20.024166666666666,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "user_id": "6af43c4d6bd0f9be37e75524",
+   "user": {
+    "_id": "6af43c4d6bd0f9be37e75524",
+    "nickname": "chai",
+    "ID": 14884,
+    "group_nickname": null
+   },
+   "submitter": {
+    "_id": "6af43c4d6bd0f9be37e75524",
+    "nickname": "chai",
+    "ID": 14884,
+    "group_nickname": null
+   },
+   "team": {
+    "_id": "6af588006bd0f9be37453a89",
+    "ID": 5490,
+    "team_id": "2120529911269277697",
+    "team_name": "根本不知道叫什么队"
+   },
+   "submission_id": "6af9cc896bd0f9be3795a0ee",
+   "submission": {
+    "_id": "6af9cc896bd0f9be3795a0ee",
+    "ID": 1353045,
+    "status": "Pass",
+    "create_time": "2026-11-15T15:15:21.991Z"
+   },
+   "status": "Pass",
+   "create_time": "2026-11-15T15:15:21.991Z",
+   "score": 26.81,
+   "result": [
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594471",
+     "time": 10.783333333333333,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594475",
+     "time": 19.113333333333333,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594479",
+     "time": 1285.4916666666666,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759447d",
+     "time": 1750.0815,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594481",
+     "time": 5346.7733333333335,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594485",
+     "time": 4084.0678333333335,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594489",
+     "time": 10.556666666666667,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759448d",
+     "time": 19.473333333333333,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    }
+   ]
+  },
+  {
+   "rank": 4,
+   "user_id": "6af72c706bd0f9be37950abb",
+   "user": {
+    "_id": "6af72c706bd0f9be37950abb",
+    "nickname": "y",
+    "ID": 15468,
+    "group_nickname": null
+   },
+   "submitter": {
+    "_id": "6af72c706bd0f9be37950abb",
+    "nickname": "y",
+    "ID": 15468,
+    "group_nickname": null
+   },
+   "team": {
+    "_id": "6af7316c6bd0f9be37a03a93",
+    "ID": 5557,
+    "team_id": "2121259154347462658",
+    "team_name": "yjygt 的队伍"
+   },
+   "submission_id": "6af9cf226bd0f9be379a5986",
+   "submission": {
+    "_id": "6af9cf226bd0f9be379a5986",
+    "ID": 1353188,
+    "status": "Pass",
+    "create_time": "2026-11-15T15:26:26.520Z"
+   },
+   "status": "Pass",
+   "create_time": "2026-11-15T15:26:26.520Z",
+   "score": 19.84,
+   "result": [
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594471",
+     "time": 15.91,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594475",
+     "time": 18.766833333333334,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594479",
+     "time": 1978.6853333333333,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759447d",
+     "time": 5334.583,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594481",
+     "time": 79543.87316666667,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594485",
+     "time": 51421.07516666667,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594489",
+     "time": 16.626833333333334,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759448d",
+     "time": 18.346666666666668,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    }
+   ]
+  },
+  {
+   "rank": 5,
+   "user_id": "6af535c26bd0f9be379efbfa",
+   "user": {
+    "_id": "6af535c26bd0f9be379efbfa",
+    "nickname": "Gen1us",
+    "ID": 14932,
+    "group_nickname": null
+   },
+   "submitter": {
+    "_id": "6af535c26bd0f9be379efbfa",
+    "nickname": "Gen1us",
+    "ID": 14932,
+    "group_nickname": null
+   },
+   "team": {
+    "_id": "6af52ff36bd0f9be3792c215",
+    "ID": 5468,
+    "team_id": "2120716544110882817",
+    "team_name": "名刀司命"
+   },
+   "submission_id": "6af879a46bd0f9be374e57dd",
+   "submission": {
+    "_id": "6af879a46bd0f9be374e57dd",
+    "ID": 1338352,
+    "status": "Pass",
+    "create_time": "2026-11-14T15:09:24.820Z"
+   },
+   "status": "Pass",
+   "create_time": "2026-11-14T15:09:24.820Z",
+   "score": 19.29,
+   "result": [
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594471",
+     "time": 13.503333333333334,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594475",
+     "time": 47.153666666666666,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594479",
+     "time": 977.229,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759447d",
+     "time": 3551.6203333333333,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594481",
+     "time": 10795.348333333333,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594485",
+     "time": 10658.922166666667,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594489",
+     "time": 13.956666666666667,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759448d",
+     "time": 46.534,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    }
+   ]
+  },
+  {
+   "rank": 6,
+   "user_id": "6af5b47a6bd0f9be37a3d34f",
+   "user": {
+    "_id": "6af5b47a6bd0f9be37a3d34f",
+    "nickname": "Paramecium_killer",
+    "ID": 15006,
+    "group_nickname": null
+   },
+   "submitter": {
+    "_id": "6af5b47a6bd0f9be37a3d34f",
+    "nickname": "Paramecium_killer",
+    "ID": 15006,
+    "group_nickname": null
+   },
+   "team": {
+    "_id": "6af5c85b6bd0f9be37cdcf33",
+    "ID": 5502,
+    "team_id": "2120881317929603073",
+    "team_name": "Paramecium_killer 的队伍"
+   },
+   "submission_id": "6af86e726bd0f9be3739eb93",
+   "submission": {
+    "_id": "6af86e726bd0f9be3739eb93",
+    "ID": 1337608,
+    "status": "Pass",
+    "create_time": "2026-11-14T14:21:38.764Z"
+   },
+   "status": "Pass",
+   "create_time": "2026-11-14T14:21:38.764Z",
+   "score": 18.76,
+   "result": [
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594471",
+     "time": 13.516666666666667,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594475",
+     "time": 57.657666666666664,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594479",
+     "time": 987.203,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759447d",
+     "time": 3592.2681666666667,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594481",
+     "time": 16074.423833333334,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594485",
+     "time": 10531.596333333333,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594489",
+     "time": 13.133333333333333,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759448d",
+     "time": 57.224333333333334,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    }
+   ]
+  },
+  {
+   "rank": 7,
+   "user_id": "6a9fe49fc76b321ca6f9fd7c",
+   "user": {
+    "_id": "6a9fe49fc76b321ca6f9fd7c",
+    "nickname": "aodebiao",
+    "ID": 4125,
+    "group_nickname": null
+   },
+   "submitter": {
+    "_id": "6a9fe49fc76b321ca6f9fd7c",
+    "nickname": "aodebiao",
+    "ID": 4125,
+    "group_nickname": null
+   },
+   "team": {
+    "_id": "6af851a46bd0f9be3700a662",
+    "ID": 5603,
+    "team_id": "2120089178810818561",
+    "team_name": "aodebiao 的队伍"
+   },
+   "submission_id": "6af90c6a6bd0f9be37327ef5",
+   "submission": {
+    "_id": "6af90c6a6bd0f9be37327ef5",
+    "ID": 1342831,
+    "status": "Pass",
+    "create_time": "2026-11-15T01:35:38.254Z"
+   },
+   "status": "Pass",
+   "create_time": "2026-11-15T01:35:38.254Z",
+   "score": 9.98,
+   "result": [
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594471",
+     "time": 825.806,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594475",
+     "time": 896.6178333333334,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594479",
+     "time": 1911.6945,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759447d",
+     "time": 4410.411166666667,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594481",
+     "time": 24539.0195,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594485",
+     "time": 22988.812166666667,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594489",
+     "time": 882.1136666666666,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759448d",
+     "time": 921.3138333333334,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    }
+   ]
+  },
+  {
+   "rank": 8,
+   "user_id": "6ab212600304f72a563a8b96",
+   "user": {
+    "_id": "6ab212600304f72a563a8b96",
+    "nickname": "negativeone",
+    "ID": 7050,
+    "group_nickname": null
+   },
+   "submitter": {
+    "_id": "6ab212600304f72a563a8b96",
+    "nickname": "negativeone",
+    "ID": 7050,
+    "group_nickname": null
+   },
+   "team": {
+    "_id": "6af94e9d6bd0f9be37ae99b5",
+    "ID": 5641,
+    "team_id": "2121569168043872257",
+    "team_name": "银狼女士举世无双"
+   },
+   "submission_id": "6af966fe6bd0f9be37e6d640",
+   "submission": {
+    "_id": "6af966fe6bd0f9be37e6d640",
+    "ID": 1348521,
+    "status": "Pass",
+    "create_time": "2026-11-15T08:02:06.861Z"
+   },
+   "status": "Pass",
+   "create_time": "2026-11-15T08:02:06.861Z",
+   "score": 9.36,
+   "result": [
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594471",
+     "time": 1266.4515,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594475",
+     "time": 1325.8758333333333,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594479",
+     "time": 2637.3258333333333,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759447d",
+     "time": 4909.450833333333,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594481",
+     "time": 25415.643666666667,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594485",
+     "time": 38529.896,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594489",
+     "time": 1050.6071666666667,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759448d",
+     "time": 1155.4088333333334,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    }
+   ]
+  },
+  {
+   "rank": 9,
+   "user_id": "6aa3fd162d3dd2c5aec2d6e7",
+   "user": {
+    "_id": "6aa3fd162d3dd2c5aec2d6e7",
+    "nickname": "awaw_a",
+    "ID": 4742,
+    "group_nickname": null
+   },
+   "submitter": {
+    "_id": "6aa3fd162d3dd2c5aec2d6e7",
+    "nickname": "awaw_a",
+    "ID": 4742,
+    "group_nickname": null
+   },
+   "team": {
+    "_id": "6af1fdbd6bd0f9be37ff7a47",
+    "ID": 5345,
+    "team_id": "2119394823407792130",
+    "team_name": "南工喵喵"
+   },
+   "submission_id": "6af797476bd0f9be37629ec9",
+   "submission": {
+    "_id": "6af797476bd0f9be37629ec9",
+    "ID": 1324495,
+    "status": "Pass",
+    "create_time": "2026-11-13T23:03:35.081Z"
+   },
+   "status": "Pass",
+   "create_time": "2026-11-13T23:03:35.081Z",
+   "score": 8.89,
+   "result": [
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594471",
+     "time": 694.7733333333333,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594475",
+     "time": 1090.7248333333334,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594479",
+     "time": 2768.958166666667,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759447d",
+     "time": 8438.971333333333,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594481",
+     "time": 55945.9375,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594485",
+     "time": 55836.76183333333,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594489",
+     "time": 888.5475,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759448d",
+     "time": 951.4685,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    }
+   ]
+  },
+  {
+   "rank": 10,
+   "user_id": "6af2b2066bd0f9be371068a2",
+   "user": {
+    "_id": "6af2b2066bd0f9be371068a2",
+    "nickname": "qq275683555",
+    "ID": 14744,
+    "group_nickname": null
+   },
+   "submitter": {
+    "_id": "6af2b2066bd0f9be371068a2",
+    "nickname": "qq275683555",
+    "ID": 14744,
+    "group_nickname": null
+   },
+   "team": {
+    "_id": "6af2cc2f6bd0f9be374518c6",
+    "ID": 5367,
+    "team_id": "2119267539774468097",
+    "team_name": "chao 的队伍"
+   },
+   "submission_id": "6afa784f6bd0f9be37812a29",
+   "submission": {
+    "_id": "6afa784f6bd0f9be37812a29",
+    "ID": 1357072,
+    "status": "Pass",
+    "create_time": "2026-11-16T03:28:15.226Z"
+   },
+   "status": "Pass",
+   "create_time": "2026-11-16T03:28:15.226Z",
+   "score": 8.4,
+   "result": [
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594471",
+     "time": 614.5248333333333,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594475",
+     "time": 860.4935,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594479",
+     "time": 4819.282666666667,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759447d",
+     "time": 14547.353333333333,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594481",
+     "time": 109124.74333333333,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594485",
+     "time": 106375.09183333334,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594489",
+     "time": 554.5,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759448d",
+     "time": 787.7885,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    }
+   ]
+  },
+  {
+   "rank": 11,
+   "user_id": "6af689d96bd0f9be372ccd32",
+   "user": {
+    "_id": "6af689d96bd0f9be372ccd32",
+    "nickname": "yxdlgs",
+    "ID": 15050,
+    "group_nickname": null
+   },
+   "submitter": {
+    "_id": "6af689d96bd0f9be372ccd32",
+    "nickname": "yxdlgs",
+    "ID": 15050,
+    "group_nickname": null
+   },
+   "team": {
+    "_id": "6af6a9216bd0f9be376d4e85",
+    "ID": 5519,
+    "team_id": "2120532190647009281",
+    "team_name": "BAYONET"
+   },
+   "submission_id": "6af76e2e6bd0f9be371d4d19",
+   "submission": {
+    "_id": "6af76e2e6bd0f9be371d4d19",
+    "ID": 1323567,
+    "status": "Pass",
+    "create_time": "2026-11-13T20:08:14.170Z"
+   },
+   "status": "Pass",
+   "create_time": "2026-11-13T20:08:14.170Z",
+   "score": 8.27,
+   "result": [
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594471",
+     "time": 1663.4296666666667,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594475",
+     "time": 1874.6566666666668,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594479",
+     "time": 3655.5758333333333,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759447d",
+     "time": 9423.221333333333,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594481",
+     "time": 61441.38383333333,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594485",
+     "time": 66203.762,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594489",
+     "time": 1666.2098333333333,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759448d",
+     "time": 1823.3195,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    }
+   ]
+  },
+  {
+   "rank": 12,
+   "user_id": "6a70210479e3503efbc78e12",
+   "user": {
+    "_id": "6a70210479e3503efbc78e12",
+    "nickname": "baozii",
+    "ID": 2146,
+    "group_nickname": null
+   },
+   "submitter": {
+    "_id": "6a70210479e3503efbc78e12",
+    "nickname": "baozii",
+    "ID": 2146,
+    "group_nickname": null
+   },
+   "team": {
+    "_id": "6af720c76bd0f9be377aeb3a",
+    "ID": 5551,
+    "team_id": "2120532600614420482",
+    "team_name": "tobo_ 的队伍"
+   },
+   "submission_id": "6af732406bd0f9be37a24839",
+   "submission": {
+    "_id": "6af732406bd0f9be37a24839",
+    "ID": 1320352,
+    "status": "Pass",
+    "create_time": "2026-11-13T15:52:32.610Z"
+   },
+   "status": "Pass",
+   "create_time": "2026-11-13T15:52:32.610Z",
+   "score": 8.15,
+   "result": [
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594471",
+     "time": 787.2945,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594475",
+     "time": 1218.2313333333334,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594479",
+     "time": 4974.3015,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759447d",
+     "time": 12124.764333333333,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594481",
+     "time": 92006.9215,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594485",
+     "time": 91229.147,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594489",
+     "time": 1303.7481666666667,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759448d",
+     "time": 1627.1411666666668,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    }
+   ]
+  },
+  {
+   "rank": 13,
+   "user_id": "6ab0e502b0477ec41e21af03",
+   "user": {
+    "_id": "6ab0e502b0477ec41e21af03",
+    "nickname": "YinMo19",
+    "ID": 6895,
+    "group_nickname": null
+   },
+   "submitter": {
+    "_id": "6ab0e502b0477ec41e21af03",
+    "nickname": "YinMo19",
+    "ID": 6895,
+    "group_nickname": null
+   },
+   "team": {
+    "_id": "6af6b8686bd0f9be378e90be",
+    "ID": 5522,
+    "team_id": "2121127806899511297",
+    "team_name": "南工默默"
+   },
+   "submission_id": "6af6d41b6bd0f9be37cc6a2c",
+   "submission": {
+    "_id": "6af6d41b6bd0f9be37cc6a2c",
+    "ID": 1313779,
+    "status": "Pass",
+    "create_time": "2026-11-13T09:10:51.322Z"
+   },
+   "status": "Pass",
+   "create_time": "2026-11-13T09:10:51.322Z",
+   "score": 7.01,
+   "result": [
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594471",
+     "time": 909.6445,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594475",
+     "time": 1002.9793333333333,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594479",
+     "time": 15867.419666666667,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759447d",
+     "time": 68013.38816666667,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594481",
+     "time": 529949.7746666666,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594485",
+     "time": 565456.0441666667,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594489",
+     "time": 1106.9278333333334,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759448d",
+     "time": 1268.6315,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    }
+   ]
+  },
+  {
+   "rank": 14,
+   "user_id": "6abb98c8694b590c3ca4a62c",
+   "user": {
+    "_id": "6abb98c8694b590c3ca4a62c",
+    "nickname": "SYS",
+    "ID": 8333,
+    "group_nickname": null
+   },
+   "submitter": {
+    "_id": "6abb98c8694b590c3ca4a62c",
+    "nickname": "SYS",
+    "ID": 8333,
+    "group_nickname": null
+   },
+   "team": {
+    "_id": "6af954216bd0f9be37bc0bb7",
+    "ID": 5645,
+    "team_id": "2121634365418876930",
+    "team_name": "SYS Kernel"
+   },
+   "submission_id": "6af9574d6bd0f9be37c3897b",
+   "submission": {
+    "_id": "6af9574d6bd0f9be37c3897b",
+    "ID": 1347082,
+    "status": "Pass",
+    "create_time": "2026-11-15T06:55:09.138Z"
+   },
+   "status": "Pass",
+   "create_time": "2026-11-15T06:55:09.138Z",
+   "score": 6.71,
+   "result": [
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594471",
+     "time": 1122.3611666666666,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594475",
+     "time": 1514.8268333333333,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594479",
+     "time": 15116.063666666667,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759447d",
+     "time": 256329.88783333334,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594481",
+     "time": 258877.0265,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594485",
+     "time": 1090175.161,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594489",
+     "time": 1283.6571666666666,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759448d",
+     "time": 1617.3975,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    }
+   ]
+  },
+  {
+   "rank": 15,
+   "user_id": "6ad5e886193e507d8e17c287",
+   "user": {
+    "_id": "6ad5e886193e507d8e17c287",
+    "nickname": "HYhanying",
+    "ID": 10994,
+    "group_nickname": null
+   },
+   "submitter": {
+    "_id": "6ad5e886193e507d8e17c287",
+    "nickname": "HYhanying",
+    "ID": 10994,
+    "group_nickname": null
+   },
+   "team": {
+    "_id": "6af440146bd0f9be37eeaf5d",
+    "ID": 5436,
+    "team_id": "2120435432223375362",
+    "team_name": "Струны"
+   },
+   "submission_id": "6af6a6716bd0f9be37676f76",
+   "submission": {
+    "_id": "6af6a6716bd0f9be37676f76",
+    "ID": 1310586,
+    "status": "Pass",
+    "create_time": "2026-11-13T05:56:01.551Z"
+   },
+   "status": "Pass",
+   "create_time": "2026-11-13T05:56:01.551Z",
+   "score": 6.56,
+   "result": [
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594471",
+     "time": 1292.2176666666667,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594475",
+     "time": 1286.1106666666667,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594479",
+     "time": 20400.498666666666,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759447d",
+     "time": 366055.2705,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594481",
+     "time": 368232.0781666667,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594485",
+     "time": 1583641.51,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594489",
+     "time": 1233.6818333333333,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759448d",
+     "time": 1542.1711666666667,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    }
+   ]
+  },
+  {
+   "rank": 16,
+   "user_id": "6aad1f47b0477ec41e55c0a6",
+   "user": {
+    "_id": "6aad1f47b0477ec41e55c0a6",
+    "nickname": "gao",
+    "ID": 6185,
+    "group_nickname": null
+   },
+   "submitter": {
+    "_id": "6aad1f47b0477ec41e55c0a6",
+    "nickname": "gao",
+    "ID": 6185,
+    "group_nickname": null
+   },
+   "team": {
+    "_id": "6af3d3646bd0f9be371cb10a",
+    "ID": 5408,
+    "team_id": "2119474569739104257",
+    "team_name": "hfutslowpoke 的队伍"
+   },
+   "submission_id": "6af46d4f6bd0f9be374b6601",
+   "submission": {
+    "_id": "6af46d4f6bd0f9be374b6601",
+    "ID": 1280830,
+    "status": "Pass",
+    "create_time": "2026-11-11T13:27:43.450Z"
+   },
+   "status": "Pass",
+   "create_time": "2026-11-11T13:27:43.450Z",
+   "score": 6.45,
+   "result": [
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594471",
+     "time": 1235.156,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594475",
+     "time": 1639.6163333333334,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594479",
+     "time": 23145.522,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759447d",
+     "time": 418557.10816666664,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594481",
+     "time": 421996.3503333333,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594485",
+     "time": 1813501.723,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594489",
+     "time": 1265.493,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759448d",
+     "time": 1685.2771666666667,
+     "precision_ratio": 1,
+     "testcase_status": "Pass",
+     "score": 0
+    }
+   ]
+  },
+  {
+   "rank": 17,
+   "user_id": "6ab119520304f72a56c5e3ea",
+   "user": {
+    "_id": "6ab119520304f72a56c5e3ea",
+    "nickname": "StrayRN",
+    "ID": 6953,
+    "group_nickname": null
+   },
+   "submitter": {
+    "_id": "6ab119520304f72a56c5e3ea",
+    "nickname": "StrayRN",
+    "ID": 6953,
+    "group_nickname": null
+   },
+   "team": {
+    "_id": "6af4e9ac6bd0f9be3721f465",
+    "ID": 5455,
+    "team_id": "2119970512935170050",
+    "team_name": "软糯 的队伍"
+   },
+   "submission_id": "6af4f7bf6bd0f9be373525f8",
+   "submission": {
+    "_id": "6af4f7bf6bd0f9be373525f8",
+    "ID": 1288197,
+    "status": "Wrong Answer",
+    "create_time": "2026-11-11T23:18:23.111Z"
+   },
+   "status": "Wrong Answer",
+   "create_time": "2026-11-11T23:18:23.111Z",
+   "score": 0,
+   "result": [
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594471",
+     "time": 165603.95666666667,
+     "precision_ratio": 0,
+     "testcase_status": "Wrong Answer",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594475",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594479",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759447d",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594481",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594485",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594489",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759448d",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    }
+   ]
+  },
+  {
+   "rank": 18,
+   "user_id": "6ab4a021694b590c3cdf54f4",
+   "user": {
+    "_id": "6ab4a021694b590c3cdf54f4",
+    "nickname": "Doubao-Seed-1.5-Pro",
+    "ID": 7567,
+    "group_nickname": null
+   },
+   "submitter": {
+    "_id": "6ab4a021694b590c3cdf54f4",
+    "nickname": "Doubao-Seed-1.5-Pro",
+    "ID": 7567,
+    "group_nickname": null
+   },
+   "team": {
+    "_id": "6af4ee1c6bd0f9be37280df3",
+    "ID": 5456,
+    "team_id": "2120644012275793921",
+    "team_name": "XiaoLe21 的队伍"
+   },
+   "submission_id": "6af4f8386bd0f9be3735c520",
+   "submission": {
+    "_id": "6af4f8386bd0f9be3735c520",
+    "ID": 1288210,
+    "status": "Wrong Answer",
+    "create_time": "2026-11-11T23:20:24.888Z"
+   },
+   "status": "Wrong Answer",
+   "create_time": "2026-11-11T23:20:24.888Z",
+   "score": 0,
+   "result": [
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594471",
+     "time": 995.8296666666666,
+     "precision_ratio": 0,
+     "testcase_status": "Wrong Answer",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594475",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594479",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759447d",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594481",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594485",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594489",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759448d",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    }
+   ]
+  },
+  {
+   "rank": 19,
+   "user_id": "6a899d1d82cffa8f168e4358",
+   "user": {
+    "_id": "6a899d1d82cffa8f168e4358",
+    "nickname": "sownelayt",
+    "ID": 2457,
+    "group_nickname": null
+   },
+   "submitter": {
+    "_id": "6a899d1d82cffa8f168e4358",
+    "nickname": "sownelayt",
+    "ID": 2457,
+    "group_nickname": null
+   },
+   "team": {
+    "_id": "6af535bb6bd0f9be379eef97",
+    "ID": 5471,
+    "team_id": "2120690010909966337",
+    "team_name": "sow 的队伍"
+   },
+   "submission_id": "6af5ebf56bd0f9be371780a6",
+   "submission": {
+    "_id": "6af5ebf56bd0f9be371780a6",
+    "ID": 1303147,
+    "status": "Runtime Error",
+    "create_time": "2026-11-12T16:40:21.365Z"
+   },
+   "status": "Runtime Error",
+   "create_time": "2026-11-12T16:40:21.365Z",
+   "score": 0,
+   "result": [
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594471",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Runtime Error",
+     "msg": "[Execution failed] returncode=2\n[WARNING] The argument --export  is useless when --application is not empty\nvector<bool>::_M_range_check: __n (which is 12276812721718038529) >= this->size() (which is 1)",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594475",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594479",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759447d",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594481",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594485",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594489",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759448d",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    }
+   ]
+  },
+  {
+   "rank": 20,
+   "user_id": "6af878f56bd0f9be374d130b",
+   "user": {
+    "_id": "6af878f56bd0f9be374d130b",
+    "nickname": "dc686868",
+    "ID": 15659,
+    "group_nickname": null
+   },
+   "submitter": {
+    "_id": "6af878f56bd0f9be374d130b",
+    "nickname": "dc686868",
+    "ID": 15659,
+    "group_nickname": null
+   },
+   "team": {
+    "_id": "6af887696bd0f9be3767cbb1",
+    "ID": 5612,
+    "team_id": "2121543476296093697",
+    "team_name": "dc686868 的队伍"
+   },
+   "submission_id": "6af887696bd0f9be3767cbc8",
+   "submission": {
+    "_id": "6af887696bd0f9be3767cbc8",
+    "ID": 1339178,
+    "status": "Compile Error",
+    "create_time": "2026-11-14T16:08:09.580Z"
+   },
+   "status": "Compile Error",
+   "create_time": "2026-11-14T16:08:09.580Z",
+   "score": 0,
+   "result": [
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594471",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Compile Error",
+     "msg": "INFO target name: cust_optiling\nINFO target name: cust_opapi\nINFO target name: ascendc_kernels\n<path> <path>\n\n\n==============check valid for ops info start==============\n==============check valid for ops info end================\n\n\nCompile op info cfg successfully.\nConsolidate compiler generated dependencies of target cust_optiling\n[ascend910b] Generating FusedPropStep_40b0e7b1b7f2f1ef9f2579bd23ff0bf3 ...\n[ascend910b] Generating FusedPropStep_71c77e7662947c6e6b3fc2343242910c ...\n[ascend910b] Generating FusedPropStep_19b80cc965184c9a683d4316c1317575 ...\n[ERROR] TBE(320,python3):2026-11-14-16:09:02.954.869 [log_utils.py:183][plog_print] [ascend910b]  FusedPropStep_19b80cc965184c9a683d4316c1317575 <path>/fused_prop_step.cpp:57:15: error: double precision operation is not allowed in aicore function\n    return (v >= 0.0) ? static_cast<double>(static_cast<int64_t>(v + 0.5))\n              ^\n<path>/fused_prop_step.cpp:57:68: error: double precision operation is not allowed in aicore function\n    return (v >= 0.0) ? static_cast<double>(static_cast<int64_t>(v + 0.5))\n                                                                   ^\n<path>/fused_prop_step.cpp:57:45: error: cast to/from double precision floating variable is not allowed in aicore function\n    return (v >= 0.0) ? static_cast<double>(static_cast<int64_t>(v + 0.5))\n                                            ^\n<path>/fused_prop_step.cpp:58:67: error: double precision operation is not allowed in aicore function\n                      : -static_cast<dou\nOpc tool start working now, please wait for a moment.\n[2026-11-14 16:09:02] [ERROR] [ascend910b] FusedPropStep_19b80cc965184c9a683d4316c1317575 <path>/fused_prop_step.cpp:57:15: error: double precision operation is not allowed in aicore function\n    return (v >= 0.0) ? static_cast<double>(static_cast<int64_t>(v + 0.5))\n              ^\n<path>/fused_prop_step.cpp:57:68: error: double precision operation is not allowed in aicore function\n    return (v >= 0.0) ? static_cast<double>(static_cast<int64_t>(v + 0.5))\n                                                                   ^\n<path>/fused_prop_step.cpp:57:45: error: cast to/from double precision floating variable is not allowed in aicore function\n    return (v >= 0.0) ? static_cast<double>(static_cast<int64_t>(v + 0.5))\n                                            ^\n<path>/fused_prop_step.cpp:58:67: error: double precision operation is not allowed in aicore function\n                      : -static_cast<double>(static_cast<int64_t>(-v + 0.5));\n                                                                  ^\n<path>/fused_prop_step.cpp:58:46: error: cast to/from double precision floating variable is not allowed in aicore function\n                      : -static_cast<double>(static_cast<int64_t>(-v + 0.5));\n                                             ^\n<path>/fused_prop_step.cpp:64:36: error: cast to/from double precision floating variable is not allowed in aicore function\n    double x = static_cast<double>(angF);\n                                   ^\n<path>/fused_prop_step.cpp:65:36: error: double precision operation is not allowed in aicore function\n    double k = RoundToNearestInt(x / kTwoPi);\n                                   ^\n<path>/fused_prop_step.cpp:66:22: error: double precision operation is not allowed in aicore function\n    double r = x - k * kTwoPi;                    <path> [-π, π]，fp64 reduce 精确\n                     ^\n<path>/fused_prop_step.cpp:67:35: error: cast to/from double precision floating variable is not allowed in aicore function\n    float rf = static_cast<float>(r);\n                                  ^\n<path>/fused_prop_step.cpp:84:35: error: cast to/from double precision floating variable is not allowed in aicore function\n    float rr = static_cast<float>(r);\n                                  ^\n<path>/fused_prop_step.cpp:114:5: error: recursive aicore function call is not allowed\n    GenRevTable(half, rev);\n    ^\n<path>/fused_prop_step.cpp:140:67: error: cast between floating and unsigned integer variable is not allowed in aicore function\n            SincosN(2.0f * 3.14159265358979f * static_cast<float>(j) / static_cast<float>(n), wi, wr);\n                                                                  ^\n<path>/fused_prop_step.cpp:140:91: error: cast between floating and unsigned integer variable is not allowed in aicore function\n            SincosN(2.0f * 3.14159265358979f * static_cast<float>(j) / static_cast<float>(n), wi, wr);\n                                                                                          ^\n<path>/fused_prop_step.cpp:147:9: error: recursive aicore function call is not allowed\n        SmallFftDif(r, im, h);\n        ^\n<path>/fused_prop_step.cpp:148:9: error: recursive aicore function call is not allowed\n        SmallFftDif(r + h, im + h, h);\n        ^\n<path>/fused_prop_step.cpp:154:83: error: cast between floating and unsigned integer variable is not allowed in aicore function\n        const float kTwoPiOverBlk = 2.0f * 3.14159265358979f / static_cast<float>(blk);\n                                                                                  ^\n<path>/fused_prop_step.cpp:163:60: error: cast between floating and unsigned integer variable is not allowed in aicore function\n                SincosN(kTwoPiOverBlk * static_cast<float>(j), w1i, w1r);\n                                                           ^\n<path>/fused_prop_step.cpp:164:62: error: cast between floating and unsigned integer variable is not allowed in aicore function\n                SincosN(kTwoPiOverBlk * static_cast<float>(2 * j), w2i, w2r);\n                                                             ^\n<path>/fused_prop_step.cpp:165:62: error: cast between floating and unsigned integer variable is not allowed in aicore function\n                SincosN(kTwoPiOverBlk * static_cast<float>(3 * j), w3i, w3r);\n                                                             ^\nfatal error: too many errors emitted, stopping now [-ferror-limit=]\n20 errors generated.\n\n[ERROR] TBE(320,python3):2026-11-14-16:09:02.955.138 [op_compilation.py:311][__single_op_compile] Exception occured, An error occurred during compile phases of CompileStage.INFERCHANNEL, msg is <path>/fused_prop_step.cpp:57:15: error: double precision operation is not allowed in aicore function\n    return (v >= 0.0) ? static_cast<double>(static_cast<int64_t>(v + 0.5))\n              ^\n<path>/fused_prop_step.cpp:57:68: error: double precision operation is not allowed in aicore function\n    return (v >= 0.0) ? static_cast<double>(static_cast<int64_t>(v + 0.5))\n                                                                   ^\n<path>/fused_prop_step.cpp:57:45: error: cast to/from double precision floating variable is not allowed in aicore function\n    return (v >= 0.0) ? static_cast<double>(static_cast<int64_t>(v + 0.5))\n                                            ^\n<path>/fused_prop_step.cpp:58:67: error: double precision operation is not allowed in aicore \n[ERROR] TBE(320,python3):2026-11-14-16:09:02.957.002 [opc_common.py:227][_log_error] Traceback (most recent call last):\n  File \"<path>/op_compilation.py\", line 303, in __single_op_compile\n    json_file_path = single_op_obj.op_compile()\n  File \"<path>/single_op_compile.py\", line 237, in op_compile\n    json_file_path = self.__call_op()\n  File \"<path>/single_op_compile.py\", line 145, in __call_op\n    op_func(*inputs, *outputs, *new_attrs, self.__op_info.get(OpcOptions.KERNEL_NAME), **kwargs)\n  File \"<path>/operation_func_mgr.py\", line 55, in wrapper\n    return func(*args, **kwargs)\n[ERROR] TBE(320,python3):2026-11-14-16:09:02.957.025 [opc_common.py:227][_log_error]   File \"<path>/para_check.py\", line 527, in _in_wrapper\n    return func(*args, **kwargs)\n  File \"<path>/FusedPropStep.py\", line 254, in fused_prop_step\n    compile_op(src, origin_func_name, op_info, options, code_channel, '{}', {'valueDepend': {}})\n  File \"<path>/compile_op.py\", line 1422, in compile_op\n    compile_op_common_part(cce_file, origin_func_name, op_info, compile_option_tuple, infered_info_from_ifile,\n[ERROR] TBE(320,python3):2026-11-14-16:09:02.957.039 [opc_common.py:227][_log_error]   File \"<path>/compile_op.py\", line 1257, in compile_op_common_part\n    code_channel, hardware_sync_in_asm = get_code_channel_v220_by_first_tiling_key(\n  File \"<path>/ascendc_compile_v220.py\", line 650, in get_code_channel_v220_by_first_tiling_key\n    CommonUtility.dump_build_log(out.decode(), compile_cmd, CompileStage.INFERCHANNEL, proc.returncode)\n  File \"<path>/ascendc_common_utility.py\", line 617, in dump_build_log\n    raise Exception(\"An error occurred during compile phases of {}, msg is {}\".\\\n[ERROR] TBE(320,python3):2026-11-14-16:09:02.957.064 [opc_common.py:227][_log_error] Exception: An error occurred during compile phases of CompileStage.INFERCHANNEL, msg is <path>/fused_prop_step.cpp:57:15: error: double precision operation is not allowed in aicore function\n    return (v >= 0.0) ? static_cast<double>(static_cast<int64_t>(v + 0.5))\n              ^\n<path>/fused_prop_step.cpp:57:68: error: double precision operation is not allowed in aicore function\n    return (v >= 0.0) ? static_cast<double>(static_cast<int64_t>(v + 0.5))\n                                                                   ^\n<path>/fused_prop_step.cpp:57:45: error: cast to/from double precision floating variable is not allowed in aicore function\n    return (v >= 0.0) ? static_cast<double>(static_cast<int64_t>(v + 0.5))\n                                            ^\n<path>/fused_prop_step.cpp:58:67: error: double precision operation is not allowed in aicore function\n            \n[ERROR] TBE(320,python3):2026-11-14-16:09:02.957.083 [op_compilation.py:190][record_compile_error_info] Op[FusedPropStep] of index[0] compile failed, kernelName: FusedPropStep_19b80cc965184c9a683d4316c1317575.\n[ERROR] TBE(320,python3):2026-11-14-16:09:02.957.276 [opc_common.py:520][opc_log_full] [op_compilation.py:192][record_compile_error_info] reason is:[An error occurred during compile phases of CompileStage.INFERCHANNEL, msg is <path>/fused_prop_step.cpp:57:15: error: double precision operation is not allowed in aicore function\n    return (v >= 0.0) ? static_cast<double>(static_cast<int64_t>(v + 0.5))\n              ^\n<path>/fused_prop_step.cpp:57:68: error: double precision operation is not allowed in aicore function\n    return (v >= 0.0) ? static_cast<double>(static_cast<int64_t>(v + 0.5))\n                                                                   ^\n<path>/fused_prop_step.cpp:57:45: error: cast to/from double precision floating variable is not allowed in aicore function\n[ERROR] TBE(320,python3):2026-11-14-16:09:02.957.295 [opc_common.py:520][opc_log_full]     return (v >= 0.0) ? static_cast<double>(static_cast<int64_t>(v + 0.5))\n                                            ^\n<path>/fused_prop_step.cpp:58:67: error: double precision operation is not allowed in aicore function\n                      : -static_cast<double>(static_cast<int64_t>(-v + 0.5));\n                                                                  ^\n<path>/fused_prop_step.cpp:58:46: error: cast to/from double precision floating variable is not allowed in aicore function\n                      : -static_cast<double>(static_cast<int64_t>(-v + 0.5));\n                                             ^\n<path>/fused_prop_step.cpp:64:36: error: cast to/from double precision floating variable is not allowed in aicore function\n[ERROR] TBE(320,python3):2026-11-14-16:09:02.957.312 [opc_common.py:520][opc_log_full]     double x = static_cast<double>(angF);\n                                   ^\n<path>/fused_prop_step.cpp:65:36: error: double precision operation is not allowed in aicore function\n    double k = RoundToNearestInt(x / kTwoPi);\n                                   ^\n<path>/fused_prop_step.cpp:66:22: error: double precision operation is not allowed in aicore function\n    double r = x - k * kTwoPi;                    <path> [-π, π]，fp64 reduce 精确\n                     ^\n<path>/fused_prop_step.cpp:67:35: error: cast to/from double precision floating variable is not allowed in aicore function\n    float rf = static_cast<float>(r);\n                                  ^\n[ERROR] TBE(320,python3):2026-11-14-16:09:02.957.327 [opc_common.py:520][opc_log_full] <path>/fused_prop_step.cpp:84:35: error: cast to/from double precision floating variable is not allowed in aicore function\n    float rr = static_cast<float>(r);\n                                  ^\n<path>/fused_prop_step.cpp:114:5: error: recursive aicore function call is not allowed\n    GenRevTable(half, rev);\n    ^\n<path>/fused_prop_step.cpp:140:67: error: cast between floating and unsigned integer variable is not allowed in aicore function\n            SincosN(2.0f * 3.14159265358979f * static_cast<float>(j) / static_cast<float>(n), wi, wr);\n                                                                  ^\n<path>/fused_prop_step.cpp:140:91: error: cast between floating and unsigned integer variable is not allowed in aicore function\n[ERROR] TBE(320,python3):2026-11-14-16:09:02.957.342 [opc_common.py:520][opc_log_full]             SincosN(2.0f * 3.14159265358979f * static_cast<float>(j) / static_cast<float>(n), wi, wr);\n                                                                                          ^\n<path>/fused_prop_step.cpp:147:9: error: recursive aicore function call is not allowed\n        SmallFftDif(r, im, h);\n        ^\n<path>/fused_prop_step.cpp:148:9: error: recursive aicore function call is not allowed\n        SmallFftDif(r + h, im + h, h);\n        ^\n<path>/fused_prop_step.cpp:154:83: error: cast between floating and unsigned integer variable is not allowed in aicore function\n        const float kTwoPiOverBlk = 2.0f * 3.14159265358979f / static_cast<float>(blk);\n                                                                                  ^\n[ERROR] TBE(320,python3):2026-11-14-16:09:02.957.356 [opc_common.py:520][opc_log_full] <path>/fused_prop_step.cpp:163:60: error: cast between floating and unsigned integer variable is not allowed in aicore function\n                SincosN(kTwoPiOverBlk * static_cast<float>(j), w1i, w1r);\n                                                           ^\n<path>/fused_prop_step.cpp:164:62: error: cast between floating and unsigned integer variable is not allowed in aicore function\n                SincosN(kTwoPiOverBlk * static_cast<float>(2 * j), w2i, w2r);\n                                                             ^\n<path>/fused_prop_step.cpp:165:62: error: cast between floating and unsigned integer variable is not allowed in aicore function\n                SincosN(kTwoPiOverBlk * static_cast<float>(3 * j), w3i, w3r);\n[ERROR] TBE(320,python3):2026-11-14-16:09:02.957.369 [opc_common.py:520][opc_log_full]                                                              ^\nfatal error: too many errors emitted, stopping now [-ferror-limit=]\n20 errors generated.\n].\n[ERROR] TBE(320,python3):2026-11-14-16:09:02.959.576 [opc.py:688][main] Opc tool compile failed.\nDrvMngGetConsoleLogLevel failed. (ret=4)\n<path>/FusedPropStep_19b80cc965184c9a683d4316c1317575.json not generated!\nmake[4]: *** [<path>/fused_prop_step.make:7: fused_prop_step2] Error 1\nmake[4]: *** Waiting for unfinished jobs....\n[ERROR] TBE(318,python3):2026-11-14-16:09:03.175.494 [log_utils.py:183][plog_print] [ascend910b]  FusedPropStep_71c77e7662947c6e6b3fc2343242910c <path>/fused_prop_step.cpp:57:15: error: double precision operation is not allowed in aicore function\n    return (v >= 0.0) ? static_cast<double>(static_cast<int64_t>(v + 0.5))\n              ^\n<path>/fused_prop_step.cpp:57:68: error: double precision operation is not allowed in aicore function\n    return (v >= 0.0) ? static_cast<double>(static_cast<int64_t>(v + 0.5))\n                                                                   ^\n<path>/fused_prop_step.cpp:57:45: error: cast to/from double precision floating variable is not allowed in aicore function\n    return (v >= 0.0) ? static_cast<double>(static_cast<int64_t>(v + 0.5))\n                                            ^\n<path>/fused_prop_step.cpp:58:67: error: double precision operation is not allowed in aicore function\n                      : -static_cast<dou\nOpc tool start working now, please wait for a moment.\n[2026-11-14 16:09:03] [ERROR] [ascend910b] FusedPropSt\n[truncated]",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594475",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594479",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759447d",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594481",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594485",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594489",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759448d",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    }
+   ]
+  },
+  {
+   "rank": 21,
+   "user_id": "6af085e26bd0f9be376b32f0",
+   "user": {
+    "_id": "6af085e26bd0f9be376b32f0",
+    "nickname": "2382509379",
+    "ID": 14583,
+    "group_nickname": null
+   },
+   "submitter": {
+    "_id": "6af085e26bd0f9be376b32f0",
+    "nickname": "2382509379",
+    "ID": 14583,
+    "group_nickname": null
+   },
+   "team": {
+    "_id": "6af855686bd0f9be3708df8e",
+    "ID": 5605,
+    "team_id": "2121576335951654913",
+    "team_name": "稀疏也能稠"
+   },
+   "submission_id": "6af93baa6bd0f9be3787f796",
+   "submission": {
+    "_id": "6af93baa6bd0f9be3787f796",
+    "ID": 1345068,
+    "status": "Runtime Error",
+    "create_time": "2026-11-15T04:57:14.534Z"
+   },
+   "status": "Runtime Error",
+   "create_time": "2026-11-15T04:57:14.534Z",
+   "score": 0,
+   "result": [
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594471",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Runtime Error",
+     "msg": "[Execution failed] returncode=2\n[WARNING] The argument --export  is useless when --application is not empty\nACL error 507035",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594475",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594479",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759447d",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594481",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594485",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be37594489",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    },
+    {
+     "testcase_id": "6af2d5b76bd0f9be3759448d",
+     "time": null,
+     "precision_ratio": 0,
+     "testcase_status": "Skipped",
+     "score": 0
+    }
+   ]
+  }
+ ],
+ "testcases": [
+  {
+   "_id": "6af2d5b76bd0f9be37594471",
+   "id": "6af2d5b76bd0f9be37594471",
+   "ID": 25469,
+   "baseline": null,
+   "tbest": 4.803333333333334,
+   "type": "default"
+  },
+  {
+   "_id": "6af2d5b76bd0f9be37594475",
+   "id": "6af2d5b76bd0f9be37594475",
+   "ID": 25470,
+   "baseline": null,
+   "tbest": 8.143333333333333,
+   "type": "default"
+  },
+  {
+   "_id": "6af2d5b76bd0f9be37594479",
+   "id": "6af2d5b76bd0f9be37594479",
+   "ID": 25471,
+   "baseline": null,
+   "tbest": 73.391,
+   "type": "default"
+  },
+  {
+   "_id": "6af2d5b76bd0f9be3759447d",
+   "id": "6af2d5b76bd0f9be3759447d",
+   "ID": 25472,
+   "baseline": null,
+   "tbest": 316.54183333333333,
+   "type": "default"
+  },
+  {
+   "_id": "6af2d5b76bd0f9be37594481",
+   "id": "6af2d5b76bd0f9be37594481",
+   "ID": 25473,
+   "baseline": null,
+   "tbest": 1209.3395,
+   "type": "default"
+  },
+  {
+   "_id": "6af2d5b76bd0f9be37594485",
+   "id": "6af2d5b76bd0f9be37594485",
+   "ID": 25474,
+   "baseline": null,
+   "tbest": 1620.1216666666667,
+   "type": "default"
+  },
+  {
+   "_id": "6af2d5b76bd0f9be37594489",
+   "id": "6af2d5b76bd0f9be37594489",
+   "ID": 25475,
+   "baseline": null,
+   "tbest": 4.703333333333333,
+   "type": "default"
+  },
+  {
+   "_id": "6af2d5b76bd0f9be3759448d",
+   "id": "6af2d5b76bd0f9be3759448d",
+   "ID": 25476,
+   "baseline": null,
+   "tbest": 8.22,
+   "type": "default"
+  }
+ ]
+}

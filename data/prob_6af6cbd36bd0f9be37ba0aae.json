@@ -1,0 +1,110 @@
+{
+ "_id": "6af6cbd36bd0f9be37ba0aae",
+ "ID": 3201,
+ "contest_id": "6aed4926a5348dcef5dd8d0c",
+ "user_id": "6a915aaf98561350244a424d",
+ "name": "complexexp__v2",
+ "canonical_name": "complexexp",
+ "version_root_id": "6af2d4f76bd0f9be3757be81",
+ "version_no": 2,
+ "version_label": "v2",
+ "cloned_from_problem_id": "6af2d4f76bd0f9be3757be81",
+ "title": "仿真计算：ComplexExp",
+ "desc": "## 算子说明\r\n\r\n### 算子功能\r\n\r\n复指数是频域分析的基本算子：信号相位旋转、传递函数生成、矩阵指数谱分解等都依赖 `e^(a+b·i)`。\r\n\r\n`ComplexExp` 算子逐点计算 `e^(a + b·i) = e^a·(cos b + i·sin b)`，语义与 CPU `torch.exp` 一致。\r\n\r\n计算规则：\r\n\r\n```\r\n复数: x = a + b·i  ->  out = e^a·cos(b) + i·e^a·sin(b)    (dtype 不变)\r\n实数: x = a        ->  out = e^a                          (dtype 不变)\r\n```\r\n\r\n### 输入输出规格\r\n\r\n| 张量 | 形状 | 数据类型 | 含义 |\r\n|------|------|---------|------|\r\n| x | [N, M] | float16 / float32 / complex64 | 输入指数 |\r\n| out | [N, M] | 与 x 相同 | 逐点指数 |\r\n\r\n维度约束：N, M ∈ [1, 65536]。输入分量取值有限，实部、虚部均在 [-10, 10]，不支持 NaN、+Inf、-Inf。\r\n\r\n### 属性参数\r\n\r\n无。\r\n\r\n### 功能示例\r\n\r\n虚数单位：x = 0 + 3.1415927·i（complex64）时，输出约为 -1 + 0·i。\r\n\r\n纯虚输入：x = 0 + 1.5707963·i（complex64）时，输出约为 0 + 1·i。\r\n\r\n实数路径：x 为 float32 的 2.5 时输出约 12.182494；x 为 0 时输出 1。\r\n\r\n### 任务要求\r\n\r\n针对不同 shape 与 dtype，设计算子逻辑，保证精度正确：float32 / complex64 配置满足 atol = 1e-4、rtol = 1e-4，float16 配置满足 atol = 1e-3、rtol = 1e-3。\r\n\r\n充分发挥 NPU 带宽能力（逐点算子），向量化处理、多核均分元素。\r\n\r\n### 变更说明（2026-11-13）\r\n输入输出参数由原来的的“\tcomplex64 / complex128 / float32 / float64”调整为“float16 / float32 / complex64”，判题代码及测试用例也相应地做了变更。\r\n\r\n**禁止事项**：禁止调用覆盖完整语义的现成复数 exp 接口，禁止回退到 CPU。",
+ "code_template": "custom_template",
+ "cann_version": "9.0.0",
+ "create_time": "2026-11-13T08:35:31.943Z",
+ "start_time": "2026-11-13T08:30:00.000Z",
+ "end_time": "2026-12-07T04:00:00.000Z",
+ "score_mode": 1,
+ "ranking_testcase_count": 8,
+ "use_baseline": false,
+ "enable_cannlab": false,
+ "iterations": 5,
+ "difficulty": 1,
+ "soc_version": null,
+ "ddk_version": null,
+ "tags": [],
+ "judge_revision": 0,
+ "judge_baseline_verified": true,
+ "testcases": [
+  {
+   "testcase_id": {
+    "_id": "6af6cbd36bd0f9be37ba0ab2",
+    "type": "default",
+    "baseline": null,
+    "ID": 25653
+   }
+  },
+  {
+   "testcase_id": {
+    "_id": "6af6cbd36bd0f9be37ba0ab8",
+    "type": "default",
+    "baseline": null,
+    "ID": 25654
+   }
+  },
+  {
+   "testcase_id": {
+    "_id": "6af6cbd36bd0f9be37ba0abf",
+    "type": "default",
+    "baseline": null,
+    "ID": 25655
+   }
+  },
+  {
+   "testcase_id": {
+    "_id": "6af6cbd36bd0f9be37ba0ac6",
+    "type": "default",
+    "baseline": null,
+    "ID": 25656
+   }
+  },
+  {
+   "testcase_id": {
+    "_id": "6af6cbd36bd0f9be37ba0ad2",
+    "type": "default",
+    "baseline": null,
+    "ID": 25657
+   }
+  },
+  {
+   "testcase_id": {
+    "_id": "6af6cbd36bd0f9be37ba0ad6",
+    "type": "default",
+    "baseline": null,
+    "ID": 25658
+   }
+  },
+  {
+   "testcase_id": {
+    "_id": "6af6cbd36bd0f9be37ba0ada",
+    "type": "default",
+    "baseline": null,
+    "ID": 25659
+   }
+  },
+  {
+   "testcase_id": {
+    "_id": "6af6cbd36bd0f9be37ba0ae1",
+    "type": "default",
+    "baseline": null,
+    "ID": 25660
+   }
+  }
+ ],
+ "ranking_submission_mode": "best",
+ "theory_show_answer": false,
+ "theory_max_attempts": null,
+ "theory_quota_days": 1,
+ "theory_quota_limit": 50,
+ "theory_pass_score": 60,
+ "theory_shuffle_questions": false,
+ "theory_shuffle_options": false,
+ "theory_selection_mode": "fixed",
+ "theory_questions": [],
+ "theory_quota_reset_at": "2026-11-13T08:35:31.944Z",
+ "theory_selection_rules": [],
+ "__v": 0,
+ "total_testcase_count": 18
+}
