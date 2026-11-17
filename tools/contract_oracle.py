@@ -670,6 +670,7 @@ def main():
     ap.add_argument('--json', default=None)
     ap.add_argument('--md', default=None)
     ap.add_argument('--selftest', action='store_true')
+    ap.add_argument('--strict', action='store_true', help='require the public statement model: batch+global')
     a = ap.parse_args()
 
     cases = build_cases()
@@ -713,6 +714,10 @@ def main():
         if not bn_agree:
             verdict, detail = 'FAIL', 'blockDim=1/3/7/40 结果不一致（' + detail + '）'
         matching = [k for k in models if np.array_equal(models[k], recs[0]['out'])]
+        en = en_reason(recs[0], fam, matching, len(models))
+        if a.strict and verdict == '无法判定':
+            verdict = 'PASS' if ('batch', 'global') in matching else 'FAIL'
+            en = 'matches public statement' if verdict == 'PASS' else 'differs from public statement'
         if verdict == 'PASS':
             n_pass += 1
         elif verdict == 'FAIL':
@@ -726,7 +731,7 @@ def main():
                          ign=c['ign'], fp16=c['fp16'], same_xy=int(c['same_xy']),
                          canary=recs[0]['CAN'], unwritten=recs[0]['UNW'],
                          bn_agree=bool(bn_agree),
-                         en=en_reason(recs[0], fam, matching, len(models)),
+                          en=en,
                          got=recs[0]['out'],
                          models={'%s+%s' % k: [int(v) for v in m] for k, m in models.items()}))
 

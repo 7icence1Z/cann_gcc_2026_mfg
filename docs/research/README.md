@@ -1,6 +1,6 @@
 # docs/research/ —— 研究笔记（2026-11-16 ~ 11-17，subagent 产出）
 
-> 这 14 篇是**过程资料**，不是结论：里面的数字都带时间戳，且**用例 2 的 golden 每次提交都重新随机**，
+> 这 15 篇是**过程资料**，不是结论：里面的数字都带时间戳，且**用例 2 的 golden 每次提交都重新随机**，
 > 所以"某变体 0.70"这类读数只在该时刻成立。结论请看 [`../ops/radius/LEDGER.md`](../ops/radius/LEDGER.md)
 > 与 [`../ops/radius/CONTRACT.md`](../ops/radius/CONTRACT.md)。
 > 二次引用前**核对原文**（本目录由 subagent 产出，未逐篇复核；AGENTS.md §8.2 的纪律适用于这里）。
@@ -21,6 +21,7 @@
 | [`v116_review.md`](v116_review.md) | `v116-suffixlocalj` 独立复核（01:05） | ⭕ 历史 |
 | [`v118_review.md`](v118_review.md) | `v118-ringsweep` 独立复核（01:55）：**判决不建议发**，仍照发了，读数 **0.3875** | ⚠️ 教训：复核说不发就别发（这炮确实是当夜最差的四个之一） |
 | [`v120_review.md`](v120_review.md) | `v120-yframej` 独立复核（02:2x），读数 0.38125 | ⭕ 历史 |
+| [`v117b_review.md`](v117b_review.md) | `v117b-vec-suffix`（向量块路径）独立复核（10:1x）：7 项检查 3 项 FAIL —— `WholeReduceMax` 多 repeat 的 `dstRepStride=1` 全仓无先例、`gg`(`:234`) 从未初始化且 `:346` 读未初始化 UB、解交错循环复用 `raw` 缺 `V→MTE2` WAR、块级门控可能丢命中、`:332` 复现的是 `d2<r2` 而契约要求 `<=` | ⚠️ **判决不建议发**；该包 03:32 已上机读 **0.955625 / 27.86 µs**（case 1 WA）。与 `v118_review.md` 同一条教训：复核说不发就别发 |
 
 **这批文档的用途**：避免下一轮把"已经否掉的假设"再想一遍。凡是这里写了"不可行"的，
 先在 [`../ops/radius/CONTRACT.md`](../ops/radius/CONTRACT.md) §7.2 核对是否已被炮火验证。

@@ -8,16 +8,19 @@
 
 ---
 
-## 0. 一句话现状（2026-11-17 10:00）
+## 0. 一句话现状（2026-11-17 10:30）
 
-**04 Radius 已连跑 16 炮：用例 1 已 Pass（36.637 µs，tbest 9.16 ⇒ 4.0×），用例 2 卡在 0.70 ——
+**04 Radius 已连跑 17 炮：用例 1 已 Pass（36.637 µs，tbest 9.16 ⇒ 4.0×），用例 2 卡在 0.70 ——
 索引类输出只有 precision = 1.0 算 Pass，所以用例 3–8 全部 `Skipped`，总分被第一处失败压死。**
-最佳交付物 = [`ops/radius/v115-suffixlocal/`](ops/radius/v115-suffixlocal)；今日剩余提交额度 **34 炮**（每天 50）。
+最佳交付物 = [`ops/radius/v115-suffixlocal/`](ops/radius/v115-suffixlocal)；今日剩余提交额度 **33 炮**（每天 50）。
 
-用例 2 的死结**不是性能，是语义**：题面写"禁止跨 batch 配对"，但 16 炮读数一致反证 golden **跨 batch 扫**
-（闭合窗 `[px[b], px[b+1])` 两炮只有 0.169 / 0.4375；后缀窗 `[px[b], N)` 是 0.70）。
-题面与 golden 的全部实测偏差登记在 [`ops/radius/CONTRACT.md`](ops/radius/CONTRACT.md) §7，
-逐炮读数与复盘在 [`ops/radius/LEDGER.md`](ops/radius/LEDGER.md)（含 09:55 收尾页）。
+用例 2 的死结**不是性能，是语义**：后缀窗 `[px[b], N)` 读到 0.70，全量窗 `[0,N)` 0.41~0.49，
+**但「闭合窗很差」这个反证只有一炮（v151 = 0.169，且它同时带着全局剔除）**——v125/v134 曾被记成"闭合窗读数"，
+实际门控是 `ignoreSame != 0`、很可能跑的是全量窗。⇒ 题面字面语义（闭合窗 + 全局剔除）**还没被干净地证伪**，
+官方族 golden（`cann/ops-gnn`）恰好就是这套写法。核对请看
+[`ops/radius/LEDGER.md`](ops/radius/LEDGER.md) 的「10:20 台账对账」A/D 节（含逐炮门控审计表）。
+题面 ↔ golden 的偏差登记在 [`ops/radius/CONTRACT.md`](ops/radius/CONTRACT.md) §7，
+逐炮读数与复盘在同一份 LEDGER 里（含 09:55 收尾页）。
 
 选题的依据（为什么不换题）仍然成立：判据不是"榜单空不空"，而是——**洞必须落在我们证明过能做的那一档量级上**：
 上一届实测能力边界是"小 shape 距世界最快 1.3–1.6×（能做到），大 shape 差 17–49×（做不到）"，
@@ -194,8 +197,8 @@ python tools/fetch_tbest_hist.py --report-only
 | `data/metrics.md`、`data/gapmap.md`、`data/verdict.md`、`data/研判.md`、`data/fit*.md` | 2026-11-16 14:2x–15:0x | 上一轮分析的中间产物，题面文本不会变，榜单类数字会过期 |
 | `docs/00` 研判 | 2026-11-16 15:13 | §2 的榜首分是 14:20 快照，与 §4 表不一致，以 §4 / 现拉为准；**§7 用的是 aw4w 编号，见 `data/hist/README.md` §3 对照表** |
 | `docs/01` 前三名研读 | 2026-11-09 | 上一届（eigh）赛后复盘，纯方法沉淀，不过期 |
-| `ops/radius/{LEDGER,SHOTS}.md`、`tools/radius_hostsim.py` | 2026-11-17 09:55 | 本夜 16 炮的全部读数与结论；**用例 2 的 golden 每次提交都重新随机**，单次 <1.0 的读数不可外推 |
-| `ops/radius/CONTRACT.md` §7 | 2026-11-17 10:00 | 题面 ↔ golden 实测偏差登记（含"后缀窗"、"fp32 累加"、"Σy=1830"三条硬事实） |
+| `ops/radius/{LEDGER,SHOTS}.md`、`tools/radius_hostsim.py` | 2026-11-17 10:30 | 本夜 **17** 炮的全部读数与结论（含 v153 = 第 17 炮）；**用例 2 的 golden 每次提交都重新随机**，单次 <1.0 的读数不可外推 |
+| `ops/radius/CONTRACT.md` §7 | 2026-11-17 10:10 | 题面 ↔ golden 实测偏差登记（D2「fp32 累加」仍硬；D3/D5 的"跨批扫"已降级为未知，见 LEDGER 10:20 对账 A） |
 
 **不要再引用"文档里的分数"当现状。** 唯一合法来源是当次 `fetch_contest.py` 拉的 `score` 字段，
 或当次 `fetch_tbest_hist.py` 拉的官方 `tbest`。

@@ -15,10 +15,12 @@
 | 06 GatherCoo / 07 SegmentMinCsr | 不碰 | — |
 
 **为什么卡住值得记一笔**：用例 1 能 Pass 说明"契约 + 首 K 截断 + 槽位布局"整套是对的；
-用例 2（fp16、`ptr_x != ptr_y`、多 batch）的 golden 与题面的"禁止跨 batch 配对"**实测不一致**。
-读数一致性给了硬结论：golden 总填充 `Σy = 1830 槽 = 24.4/查询`，与我方后缀窗的 24.7 几乎相同，
-但已填槽里只有约 **2/3** 的 `j` 与 golden 相同 ⇒ 差在"填了哪些 j"，不在"填多填少"。
-详见 [`radius/CONTRACT.md`](radius/CONTRACT.md) §7 与 [`radius/LEDGER.md`](radius/LEDGER.md) 收尾页。
+用例 2（fp16、`ptr_x != ptr_y`、多 batch）的 golden 与题面的"禁止跨 batch 配对"**疑似不一致，但这一点现在只是猜测**：
+后缀窗读数 0.70 优于全量窗 0.41~0.49；而"闭合窗很差"的反证只有一炮（v151 = 0.169，且带全局剔除）——
+被记成"闭合窗读数"的 v125/v134 实际门控是 `ignoreSame`，很可能跑的是全量窗（逐炮门控审计见
+[`radius/LEDGER.md`](radius/LEDGER.md) 「10:20 台账对账」A 节）。⇒ **题面字面语义（闭合窗 + 不剔除）仍未被干净证伪**，
+它同时也是 CANN 官方族 golden 的写法。填槽量的两个口径（1830 vs 1095）互斥 67%，**不可跨枪合并**。
+详见 [`radius/CONTRACT.md`](radius/CONTRACT.md) §7 与 [`radius/LEDGER.md`](radius/LEDGER.md) 收尾页 + 10:20 对账。
 
 **提交纪律**：每天 50 炮；00:00–09:00 相邻两炮间隔 ≥30 min；`ranking_submission_mode = best` ⇒ 坏炮不伤名次，
 所以探路包可以放心发，但每炮必须记 SID 与逐用例读数（`radius/SHOTS.md` + `LEDGER.md`）。

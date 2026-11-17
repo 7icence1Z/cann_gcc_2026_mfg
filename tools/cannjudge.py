@@ -161,16 +161,17 @@ def collect_registry_files(root):
 
 
 def submit(pid, directory, dry=False, wait=0):
-    uid = uid_from_cookie(cookie())
-    payload = {"problemId": pid, "userId": uid}
-    payload.update(collect_registry_files(directory))
-    if dry:
-        payload["dryRun"] = True
-    print(f"[submit] problem={pid} userId={uid} dir={directory} dryRun={dry}")
+    files = collect_registry_files(directory)
+    print(f"[submit] problem={pid} dir={directory} dryRun={dry}")
     for k in ("tiling_h", "tiling_key_h", "host_cpp", "kernel_cpp"):
-        print(f"   {k:12s} {len(payload.get(k) or ''):8d} B")
+        print(f"   {k:12s} {len((files.get(k) or '').encode('utf-8')):8d} B")
+    if dry:
+        return
+    uid = uid_from_cookie(cookie())
+    payload = {"problemId": pid, "userId": uid, **files}
     r = request("POST", "/api/submissions/submit", payload)
-    sid = r.get("_id") or r.get("id") or (r.get("data") or {}).get("_id")
+    data = r.get("data") or {}
+    sid = r.get("_id") or r.get("id") or data.get("_id") or data.get("submissionId")
     print(f"[submit] -> sid={sid} status={r.get('status')}")
     print(json.dumps({k: v for k, v in r.items() if k not in ("tiling_h", "tiling_key_h", "host_cpp", "kernel_cpp")},
                      ensure_ascii=False)[:1500])
@@ -234,7 +235,7 @@ def main():
     s = sub.add_parser("submit")
     s.add_argument("--problem", required=True)
     s.add_argument("--dir", required=True)
-    s.add_argument("--dry", action="store_true")
+    s.add_argument("--dry", action="store_true", help="only inspect source files locally; do not submit")
     s.add_argument("--wait", type=int, default=0)
 
     q = sub.add_parser("query")
