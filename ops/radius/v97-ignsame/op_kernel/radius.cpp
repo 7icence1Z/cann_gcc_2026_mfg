@@ -118,6 +118,8 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
                                        float y0, float y1, float y2,
                                        float r2, int64_t k, bool ignSame,
                                        __gm__ int64_t *o0, __gm__ int64_t *o1) {
+    // [edge] k <= 0 ⇒ E = M*k = 0，out 缓冲区为空，任何写入都是越界
+    if (k <= 0) { return; }
     const int64_t slot = i * k;
     int64_t cnt = 0;
     // C3: r <= 0 ⇒ 无命中（题面维度约束明写"r = 0 时无命中，该查询槽位全为 (-1,-1)"）
