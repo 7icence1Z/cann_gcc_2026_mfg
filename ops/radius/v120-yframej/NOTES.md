@@ -47,3 +47,15 @@ out[1] = j - px[b] + py[b]
 - 反证：v84（写全局 `j`）在 policy 19 下立刻出错，且**只**在 `px!=[py]` 的多批用例上
   （`FAIL[multi] bn=1 row=1 slot=32 (query 8, kth 0): got 10 want 8`）⇒ 参考器非空转 ✓
 - ⚠️ 门禁不要设 `RADIUS_FULLSKIP=1`
+## §5 提交读数（补记 2026-11-18 05:47）
+
+| 项 | 值 |
+|---|---|
+| sid | `6afb4c1c6bd0f9be370264e0` |
+| 提交时间 | `2026-11-17 02:31:56` |
+| 用例 1 | `Pass 42.641 µs` |
+| 用例 2 | `WA 0.38125 10.840 µs` |
+| 用例 3–8 | `Skipped`（台账 note：`Wrong Answer`） |
+
+> 本条为 2026-11-18 收口时从 `build/shotlog.tsv` 机械补记（原始读数见台账与 `build/overnight/FIRE_1118.md`），
+> 未重新判题、未做任何换算。

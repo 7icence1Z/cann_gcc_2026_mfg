@@ -86,3 +86,15 @@ python tools\radius_hostsim.py --all --kernel ops\radius\v142-bygatedfull\op_ker
 | 其它 | 门控选的用例集与 v83 不同，v135 的形态结论要重算 |
 
 ⚠️ 本包**不能**分辨填充形态（读数与形态无关），形态要靠 v141；两包必须一起读，且**永远不能提交**。
+## §5 提交读数（补记 2026-11-18 05:47）
+
+| 项 | 值 |
+|---|---|
+| sid | `6afb7dd96bd0f9be37419a14` |
+| 提交时间 | `2026-11-17 06:04:09` |
+| 用例 1 | `Pass 43.681 µs` |
+| 用例 2 | `WA 0.38125 9.743 µs` |
+| 用例 3–8 | `Skipped`（台账 note：`Wrong Answer`） |
+
+> 本条为 2026-11-18 收口时从 `build/shotlog.tsv` 机械补记（原始读数见台账与 `build/overnight/FIRE_1118.md`），
+> 未重新判题、未做任何换算。

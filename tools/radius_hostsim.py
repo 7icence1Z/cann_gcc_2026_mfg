@@ -338,6 +338,12 @@ static void run_kernel(const CaseIn& c, std::vector<int64_t>& out, int64_t bn) {
         // host 里 ignSame = 属性 && (x 与 y 同一块 GM)；模拟器 x/y 恒为两块独立缓冲
         a.ignSame = G_SEG ? (c.ign && (G_POLICY == 0 || G_POLICY == 1 || G_POLICY == 14 || G_POLICY == 15 || G_POLICY == 16 || G_POLICY == 20 || G_POLICY == 21 || G_POLICY == 28 || G_POLICY == 29 || G_POLICY == 30 || G_POLICY == 31 || G_POLICY == 23)) : c.ign;
         __SEG_ASSIGN__
+#ifdef RADIUS_IOMODE
+        // [IO 模式] 与 op_host/radius.cpp 的 SetTiling 逐字段对齐：
+        //   ignSame = 属性原值；seg = (bx > 1)（v115 的 L275）。
+        a.ignSame = c.ign;
+        a.seg = (a.bx > 1);
+#endif
         a.x = xp; a.y = yp; a.px = px; a.py = py;
         a.o0 = o0; a.o1 = o0 + E;
         RadiusRunRange<DD, FP16>(a);
@@ -595,6 +601,132 @@ int main() {
 '''
 
 
+IO_MAIN = r"""
+// ===== 用例文件 IO 驱动（--io-case）=====
+// 文件格式（与 tools/radius_ref.py 严格一致）：
+//   line1: N M D K IGN DTYPE
+//   line2: R_HEX                 (float.hex()，C 端 strtod 能读十六进制浮点)
+//   line3: BX BY
+//   line4: ptr_x[0..BX]
+//   line5: ptr_y[0..BY]
+//   line6: X_HEX                 (原始小端字节的连续十六进制)
+//   line7: Y_HEX
+// 输出：line1 = E，line2 = row0 共 E 个，line3 = row1 共 E 个。
+static std::string io_tok(FILE *f) {
+    std::string s;
+    int ch;
+    while ((ch = fgetc(f)) != EOF && (ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n')) {}
+    while (ch != EOF && !(ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n')) {
+        s.push_back((char)ch);
+        ch = fgetc(f);
+    }
+    return s;
+}
+
+static std::vector<uint8_t> io_unhex(const std::string &h) {
+    std::vector<uint8_t> v(h.size() / 2, 0);
+    for (size_t i = 0; i < v.size(); ++i) {
+        unsigned x = 0;
+        sscanf(h.c_str() + 2 * i, "%2x", &x);
+        v[i] = (uint8_t)x;
+    }
+    return v;
+}
+
+int main(int argc, char **argv) {
+    if (argc < 2) {
+        fprintf(stderr, "usage: %s <case.txt> [out.txt] [bn]\n", argv[0]);
+        return 2;
+    }
+    FILE *f = fopen(argv[1], "rb");
+    if (!f) {
+        fprintf(stderr, "打不开用例文件: %s\n", argv[1]);
+        return 2;
+    }
+    std::vector<std::string> t;
+    for (int i = 0; i < 9; ++i) {
+        std::string tok = io_tok(f);
+        if (tok.empty()) {
+            fprintf(stderr, "用例文件在第 %d 个 token 处截断\n", i + 1);
+            fclose(f);
+            return 2;
+        }
+        t.push_back(tok);
+    }
+    CaseIn c;
+    c.N = atoll(t[0].c_str());
+    c.M = atoll(t[1].c_str());
+    c.D = atoll(t[2].c_str());
+    c.K = atoll(t[3].c_str());
+    c.ign = (atoll(t[4].c_str()) != 0);
+    c.fp16 = (t[5] == "f16");
+    c.r = (float)strtod(t[6].c_str(), nullptr);
+    const int64_t bx = atoll(t[7].c_str());
+    const int64_t by = atoll(t[8].c_str());
+    c.px.resize((size_t)bx + 1);
+    for (int64_t i = 0; i <= bx; ++i) c.px[(size_t)i] = atoll(io_tok(f).c_str());
+    c.py.resize((size_t)by + 1);
+    for (int64_t i = 0; i <= by; ++i) c.py[(size_t)i] = atoll(io_tok(f).c_str());
+    const std::string shx = io_tok(f);
+    const std::string shy = io_tok(f);
+    c.xbuf = io_unhex(shx);
+    c.ybuf = io_unhex(shy);
+    c.B = bx;
+    fclose(f);
+
+    const int64_t isz = c.fp16 ? 2 : 4;
+    if ((int64_t)c.xbuf.size() != c.N * c.D * isz) {
+        fprintf(stderr, "x 字节数 %lld != N*D*isz %lld\n", (long long)c.xbuf.size(),
+                (long long)(c.N * c.D * isz));
+        return 2;
+    }
+    if ((int64_t)c.ybuf.size() != c.M * c.D * isz) {
+        fprintf(stderr, "y 字节数 %lld != M*D*isz %lld\n", (long long)c.ybuf.size(),
+                (long long)(c.M * c.D * isz));
+        return 2;
+    }
+
+    int64_t bn = (argc > 3) ? atoll(argv[3]) : 1;
+    if (bn < 1) bn = 1;
+
+    std::vector<int64_t> out;
+    if (c.D == 3) {
+        if (c.fp16) run_kernel<3, true>(c, out, bn);
+        else        run_kernel<3, false>(c, out, bn);
+    } else if (c.D == 2) {
+        if (c.fp16) run_kernel<2, true>(c, out, bn);
+        else        run_kernel<2, false>(c, out, bn);
+    } else {
+        fprintf(stderr, "不支持的 D=%lld\n", (long long)c.D);
+        return 2;
+    }
+
+    const int64_t E = c.M * c.K;
+    if ((int64_t)out.size() != 2 * E) {
+        fprintf(stderr, "输出元素数 %lld != 2E %lld\n", (long long)out.size(),
+                (long long)(2 * E));
+        return 2;
+    }
+    FILE *o = (argc > 2) ? fopen(argv[2], "wb") : stdout;
+    if (!o) {
+        fprintf(stderr, "打不开输出文件: %s\n", argv[2]);
+        return 2;
+    }
+    fprintf(o, "%lld\n", (long long)E);
+    for (int64_t i = 0; i < E; ++i) fprintf(o, "%lld ", (long long)out[(size_t)i]);
+    fprintf(o, "\n");
+    for (int64_t i = 0; i < E; ++i) fprintf(o, "%lld ", (long long)out[(size_t)(E + i)]);
+    fprintf(o, "\n");
+    if (o != stdout) fclose(o);
+    if (g_fail) {
+        fprintf(stderr, "g_fail=%d（canary 越界或漏写）\n", g_fail);
+        return 1;
+    }
+    return 0;
+}
+"""
+
+
 def run(cmd, **kw):
     p = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', **kw)
     return p
@@ -611,6 +743,12 @@ def main():
                     help='ref_run 的窗口/剔除策略，默认 spec（=旧行为，批内窗+ign 剔除）')
     ap.add_argument('--kernel', default=None,
                     help='要抽 CORE 段的 kernel 源文件 (默认 v01)')
+    ap.add_argument('--io-case', default=None,
+                    help='IO 模式：读用例文件跑 kernel 核心并写输出（格式见 tools/radius_ref.py）')
+    ap.add_argument('--io-out', default=None,
+                    help='IO 模式的输出文件；省略则打到 stdout')
+    ap.add_argument('--io-bn', type=int, default=1,
+                    help='IO 模式模拟的核数（默认 1）')
     a = ap.parse_args()
     global KERNEL, DRIVER
     if a.kernel:
@@ -640,6 +778,41 @@ def main():
     os.makedirs(BUILD, exist_ok=True)
     gxx = 'g++'
     rc = 0
+
+    if a.io_case:
+        src = os.path.join(BUILD, 'radius_io.cpp')
+        exe = os.path.join(BUILD, 'radius_io.exe')
+        core = extract_core(KERNEL)
+        cut = DRIVER.index('int main(')
+        io_src = PRELUDE + HELPER + HALF_REF + core + DRIVER[:cut] + IO_MAIN
+        with open(src, 'w', encoding='utf-8') as f:
+            f.write(io_src)
+        p = run([gxx, '-O1', '-std=c++17', '-w', '-DRADIUS_IOMODE', '-o', exe, src])
+        if p.returncode != 0:
+            print('IO 编译失败:\n' + (p.stderr or '')[:6000] + (p.stdout or '')[:2000])
+            return 2
+        cmd = [exe, os.path.abspath(a.io_case)]
+        if a.io_out:
+            cmd.append(os.path.abspath(a.io_out))
+        cmd.append(str(a.io_bn))
+        p = run(cmd)
+        if p.returncode != 0:
+            print('IO 运行失败 rc=%d' % p.returncode)
+            print((p.stderr or '')[-4000:])
+            rc = 1
+        elif not a.io_out:
+            print(p.stdout, end='')
+        else:
+            print('IO ok: %s -> %s' % (a.io_case, a.io_out))
+        if a.keep:
+            print('保留: %s' % src)
+        else:
+            for fn in (src, exe):
+                try:
+                    os.remove(fn)
+                except OSError:
+                    pass
+        return rc
 
     if do_half:
         src = os.path.join(BUILD, 'radius_half.cpp')

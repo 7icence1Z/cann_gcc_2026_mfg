@@ -70,3 +70,15 @@ python tools\pre_submit.py ops/radius/v134-closedlocal --semantics contract
 - v115：`RADIUS_SEG=1 RADIUS_BXMODE=1 RADIUS_POLICY=suffixlocal` → `519 用例, 0 处不一致`
   （v115 的既有门禁本来就跑这个 policy，任务里写的 `suffix` 对应的是「后缀+无剔除」v84，不是 v115）
 - v125：`RADIUS_SEG=1 RADIUS_POLICY=closedg`（**不设 BXMODE**）→ `519 用例, 0 处不一致`
+## §5 提交读数（补记 2026-11-18 05:47）
+
+| 项 | 值 |
+|---|---|
+| sid | `6afb9a7c6bd0f9be376398c1` |
+| 提交时间 | `2026-11-17 08:06:20` |
+| 用例 1 | `Pass 53.938 µs` |
+| 用例 2 | `WA 0.4375 16.197 µs` |
+| 用例 3–8 | `Skipped`（台账 note：`Wrong Answer`） |
+
+> 本条为 2026-11-18 收口时从 `build/shotlog.tsv` 机械补记（原始读数见台账与 `build/overnight/FIRE_1118.md`），
+> 未重新判题、未做任何换算。

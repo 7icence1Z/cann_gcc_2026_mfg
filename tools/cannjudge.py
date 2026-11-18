@@ -175,6 +175,16 @@ def submit(pid, directory, dry=False, wait=0):
     print(f"[submit] -> sid={sid} status={r.get('status')}")
     print(json.dumps({k: v for k, v in r.items() if k not in ("tiling_h", "tiling_key_h", "host_cpp", "kernel_cpp")},
                      ensure_ascii=False)[:1500])
+    # 自动登记炮次：sid 是唯一键，成绩与耗时由查询端回填（见 tools/shots.py）。
+    # 审计发现过「打了上百炮却查不到读数」，所以登记必须自动，不能靠手写。
+    if sid:
+        try:
+            import subprocess as _sp
+            _sp.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                                  "shots.py"), "add", str(sid),
+                     os.path.basename(os.path.abspath(directory or ""))], check=False)
+        except Exception as _e:
+            print("[submit] 炮次登记失败（不影响提交）: %s" % _e)
     if sid and wait:
         query(sid, wait)
     return r

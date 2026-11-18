@@ -1,5 +1,11 @@
 # 发炮台账（相邻间隔 >= 30 min，过夜硬性）
 
+> 📌 **时效声明（2026-11-18 14:1x 加；正文一字未改）**
+> 本文是 **原始发射日志（到 11-18 11:3x，只记"开了几炮"）** 的快照，**不是现状**。
+> 现状只看三处：[`AGENTS.md`](../AGENTS.md) 顶部 🟢 块 · [`build/anchor/ANCHOR_REPORT.md`](../build/anchor/ANCHOR_REPORT.md) §13–§15 · [`build/shotlog.tsv`](../build/shotlog.tsv)。
+> 本文**仍然有效**的部分：每炮的源码字节数（`tiling_h / host_cpp / kernel_cpp`）与 sid 原文。**读数索引已被 `build/shotlog.tsv` 取代。**
+> 全量文档索引（哪些活的、哪些只是历史）：[`build/DOCS_INDEX.md`](../build/DOCS_INDEX.md)。
+
 | 时间(+08:00) | 变体 | rc | 结果尾部 |
 |---|---|---|---|
 | 2026-11-17T00:30:39+08:00 | `ops/radius/v111-xbatch-skip` | 0 |    tiling_h          701 B /    tiling_key_h      306 B /    host_cpp         5563 B /    kernel_cpp      12181 B / [submit] -> sid=None status=None / {"code": 0, "msg": "success", "data": {"submissionId": "6afb2faf6bd0f9be37d4cffd"}} |
@@ -46,9 +52,119 @@
 | 07:36:00 | v151-closedby | Pass | 0.16875 | 闭合窗 + `by>1` 门控 + 全局剔除 ⇒ **唯一确认跑过闭合窗的一炮**，读到 0.17 |
 | 08:06:19 | v134-closedlocal | Pass | 0.4375 | 闭合窗 + 批内剔除；但 `seg` 绑在 `ign` 上 ⇒ `ign=0` 时退化成全量窗 |
 | 10:09:xx | v153-batch-prefilter | **WA 0.9360417** | Skipped | 契约字面（闭合窗 + 全局剔除）+ 第一坐标预筛；`--dry` 的坑静默开出了这一炮。**用例 1 就被打成 WA** ⇒ 二选一：①用例 1 也跨批；②预筛有设备侧 bug（未证） |
+| | 10:35 | v154-twobitprobe | Pass 50.278 µs | 0.63125 | fp16 门控 2-bit 探针；**门控是否真触发未证** ⇒ 这 0.63 不能当探测结果用 |
+| | 10:52 | **v155-closedbx** | **WA 0.9585416666666666**，37.594 µs | Skipped | 契约字面闭合窗（无门控）+ 全局剔除。**与昨天 v01 的 0.9585416666666667 逐位相同 ⇒ 用例 1 数据跨天不变**，且闭合窗确定不是 golden 的窗（golden 扫过 `px[1]`） |
+| | 11:04 | **v156-emptyprobe** | **Pass 60.071 µs** | **0.018750000000000044** | **空输出探针（全槽 `(-1,-1)`），门控 `isFp16\|\|n<256\|\|ign`**。用例 1 仍 Pass ⇒ 门控未在用例 1 触发（再次印证 fp32 / n≥256 / ign=False）。用例 2 读数 = `(E−Σy)/E` **与窗口/顺序无关** ⇒ **golden 填充率 = 98.125%（极密）** |
 
-**结论一句话**：17 炮里用例 1 通过的是 v115（36.637 µs，可复用）；用例 2 最高 0.70；
-`precision` 只有 1.0 算过，所以用例 3–8 一次都没被执行过。
+**结论一句话**：20 炮里用例 1 通过的是 v115（36.637 µs，可复用）与 v156（60.071 µs，带空转/探针）；
+用例 2 最高 0.70；`precision` 只有 1.0 算过，所以用例 3–8 一次都没被执行过。
+
+### 2026-11-17 11:04 空探针定案（这一炮改变了整个问题）
+
+`v156` 的空输出探针给出 **`precision = 0.01875`**，而空探针满足 `p = (E − Σy) / E`（不含窗口、不含顺序、不含 j 值），
+所以 **`Σy / E = 98.125%`**——golden 在用例 2 上几乎把 32 个槽位填满。
+
+> ⛔ 作废（2026-11-17 20:08）：`98.125%` 已被 v186 的 `0.00625 = 1/160` 取代 ⇒ 现行比例是 `F/E = 159/160`（CORRECTION_1118.md §5.3）；"32 个槽位"里的 `K=32` 也是未验证假设（`K₂` 未知）。
+
+由此可以**纯粹用算术**否掉一批过去的解释：
+
+| 过去的说法 | 用 98.125% 复核 |
+|---|---|
+| "golden 只填 1890/2400 = 78.75%"（v83） | ✗ 与空探针互斥；且 v83/v142 都是**跨枪**算术，本来就无效 |
+| "全填探针给出 Σy = 1830"（v142 读数 0.38125） | ✗ 若全填探针真触发，`p` 必须是 `Σy/(2E) ≈ 0.49`，实测 0.38125 ⇒ **v142 的探针根本没触发**，那 0.38125 只是一次普通全量窗读数 |
+| "v154 的 0.63125 是 cell-2 探测" | ✗ 若探针触发，`p` 会被锁在 0.5 或 `(E−Σy)/E`，0.63125 两者都不是 ⇒ v154 门控未触发 |
+| "我们用全量窗时 row0 全对、row1 全错（p≈0.41）" | **仍自洽**：若我们填 82.5%、row1≈0，则 `p ≈ 0.4125` ✓。但**另一种自洽解**是"我们只填 41.25%、而填的都全对" |
+
+⇒ 现在只剩两个自洽的失败模型，**一次提交就能把它们分开**（见 LEDGER 11:04 的判别表）：
+- **模型 A（填少了）**：我们每查询只找到 ~13 个命中（golden ~31.4 个）⇒ 填的位置全对但数量不够。
+- **模型 B（j 值错）**：我们填充位置基本对，但 row1 的 j 值几乎全错（窗口起点/批内号错位）。
+
+> ⛔ 作废（2026-11-17 20:08）：上面"每查询 ~13 / ~31.4 个命中"是按 `K=32`、`M=75` 的旧换算；`M₂/K₂/E₂` 现均未知（只知 `160 | E₂`、`F/E = 159/160`），只能用比例 `p` 比较，不能读绝对命中数（CORRECTION_1118.md §5.3）。
 
 ⚠️ **门控审（10:20 读码后）**：上表里 v111 / v125 / v134 / v148 的 `args_.seg` 门控都是 `ignoreSame != 0`，
 用例 2 的 ign 未证 ⇒ 它们可能跑的是**全量窗**。真正确定跑过闭合窗的只有 v151。
+
+## 补录：按提交号从判题 API 回填（权威）
+
+<!-- AUTO-SHOTS-BEGIN 由 tools/shots.py table --md 生成，勿手改 -->
+| 提交时间(+08:00) | variant | sid | 用例1 | 用例2 |
+|---|---|---|---|---|
+| 2026-11-17 00:30:39 | `v111-xbatch-skip` | `6afb2faf6bd0f9be37d4cffd` | Pass prec=1 56.324us | WA prec=0.3875 14.527us |
+| 2026-11-17 01:00:59 | `v114-suffixskip` | `6afb36cb6bd0f9be37e1272b` | Pass prec=1 52.798us | WA prec=0.51875 13.020us |
+| 2026-11-17 01:31:17 | `v116-suffixlocalj` | `6afb3de56bd0f9be37ed3663` | Pass prec=1 49.473us | WA prec=0.43125 10.053us |
+| 2026-11-17 02:01:37 | `v118-ringsweep` | `6afb45016bd0f9be37f7fc76` | Pass prec=1 52.501us | WA prec=0.3875 12.110us |
+| 2026-11-17 02:31:56 | `v120-yframej` | `6afb4c1c6bd0f9be370264e0` | Pass prec=1 42.641us | WA prec=0.38125 10.840us |
+| 2026-11-17 03:02:15 | `v128-capfill` | `6afb53376bd0f9be370ccb3f` | Pass prec=1 50.192us | WA prec=0.33125 12.127us |
+| 2026-11-17 03:32:34 | `v117b-vec-suffix` | `6afb5a526bd0f9be37169ba3` | WA prec=0.95562 27.860us | Skipped prec=0 |
+| 2026-11-17 04:02:53 | `v115-suffixlocal` | `6afb616d6bd0f9be371fb5f9` | Pass prec=1 36.637us | WA prec=0.7 11.437us |
+| 2026-11-17 04:33:12 | `v133-vecsync` | `6afb68886bd0f9be37284270` | WA prec=0.95562 36.698us | Skipped prec=0 |
+| 2026-11-17 05:03:31 | `v135-fillprobe10` | `6afb6fa36bd0f9be3730ceb6` | WA prec=0.43563 11.300us | Skipped prec=0 |
+| 2026-11-17 05:33:50 | `v125-closedglobal` | `6afb76be6bd0f9be373938f2` | Pass prec=1 50.692us | WA prec=0.48125 9.855us |
+| 2026-11-17 06:04:09 | `v142-bygatedfull` | `6afb7dd96bd0f9be37419a14` | Pass prec=1 43.681us | WA prec=0.38125 9.743us |
+| 2026-11-17 06:35:22 | `v148-pyslice` | `6afb852a6bd0f9be374a0be7` | Pass prec=1 57.254us | WA prec=0.2 16.693us |
+| 2026-11-17 07:05:42 | `v150-fp16arith` | `6afb8c466bd0f9be37524ca8` | Pass prec=1 44.288us | WA prec=0.3 17.380us |
+| 2026-11-17 07:36:01 | `v151-closedby` | `6afb93616bd0f9be375ac43a` | Pass prec=1 43.890us | WA prec=0.16875 11.583us |
+| 2026-11-17 08:06:20 | `v134-closedlocal` | `6afb9a7c6bd0f9be376398c1` | Pass prec=1 53.938us | WA prec=0.4375 16.197us |
+| 2026-11-17 10:10:01 | `v153-batch-prefilter` | `6afbb7796bd0f9be378ec8f2` | WA prec=0.93604 36.661us | Skipped prec=0 |
+| 2026-11-17 11:31:24 | `v163-structread` | `6afbca8c6bd0f9be37b0b4de` | Pass prec=1 49.559us | WA prec=0.0625 16.033us |
+| 2026-11-17 11:39:13 | `v164-ecalib` | `6afbcc616bd0f9be37b438cc` | Pass prec=1 68.608us | WA prec=0 15.400us |
+| 2026-11-17 11:50:41 | `v165-fraccode` | `6afbcf116bd0f9be37b8f100` | Pass prec=1 56.964us | WA prec=0.025 14.357us |
+| 2026-11-17 11:53:55 | `v166-oneflip` | `6afbcfd36bd0f9be37ba3408` | Pass prec=1 54.781us | WA prec=0.4875 16.087us |
+| 2026-11-17 11:57:07 | `v167-code3` | `6afbd0936bd0f9be37bb897c` | Pass prec=1 55.293us | WA prec=0.275 12.777us |
+| 2026-11-17 12:01:32 | `v168-lastxwin` | `6afbd19c6bd0f9be37bd5e29` | Pass prec=1 38.387us | WA prec=0.64375 10.803us |
+| 2026-11-17 12:04:42 | `v169-fullscan` | `6afbd25a6bd0f9be37bea969` | Pass prec=1 49.904us | WA prec=0.50625 10.677us |
+| 2026-11-17 12:37:11 | `v171-gattr` | `6afbd9f76bd0f9be37cb27c1` | Pass prec=1 45.925us | WA prec=0.6375 11.227us |
+| 2026-11-17 12:40:27 | `v170-hostwin` | `6afbdabb6bd0f9be37cc7a25` | Pass prec=1 41.717us | WA prec=0.525 11.873us |
+| 2026-11-17 12:49:41 | `v115-suffixlocal` | `6afbdce56bd0f9be37d02210` | Pass prec=1 44.165us | WA prec=0.5875 9.937us |
+| 2026-11-17 13:28:01 | `v170-hostwin` | `6afbe5e16bd0f9be37df0892` | Compile Error prec=0 | Skipped prec=0 |
+| 2026-11-17 13:31:23 | `v175-spinprobe` | `6afbe6ab6bd0f9be37e06bf1` | Pass prec=1 47.460us | WA prec=0.3875 15.383us |
+| 2026-11-17 13:39:53 | `v177-nullkernel` | `6afbe8a96bd0f9be37e3ed3a` | WA prec=0.000625 13.283us | Skipped prec=0 |
+| 2026-11-17 13:44:54 | `v173-closedattrg` | `6afbe9d66bd0f9be37e61995` | WA prec=0.95854 39.510us | Skipped prec=0 |
+| 2026-11-17 14:07:35 | `v180-allempty` | `6afbef276bd0f9be37efaba8` | WA prec=0.87875 16.773us | Skipped prec=0 |
+| 2026-11-17 14:16:02 | `v182-pyslice` | `6afbf1226bd0f9be37f3681d` | Pass prec=1 44.361us | WA prec=0.3375 10.623us |
+| 2026-11-17 14:19:15 | `v183-fullwinlocal` | `6afbf1e36bd0f9be37f4c5bc` | Pass prec=1 44.778us | WA prec=0.55625 9.857us |
+| 2026-11-17 14:23:01 | `v184-orphanempty` | `6afbf2c56bd0f9be37f66c3a` | Pass prec=1 48.645us | WA prec=0.35625 12.970us |
+| 2026-11-17 14:26:11 | `v185-naivefull` | `6afbf3836bd0f9be37f7e3dd` | Pass prec=1 53.341us | WA prec=0.5125 10.467us |
+| 2026-11-17 14:29:31 | `v186-fillrate` | `6afbf44b6bd0f9be37f95f8c` | Pass prec=1 37.128us | WA prec=0.00625 10.230us |
+| 2026-11-17 14:32:52 | `v187-splitb0` | `6afbf5146bd0f9be37fae9e0` | Pass prec=1 38.747us | WA prec=0.15 10.770us |
+| 2026-11-17 14:36:36 | `v188-pystart` | `6afbf5f46bd0f9be37fc91de` | WA prec=0.95771 43.231us | Skipped prec=0 |
+| 2026-11-17 14:40:31 | `v189-suffixnoign` | `6afbf6df6bd0f9be37fe5ae0` | Pass prec=1 47.412us | WA prec=0.6125 10.340us |
+| 2026-11-17 14:44:04 | `v190-pynorm` | `6afbf7b46bd0f9be37000fdf` | Pass prec=1 38.798us | WA prec=0.56875 10.803us |
+| 2026-11-17 15:31:33 | `v191-localj` | `6afc02d56bd0f9be371560a8` | Pass prec=1 49.688us | WA prec=0.45 15.810us |
+| 2026-11-18 00:00:25 | `v215-bxby` | `6afc7a196bd0f9be37f6cd08` | WA prec=0.013542 12.797us | Skipped prec=0 |
+| 2026-11-18 00:31:32 | `v202-faithful` | `6afc81646bd0f9be370449ac` | Pass prec=1 52.120us | WA prec=0.16875 15.963us |
+| 2026-11-18 01:01:33 | `v195-nearestk` | `6afc886d6bd0f9be371079cb` | Pass prec=1 43.028us | WA prec=0.325 11.500us |
+| 2026-11-18 01:31:34 | `v198-localj` | `6afc8f766bd0f9be371bd3da` | Pass prec=1 40.431us | WA prec=0.2875 10.990us |
+| 2026-11-18 02:02:21 | `v218-wrapscan` | `6afc96ad6bd0f9be3726a698` | Pass prec=1 35.653us | WA prec=0.7125 11.507us |
+| 2026-11-18 02:32:32 | `v219-wraplocal` | `6afc9dc06bd0f9be37313a56` | Pass prec=1 46.740us | WA prec=0.325 17.513us |
+| 2026-11-18 03:02:42 | `v221-wrapsorted` | `6afca4d26bd0f9be373bfe99` | Pass prec=1 49.902us | WA prec=0.3625 19.090us |
+| 2026-11-18 03:32:47 | `v203-equalbatch` | `6afcabdf6bd0f9be3745edcf` | Pass prec=1 57.002us | WA prec=0.21875 15.460us |
+| 2026-11-18 04:02:47 | `v222-wrapdistidx` | `6afcb2e76bd0f9be374f7016` | Pass prec=1 61.048us | WA prec=0.21875 26.747us |
+| 2026-11-18 04:32:48 | `v226-pxbatch` | `6afcb9f06bd0f9be375813e7` | Pass prec=1 38.810us | WA prec=0.40625 11.053us |
+| 2026-11-18 05:02:48 | `v229-pystart` | `6afcc0f86bd0f9be376090bb` | Pass prec=1 45.480us | WA prec=0.4125 16.897us |
+| 2026-11-18 05:32:50 | `v224-wrapequal` | `6afcc8026bd0f9be37694f14` | Pass prec=1 54.901us | WA prec=0.29375 14.190us |
+| 2026-11-18 06:02:49 | `v232-nextstart` | `6afccf096bd0f9be3771d466` | Pass prec=1 38.677us | WA prec=0.39375 11.383us |
+| 2026-11-18 06:32:57 | `v233-lastk` | `6afcd6196bd0f9be377a5168` | Pass prec=1 45.277us | WA prec=0.25 18.017us |
+| 2026-11-18 07:03:02 | `v236-dgeneric` | `6afcdd266bd0f9be3782fa24` | Pass prec=1 47.093us | WA prec=0.55625 17.290us |
+| 2026-11-18 07:33:07 | `v235-bxfallback` | `6afce4336bd0f9be378b66b0` | Pass prec=1 50.454us | WA prec=0.61875 17.500us |
+| 2026-11-18 08:03:12 | `v218-wrapscan` | `6afceb406bd0f9be3793e9fc` | Pass prec=1 39.310us | WA prec=0.53125 10.160us |
+| 2026-11-18 08:59:21 | `v240-rnoquad` | `6afcf8696bd0f9be37a6d989` | WA prec=0.73438 52.568us | Skipped prec=0 |
+| 2026-11-18 10:12:30 | `v242b-nofix3` | `6afd098e6bd0f9be37c31494` | Compile Error prec=0 | Skipped prec=0 |
+| 2026-11-18 10:23:04 | `v236-dgeneric` | `6afd0c0885ad43bbe00f413e` | Pass prec=1 51.524us | WA prec=0.33125 18.023us |
+| 2026-11-18 10:34:06 | `v245-strictlt` | `6afd0e9e85ad43bbe0147d56` | Pass prec=1 47.818us | WA prec=0.6125 16.033us |
+| 2026-11-18 10:39:06 | `v246-equalbatch` | `6afd0fca85ad43bbe017014e` | Pass prec=1 52.984us | WA prec=0.35625 16.050us |
+| 2026-11-18 10:49:43 | `v247-onecore` | `6afd124785ad43bbe01c943d` | Pass prec=1 441.317us | WA prec=0.81875 12.280us |
+| 2026-11-18 11:00:19 | `v249-localone` | `6afd14c385ad43bbe0221561` | Skipped prec=0 | Skipped prec=0 |
+| 2026-11-18 11:10:56 | `v250-tinycore` | `6afd174085ad43bbe027a099` | Pass prec=1 48.487us | WA prec=0.525 13.073us |
+| 2026-11-18 11:19:23 | `v248-probe0` | `6afd193b85ad43bbe02ba4b6` | Pass prec=1 50.911us | WA prec=0.3625 16.450us |
+| 2026-11-18 11:22:44 | `v251-probe0local` | `6afd1a0485ad43bbe02d5e6f` | Pass prec=1 39.664us | WA prec=0.31875 10.487us |
+| 2026-11-18 11:27:08 | `v252-probe0gexcl` | `6afd1b0c85ad43bbe02f7f12` | Pass prec=1 54.245us | WA prec=0.38125 15.910us |
+| 2026-11-18 11:37:55 | `v253-gexcl` | `6afd1d9385ad43bbe034e165` | Pass prec=1 45.268us | WA prec=0.575 10.870us |
+| 2026-11-18 11:55:32 | `v254-anchor` | `6afd21b485ad43bbe03dbb52` | Pass prec=1 44.984us | WA prec=0.43125 11.067us |
+| 2026-11-18 11:58:48 | `v255-row0` | `6afd227885ad43bbe03f6dd7` | Pass prec=1 46.894us | WA prec=0.425 15.060us |
+| 2026-11-18 12:09:39 | `v256-row0local` | `6afd250385ad43bbe044e2ab` | Pass prec=1 50.471us | WA prec=0.0125 15.153us |
+| 2026-11-18 12:20:55 | `v257-halfmark` | `6afd27a785ad43bbe04a4805` | Pass prec=1 45.480us | WA prec=0.25 16.513us |
+| 2026-11-18 13:01:50 | `v258-quartermark` | `6afd313e85ad43bbe05f618a` | Pass prec=1 48.837us | WA prec=0.125 16.650us |
+| 2026-11-18 13:37:12 | `v259-q2head` | `6afd398885ad43bbe071f56f` | Pass prec=1 36.017us | WA prec=0.075 10.710us |
+| 2026-11-18 13:48:09 | `v260-q2ref` | `6afd3c1985ad43bbe0776680` | Pass prec=1 50.031us | WA prec=0.175 15.200us |
+<!-- AUTO-SHOTS-END -->

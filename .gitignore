@@ -36,3 +36,6 @@ secrets.*
 *.token
 cookie*.txt
 .secret/
+
+# --- 外部大体积数据集（单文件 154 MB，超 GitHub 100 MB 硬限，不入库）---
+refs/算子库_JSONL数据集/

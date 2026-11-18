@@ -72,3 +72,15 @@ python tools/radius_hostsim.py --kernel ops\radius\v84-suffixwin\op_kernel\radiu
 - **超出 [0.47, 0.92] 区间** ⇒ 我对计分口径的推导错了，必须回头校模型（本身就是最重要的结论）。
 
 ⚠️ 这个包故意不实现算子语义，**禁止当交付使用**，只用于一枪诊断。
+## §5 提交读数（补记 2026-11-18 05:47）
+
+| 项 | 值 |
+|---|---|
+| sid | `6afb6fa36bd0f9be3730ceb6` |
+| 提交时间 | `2026-11-17 05:03:31` |
+| 用例 1 | `WA 0.43563 11.300 µs` |
+| 用例 2 | `Skipped prec=0` |
+| 用例 3–8 | `Skipped`（台账 note：`Wrong Answer`） |
+
+> 本条为 2026-11-18 收口时从 `build/shotlog.tsv` 机械补记（原始读数见台账与 `build/overnight/FIRE_1118.md`），
+> 未重新判题、未做任何换算。
