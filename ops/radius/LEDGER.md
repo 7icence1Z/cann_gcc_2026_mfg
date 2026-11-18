@@ -2,11 +2,14 @@
 
 > 📌 **时效声明（2026-11-18 14:1x 加；正文一字未改）**
 > 本文是 **11-17 13:4x 之前的变体台账（到 `v153`）** 的快照，**不是现状**。
-> 现状只看三处：[`AGENTS.md`](../AGENTS.md) 顶部 🟢 块 · [`build/anchor/ANCHOR_REPORT.md`](../build/anchor/ANCHOR_REPORT.md) §13–§15 · [`build/shotlog.tsv`](../build/shotlog.tsv)。
+> 现状只看三处：[`AGENTS.md`](../../AGENTS.md) 顶部 🆕 块（11-19）· [`build/overnight/FIRE_1119.md`](../../build/overnight/FIRE_1119.md)（11-19 逐炮）· [`build/shotlog.tsv`](../../build/shotlog.tsv)。
+> ⚠️ [`build/anchor/ANCHOR_REPORT.md`](../../build/anchor/ANCHOR_REPORT.md) **已降级**：锚点尺（`v255`–`v271`）判定为**不可裁决**，那份报告只作现场记录，不许再当模型来源引用。
 > 本文**仍然有效**的部分：「10:20 逐炮实际跑了哪个窗」那张 `args_.seg` 审计表 —— **这是纪律"归因前先 grep 门控变量"的原始出处**。
-> 全量文档索引（哪些活的、哪些只是历史）：[`build/DOCS_INDEX.md`](../build/DOCS_INDEX.md)。
+> 全量文档索引（哪些活的、哪些只是历史）：[`build/DOCS_INDEX.md`](../../build/DOCS_INDEX.md)。
 
-判题：`gcc_2026_mfg` 的 04 点云计算：Radius。逐用例判，**任何一个用例非 Pass 后面全部 Skipped**，
+判题：`gcc_2026_mfg` 的 04 点云计算：Radius。逐用例判。
+> ⚠️ **2026-11-19 更正**：旧说法「任何一个用例非 Pass ⇒ 后面全部 `Skipped`」**是错的** —— 8 个用例每次都跑完，`Skipped` 只是首败之后各列的**显示标记**
+> （用户 11-18 17:5x 平台实证：`v267` 停在 TP5、`v249` 停在 TP6，而两者 TP2 都是 WA）。反过来那条仍成立：**用例 2 不过时 TP3–8 的读数拿不回来**。
 所以能看到信息的只有用例 1（记作 TP1）。分数 = 8 用例等权平均，用例 1 满分也只能拿到 12.5 分。
 
 ## 2026-11-17 10:09：v153 公开契约复核

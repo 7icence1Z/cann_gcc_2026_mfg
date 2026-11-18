@@ -39,3 +39,6 @@ cookie*.txt
 
 # --- 外部大体积数据集（单文件 154 MB，超 GitHub 100 MB 硬限，不入库）---
 refs/算子库_JSONL数据集/
+
+# --- diagnose-windows-sandbox-acl 修复产物（ACL 备份/报告，本地诊断用）---
+_aclout/

@@ -49,7 +49,7 @@
 | [`build/grid_table.md`](grid_table.md)／[`build/matrix_tables.md`](matrix_tables.md)／[`build/doc_template.md`](doc_template.md) | 11-16 的早期语义网格 / 用例元数据 | 用例元数据（shape、填充数） |
 | [`build/v248_notes_v218_inherited.md`](v248_notes_v218_inherited.md) | `v218` 的完整设计说明 | 整份（`v218` 的语义就是现在 ledger 里那一发） |
 | [`ops/radius/LEDGER.md`](../ops/radius/LEDGER.md) | 11-17 13:4x 前的变体台账（到 `v153`） | 10:20 那节"逐炮实际跑了哪个窗"的 `args_.seg` 审计表 —— **教训 1 的原始出处** |
-| [`ops/radius/SHOTS.md`](../ops/radius/SHOTS.md) | 发射日志。`<!-- AUTO-SHOTS -->` 自动块**由 `python tools/shots.py table --md` 生成**（现 78 炮全量表，到 `v260` 13:48） | 表体可直接查；**但三要素正本仍是 `build/shotlog.tsv`**。自动块禁止手改；手写部分（源码字节数 / 备注）只到 11-18 11:3x |
+| [`ops/radius/SHOTS.md`](../ops/radius/SHOTS.md) | 发射日志。`<!-- AUTO-SHOTS -->` 自动块**由 `python tools/shots.py table --md` 生成**（现 **94 炮**全量表，到 `v279` 11-19 00:10；`python tools/shots.py table --md` 会**就地重写**该块） | 表体可直接查；**但三要素正本仍是 `build/shotlog.tsv`**。自动块禁止手改；手写部分（源码字节数 / 备注）只到 11-18 11:3x |
 | [`ops/radius/VARIANT_AUDIT_2026-11-17.md`](../ops/radius/VARIANT_AUDIT_2026-11-17.md) | 11-17 11:1x 的变体审计 | 无（被 `shotlog.tsv` 取代） |
 
 ## 3. ⛔ 已整体作废（只当教训读）

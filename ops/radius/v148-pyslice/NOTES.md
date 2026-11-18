@@ -1,4 +1,4 @@
-﻿# v125-closedglobal —— 题面字面版：闭合批窗 + 全局 `j == i` 剔除
+# v125-closedglobal —— 题面字面版：闭合批窗 + 全局 `j == i` 剔除
 
 ## 一句话
 与 v22 只差 6 处：`args_.ignSame` 从强制 false 恢复为 `(td.ignoreSame != 0u)`，

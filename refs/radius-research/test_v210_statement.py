@@ -23,6 +23,7 @@ STUB = r"""
 #include <cstdio>
 #include <cstring>
 #include <initializer_list>
+#include <limits>
 #include <vector>
 #define __aicore__
 #define __global__
@@ -132,8 +133,9 @@ void Run(const HCase &c, const RadiusTilingData &td, int blocks, bool fromHost =
     std::memcpy(y.data(), c.y, y.size() * sizeof(T));
     std::vector<int64_t> expected;
     int alignedWriters = 0;
+    int minWriters = std::numeric_limits<int>::max();
     uint64_t alignedTests = 0, alignedIndexed = 0;
-    for (int skew : {0, 1}) {
+    for (int skew = 0; skew < 8; ++skew) {
         pointTests = indexedPoints = 0;
         std::vector<int64_t> out(elements + 32, virgin);
         const uintptr_t aligned = (reinterpret_cast<uintptr_t>(out.data() + 8) + 63) & ~uintptr_t{63};
@@ -160,16 +162,17 @@ void Run(const HCase &c, const RadiusTilingData &td, int blocks, bool fromHost =
             writers += wrote;
         }
         assert(std::find(result.begin(), result.end(), virgin) == result.end());
+        minWriters = std::min(minWriters, writers);
         if (skew == 0) {
             expected = result;
             alignedWriters = writers;
             alignedTests = pointTests;
             alignedIndexed = indexedPoints;
         } else {
-            assert(expected == result && writers <= 1);
+            assert(expected == result);
         }
     }
-    std::printf("%d %d %d %llu %llu", c.id, fromHost ? 0 : blocks, alignedWriters,
+    std::printf("%d %d %d %d %llu %llu", c.id, fromHost ? 0 : blocks, alignedWriters, minWriters,
                 static_cast<unsigned long long>(alignedTests), static_cast<unsigned long long>(alignedIndexed));
     for (int64_t value : expected) {
         std::printf(" %lld", static_cast<long long>(value));
@@ -239,7 +242,7 @@ int main() {
         --tiling.out.shape.dims[1];
         tiling.descs[1].dtype = c.fp16 ? ge::DT_FLOAT : ge::DT_FLOAT16;
         assert(optiling::TilingFunc(&tiling) == ge::GRAPH_FAILED);
-        for (int bn : {1, 3, 7, 40}) {
+        for (int bn : {1, 3, 7, 20, 40}) {
             if (c.fp16) { Run<_Float16>(c, td, bn); }
             else { Run<float>(c, td, bn); }
         }
@@ -299,7 +302,8 @@ def fixtures():
     return cases
 
 
-def run_kernel(kernel, cases, writer_counts=None, bounds_stats=None, flat_only=False):
+def run_kernel(kernel, cases, writer_counts=None, bounds_stats=None, flat_only=False,
+               min_writer_counts=None):
     arrays, table = ref.cpp_arrays(cases)
     files = (kernel.with_name("radius_tiling.h"), kernel.parent.parent / "op_host/radius.cpp", kernel)
     code = ["\n".join(line for line in path.read_text(encoding="utf-8").splitlines()
@@ -325,15 +329,17 @@ def run_kernel(kernel, cases, writer_counts=None, bounds_stats=None, flat_only=F
         rows = subprocess.check_output([str(executable)], text=True).splitlines()
     outputs = {}
     for row in rows:
-        case_id, blocks, writers, point_tests, indexed, *out = map(int, row.split())
-        assert 0 <= case_id < len(cases) and blocks in (0, 1, 3, 7, 40)
+        case_id, blocks, writers, min_writers, point_tests, indexed, *out = map(int, row.split())
+        assert 0 <= case_id < len(cases) and blocks in (0, 1, 3, 7, 20, 40)
         assert (case_id, blocks) not in outputs
         outputs[case_id, blocks] = np.asarray(out, dtype=np.int64).reshape(2, -1)
         if writer_counts is not None:
             writer_counts[case_id, blocks] = writers
+        if min_writer_counts is not None:
+            min_writer_counts[case_id, blocks] = min_writers
         if bounds_stats is not None:
             bounds_stats[case_id, blocks] = (point_tests, indexed)
-    assert len(outputs) == 5 * len(cases)
+    assert len(outputs) == 6 * len(cases)
     return outputs
 
 
@@ -355,7 +361,7 @@ def compare_matrix(kernel, cell):
         misses = 0
         for i, case in enumerate(cases):
             want = ref_api.golden(case, name)
-            for blocks in (0, 1, 3, 7, 40):
+            for blocks in (0, 1, 3, 7, 20, 40):
                 got = outputs[i, blocks]
                 assert got.shape == want.shape, (i, blocks, got.shape, want.shape)
                 misses += int(np.count_nonzero(got != want))
@@ -413,7 +419,7 @@ def main():
                 else ref.oracle(c, "batch", "global").reshape(2, -1) for c in cases]
     failures = [(cases[i]["name"], blocks) for (i, blocks), got in outputs.items()
                 if not np.array_equal(got, expected[i])]
-    print(f"{len(outputs)} 用例, {len(failures)} 处不一致（{len(cases)} 组输入，各跑 4 种固定核数和 host 选核、2 种对齐）")
+    print(f"{len(outputs)} 用例, {len(failures)} 处不一致（{len(cases)} 组输入，各跑 5 种固定核数和 host 选核、8 种对齐）")
     if failures:
         print(f"首批失败 (case, blocks): {failures[:5]}")
     print("Host shape, dtype, defaults, max slots, output mismatch, workspace, and canaries passed.")

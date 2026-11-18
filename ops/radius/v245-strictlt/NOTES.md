@@ -4,7 +4,7 @@
 > 本文引用的「`v169` ⇒ `row0` 命中 `159/159`、缺口全在 `row1`」**已作废**。
 > 锚点尺实测：`row0 = i` 只在 **85%** 的槽上成立（死区 = 连续带 `[0.35m, 0.50m)`），
 > 带外 `row0 = i` 100% 对得上，带内**既不是 `i` 也不是 `i − py[b]`**（成因未定）。
-> ⇒ 缺口是「**位置 15%** + **`row1` 语义**」两项，不是一个。见 [`build/anchor/ANCHOR_REPORT.md`](build/anchor/ANCHOR_REPORT.md) §13–§15。
+> ⇒ 缺口是「**位置 15%** + **`row1` 语义**」两项，不是一个。见 [`build/anchor/ANCHOR_REPORT.md`](../../../build/anchor/ANCHOR_REPORT.md) §13–§15。
 
 > 底座 = `ops/radius/v218-wrapscan`（kernel md5 `B2B1D4F8AA337BFDFD45E0F6627F824A`、15040 B）。
 > 本包 kernel = **md5 `A97FCDF8E515EEBE010A2A15002366CF`、15119 B**（+79 B，纯 5 处比较符 + 3 行注释）。

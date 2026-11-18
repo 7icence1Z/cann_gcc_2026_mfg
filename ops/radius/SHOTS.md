@@ -2,9 +2,10 @@
 
 > 📌 **时效声明（2026-11-18 14:1x 加；正文一字未改）**
 > 本文是 **原始发射日志（到 11-18 11:3x，只记"开了几炮"）** 的快照，**不是现状**。
-> 现状只看三处：[`AGENTS.md`](../AGENTS.md) 顶部 🟢 块 · [`build/anchor/ANCHOR_REPORT.md`](../build/anchor/ANCHOR_REPORT.md) §13–§15 · [`build/shotlog.tsv`](../build/shotlog.tsv)。
+> 现状只看三处：[`AGENTS.md`](../../AGENTS.md) 顶部 🆕 块（11-19）· [`build/overnight/FIRE_1119.md`](../../build/overnight/FIRE_1119.md)（11-19 逐炮）· [`build/shotlog.tsv`](../../build/shotlog.tsv)。
+> ⚠️ [`build/anchor/ANCHOR_REPORT.md`](../../build/anchor/ANCHOR_REPORT.md) **已降级**：锚点尺（`v255`–`v271`）判定为**不可裁决**，那份报告只作现场记录，不许再当模型来源引用。
 > 本文**仍然有效**的部分：每炮的源码字节数（`tiling_h / host_cpp / kernel_cpp`）与 sid 原文。**读数索引已被 `build/shotlog.tsv` 取代。**
-> 全量文档索引（哪些活的、哪些只是历史）：[`build/DOCS_INDEX.md`](../build/DOCS_INDEX.md)。
+> 全量文档索引（哪些活的、哪些只是历史）：[`build/DOCS_INDEX.md`](../../build/DOCS_INDEX.md)。
 
 | 时间(+08:00) | 变体 | rc | 结果尾部 |
 |---|---|---|---|
@@ -168,4 +169,19 @@
 | 2026-11-18 13:37:12 | `v259-q2head` | `6afd398885ad43bbe071f56f` | Pass prec=1 36.017us | WA prec=0.075 10.710us |
 | 2026-11-18 13:48:09 | `v260-q2ref` | `6afd3c1985ad43bbe0776680` | Pass prec=1 50.031us | WA prec=0.175 15.200us |
 | 2026-11-18 14:28:07 | `v261-bandedge` | `6afd457785ad43bbe08ac5f7` | Pass prec=1 49.308us | WA prec=0.05 10.280us |
+| 2026-11-18 15:35:16 | `v264-hahb` | `6afd553485ad43bbe0ab8b79` | Pass prec=1 48.772us | WA prec=0.01875 14.113us |
+| 2026-11-18 15:39:02 | `v262-q2rep` | `6afd561685ad43bbe0ad5308` | Pass prec=1 53.291us | WA prec=0.175 14.450us |
+| 2026-11-18 15:51:10 | `v265-zero0` | `6afd58ee85ad43bbe0b3165a` | Pass prec=1 50.820us | WA prec=0.01875 15.610us |
+| 2026-11-18 16:47:19 | `v267-onecorerep` | `6afd661785ad43bbe0cdce1e` | Skipped prec=0 | Skipped prec=0 |
+| 2026-11-18 17:25:12 | `v268-gated` | `6afd6ef885ad43bbe0dfce0b` | Pass prec=1 38.281us | WA prec=0.61875 11.347us |
+| 2026-11-18 17:37:09 | `v269-verdict` | `6afd71c585ad43bbe0e506b6` | WA prec=0.90187 37.117us | Skipped prec=0 |
+| 2026-11-18 17:58:51 | `v271-fullfill` | `6afd76db85ad43bbe0eeff57` | Pass prec=1 40.106us | WA prec=0.30625 9.818us |
+| 2026-11-18 18:29:57 | `v220-fulllocal` | `6afd7e2585ad43bbe0fd00f1` | Pass prec=1 44.724us | WA prec=0.39375 17.153us |
+| 2026-11-18 19:23:44 | `v273-v202-lineowner` | `6afd8ac085ad43bbe0148cc5` | Pass prec=1 56.499us | WA prec=0.18125 9.503us |
+| 2026-11-18 20:20:36 | `v274-hoccupied` | `6afd981485ad43bbe02e7940` | Pass prec=1 47.444us | WA prec=0.325 17.243us |
+| 2026-11-18 21:26:13 | `v275-zprobe` | `6afda77585ad43bbe04d1a1b` | Pass prec=1 48.137us | WA prec=0.025 18.967us |
+| 2026-11-18 21:53:35 | `v276-zzprobe` | `6afdaddf85ad43bbe05903a4` | Pass prec=1 38.864us | WA prec=0.09375 10.537us |
+| 2026-11-18 22:03:52 | `v277-row0minus` | `6afdb04885ad43bbe05d61d5` | Pass prec=1 40.227us | WA prec=0.0125 10.720us |
+| 2026-11-19 00:01:35 | `v278-portfolio` | `6afdcbdf85ad43bbe08f3071` | Pass prec=1 38.468us | WA prec=0.05625 11.257us |
+| 2026-11-19 00:10:44 | `v279-halfsplit` | `6afdce0485ad43bbe0938a76` | Pass prec=1 51.122us | WA prec=0.225 18.564us |
 <!-- AUTO-SHOTS-END -->

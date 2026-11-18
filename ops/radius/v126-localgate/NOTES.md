@@ -1,4 +1,4 @@
-﻿# v126-localgate —— v84 的后缀窗 + 契约要求的「同点集批内号剔除」，但仅在用例 2 形态生效
+# v126-localgate —— v84 的后缀窗 + 契约要求的「同点集批内号剔除」，但仅在用例 2 形态生效
 
 ## 一句话
 与 v84-suffixwin 只差 **1 行**（`args_.ignSame`）。门禁 519/519（`RADIUS_POLICY=localgate`）。
