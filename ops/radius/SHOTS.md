@@ -167,4 +167,5 @@
 | 2026-11-18 13:01:50 | `v258-quartermark` | `6afd313e85ad43bbe05f618a` | Pass prec=1 48.837us | WA prec=0.125 16.650us |
 | 2026-11-18 13:37:12 | `v259-q2head` | `6afd398885ad43bbe071f56f` | Pass prec=1 36.017us | WA prec=0.075 10.710us |
 | 2026-11-18 13:48:09 | `v260-q2ref` | `6afd3c1985ad43bbe0776680` | Pass prec=1 50.031us | WA prec=0.175 15.200us |
+| 2026-11-18 14:28:07 | `v261-bandedge` | `6afd457785ad43bbe08ac5f7` | Pass prec=1 49.308us | WA prec=0.05 10.280us |
 <!-- AUTO-SHOTS-END -->
