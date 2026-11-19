@@ -1,0 +1,13 @@
+# 换行策略（2026-11-19 09:2x）
+#
+# 背景：本机 core.autocrlf=true 且此前没有 .gitattributes ⇒ 索引里存 LF、
+# 但每次 clone/checkout 会把工作区写成 CRLF。那会让
+# ops/radius/*/op_kernel/*.cpp 触发 tools/pre_submit.py 的 A6
+# 「op_kernel/radius.cpp CRLF N 处」而整包被拦（报错信息看起来像包坏了，
+# 实际是换行问题）。⇒ 入库与检出统一为 LF。
+* text=auto eol=lf
+
+# 题面原文的换行是 \r\r\n（多一个裸 CR ⇒ 同一份文件有两套行号口径，
+# raw-LF 的 L242–L312 是权威口径，见 AGENTS.md §0）。
+# 任何换行转换都会毁掉它 ⇒ 强制按二进制原样存取，禁止 text 处理。
+data/statements.md -text
