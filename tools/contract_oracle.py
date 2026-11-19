@@ -526,7 +526,7 @@ __CASE_TABLE__
 '''
 
 
-def cpp_arrays(cases):
+def cpp_arrays(cases, *, point_counts_from_coords=False):
     """坐标落成位模式数组（fp32→uint32 / fp16→uint16），保证与 Python 侧逐位一致。"""
     lines, rows = [], []
     for idx, c in enumerate(cases):
@@ -546,9 +546,11 @@ def cpp_arrays(cases):
                      (idx, len(c['px']), ','.join(str(v) for v in c['px'])))
         lines.append('static const int64_t PY_%d[%d] = {%s};' %
                      (idx, len(c['py']), ','.join(str(v) for v in c['py'])))
+        m = len(c['y']) if point_counts_from_coords else int(c['py'][-1])
+        n = len(c['x']) if point_counts_from_coords else int(c['px'][-1])
         rows.append('        {%d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %sf, (const void*)X_%d,'
                     ' (const void*)Y_%d, PX_%d, PY_%d},'
-                    % (idx, c['D'], c['K'], int(c['py'][-1]), int(c['px'][-1]),
+                    % (idx, c['D'], c['K'], m, n,
                        len(c['px']) - 1, len(c['py']) - 1, c['fp16'], c['ign'],
                        int(c['same_xy']), repr(c['r']), idx, idx, idx, idx))
     return '\n'.join(lines), '\n'.join(rows)

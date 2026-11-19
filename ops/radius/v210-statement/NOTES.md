@@ -23,4 +23,6 @@ python tools/pre_submit.py ops/radius/v210-statement --base ops/radius/template 
 
 | sid | TP1 判定 / µs | TP2 precision / µs |
 | --- | --- | --- |
-| 待登记 | | |
+| `6afeb75485ad43bbe0f82aa8` | WA `0.9360416666666667` / 43.247 µs | Skipped / 无耗时 |
+
+提交时间为 2026-11-19 16:46:12（北京时间）。判题存档的四份上传源码与上表逐字节一致。TP1 已返回数值判分，TP2–TP8 显示 Skipped。本地门禁当日重跑为 S4 1074/1074、S6 `closed-attr-global-scan`。这次提交未给出 TP2 正确性读数。

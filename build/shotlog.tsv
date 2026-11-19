@@ -110,3 +110,16 @@
 2026-11-19 12:35:35	v296-ptrxtail	6afe7c9785ad43bbe086591d	Pass prec=1 39.710us	WA prec=0.025 11.183us	Wrong Answer
 2026-11-19 15:26:01	v297-row0localx	6afea48985ad43bbe0d0339e	Pass prec=1 55.215us	WA prec=0.2625 17.524us	Wrong Answer
 2026-11-19 15:44:41	v298-ptrxspace	6afea8e985ad43bbe0d92aaf	Pass prec=1 45.611us	WA prec=0.00625 17.093us	Wrong Answer
+2026-11-19 16:46:12	v210-statement	6afeb75485ad43bbe0f82aa8	WA prec=0.93604 43.247us	Skipped prec=0	Wrong Answer
+2026-11-19 16:56:36	v299-output-k-fallback	6afeb9c485ad43bbe0fd9203	Pass prec=1 65.111us	WA prec=0.18125 11.000us	Wrong Answer
+2026-11-19 17:10:13	v300-logical-ptr-length	6afebcf585ad43bbe0046899	Pass prec=1 63.952us	WA prec=0.18125 10.217us	Wrong Answer
+2026-11-19 17:20:43	v301-pair-batch-gate	6afebf6b85ad43bbe009b6e8	Pass prec=1 59.651us	WA prec=0.18125 9.787us	Wrong Answer
+2026-11-19 17:39:41	v302-multibatch-dma	6afec3dd85ad43bbe0129241	Pass prec=1 50.424us	WA prec=0.0375 11.973us	Wrong Answer
+2026-11-19 18:22:03	v305-row0-census	6afecdcb85ad43bbe025b318	Pass prec=1 47.702us	WA prec=0.5 10.993us	Wrong Answer
+2026-11-19 18:30:58	v306-ordercensus	6afecfe285ad43bbe029ceee	Pass prec=1 51.354us	WA prec=0.5 10.790us	Wrong Answer
+2026-11-19 18:36:34	v307-wrapcensus	6afed13285ad43bbe02c4505	Pass prec=1 46.865us	WA prec=0.81875 11.010us	Wrong Answer
+2026-11-19 18:41:41	v308-naivefull	6afed26585ad43bbe02ed646	Pass prec=1 47.964us	WA prec=0.68125 10.690us	Wrong Answer
+2026-11-19 18:52:03	v309-selfprobe	6afed4d385ad43bbe0340f85	Pass prec=1 69.981us	WA prec=0.5 18.070us	Wrong Answer
+2026-11-19 19:11:26	v310-batchlocal	6afed95e85ad43bbe03d8220	Pass prec=1 44.237us	WA prec=0.84375 13.100us	Wrong Answer
+2026-11-19 19:17:56	v311-xbatch	6afedae485ad43bbe0409ad2	Pass prec=1 48.601us	WA prec=0.50625 10.653us	Wrong Answer
+2026-11-19 19:29:22	v313-headfirst	6afedd9285ad43bbe045fad1	Pass prec=1 47.592us	Pass prec=1 11.600us	Wrong Answer

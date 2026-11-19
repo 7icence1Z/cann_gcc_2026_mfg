@@ -10,8 +10,11 @@
 > - **§1–§6 的契约转写** —— **仍然有效**，它是把题面 20 条落成可检验行为的正本（冲突时以题面 `data/statements.md` 为准）。
 > - **`§7` 起的"状态 / 读数 / 最佳交付物"** —— **截至 2026-11-17 10:2x（17 炮）**，其中
 >   "用例 2 卡在 `0.70`"、"`v115-suffixlocal` 是最佳交付物"、"12 格全试最好 `0.70`"、"`Σy = 1830` 槽"
->   **全部已被 111 炮取代**（`v115` 的 `0.70` 是**当时那一炮的抽签**，不是天花板）；2026-11-19 15:5x 已终局停炮，结算见 [`SETTLE_1119.md`](../../build/overnight/SETTLE_1119.md)。
-> 现状只看：[`build/overnight/SETTLE_1119.md`](../../build/overnight/SETTLE_1119.md)（停炮结算）· [`AGENTS.md`](../../AGENTS.md) 顶部 🆕 块（11-19）· [`build/overnight/FIRE_1119.md`](../../build/overnight/FIRE_1119.md) · [`build/shotlog.tsv`](../../build/shotlog.tsv)。
+>   **全部已作废**（`v115` 的 `0.70` 是**当时那一炮的抽签**，不是天花板）。
+>   **且 2026-11-19 19:29 第 124 炮 `v313-headfirst` 已让用例 2 与用例 3 同时读到 `precision = 1`（Pass）**，用例 4 读 `0.996575`
+>   ⇒ 本文件 §7 起"用例 2 卡在 0.70 / 12 格最好 0.70"这类叙述整段只能当历史读，**语义正本见 [`BREAKTHROUGH_1119.md`](../../build/overnight/BREAKTHROUGH_1119.md)**。
+> 现状只看：[`build/overnight/BREAKTHROUGH_1119.md`](../../build/overnight/BREAKTHROUGH_1119.md)（语义正本）· [`AGENTS.md`](../../AGENTS.md) 顶部 🚀 块 · [`build/overnight/FIRE_1119.md`](../../build/overnight/FIRE_1119.md) · [`build/shotlog.tsv`](../../build/shotlog.tsv)。
+> ⛔ [`SETTLE_1119.md`](../../build/overnight/SETTLE_1119.md) 的"分辨率定理 / 终局停炮"**已撤销**（只对 `v273` 之前的包成立），只作存档。
 > ⚠️ [`build/anchor/ANCHOR_REPORT.md`](../../build/anchor/ANCHOR_REPORT.md) **已降级**：锚点尺（`v255`–`v271`，17 炮）判定为**不可裁决**，
 > 那份报告只作现场记录，**不许再当模型来源引用**；死槽形状一律不许用（除 `0.85E` 这个总量）。
 > ⚠️ **`i − py[b]` 不是"已被干净否掉"**：`v256` 的 `0.0125` 与 `py[0] = 0` **不能同时为真**，见 `AGENTS.md` 🆕 块 §二。

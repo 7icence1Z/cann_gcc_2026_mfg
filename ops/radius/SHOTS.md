@@ -184,4 +184,34 @@
 | 2026-11-18 22:03:52 | `v277-row0minus` | `6afdb04885ad43bbe05d61d5` | Pass prec=1 40.227us | WA prec=0.0125 10.720us |
 | 2026-11-19 00:01:35 | `v278-portfolio` | `6afdcbdf85ad43bbe08f3071` | Pass prec=1 38.468us | WA prec=0.05625 11.257us |
 | 2026-11-19 00:10:44 | `v279-halfsplit` | `6afdce0485ad43bbe0938a76` | Pass prec=1 51.122us | WA prec=0.225 18.564us |
+| 2026-11-19 09:32:08 | `v280-secondhalf` | `6afe519885ad43bbe03aa23d` | Pass prec=1 50.055us | WA prec=0.1 18.724us |
+| 2026-11-19 09:40:56 | `v281-midsecond` | `6afe53a885ad43bbe03ddc85` | Pass prec=1 56.139us | WA prec=0.11875 17.417us |
+| 2026-11-19 09:47:50 | `v282-lastquarter` | `6afe554685ad43bbe0408bbf` | Pass prec=1 42.631us | WA prec=0.1125 11.207us |
+| 2026-11-19 10:04:22 | `v283-rowonly` | `6afe592685ad43bbe047819a` | Pass prec=1 46.178us | WA prec=0.23125 12.807us |
+| 2026-11-19 10:20:02 | `v284-rowevery` | `6afe5cd285ad43bbe04de79b` | Pass prec=1 45.684us | WA prec=0.2375 11.617us |
+| 2026-11-19 10:29:43 | `v285-locrow` | `6afe5f1785ad43bbe0522bce` | Pass prec=1 38.657us | WA prec=0.025 11.733us |
+| 2026-11-19 10:40:09 | `v286-emptycensus` | `6afe618985ad43bbe0565d79` | Pass prec=1 47.468us | WA prec=0.025 16.920us |
+| 2026-11-19 10:48:00 | `v287-row1only` | `6afe636085ad43bbe059c0fa` | Pass prec=1 52.487us | WA prec=0.1625 16.517us |
+| 2026-11-19 10:56:22 | `v288-realpair` | `6afe655685ad43bbe05d4eba` | Pass prec=1 41.754us | WA prec=0.61875 11.290us |
+| 2026-11-19 11:07:47 | `v291-modelcheck` | `6afe680385ad43bbe0621d23` | Pass prec=1 46.357us | WA prec=0.21875 11.387us |
+| 2026-11-19 11:29:29 | `v292-batchbase` | `6afe6d1985ad43bbe06b3582` | Pass prec=1 43.738us | WA prec=0.225 10.833us |
+| 2026-11-19 11:48:41 | `v293-probepad` | `6afe719985ad43bbe0730944` | Pass prec=1 51.824us | WA prec=0.08125 19.770us |
+| 2026-11-19 12:12:52 | `v294-ptrcheck` | `6afe774485ad43bbe07cef47` | Pass prec=1 39.500us | WA prec=0.00625 15.380us |
+| 2026-11-19 12:24:40 | `v295-ptrtail` | `6afe7a0885ad43bbe081a205` | Pass prec=1 49.842us | WA prec=0 17.397us |
+| 2026-11-19 12:35:35 | `v296-ptrxtail` | `6afe7c9785ad43bbe086591d` | Pass prec=1 39.710us | WA prec=0.025 11.183us |
+| 2026-11-19 15:26:01 | `v297-row0localx` | `6afea48985ad43bbe0d0339e` | Pass prec=1 55.215us | WA prec=0.2625 17.524us |
+| 2026-11-19 15:44:41 | `v298-ptrxspace` | `6afea8e985ad43bbe0d92aaf` | Pass prec=1 45.611us | WA prec=0.00625 17.093us |
+| 2026-11-19 16:46:12 | `v210-statement` | `6afeb75485ad43bbe0f82aa8` | WA prec=0.93604 43.247us | Skipped prec=0 |
+| 2026-11-19 16:56:36 | `v299-output-k-fallback` | `6afeb9c485ad43bbe0fd9203` | Pass prec=1 65.111us | WA prec=0.18125 11.000us |
+| 2026-11-19 17:10:13 | `v300-logical-ptr-length` | `6afebcf585ad43bbe0046899` | Pass prec=1 63.952us | WA prec=0.18125 10.217us |
+| 2026-11-19 17:20:43 | `v301-pair-batch-gate` | `6afebf6b85ad43bbe009b6e8` | Pass prec=1 59.651us | WA prec=0.18125 9.787us |
+| 2026-11-19 17:39:41 | `v302-multibatch-dma` | `6afec3dd85ad43bbe0129241` | Pass prec=1 50.424us | WA prec=0.0375 11.973us |
+| 2026-11-19 18:22:03 | `v305-row0-census` | `6afecdcb85ad43bbe025b318` | Pass prec=1 47.702us | WA prec=0.5 10.993us |
+| 2026-11-19 18:30:58 | `v306-ordercensus` | `6afecfe285ad43bbe029ceee` | Pass prec=1 51.354us | WA prec=0.5 10.790us |
+| 2026-11-19 18:36:34 | `v307-wrapcensus` | `6afed13285ad43bbe02c4505` | Pass prec=1 46.865us | WA prec=0.81875 11.010us |
+| 2026-11-19 18:41:41 | `v308-naivefull` | `6afed26585ad43bbe02ed646` | Pass prec=1 47.964us | WA prec=0.68125 10.690us |
+| 2026-11-19 18:52:03 | `v309-selfprobe` | `6afed4d385ad43bbe0340f85` | Pass prec=1 69.981us | WA prec=0.5 18.070us |
+| 2026-11-19 19:11:26 | `v310-batchlocal` | `6afed95e85ad43bbe03d8220` | Pass prec=1 44.237us | WA prec=0.84375 13.100us |
+| 2026-11-19 19:17:56 | `v311-xbatch` | `6afedae485ad43bbe0409ad2` | Pass prec=1 48.601us | WA prec=0.50625 10.653us |
+| 2026-11-19 19:29:22 | `v313-headfirst` | `6afedd9285ad43bbe045fad1` | Pass prec=1 47.592us | Pass prec=1 11.600us |
 <!-- AUTO-SHOTS-END -->
