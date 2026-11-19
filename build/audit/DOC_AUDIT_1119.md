@@ -1096,3 +1096,29 @@
 | `build/audit/DOC_AUDIT_1119.md` | 含"待填" | 那是 marker 类目名（`todo` 轴的标题），不是未回填的占位符 |
 | `build/retro/RETRO_1118.md` / `EVID_1118_17xx.md` | 正文仍写"顶部 🟢 块" | 11-18 的**知识快照，不改写**；已在各自顶部加补记横幅说明它已归档 |
 | `data/statements.md` | `\r\r\n` | **故意**的：两套行号口径都自洽，动了会破坏 `L242–L312` 这个权威引用 |
+
+---
+
+## 9. 终局（2026-11-19 15:5x，停炮后补）
+
+> 本文是**当时（11-19 00:5x）的体检快照**，正文不改写。停炮后只补这一节，供接手的人对齐。
+
+**新增的正本**：结算文档 [`build/overnight/SETTLE_1119.md`](../overnight/SETTLE_1119.md)
+（分辨率定理 §3、已闭轴全表 §2、精确残量 §4、破局三路 §6、交接清单 §7）。
+
+**本轮改过的文档（终局）**：
+
+| 文档 | 改了什么 |
+|---|---|
+| [`README.md`](../../README.md) §0 | 94 炮 → **111 炮**；额度 2 发/剩 48 → **19 发/剩 31**；表格整表换成终局结论（`row0` 四格关闭、逐查询不可裁决、`px≠py` 已建立） |
+| [`AGENTS.md`](../../AGENTS.md) 顶部 | 加 **🛑🛑 终局停炮** + 结算文档指针 + 分辨率定理一句话 |
+| [`build/overnight/FIRE_1119.md`](../overnight/FIRE_1119.md) | 新增 **§4.81 终局**；§4.60 的"剩 48"加快照注记 |
+| [`build/DOCS_INDEX.md`](../DOCS_INDEX.md) | §0 加 `SETTLE_1119` / `FIRE_1119` / `ut218/REPORT`，`shotlog` 78 → **111 行**，`ANCHOR_REPORT` 从 §0 **降级到 §3**（不可裁决） |
+| [`build/ut218/REPORT.md`](../ut218/REPORT.md) | 新增 **§6 两处撤回订正**（剔除 bug 动不了已填槽的 `row0`；`1/160` 只给 `160 \| D`；`v297-globalexcl` 从未发出） |
+| [`ops/radius/v296-ptrxtail/NOTES.md`](../../ops/radius/v296-ptrxtail/NOTES.md) §5.3/§5.4 | 撤回"三炮合起来"的并列；`ptrok` 从未实现，实发的是单条件 `px[bx] == n` |
+| [`ops/radius/CONTRACT.md`](../../ops/radius/CONTRACT.md) §7 时效声明 | 94 → **111 炮**，加结算文档指针 |
+| [`build/asks/README.md`](../asks/README.md) | 额度行对齐（19 发 / 剩 31 / 已停炮） |
+| [`ops/radius/SHOTS.md`](../../ops/radius/SHOTS.md) | 时效声明加结算文档指针 |
+
+**体检**：`python -B build/audit/docs_check_final.py` ⇒ **全绿**（无 CRLF / BOM / 控制字符 / 断链 / 过时结论）；
+`python -B tools/shots_verify.py` ⇒ **OK 台账三要素 111 / 111**。

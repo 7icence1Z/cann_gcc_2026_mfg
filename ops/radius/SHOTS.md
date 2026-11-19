@@ -2,7 +2,7 @@
 
 > 📌 **时效声明（2026-11-18 14:1x 加；正文一字未改）**
 > 本文是 **原始发射日志（到 11-18 11:3x，只记"开了几炮"）** 的快照，**不是现状**。
-> 现状只看三处：[`AGENTS.md`](../../AGENTS.md) 顶部 🆕 块（11-19）· [`build/overnight/FIRE_1119.md`](../../build/overnight/FIRE_1119.md)（11-19 逐炮）· [`build/shotlog.tsv`](../../build/shotlog.tsv)。
+> 现状只看四处：[`build/overnight/SETTLE_1119.md`](../../build/overnight/SETTLE_1119.md)（**停炮结算**）· [`AGENTS.md`](../../AGENTS.md) 顶部 🆕 块（11-19）· [`build/overnight/FIRE_1119.md`](../../build/overnight/FIRE_1119.md)（11-19 逐炮）· [`build/shotlog.tsv`](../../build/shotlog.tsv)。
 > ⚠️ [`build/anchor/ANCHOR_REPORT.md`](../../build/anchor/ANCHOR_REPORT.md) **已降级**：锚点尺（`v255`–`v271`）判定为**不可裁决**，那份报告只作现场记录，不许再当模型来源引用。
 > 本文**仍然有效**的部分：每炮的源码字节数（`tiling_h / host_cpp / kernel_cpp`）与 sid 原文。**读数索引已被 `build/shotlog.tsv` 取代。**
 > 全量文档索引（哪些活的、哪些只是历史）：[`build/DOCS_INDEX.md`](../../build/DOCS_INDEX.md)。

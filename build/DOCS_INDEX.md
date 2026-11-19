@@ -1,6 +1,6 @@
-# 文档索引与时效声明（2026-11-18 14:1x 建立）
+# 文档索引与时效声明（2026-11-18 14:1x 建立；**2026-11-19 15:5x 终局更新**）
 
-> **为什么需要这份文件**：仓里 80+ 份 Markdown，其中一大半是"某个时刻的快照"。
+> **为什么需要这份文件**：仓里 580+ 份 Markdown，其中一大半是"某个时刻的快照"。
 > 已经多次发生"读到一份过期文档里的旧结论，把它当现状去推新包"——最贵的一次是拿
 > `v169 ⇒ row0 命中 159/159` 去推语义，而锚点尺后来实测 `row0` 只在 **85%** 的槽上成立。
 > ⇒ **改任何文档、引用任何结论之前，先看这张表。**
@@ -14,12 +14,13 @@
 
 | 文档 | 它是什么 | 更新规则 |
 |---|---|---|
-| [`AGENTS.md`](../AGENTS.md) | **交接纪律**。顶部 🟢 13:5x 块（死区已定位）+ ▸ 深度表 + ▸ 下一发候选 | 只有**跨赛事可迁移**的纪律与"当前模型结论"进这里；历史块移到 `overnight/ARCHIVE_AGENTS_1118.md`（**每次加内容前先看字节数：注入预算是 65536 B，超过 ~50 KB 就要把被取代的历史块移到归档**；2026-11-18 14:1x 实测 49.0 KB） |
-| [`build/anchor/ANCHOR_REPORT.md`](anchor/ANCHOR_REPORT.md) | **用例 2 覆盖模型的正本**：§10–§13 推导、§14 深度分层、§15 下一发 | 每发一炮改一次；**推论与前提必须写在一处**，不许只写在 AGENTS.md |
-| [`build/overnight/FIRE_1118.md`](overnight/FIRE_1118.md) | **逐炮台账 + 历史发射计划**。§4 每发一节，含 sid / 用例 1 / 用例 2 / µs | **§4 只追加、不改历史**；§1/§5/§6 的计划部分已死，别照它发炮 |
-| `build/shotlog.tsv` | **唯一台账**（78 行，机器可校验） | 只由 `python tools/shots.py add` 写；**禁止手改**；改完必跑 `python tools/shots_verify.py` |
-| `ops/radius/<包名>/NOTES.md` 的 §5/§6 | 每包三要素（sid / 用例 1 Pass+µs / 用例 2 precision+µs） | 发炮当场写，**缺一样不算数** |
-| [`build/fillaudit/REPORT.md`](fillaudit/REPORT.md) | **"我们确实把每个槽都写了"的代码级正本**（`kcap=0` 两支填槽循环逐字相同、90000 组 `(m,bn)` 块端点零缺口、24 次本地多批跑 0 未写槽） | 只在改 kernel 填槽逻辑后重跑；结论摘进 `ANCHOR_REPORT.md` §16 |
+| [`AGENTS.md`](../AGENTS.md) | **交接纪律**。顶部 🆕 块 = 现状 + **终局停炮决定** + 分辨率定理一句话；历史块移到 `overnight/ARCHIVE_AGENTS_*.md` | 只有**跨赛事可迁移**的纪律与"当前模型结论"进这里 |
+| [`build/overnight/SETTLE_1119.md`](overnight/SETTLE_1119.md) | **结算 / 交接正本**（11-19 停炮时写）：§3 分辨率定理（定量）、§2 已闭轴全表、§4 精确残量三出口、§6 TP2 三条破局路、§7 交接清单 | 停炮后**不再改**；若恢复发炮，另立新文档并从它接手 |
+| [`build/overnight/FIRE_1119.md`](overnight/FIRE_1119.md) | **11-19 逐炮台账**（§4.59–§4.81，第 93–111 炮：sid / 用例 1 / 用例 2 / µs / 判读） | **§4 只追加、不改历史**；新炮另起 `§4.x` |
+| [`build/overnight/FIRE_1118.md`](overnight/FIRE_1118.md) | **11-18 逐炮台账 + 历史发射计划**（§4 每发一节） | 只追加、不改历史 |
+| `build/shotlog.tsv` | **唯一台账**（**111 行**，机器可校验；`shots_verify.py` ⇒ `111 / 111`） | 只由 `python tools/shots.py sync` 写；**禁止手改**；改完必跑 `python tools/shots_verify.py` |
+| [`build/ut218/REPORT.md`](ut218/REPORT.md) | **CPU UT 逐槽对拍报告** + §6 两处**撤回订正**（剔除 bug 动不了已填槽的 `row0`；`1/160` 只给 `160 \| D`） | 快照：正文不改写，**订正只追加** |
+| [`build/fillaudit/REPORT.md`](fillaudit/REPORT.md) | **"我们确实把每个槽都写了"的代码级正本**（`kcap=0` 两支填槽循环逐字相同、90000 组 `(m,bn)` 块端点零缺口） | 填槽逻辑改动时重跑 |
 | [`ops/radius/CONTRACT.md`](../ops/radius/CONTRACT.md) | 契约卡（题面 20 条逐条落成可检验行为） | 题面读出新东西才改 |
 | [`data/STATEMENT_MAP.md`](../data/STATEMENT_MAP.md) | 题面逐条合同（raw-LF 行号）+ 复核脚本 `build/_lead_stmtmap_check.py` | 冻结口径；改前先跑复核脚本 |
 | [`tools/shots.py`](../tools/shots.py)／[`tools/shots_verify.py`](../tools/shots_verify.py)／[`tools/pre_submit.py`](../tools/pre_submit.py) | 台账 / 校验 / 门禁（S1–S6） | 口径变了才改，改完立刻回归 |
@@ -36,6 +37,7 @@
 
 | 文档 | 是什么 | 仍有效的部分 |
 |---|---|---|
+| [`build/anchor/ANCHOR_REPORT.md`](anchor/ANCHOR_REPORT.md) | 曾是"用例 2 覆盖模型的正本"；锚点尺（`v255`–`v271`，17 炮）判定为**不可裁决**（三发互斥、`F` 跨炮不稳）⇒ 只作现场记录，**不许再当模型来源**；死槽形状一律不许用（除 `0.85E` 这个总量） |
 | [`build/overnight/REPORT_1118_MORNING.md`](overnight/REPORT_1118_MORNING.md) | 11-18 09:0x 夜间收口报告（18 炮） | §2 的 18 炮三要素台账 |
 | [`build/overnight/HANDOVER_1118_MORNING.md`](overnight/HANDOVER_1118_MORNING.md) | 11-18 06:3x 清晨交接 | 过夜炮次与判题规则（TLE 作废整次、429 计额） |
 | [`build/overnight/TABLE_1118.md`](overnight/TABLE_1118.md) | 11-18 05:4x 的 54 炮事实表 | 逐炮三要素的中间态全表（现以 `shotlog.tsv` 为准） |
@@ -49,7 +51,7 @@
 | [`build/grid_table.md`](grid_table.md)／[`build/matrix_tables.md`](matrix_tables.md)／[`build/doc_template.md`](doc_template.md) | 11-16 的早期语义网格 / 用例元数据 | 用例元数据（shape、填充数） |
 | [`build/v248_notes_v218_inherited.md`](v248_notes_v218_inherited.md) | `v218` 的完整设计说明 | 整份（`v218` 的语义就是现在 ledger 里那一发） |
 | [`ops/radius/LEDGER.md`](../ops/radius/LEDGER.md) | 11-17 13:4x 前的变体台账（到 `v153`） | 10:20 那节"逐炮实际跑了哪个窗"的 `args_.seg` 审计表 —— **教训 1 的原始出处** |
-| [`ops/radius/SHOTS.md`](../ops/radius/SHOTS.md) | 发射日志。`<!-- AUTO-SHOTS -->` 自动块**由 `python tools/shots.py table --md` 生成**（现 **94 炮**全量表，到 `v279` 11-19 00:10；`python tools/shots.py table --md` 会**就地重写**该块） | 表体可直接查；**但三要素正本仍是 `build/shotlog.tsv`**。自动块禁止手改；手写部分（源码字节数 / 备注）只到 11-18 11:3x |
+| [`ops/radius/SHOTS.md`](../ops/radius/SHOTS.md) | 发射日志。`<!-- AUTO-SHOTS -->` 自动块**由 `python tools/shots.py table --md` 生成**（现 **111 炮**全量表，到 `v298` 11-19 15:44；`python tools/shots.py table --md` 会**就地重写**该块） | 表体可直接查；**但三要素正本仍是 `build/shotlog.tsv`**。自动块禁止手改；手写部分（源码字节数 / 备注）只到 11-18 11:3x |
 | [`ops/radius/VARIANT_AUDIT_2026-11-17.md`](../ops/radius/VARIANT_AUDIT_2026-11-17.md) | 11-17 11:1x 的变体审计 | 无（被 `shotlog.tsv` 取代） |
 
 ## 3. ⛔ 已整体作废（只当教训读）
