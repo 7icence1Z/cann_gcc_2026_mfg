@@ -163,6 +163,40 @@ def _fmt(r):
     return out
 
 
+def _fmt_tail(r):
+    """用例 3–8 的紧凑摘要（2026-11-19 21:1x 加，`docs/05` §8.2 第 2 条 / §8.3 矛盾④）。
+
+    为什么要有它：三要素只记「sid + 用例 1 + 用例 2」，于是 7/8 那一炮（第 125 炮）在台账里
+    只显示 `Pass / Pass` —— 「用例 3–7 全 `1`、用例 4 用了 `135.7 ms`、用例 8 读精确 `0.5`」
+    这套本段最重要的成绩在**唯一权威表里看不见**。用例 2 Pass 之后每次发射的新信息**全部**落在用例 3–8 上，
+    所以这一列不是装饰。
+
+    写法：`3-7=PPPPP 8=W0.5@36.291us`
+      `P` = Pass；`W<prec>` = WA（保留 4 位有效数字）；`S` = 首败后没回传（Skipped/无读数）；
+      其它状态取状态名前 3 字母（`TLE` / `RUN` …）。用例 8 另附耗时（`@`），因为它是最常被比较的那一格。
+    """
+    cs = r.get("cases") or []
+    abbr = {"Pass": "P", "Wrong Answer": "W", "Skipped": "S"}
+    tok = []
+    for i in range(2, 8):
+        if i < len(cs):
+            c = cs[i]
+            st = c.get("status") or "?"
+            t = abbr.get(st)
+            if t is None:
+                t = ("TLE" if "ime" in st and "imit" in st else st[:3].upper())
+            if st == "Wrong Answer" and c.get("prec") is not None:
+                t = "W%.4g" % c["prec"]
+            tok.append(t)
+        else:
+            tok.append("S")
+    head = "3-7=" + "".join(tok[:5])
+    c8 = tok[5]
+    if len(cs) > 7 and cs[7].get("time_us") is not None and c8 != "S":
+        c8 += "@%.3fus" % cs[7]["time_us"]
+    return head + " 8=" + c8
+
+
 def cmd_table(a):
     m, _ = collect()
     c = load_cache()
@@ -176,28 +210,30 @@ def cmd_table(a):
             print("  [skip] 收集到但 API 拉不到（多半不是 sid）：%s -> %s" % (s, v))
             continue
         c1, c2 = _fmt(r)
-        rows.append((v, s, r.get("status", "?"), c1, c2))
+        rows.append((v, s, r.get("status", "?"), c1, c2, _fmt_tail(r)))
     rows.sort(key=lambda t: (sid_time(t[1]) or "~", t[0]))
 
-    tsv = ["# time(+08:00)\tvariant\tsid\tcase1\tcase2\tnote"]
+    # 注意：新列 `cases3to8` **必须加在最后一列**。`tools/semlib.py` 的 `shot_rows()`/`case_readings()`
+    #   硬取 `f[:6]` 且把第 6 个字段当 `note`；插在中间会把 `note` 挤掉、静默改掉所有下游读数。
+    tsv = ["# time(+08:00)\tvariant\tsid\tcase1\tcase2\tnote\tcases3to8"]
     hdr = "%-19s %-24s %-26s %-22s %s" % ("time(+08:00)", "variant", "sid", "case1", "case2")
     print(hdr)
     print("-" * len(hdr))
-    for v, s, st, c1, c2 in rows:
+    for v, s, st, c1, c2, tail in rows:
         t = sid_time(s) or "?"
         print("%-19s %-24s %-26s %-22s %s" % (t[5:], v, s, c1, c2))
-        tsv.append("%s\t%s\t%s\t%s\t%s\t%s" % (t, v, s, c1, c2, st))
+        tsv.append("%s\t%s\t%s\t%s\t%s\t%s\t%s" % (t, v, s, c1, c2, st, tail))
     if a.tsv:
         io.open(SHOTLOG, "w", encoding="utf-8", newline="\n").write("\n".join(tsv) + "\n")
         print("\n已重写 %s（%d 行）" % (os.path.relpath(SHOTLOG, ROOT), len(tsv) - 1))
     if a.md:
         md = os.path.join(ROOT, "ops", "radius", "SHOTS.md")
         body = ["<!-- AUTO-SHOTS-BEGIN 由 tools/shots.py table --md 生成，勿手改 -->",
-                "| 提交时间(+08:00) | variant | sid | 用例1 | 用例2 |",
-                "|---|---|---|---|---|"]
-        for v, s2, st, c1, c2 in rows:
-            body.append("| %s | `%s` | `%s` | %s | %s |"
-                        % (sid_time(s2) or "?", v, s2, c1, c2))
+                "| 提交时间(+08:00) | variant | sid | 用例1 | 用例2 | 用例3–8（2026-11-19 21:1x 起） |",
+                "|---|---|---|---|---|---|"]
+        for v, s2, st, c1, c2, tail in rows:
+            body.append("| %s | `%s` | `%s` | %s | %s | %s |"
+                        % (sid_time(s2) or "?", v, s2, c1, c2, tail))
         body.append("<!-- AUTO-SHOTS-END -->")
         txt = rd(md)
         b, e = "<!-- AUTO-SHOTS-BEGIN", "<!-- AUTO-SHOTS-END -->"

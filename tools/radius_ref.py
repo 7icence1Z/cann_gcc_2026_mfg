@@ -148,7 +148,10 @@ ORDERS = ('scan', 'dist', 'distidx', 'scanidx')
 # 'distidx' : K nearest by d2, but emitted in ascending j -- "pick by distance,
 #             report by index".  Only 'suffix-attrlocal-global-dist' uses it;
 #             the 18 grid 'dist' cells keep distance-order emission.
-BEYONDS = ('empty', 'clamp_last')
+# [v316] 'full' = the queries whose y batch has no x partner (b >= bx) are
+# answered with the SINGLE-BATCH full scan (the TP1 path: xb = 0, xe = n) instead
+# of being left (-1,-1).  Cell: 'wrap-attr-global-scan-beyondfull'.
+BEYONDS = ('empty', 'clamp_last', 'full')
 BATCHES = ('py', 'equal', 'px')
 # 'py'    : query i belongs to the y batch b with ptr_y[b] <= i < ptr_y[b+1]
 #           (searchsorted on ptr_y) -- the statement-literal rule.
@@ -253,6 +256,20 @@ def _build_matrix():
                 fill=FILL)
     cells.append(dict(name='beyond-empty', beyond='empty', **base))
     cells.append(dict(name='beyond-clamp-last', beyond='clamp_last', **base))
+    # [v316] The TP1-path fill for the no-partner queries: the kernel's `else`
+    # branch (b >= bx) now runs the single-batch full scan (xb = 0, xe = n)
+    # instead of leaving the segment empty.  Identical to the cell
+    # 'wrap-attr-global-scan' except beyond='full' => single variable.
+    cells.append(dict(name='wrap-attr-global-scan-beyondfull', window='wrap',
+                      excl='attr', jframe='global', order='scan',
+                      beyond='full', fill=FILL))
+    # [v318] The no-partner queries (b >= bx) now **clamp to the last x batch**
+    # (b_eff = bx - 1) instead of being left empty.  Same single variable as
+    # the 'beyondfull' item above: identical to 'wrap-attr-global-scan'
+    # except beyond='clamp_last'.  Package: ops/radius/v318-clamplast.
+    cells.append(dict(name='wrap-attr-global-scan-beyondclamp', window='wrap',
+                      excl='attr', jframe='global', order='scan',
+                      beyond='clamp_last', fill=FILL))
     for window in WINDOWS:
         cells.append(dict(name=f'{window}-attr-global-scan', window=window,
                           excl='attr', jframe='global', order='scan',
@@ -618,7 +635,9 @@ def golden(case, cell):
         if b >= bx:
             if beyond == 'empty':
                 continue
-            b_eff = px_last
+            # [v316] 'full' = the kernel's new TP1-path branch (xb = 0, xe = n,
+            # xbe = 0) => the whole array with origin ptr_x[0] = 0, i.e. b_eff = 0.
+            b_eff = 0 if beyond == 'full' else px_last
         else:
             b_eff = b
         # [v200] scan start pointer: 'px' = ptr_x[b_eff] for every pre-existing
@@ -758,7 +777,7 @@ def _golden_bruteforce(case, cell):
         if b >= bx:
             if c['beyond'] == 'empty':
                 continue
-            b_eff = bx - 1
+            b_eff = 0 if c['beyond'] == 'full' else bx - 1   # [v316] see golden()
         else:
             b_eff = b
         # [v200] scan start pointer; see golden() for the same three lines.

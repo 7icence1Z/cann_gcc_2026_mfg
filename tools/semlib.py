@@ -583,7 +583,11 @@ def _parse_result(txt):
 
 
 def shot_rows(path=SHOTLOG):
-    """原始行：[(time, variant, sid, case1, case2, note), ...]。"""
+    """原始行：[(time, variant, sid, case1, case2, note), ...]。
+
+    2026-11-19 21:1x 起台账多出第 7 列 `cases3to8`（用例 3–8 的紧凑摘要，见 `tools/shots.py:_fmt_tail`），
+    本函数**故意只取前 6 列**：`note` 必须留在第 6 位，否则所有下游读数会静默串位。
+    """
     out = []
     with open(path, 'r', encoding='utf-8') as fh:
         for line in fh:
