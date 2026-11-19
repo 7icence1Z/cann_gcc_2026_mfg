@@ -136,6 +136,17 @@
 因为噪声 `±0.2` 是**在 `p` 上**的（与 `D` 无关的经验值），而单查询权重 `1/m` 也不变。
 ⇒ **"把用例做大"换不来分辨率。**
 
+### 3.5 这一节的边界（只读复核指出，写清楚免得被误引）
+
+1. **`1/m` 是"固定槽布局"下的单查询上界**，不是普适常数：换布局（`slot = i*k` 改成别的映射）、
+   换批划分、让一条查询占的槽数 `k` 变化，这个权重都会变。⇒ 它只否掉"**同一布局下**逐查询的差别"，
+   不否 "我们的布局被误读" —— 后者属于 §4 的出口 A，正是**唯一还没被否掉**的那支。
+2. **`±0.2` 是观测到的最大同字节分差**（`v218` 两发 `0.7125`/`0.53125`、`v236` Δ`0.225`、`v247` vs `v268` Δ`0.2`），
+   它给的是噪声的**下界**而不是上界 ⇒ 真实噪声可能更大 ⇒ §3.2 的结论只会更悲观（分辨率更差），
+   **不会被推翻**；但反过来也**不许**拿"观测到的最大分差"当噪声上界去断言"某个 0.2 以内的差是真的"。
+3. ⇒ 合规的引用方式：**"在本仪器上，剩下的候选全在可裁决粒度以下"，不要写成"已证明 golden 的语义不由批结构决定"。**
+
+
 ---
 
 ## 4. 精确的残量（接手的人只需要看这一段）
@@ -195,11 +206,17 @@
 1. 本文件（结论 + 为什么停）；
 2. [`AGENTS.md`](../../AGENTS.md) 顶部 🆕 块（纪律与额度现状）；
 3. [`build/overnight/FIRE_1119.md`](FIRE_1119.md) §4.73–§4.80（本轮 19 炮逐炮台账）；
-4. [`build/shotlog.tsv`](../shotlog.tsv)（唯一台账，111 行）。
+4. [`build/shotlog.tsv`](../shotlog.tsv)（唯一台账，111 行）；
+5. [`refs/radius-research/tp2-stop-review-1119.md`](../../refs/radius-research/tp2-stop-review-1119.md)
+   —— **停炮决定的只读复核**（不复述结论，只划边界：尾项比较仍是线索、残量不许跨炮拼、
+   §3.5 那两条口径，以及"下一步该做真机 Host→tiling→kernel 全链"的具体做法）。
 
 ### 7.2 仓库状态
 
-- **未提交**：`ops/radius/v279…v298`（20 个包）与 `build/` 下的本轮文档 —— **需用户明确许可才 commit**；
+- **已入库**（用户 2026-11-19 16:0x 明确授权 commit + push）：`ops/radius/v280…v298`（17 个包）、
+  `build/shotlog.tsv`（111 行）、以及本轮全部文档（含本文件与 `build/ut218/REPORT.md`，`build/` 在 `.gitignore` 里，用 `git add -f`）；
+- ⚠️ **仍未入库**：`ops/radius/v279-halfsplit` 之前的包早已在库内；`build/` 里其余一次性分析产物
+  （`build/audit/` 的 `patch_*`/`fix_*`/`make_*` 生成器）按惯例**不入库**；
 - 提交身份固定 `7icence1Z <2171747341@qq.com>`；**禁止** `-c user.name=` 覆盖；
 - `refs/算子库_JSONL数据集/` 永不入库；`_aclout/` 只留本地。
 
@@ -213,6 +230,7 @@
 | `tools/pre_submit.py` | 门禁 S1–S6（`python -B tools/pre_submit.py <pkg> --semantics probe`） |
 | `tools/cannjudge.py` | 提交（`submit --problem radius --dir <pkg> --wait 900`） |
 | `tools/shots.py` | 台账（`sync` / `table --tsv`）；`tools/shots_verify.py` 验三要素 |
+| `refs/radius-research/reproduce_ptr_tail_1119.py` | `v295`/`v296` 的**指针尾项故障注入**复现（40 个入口配置，独立构造 x 尾/ y 尾 / tiling 点数 / 等长交换四种坏法） |
 | `build/remote/cdp.mjs` | 远程实例通道（`paste` / `raw` / `pushb64` / `shot` / `eval`） |
 | `/mnt/workspace/radius_ut/run.sh` | CPU UT 驱动（`bash run.sh <variant>`，需先把包推到 `/mnt/workspace/radius_env1/code/<variant>`） |
 
