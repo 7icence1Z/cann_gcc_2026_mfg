@@ -338,6 +338,7 @@ static void run_kernel(const CaseIn& c, std::vector<int64_t>& out, int64_t bn) {
         // host 里 ignSame = 属性 && (x 与 y 同一块 GM)；模拟器 x/y 恒为两块独立缓冲
         a.ignSame = G_SEG ? (c.ign && (G_POLICY == 0 || G_POLICY == 1 || G_POLICY == 14 || G_POLICY == 15 || G_POLICY == 16 || G_POLICY == 20 || G_POLICY == 21 || G_POLICY == 28 || G_POLICY == 29 || G_POLICY == 30 || G_POLICY == 31 || G_POLICY == 23)) : c.ign;
         __SEG_ASSIGN__
+        __QBLK_ASSIGN__
 #ifdef RADIUS_IOMODE
         // [IO 模式] 与 op_host/radius.cpp 的 SetTiling 逐字段对齐：
         //   ignSame = 属性原值；seg = (bx > 1)（v115 的 L275）。
@@ -771,7 +772,9 @@ def main():
     DRIVER = (DRIVER.replace('__G_SEG__', str(seg_on))
                     .replace('__G_POLICY__', str(pol_val))
                     .replace('__G_CAPR__', str(os.environ.get('RADIUS_CAPR', '456')))
-                    .replace('__SEG_ASSIGN__', ('a.seg = (a.by > 1);' if bymode else ('a.seg = (a.bx > 1);' if bxmode else (('a.seg = 0;' if fullskip else 'a.seg = c.ign;') if seg_on else ';')))))
+                    .replace('__SEG_ASSIGN__', ('a.seg = (a.by > 1);' if bymode else ('a.seg = (a.bx > 1);' if bxmode else (('a.seg = 0;' if fullskip else 'a.seg = c.ign;') if seg_on else ';'))))
+                    .replace('__QBLK_ASSIGN__', ('' if not os.environ.get('RADIUS_QBLK') else
+                             ('a.qblk = %d;' % int(os.environ.get('RADIUS_QBLK'))))))
     print('hostsim 模式: seg=%d policy=%s%s' % (seg_on, pol_name,
           '' if seg_on else '（seg=0：历史驱动，ign 分支不会被跑到）'))
 

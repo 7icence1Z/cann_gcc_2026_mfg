@@ -134,3 +134,40 @@
 2026-11-19 22:04:09	v322-unprobe	6aff01d985ad43bbe094a48e	Pass prec=1 14668.646us	Pass prec=1 9393.268us	Wrong Answer	3-7=PPPPP 8=W0.6937@9685.867us
 2026-11-19 22:20:31	v323-batchfirst	6aff05af85ad43bbe09c786f	Pass prec=1 14671.120us	Pass prec=1 9399.708us	Pass	3-7=PPPPP 8=P@9684.723us
 2026-11-19 22:30:52	v324-nospin	6aff081c85ad43bbe0a0eea5	Pass prec=1 55.725us	Pass prec=1 13.403us	Pass	3-7=PPPPP 8=P@19.167us
+2026-11-19 23:33:24	v325-multiplex	6aff16c485ad43bbe0bb6388	Pass prec=1 59.573us	Pass prec=1 17.920us	Pass	3-7=PPPPP 8=P@13.810us
+2026-11-20 00:37:05	v326-vecgate	6aff25b185ad43bbe0d6b3b8	Pass prec=1 54.978us	Pass prec=1 15.943us	Pass	3-7=PPPPP 8=P@14.827us
+2026-11-20 00:47:40	v326b-vecgate2	6aff282c85ad43bbe0daec0e	Runtime Error prec=0	Skipped prec=0	Runtime Error	3-7=SSSSS 8=S
+2026-11-20 01:15:06	v327-vecgate3	6aff2e9a85ad43bbe0e6792b	Pass prec=1 46.277us	Pass prec=1 16.627us	Pass	3-7=PPPPP 8=P@13.333us
+2026-11-20 01:45:11	v328-vecgate-fp16	6aff35a785ad43bbe0f2f15f	Pass prec=1 45.350us	Pass prec=1 14.713us	Pass	3-7=PPPPP 8=P@13.656us
+2026-11-20 02:09:44	v331-2dtile-fp32	6aff3b6885ad43bbe0fe3214	Pass prec=1 48.587us	Pass prec=1 16.633us	Pass	3-7=PPPPP 8=P@12.853us
+2026-11-20 02:40:10	v334-segtile	6aff428a85ad43bbe00ab707	Pass prec=1 49.708us	Pass prec=1 20.247us	Pass	3-7=PPPPP 8=P@18.740us
+2026-11-20 03:10:34	v335-bigchunk-fp32	6aff49aa85ad43bbe0153f6d	Pass prec=1 46.454us	Pass prec=1 17.383us	Pass	3-7=PPPPP 8=P@14.907us
+2026-11-20 03:24:28	v332-gridtile-fp32	6aff4cec85ad43bbe0199842	Pass prec=1 46.247us	Pass prec=1 17.203us	Pass	3-7=PPPPP 8=P@13.537us
+2026-11-20 03:54:41	v344-seggm-grid	6aff540185ad43bbe0223918	Pass prec=1 47.554us	Pass prec=1 16.973us	Pass	3-7=PPPPP 8=P@14.163us
+2026-11-20 04:24:52	v340-gridgm	6aff5b1485ad43bbe02ac189	Compile Error prec=0	Skipped prec=0	Compile Error	3-7=SSSSS 8=S
+2026-11-20 04:54:57	v340-gridgm	6aff622185ad43bbe032d092	Pass prec=1 49.077us	Pass prec=1 13.700us	Runtime Error	3-7=RUNSSSS 8=S
+2026-11-20 05:24:56	v342-densenb2048	6aff692885ad43bbe03a743d	Pass prec=1 48.240us	Pass prec=1 19.433us	Runtime Error	3-7=RUNSSSS 8=S
+2026-11-20 05:55:01	v350-noprobe1	6aff703585ad43bbe041940b	Pass prec=1 45.107us	Pass prec=1 14.347us	Runtime Error	3-7=RUNSSSS 8=S
+2026-11-20 06:25:21	v351-gm-inplace	6aff775185ad43bbe049ca94	Pass prec=1 48.494us	Pass prec=1 17.780us	Runtime Error	3-7=RUNSSSS 8=S
+2026-11-20 06:56:01	v354-al256	6aff7e8185ad43bbe052277b	Pass prec=1 44.497us	Pass prec=1 16.077us	Runtime Error	3-7=RUNSSSS 8=S
+2026-11-20 07:26:31	v355-mkword-novec	6aff85a785ad43bbe059eb49	Pass prec=1 45.998us	Pass prec=1 14.603us	Pass	3-7=PPPPP 8=P@17.523us
+2026-11-20 07:57:01	v358-gmask	6aff8ccd85ad43bbe0633e68	Pass prec=1 46.767us	Pass prec=1 19.510us	Pass	3-7=PPPPP 8=P@14.457us
+2026-11-20 08:27:32	v360-lown	6aff93f485ad43bbe06be08d	Pass prec=1 38.775us	Pass prec=1 19.167us	Pass	3-7=PPPPP 8=P@17.550us
+2026-11-20 08:57:41	v361-fp16grid	6aff9b0585ad43bbe07521f7	Pass prec=1 41.447us	Pass prec=1 20.353us	Pass	3-7=PPPPP 8=P@14.017us
+2026-11-20 09:28:11	v363-wrapvec	6affa22b85ad43bbe07f80b5	Pass prec=1 41.325us	Pass prec=1 20.020us	Pass	3-7=PPPPP 8=P@15.393us
+2026-11-20 09:58:32	v365-vtab	6affa94885ad43bbe08c02cb	Runtime Error prec=0	Skipped prec=0	Runtime Error	3-7=SSSSS 8=S
+2026-11-20 10:42:32	v368-bxone	6affb39885ad43bbe09d655f	Pass prec=1 39.624us	Pass prec=1 19.163us	Pass	3-7=PPPPP 8=P@12.653us
+2026-11-20 11:21:04	v369-idxtab	6affbca085ad43bbe0ae77ef	Runtime Error prec=0	Skipped prec=0	Runtime Error	3-7=SSSSS 8=S
+2026-11-20 11:51:29	v371-ixarith	6affc3c185ad43bbe0bc8499	Runtime Error prec=0	Skipped prec=0	Runtime Error	3-7=SSSSS 8=S
+2026-11-20 12:21:53	v373-ntab	6affcae185ad43bbe0c9b811	Pass prec=1 22.340us	Pass prec=1 15.937us	Pass	3-7=PPPPP 8=P@14.697us
+2026-11-20 12:51:46	v372-burstsink	6affd1e285ad43bbe0d5e929	Pass prec=1 21.337us	Pass prec=1 15.017us	Pass	3-7=PPPPP 8=P@13.923us
+2026-11-20 13:12:32	v374-vecidx	6affd6c085ad43bbe0dded83	Runtime Error prec=0	Skipped prec=0	Runtime Error	3-7=SSSSS 8=S
+2026-11-20 14:23:20	v378-p6tail	6affe75885ad43bbe0fb311a	Pass prec=1 26.806us	Pass prec=1 18.660us	Pass	3-7=PPPPP 8=P@18.834us
+2026-11-20 15:12:22	v379-s3p	6afff2d685ad43bbe0133982	Pass prec=1 24.660us	Pass prec=1 19.207us	Pass	3-7=PPPPP 8=P@12.547us
+2026-11-20 15:59:45	v380-lown	6afffdf185ad43bbe02a251b	Pass prec=1 25.241us	Pass prec=1 19.854us	Pass	3-7=PPPPP 8=P@15.133us
+2026-11-20 16:03:25	v373b-refire	6afffecd85ad43bbe02c1bdd	Pass prec=1 25.559us	Pass prec=1 18.621us	Pass	3-7=PPPPP 8=P@12.436us
+2026-11-20 16:22:55	v380-p6lazy	6b00035f85ad43bbe035ad31	Pass prec=1 25.928us	Pass prec=1 15.914us	Pass	3-7=PPPPP 8=P@18.650us
+2026-11-20 17:33:24	v381-nb512	6b0013e485ad43bbe057cc9e	Pass prec=1 26.100us	Pass prec=1 19.223us	Pass	3-7=PPPPP 8=P@16.333us
+2026-11-20 17:36:44	v382-wsink	6b0014ac85ad43bbe0592abb	Runtime Error prec=0	Skipped prec=0	Runtime Error	3-7=SSSSS 8=S
+2026-11-20 17:47:08	v383-wsink2	6b00171c85ad43bbe05e6ed3	Pass prec=1 24.543us	Pass prec=1 18.273us	Wrong Answer	3-7=W0.9565SSSS 8=S
+2026-11-20 17:52:13	v384-wsink3	6b00184d85ad43bbe060a2ae	Pass prec=1 23.878us	Pass prec=1 15.120us	Wrong Answer	3-7=W0.9785SSSS 8=S

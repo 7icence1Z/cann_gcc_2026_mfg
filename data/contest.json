@@ -1,4 +1,9 @@
 {
+ "award_list_enabled": false,
+ "submission_daily_limit": null,
+ "final_ranking_release_minutes": 10,
+ "final_ranking_score_mode": "average",
+ "final_ranking_public_weight": 0.1,
  "_id": "6aed4926a5348dcef5dd8d0c",
  "name": "gcc_2026_mfg",
  "group_id": "69c8ffcea2bcbfa3591f481e",
@@ -110,5 +115,8 @@
  "ID": 224,
  "__v": 0,
  "performance_display_count": null,
- "id": "6aed4926a5348dcef5dd8d0c"
+ "id": "6aed4926a5348dcef5dd8d0c",
+ "is_open_contest": true,
+ "effective_daily_limit": 50,
+ "submission_quota_ledger": "open"
 }

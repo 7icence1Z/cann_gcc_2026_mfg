@@ -1,0 +1,131 @@
+--- v373-ntab/op_kernel/radius.cpp
++++ v384-wsink3/op_kernel/radius.cpp
+@@ -942,6 +942,30 @@
+     enum { UNIT = NRC_GM_PLANE ? 1 : (DD * 4) };   // 索引表一项 = 几个 float
+ };
+ 
++// ===================== [v383] 写端攒批：32 B 对齐保底 =====================
++// v382 判 Runtime Error（case 1）。病根：`DataCopyPad` 的 UB 源按 `(lo4-s)` 槽偏移，
++// 当 `s%4 != 0` 时只剩 8/16/24 B 对齐 ⇒ 崩；且 `LocalTensor<int64_t>::GetValue` 从未上过真机。
++// 本版铁律：**UB 源恒为 `ws*[0]`、GM 起点恒为 `s`（4 槽 = 32 B 对齐）、长度恒为 32 B 倍数。**
++// 尾段不读回 UB：终点向上取整到 4 槽。多写的槽随后必被覆盖（后续块的命中写、或行尾空槽铺 -1），
++// 且两次 DMA 之间都有 `MTE3_S` 等待 ⇒ 顺序确定、互不踩踏。
++// 例外（`s%4!=0` / 越出本核归属 / `kk%4!=0`）一律整段回退逐槽 `RadiusPut` ⇒ 语义恒等。
++// 原语形态逐字来自第 162 炮 v372-burstsink（真机 8/8 Pass）：`DataCopyPad(g[s], u, cp)` 三参形态。
++__aicore__ inline void RadiusFlushChunk(GlobalTensor<int64_t> &og, LocalTensor<int64_t> &ub,
++                                        int64_t lo, int64_t hi) {
++    if (hi <= lo) { return; }
++    SetFlag<HardEvent::S_MTE3>(0);
++    WaitFlag<HardEvent::S_MTE3>(0);
++    DataCopyExtParams cp;
++    cp.blockCount = (uint16_t)1u;
++    cp.blockLen = (uint32_t)((hi - lo) * 8);
++    cp.srcStride = 0u;
++    cp.dstStride = 0u;
++    cp.rsv = 0u;
++    DataCopyPad(og[lo], ub, cp);
++    SetFlag<HardEvent::MTE3_S>(0);
++    WaitFlag<HardEvent::MTE3_S>(0);
++}
++
+ // [v361] `FP16` 是编译期常量：块载入那一段按它二选一，其余逐字同 fp32 版。
+ template <int DD, bool FP16>
+ __aicore__ inline bool RadiusGridScan(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+@@ -972,6 +996,9 @@
+     const uint32_t oQY2 = cur; cur = ((cur + (uint32_t)((DD == 3 ? QM : 1) * 4) + 63u) & ~63u);
+     const uint32_t oQCT = cur; cur = ((cur + (uint32_t)(QM * 4) + 63u) & ~63u);
+     const uint32_t oQFL = cur; cur = ((cur + (uint32_t)(QM * 4) + 63u) & ~63u);
++    // [v382] 写端攒批暂存区：两段 int64，各 NB 槽。**追加在末尾** ⇒ 上面所有既有偏移一字不动。
++    const uint32_t oWS0 = cur; cur = ((cur + (uint32_t)(NB * 8) + 63u) & ~63u);
++    const uint32_t oWS1 = cur; cur = ((cur + (uint32_t)(NB * 8) + 63u) & ~63u);
+     const uint32_t ubEnd = cur;
+     // 静态闸：UB 预算 196608 B。实算（伪 UB 逐字节账，g_ub_max 实测同值）：
+     //   默认 0 路 DD=2 NB=4864 → 164608 B (83.7%) / DD=3 NB=3840 → 164352 B (83.6%)
+@@ -1000,6 +1027,13 @@
+     LocalTensor<float>    qy2 (TPosition::VECCALC, oQY2, (uint32_t)(DD == 3 ? QM : 1));
+     LocalTensor<uint32_t> qct (TPosition::VECCALC, oQCT, (uint32_t)QM);
+     LocalTensor<uint32_t> qfl (TPosition::VECCALC, oQFL, (uint32_t)QM);
++    // [v382] 写端攒批暂存与落盘目标（形态逐字来自第 162 炮 v372-burstsink，真机 8/8 Pass）
++    LocalTensor<int64_t>  ws0 (TPosition::VECCALC, oWS0, (uint32_t)NB);
++    LocalTensor<int64_t>  ws1 (TPosition::VECCALC, oWS1, (uint32_t)NB);
++    GlobalTensor<int64_t> gWS0;
++    GlobalTensor<int64_t> gWS1;
++    gWS0.SetGlobalBuffer(a.o0);
++    gWS1.SetGlobalBuffer(a.o1);
+ 
+     __gm__ float *xgp = reinterpret_cast<__gm__ float *>(a.x);
+     GlobalTensor<float> gx;
+@@ -1180,12 +1214,38 @@
+                 int64_t cntq = (int64_t)qct.GetValue((uint32_t)q);
+                 int64_t nh = (int64_t)selv;
+                 if (nh > (int64_t)NB) { nh = (int64_t)NB; }   // 防御：出参异常时不许越读 UB
++                // [v383] 攒批门：整段剩余行都归本核 + 起点 4 槽对齐 + kk%4==0 才走 DMA，否则整段回退。
++                const int64_t cs0 = cntq;
++                const int64_t sb0 = (qbase + q) * kk + cs0;
++                const int64_t re0 = (qbase + q) * kk + kk;
++                const bool canB = ((kk & 3) == 0) && ((sb0 & 3) == 0)
++                                  && (sb0 >= a0) && (sb0 >= a1) && (re0 <= b0) && (re0 <= b1);
++                uint32_t nst = 0u;
++                int64_t tv[4];                 // [v384] 最后 ≤3 个命中槽的 row1 值（row0 恒为 qbase+q）
+                 for (int64_t r = 0; r < nh && cntq < kk; ++r) {
+                     const int64_t g = nbase + (int64_t)sel.GetValue((uint32_t)r);
+                     // [v350 · E] ignore_same_index = 取出时逐槽跳过（与 v332 标量内层逐位同口径）
+                     if (!(a.ignSame && g == qbase + q)) {
+-                        RadiusPut(a.o0, a.o1, (qbase + q) * kk + cntq, qbase + q, g, a0, b0, a1, b1);
++                        if (canB) {
++                            ws0.SetValue(nst, qbase + q);
++                            ws1.SetValue(nst, g);
++                            tv[nst & 3u] = g;
++                        } else {
++                            RadiusPut(a.o0, a.o1, sb0 + (int64_t)nst, qbase + q, g, a0, b0, a1, b1);
++                        }
++                        ++nst;
+                         ++cntq;
++                    }
++                }
++                if (canB && nst > 0u) {
++                    // [v384] 精确长度：DMA 只吃 4 槽整倍数，余下 ≤3 槽用原逐槽写补齐（零垃圾写）
++                    const uint32_t nfl = nst & ~(uint32_t)3;
++                    if (nfl > 0u) {
++                        RadiusFlushChunk(gWS0, ws0, sb0, sb0 + (int64_t)nfl);
++                        RadiusFlushChunk(gWS1, ws1, sb0, sb0 + (int64_t)nfl);
++                    }
++                    for (uint32_t t = nfl; t < nst; ++t) {
++                        RadiusPut(a.o0, a.o1, sb0 + (int64_t)t, qbase + q, tv[t & 3u], a0, b0, a1, b1);
+                     }
+                 }
+                 qct.SetValue((uint32_t)q, (uint32_t)cntq);
+@@ -1200,8 +1260,31 @@
+         for (int64_t q = 0; q < nq; ++q) {
+             const int64_t i = qbase + q;
+             const int64_t cs = (int64_t)qct.GetValue((uint32_t)q);
+-            for (int64_t c = cs; c < kk; ++c) {
+-                RadiusPut(a.o0, a.o1, i * kk + c, -1, -1, a0, b0, a1, b1);
++            if (cs >= kk) { continue; }
++            // [v383] 空槽：起点 4 槽对齐且整段剩余行归本核时一次 DMA（终点正是行尾，天然对齐），否则逐槽。
++            const int64_t se = i * kk + cs;
++            const int64_t ree = i * kk + kk;
++            const bool canE = ((kk & 3) == 0) && ((se & 3) == 0)
++                              && (se >= a0) && (se >= a1) && (ree <= b0) && (ree <= b1);
++            if (canE) {
++                // [v384] 精确长度：DMA 吃 4 槽整倍数，余下 ≤3 槽直接逐槽写 -1（空槽不需要承接值）
++                const uint32_t ne = (uint32_t)(kk - cs);
++                const uint32_t nefl = ne & ~(uint32_t)3;
++                for (uint32_t t = 0u; t < nefl; ++t) {
++                    ws0.SetValue(t, (int64_t)-1);
++                    ws1.SetValue(t, (int64_t)-1);
++                }
++                if (nefl > 0u) {
++                    RadiusFlushChunk(gWS0, ws0, se, se + (int64_t)nefl);
++                    RadiusFlushChunk(gWS1, ws1, se, se + (int64_t)nefl);
++                }
++                for (uint32_t t = nefl; t < ne; ++t) {
++                    RadiusPut(a.o0, a.o1, se + (int64_t)t, -1, -1, a0, b0, a1, b1);
++                }
++            } else {
++                for (int64_t c = cs; c < kk; ++c) {
++                    RadiusPut(a.o0, a.o1, i * kk + c, -1, -1, a0, b0, a1, b1);
++                }
+             }
+         }
+     }

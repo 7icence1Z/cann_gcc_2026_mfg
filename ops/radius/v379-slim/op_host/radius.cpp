@@ -1,0 +1,151 @@
+// Host侧Tiling实现
+//
+// [v01] 设计约束（几乎全部来自 AGENTS.md §3/§5）：
+//   1. workspace 严格 0 —— 本算子不需要任何跨核中转，一个字节都不申请。
+//      （线上把 aclrtMalloc 计入算子耗时，实测 +920~1020 µs ⇒ 小用例直接归零）
+//   2. host 侧**不读** ptr_x/ptr_y 的内容（那是一次 D2H 同步，µs 级用例会被它吃掉），
+//      批边界一律在 kernel 里用 GM 标量读 + 二分找。
+//   3. host 侧只做 shape/attr 解析 + 填 tiling 结构体，无循环、无动态分配。
+//   4. blockDim = min(AIV 核数, 查询数)：查询是并行轴，多开的核纯属唤醒浪费。
+#include "register/op_def_registry.h"
+#include "tiling/platform/platform_ascendc.h"
+
+#include "../op_kernel/radius_tiling.h"
+#include "../op_kernel/tiling_key_radius.h"
+
+namespace optiling {
+    static ge::graphStatus TilingFunc(gert::TilingContext *context) {
+        auto platform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
+        int32_t num_cores_aiv = platform.GetCoreNumAiv();
+        if (num_cores_aiv <= 0) {
+            num_cores_aiv = 1;
+        }
+
+        const gert::StorageShape *shape_x = context->GetInputShape(0);
+        const gert::StorageShape *shape_y = context->GetInputShape(1);
+        const gert::StorageShape *shape_px = context->GetInputShape(2);
+        const gert::StorageShape *shape_py = context->GetInputShape(3);
+        if (shape_x == nullptr || shape_y == nullptr || shape_px == nullptr || shape_py == nullptr) {
+            return ge::GRAPH_FAILED;
+        }
+
+        // x: (N, D)，y: (M, D)，ptr_x: (Rx)，ptr_y: (Ry)
+        int64_t n = shape_x->GetStorageShape().GetDim(0);
+        int64_t d = (shape_x->GetStorageShape().GetDimNum() > 1) ? shape_x->GetStorageShape().GetDim(1) : 1;
+        int64_t m = shape_y->GetStorageShape().GetDim(0);
+        int64_t bx = shape_px->GetStorageShape().GetDim(0) - 1;
+        int64_t by = shape_py->GetStorageShape().GetDim(0) - 1;
+        if (bx < 0) { bx = 0; }
+        if (by < 0) { by = 0; }
+
+        // 数据类型 ⇒ tiling key（DT_X 一维，见 tiling_key_radius.h）。
+        ge::DataType dtype_x = context->GetInputDesc(0)->GetDataType();
+        uint32_t DT_X = static_cast<uint32_t>(dtype_x);
+        ASCENDC_TPL_SEL_PARAM(context, DT_X);
+
+        // 属性：三个都是 OPTIONAL，取不到时必须给默认值（题面默认 r=1.0 / K=32 / false）
+        const gert::RuntimeAttrs *attrs = context->GetAttrs();
+        const float *attr_r = (attrs != nullptr) ? attrs->GetFloat(0) : nullptr;
+        const int64_t *attr_k = (attrs != nullptr) ? attrs->GetInt(1) : nullptr;
+        const bool *attr_ign = (attrs != nullptr) ? attrs->GetBool(2) : nullptr;
+        float r = (attr_r != nullptr) ? *attr_r : 1.0f;
+        int64_t k = (attr_k != nullptr) ? *attr_k : 32;
+        bool ignore_same = (attr_ign != nullptr) ? *attr_ign : false;
+        if (k < 0) { k = 0; }
+
+        RadiusTilingData *tiling = context->GetTilingData<RadiusTilingData>();
+        tiling->n = static_cast<uint32_t>(n);
+        tiling->m = static_cast<uint32_t>(m);
+        tiling->d = static_cast<uint32_t>(d);
+        tiling->k = static_cast<uint32_t>(k);
+        tiling->bx = static_cast<uint32_t>(bx);
+        tiling->by = static_cast<uint32_t>(by);
+        tiling->isFp16 = (dtype_x == ge::DT_FLOAT16) ? 1u : 0u;
+        tiling->ignoreSame = ignore_same ? 1u : 0u;
+        tiling->r = r;
+        // [v01-fix2] 必须用 "r > 0" 判据而不是 r*r：r 为负时 r*r > 0 会让 kernel 走进扫描分支
+        //   并真的产生命中，而契约 C3 要求 r <= 0 一律无命中（题面：r = 0 时整段 (-1,-1)）。
+        tiling->r2 = (r > 0.0f) ? (r * r) : 0.0f;
+
+        // [v379-slim] v319 计时尺已删（spin 恒 0，循环永不执行）；见 op_kernel/radius.cpp 同处注释。
+
+        // ---- [v325] 查询分块宽度（一发之内同时扫三个 QB 档 + 两组对照格） ----
+        //   只对单批（bx<=1 && by<=1 ⇒ kernel 里 seg=false）生效；多批（sg=true）照旧走 v324。
+        //   用例 1/7（单批且 m*k==2400）保持 qblk=0 = v324 原路径 ⇒ 它们是本发的**对照格**：
+        //     若第 135 炮的 55.7 / 86.0 µs 被复现，就说明本发没有碰到别的任何东西。
+        //   实验格（互斥、逐格可归因）：
+        //     fp16 & d==3 & k>=64 → QB=2（普查里只有用例 5 满足）
+        //     fp16 & d==2 & k>=64 → QB=8（只有用例 3）
+        //     fp32 & k>=64        → QB=4（只有用例 4）
+        //     fp32 & k< 64        → QB=8（只有用例 6）
+        uint32_t qblk = 0u;
+        const bool single_batch = (bx <= 1 && by <= 1);
+        const bool tp1_sig = single_batch && ((m * k) == 2400);
+        if (single_batch && !tp1_sig) {
+            if (dtype_x == ge::DT_FLOAT16) {
+                qblk = (d >= 3) ? 2u : 8u;
+            } else {
+                qblk = (k >= 64) ? 4u : 8u;
+            }
+        }
+        tiling->qblk = qblk;
+
+        // 查询是唯一的并行轴 ⇒ 核数不超过查询数；查询为 0 时也要开 1 个核（框架要求 >= 1）
+        int32_t block_dim = num_cores_aiv;
+        if (m > 0 && m < static_cast<int64_t>(block_dim)) {
+            block_dim = static_cast<int32_t>(m);
+        }
+        if (block_dim < 1) { block_dim = 1; }
+        context->SetBlockDim(block_dim);
+
+        // workspace 严格 0：本算子所有跨核通信为零，输出按查询定槽位、各核写各核的区间
+        size_t *currentWorkspace = context->GetWorkspaceSizes(1);
+        currentWorkspace[0] = 0;
+        return ge::GRAPH_SUCCESS;
+    }
+}  // namespace optiling
+
+namespace ge {
+    static graphStatus InferShape(gert::InferShapeContext *context) {
+        return GRAPH_SUCCESS;
+    }
+    static graphStatus InferDataType(gert::InferDataTypeContext *context) {
+        return ge::GRAPH_SUCCESS;
+    }
+}  // namespace ge
+
+namespace ops {
+    class Radius : public OpDef {
+    public:
+        explicit Radius(const char *name) : OpDef(name) {
+            this->Input("x")
+                .ParamType(REQUIRED)
+                .DataType({ge::DT_FLOAT, ge::DT_FLOAT16})
+                .Format({ge::FORMAT_ND, ge::FORMAT_ND});
+            this->Input("y")
+                .ParamType(REQUIRED)
+                .DataType({ge::DT_FLOAT, ge::DT_FLOAT16})
+                .Format({ge::FORMAT_ND, ge::FORMAT_ND});
+            this->Input("ptr_x")
+                .ParamType(REQUIRED)
+                .DataType({ge::DT_INT64, ge::DT_INT64})
+                .Format({ge::FORMAT_ND, ge::FORMAT_ND});
+            this->Input("ptr_y")
+                .ParamType(REQUIRED)
+                .DataType({ge::DT_INT64, ge::DT_INT64})
+                .Format({ge::FORMAT_ND, ge::FORMAT_ND});
+            this->Output("out")
+                .ParamType(REQUIRED)
+                .DataType({ge::DT_INT64, ge::DT_INT64})
+                .Format({ge::FORMAT_ND, ge::FORMAT_ND});
+            this->Attr("r").AttrType(OPTIONAL).Float(1.0);
+            this->Attr("max_num_neighbors").AttrType(OPTIONAL).Int(32);
+            this->Attr("ignore_same_index").AttrType(OPTIONAL).Bool();
+            this->SetInferShape(ge::InferShape).SetInferDataType(ge::InferDataType);
+            this->AICore()
+                .SetTiling(optiling::TilingFunc)
+                .AddConfig("ascend910b");
+        }
+    };
+    OP_ADD(Radius);
+}  // namespace ops

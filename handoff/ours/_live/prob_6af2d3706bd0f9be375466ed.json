@@ -1,0 +1,107 @@
+{
+ "_id": "6af2d3706bd0f9be375466ed",
+ "ID": 3180,
+ "contest_id": "6aed4926a5348dcef5dd8d0c",
+ "user_id": "6a915aaf98561350244a424d",
+ "name": "complexabs",
+ "canonical_name": "complexabs",
+ "version_no": 1,
+ "version_label": "v1",
+ "title": "仿真计算：ComplexAbs",
+ "desc": "## 算子说明\r\n\r\n### 算子功能\r\n\r\n复数模长（绝对值）是频谱分析、雷达与通信信号处理中的基础算子：幅度谱、包络检测、能量计算都依赖 `|z| = sqrt(re² + im²)`。\r\n\r\n`ComplexAbs` 算子对复数张量逐点求模长，语义与 CPU `torch.abs` 作用于复数张量逐点一致。\r\n\r\n计算规则：\r\n\r\n```\r\nout = sqrt(re² + im²)\r\n```\r\n\r\n### 输入输出规格\r\n\r\n| 张量 | 形状 | 数据类型 | 含义 |\r\n|------|------|---------|------|\r\n| src | [N, M] | complex64 | 输入复数张量 |\r\n| out | [N, M] | float32 | 逐点模长（实数） |\r\n\r\n维度约束：N, M ∈ [1, 65536]。输入分量取值有限，不支持 NaN、+Inf、-Inf；分量绝对值不超过 10。\r\n\r\n### 属性参数\r\n\r\n无。\r\n\r\n### 功能示例\r\n\r\n单位圆：src 为 (0.6 + 0.8·i)（complex64）时，模长为 1.0。\r\n\r\n零输入：src 全 0 时输出全 0。\r\n\r\n### 任务要求\r\n\r\n针对不同 shape，设计算子逻辑，保证精度正确（结果满足 atol = 1e-4、rtol = 1e-4）。\r\n\r\n充分发挥 NPU 带宽能力（纯逐点访存受限算子），向量化加载复数实虚部、多核均分元素。\r\n\r\n**禁止事项**：禁止调用覆盖完整语义的现成复数 abs 接口，禁止回退到 CPU。",
+ "code_template": "custom_template",
+ "cann_version": "9.0.0",
+ "create_time": "2026-11-10T08:18:56.635Z",
+ "score_mode": 1,
+ "ranking_testcase_count": 8,
+ "use_baseline": false,
+ "enable_cannlab": false,
+ "iterations": 5,
+ "difficulty": 1,
+ "soc_version": null,
+ "ddk_version": null,
+ "tags": [],
+ "judge_revision": 0,
+ "judge_baseline_verified": true,
+ "testcases": [
+  {
+   "testcase_id": {
+    "_id": "6af2d3706bd0f9be375466f2",
+    "type": "default",
+    "baseline": null,
+    "ID": 25406
+   }
+  },
+  {
+   "testcase_id": {
+    "_id": "6af2d3706bd0f9be375466f6",
+    "type": "default",
+    "baseline": null,
+    "ID": 25407
+   }
+  },
+  {
+   "testcase_id": {
+    "_id": "6af2d3706bd0f9be375466fa",
+    "type": "default",
+    "baseline": null,
+    "ID": 25408
+   }
+  },
+  {
+   "testcase_id": {
+    "_id": "6af2d3706bd0f9be375466fe",
+    "type": "default",
+    "baseline": null,
+    "ID": 25409
+   }
+  },
+  {
+   "testcase_id": {
+    "_id": "6af2d3706bd0f9be37546702",
+    "type": "default",
+    "baseline": null,
+    "ID": 25410
+   }
+  },
+  {
+   "testcase_id": {
+    "_id": "6af2d3706bd0f9be37546706",
+    "type": "default",
+    "baseline": null,
+    "ID": 25411
+   }
+  },
+  {
+   "testcase_id": {
+    "_id": "6af2d3706bd0f9be3754670a",
+    "type": "default",
+    "baseline": null,
+    "ID": 25412
+   }
+  },
+  {
+   "testcase_id": {
+    "_id": "6af2d3706bd0f9be3754670e",
+    "type": "default",
+    "baseline": null,
+    "ID": 25413
+   }
+  }
+ ],
+ "ranking_submission_mode": "best",
+ "theory_show_answer": false,
+ "theory_max_attempts": null,
+ "theory_quota_days": 1,
+ "theory_quota_limit": 50,
+ "theory_pass_score": 60,
+ "theory_shuffle_questions": false,
+ "theory_shuffle_options": false,
+ "theory_selection_mode": "fixed",
+ "theory_questions": [],
+ "theory_quota_reset_at": "2026-11-10T08:18:56.636Z",
+ "theory_selection_rules": [],
+ "__v": 1,
+ "version_root_id": "6af2d3706bd0f9be375466ed",
+ "total_testcase_count": 15
+}
