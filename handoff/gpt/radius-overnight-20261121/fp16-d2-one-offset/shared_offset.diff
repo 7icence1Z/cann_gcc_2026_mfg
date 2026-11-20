@@ -1,0 +1,33 @@
+--- a/op_kernel/radius.cpp
++++ b/op_kernel/radius.cpp
+@@ -986,7 +986,8 @@
+     LocalTensor<float>    d2  (TPosition::VECCALC, oD2,  (uint32_t)NB);
+     LocalTensor<float>    tt  (TPosition::VECCALC, oTT,  (uint32_t)NB);
+     LocalTensor<int32_t>  sel (TPosition::VECCALC, oTT,  (uint32_t)NB);   // GatherMask 落点（int32；复用 tt：不交叠 src）
+-    LocalTensor<int32_t>  ixs (TPosition::VECCALC, oIX,  (uint32_t)NB);   // 恒等表 ixs[e]=e（GatherMask 的 src，int32）
++    constexpr bool sharedOffsetEncoding = FP16 && DD == 2 && !NRC_GM_PLANE;
++    LocalTensor<int32_t>  ixs (TPosition::VECCALC, sharedOffsetEncoding ? oIXB : oIX, (uint32_t)NB);   // 恒等表 ixs[e]=e（GatherMask 的 src，int32）
+ #if !NRC_GM_PLANE
+     LocalTensor<uint32_t> ix  (TPosition::VECCALC, oIXB, (uint32_t)NB);   // 字节偏移 e*(DD*4)（Gather 用；uint32 是第 140/144 炮证过的形态）
+ #endif
+@@ -1062,7 +1063,9 @@
+     PipeBarrier<PIPE_ALL>();
+     // [v358] 恒等表 ixs[e] = e（GatherMask 的 src）。标量建表 = v327 的真机形态；
+     //   一次性、每核 2048 次 SetValue，相对稠密扫的 M·n 成本可忽略。
+-    for (uint32_t e = 0; e < ntab; ++e) { ixs.SetValue(e, (int32_t)e); }
++    if (!sharedOffsetEncoding) {
++        for (uint32_t e = 0; e < ntab; ++e) { ixs.SetValue(e, (int32_t)e); }
++    }
+ 
+     for (int64_t qbase = qs0; qbase < qs1; qbase += QM) {
+         const int64_t nq = ((qs1 - qbase) < QM) ? (qs1 - qbase) : QM;
+@@ -1181,7 +1184,8 @@
+                 int64_t nh = (int64_t)selv;
+                 if (nh > (int64_t)NB) { nh = (int64_t)NB; }   // 防御：出参异常时不许越读 UB
+                 for (int64_t r = 0; r < nh && cntq < kk; ++r) {
+-                    const int64_t g = nbase + (int64_t)sel.GetValue((uint32_t)r);
++                    const int32_t enc = sel.GetValue((uint32_t)r);
++                    const int64_t g = nbase + (int64_t)(sharedOffsetEncoding ? (enc >> 3) : enc);
+                     // [v350 · E] ignore_same_index = 取出时逐槽跳过（与 v332 标量内层逐位同口径）
+                     if (!(a.ignSame && g == qbase + q)) {
+                         RadiusPut(a.o0, a.o1, (qbase + q) * kk + cntq, qbase + q, g, a0, b0, a1, b1);
