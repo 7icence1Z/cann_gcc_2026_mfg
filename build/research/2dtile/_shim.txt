@@ -1,0 +1,36 @@
+   7| //   ① 三个只读计数器 g_n_dc / g_n_get / g_n_vec（证明分块生效，不影响输出）
+  49| static long long g_n_dc  = 0;   // DataCopy 元素数（GM->UB）
+  50| static long long g_n_put = 0;   // DataCopy 元素数（UB->GM），本内核不用，留作对照
+  51| static long long g_n_get = 0;   // 标量 GetValue（读 UB）
+  52| static long long g_n_set = 0;   // 标量 SetValue（写 UB）
+  53| static long long g_n_vec = 0;   // 向量指令调用次数
+  58| template <HardEvent E> inline void SetFlag(int32_t) {}
+  59| template <HardEvent E> inline void WaitFlag(int32_t) {}
+ 110|     T GetValue(uint32_t i) const { ++g_n_get; return p[i]; }
+ 111|     void SetValue(uint32_t i, T v) { ++g_n_set; p[i] = v; }
+ 125| inline void DataCopy(LocalTensor<T> dst, const GlobalTensor<T> &src, uint32_t count) {
+ 126|     g_n_dc += (long long)count;
+ 130| inline void DataCopy(LocalTensor<T> dst, const LocalTensor<T> &src, uint32_t count) {
+ 134| inline void DataCopy(const LocalTensor<T> &dst, const LocalTensor<T> &src, uint32_t count) {
+ 138| inline void DataCopy(GlobalTensor<T> dst, const LocalTensor<T> &src, uint32_t count) {
+ 143| inline void Duplicate(LocalTensor<T> dst, T v, uint32_t count) { ++g_n_vec;
+ 149| inline void Adds(LocalTensor<T> dst, const LocalTensor<T> &src, T s, uint32_t count) { ++g_n_vec;
+ 153| inline void Muls(LocalTensor<T> dst, const LocalTensor<T> &src, T s, uint32_t count) { ++g_n_vec;
+ 157| inline void Maxs(LocalTensor<T> dst, const LocalTensor<T> &src, T s, uint32_t count) { ++g_n_vec;
+ 161| inline void Mins(LocalTensor<T> dst, const LocalTensor<T> &src, T s, uint32_t count) { ++g_n_vec;
+ 165| inline void Add(LocalTensor<T> dst, const LocalTensor<T> &a, const LocalTensor<T> &b, uint32_t count) { ++g_n_vec;
+ 169| inline void Sub(LocalTensor<T> dst, const LocalTensor<T> &a, const LocalTensor<T> &b, uint32_t count) { ++g_n_vec;
+ 173| inline void Mul(LocalTensor<T> dst, const LocalTensor<T> &a, const LocalTensor<T> &b, uint32_t count) { ++g_n_vec;
+ 210| inline void Gather(LocalTensor<T> dst, const LocalTensor<T> &src,
+ 220| static long g_wrm_calls[2] = {0, 0};
+ 221| static long g_wrm_pos[2]   = {0, 0};
+ 222| static long g_wrm_nan[2]   = {0, 0};
+ 227| inline void WholeReduceMax(LocalTensor<T> dst, const LocalTensor<T> &src, const uint64_t *mask,
+ 242|         ++g_wrm_calls[1];
+ 243|         if (m > 0.0f) { ++g_wrm_pos[1]; }
+ 244|         if (!(m <= 3.4e38f)) { ++g_wrm_nan[1]; }
+ 252| inline void WholeReduceMax(LocalTensor<T> dst, const LocalTensor<T> &src, uint64_t count,
+ 265|         ++g_wrm_calls[0];
+ 266|         if (m > 0.0f) { ++g_wrm_pos[0]; }
+ 267|         if (!(m <= 3.4e38f)) { ++g_wrm_nan[0]; }
+ 273| inline void ReduceMax(LocalTensor<T> dst, const LocalTensor<T> &src, const LocalTensor<T> &tmp,

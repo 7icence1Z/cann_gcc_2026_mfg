@@ -1,0 +1,8 @@
+cat > /tmp/chk.sh <<'EOF'
+cd /mnt/workspace/radius_ut || exit 1
+for f in main.cpp CMakeLists.txt tiling_key_radius.h cases.txt run.sh; do
+  printf "%s %8s %s\n" "$(md5sum "$f" | cut -c1-32)" "$(wc -c < "$f")" "$f"
+done
+tail -c 60 main.cpp | od -c | tail -3
+EOF
+bash /tmp/chk.sh > /tmp/chk.log 2>&1; echo CHK_OK

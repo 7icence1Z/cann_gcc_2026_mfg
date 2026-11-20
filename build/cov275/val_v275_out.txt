@@ -1,0 +1,17 @@
+== gate ON (multi-batch): every slot must be (-1,-1); p == Z_g/E ==
+name            E   Z_g  p_probe   Z_g/E    all_-1  no_canary  ==oracle(-1,-1)
+occ_2x2          60     4  0.066667  0.066667   True    True       
+occ_3x3         147    42  0.285714  0.285714   True    True       
+occ_2x3          54    18  0.333333  0.333333   True    True       
+occ_3x2         168    92  0.547619  0.547619   True    True       
+occ_2x2_tight    16     1  0.062500  0.062500   True    True       
+occ_sparse_3d    72    51  0.708333  0.708333   True    True       
+occ_sparse_3d7  196   149  0.760204  0.760204   True    True       
+probe forced ON (ignoring gate): all slots (-1,-1) = True
+
+== gate OFF (m*k == 2400, bx == by == 1): must be bit-identical to v218 ==
+E=2400  m*k==2400=True  filled_row0=2379  shipped==v218=True  row0 kept=True  (no all-(-1,-1) leak)
+
+gate ON   : all (-1,-1) & p == Z_g/E on 7 cases : PASS
+probe branch itself (forced)                  : PASS
+gate OFF  : bit-identical to v218 (TP1 path)   : PASS

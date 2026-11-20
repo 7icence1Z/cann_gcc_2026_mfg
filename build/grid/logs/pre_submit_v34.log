@@ -1,0 +1,7 @@
+== 提交前门禁: ops/radius/v34 (probe 语义, 参考 tools/radius_hostsim.py) ==
+  OK   [S1] pack_gate PASS（--strict-warn）
+  OK   [S2] 8 文件齐备，合计 23997 B
+  OK   [S3] 相对 v22 变化 2 个文件: .../NOTES.md", op_kernel/radius.cpp"
+  OK   [S4] 本地偏差 64/519（probe 语义，允许）
+  OK   [S5] NOTES.md 已声明预期与读法
+RESULT: PASS 可以提交

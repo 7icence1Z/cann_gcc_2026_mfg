@@ -1,0 +1,297 @@
+{
+ "kernel": "ops/radius/v202-faithful/op_kernel/radius.cpp",
+ "kernel_md5": "747C4F980C3046AFF3A94E1DAA0FB836",
+ "subset": 390,
+ "baseline_bad": 0,
+ "mutants": [
+  {
+   "name": "suffix_xe_n",
+   "desc": "window right end px[b+1] -> n  (the v115 suffix window)",
+   "subs": [
+    [
+     "xe = a.px[b + 1];",
+     "xe = a.n;",
+     1
+    ]
+   ],
+   "md5": "C24530F597FEB5AC1B3BC8BB2D9C2732",
+   "expect": "caught",
+   "mism_cases": 110,
+   "mism_elems": 11966,
+   "total": 390,
+   "per_family": {
+    "A_bxeqby": [
+     36,
+     112
+    ],
+    "B_bxgtby": [
+     43,
+     107
+    ],
+    "C_bxltby_defined": [
+     13,
+     83
+    ],
+    "S_special": [
+     18,
+     88
+    ]
+   },
+   "first": [
+    "A2_002",
+    "n=49 m=17 d=2 bx=2 by=2 k=32 r=2.5 ign=1 f16",
+    6
+   ]
+  },
+  {
+   "name": "fullscan_window",
+   "desc": "window always [0,n) => pool = all points (the v169 full scan)",
+   "subs": [
+    [
+     "if (a.seg) {",
+     "if (false) {",
+     1
+    ]
+   ],
+   "md5": "399FBE044C7897FE1E7F38C57E09E7D6",
+   "expect": "caught",
+   "mism_cases": 157,
+   "mism_elems": 24315,
+   "total": 390,
+   "per_family": {
+    "A_bxeqby": [
+     51,
+     112
+    ],
+    "B_bxgtby": [
+     48,
+     107
+    ],
+    "C_bxltby_defined": [
+     31,
+     83
+    ],
+    "S_special": [
+     27,
+     88
+    ]
+   },
+   "first": [
+    "A2_002",
+    "n=49 m=17 d=2 bx=2 by=2 k=32 r=2.5 ign=1 f16",
+    6
+   ]
+  },
+  {
+   "name": "tiling_seg_off",
+   "desc": "SetTiling: args_.seg = (bx>1) -> false  (kernel line 283)",
+   "subs": [
+    [
+     "args_.seg = (td.bx > 1u);",
+     "args_.seg = false;",
+     1
+    ]
+   ],
+   "md5": "B5F0EB48D2723AF96F123155F0618F02",
+   "expect": "io_bypass",
+   "mism_cases": 0,
+   "mism_elems": 0,
+   "total": 390,
+   "per_family": {
+    "A_bxeqby": [
+     0,
+     112
+    ],
+    "B_bxgtby": [
+     0,
+     107
+    ],
+    "C_bxltby_defined": [
+     0,
+     83
+    ],
+    "S_special": [
+     0,
+     88
+    ]
+   },
+   "first": null
+  },
+  {
+   "name": "row1_local_j_minus_xb",
+   "desc": "row1 = j - px[b]  (the v198/v191 \"batch-local index\" hypothesis)",
+   "subs": [
+    [
+     "o1[slot + cnt] = j + 0;",
+     "o1[slot + cnt] = j + 0 - xb;",
+     1
+    ],
+    [
+     "o1[slot + cnt] = j + 1;",
+     "o1[slot + cnt] = j + 1 - xb;",
+     1
+    ],
+    [
+     "o1[slot + cnt] = j + 2;",
+     "o1[slot + cnt] = j + 2 - xb;",
+     1
+    ],
+    [
+     "o1[slot + cnt] = j + 3;",
+     "o1[slot + cnt] = j + 3 - xb;",
+     1
+    ],
+    [
+     "o1[slot + cnt] = j;",
+     "o1[slot + cnt] = j - xb;",
+     1
+    ]
+   ],
+   "md5": "FDFA5EF93400251F942C6D7BE0F6A993",
+   "expect": "caught",
+   "mism_cases": 97,
+   "mism_elems": 5084,
+   "total": 390,
+   "per_family": {
+    "A_bxeqby": [
+     38,
+     112
+    ],
+    "B_bxgtby": [
+     15,
+     107
+    ],
+    "C_bxltby_defined": [
+     26,
+     83
+    ],
+    "S_special": [
+     18,
+     88
+    ]
+   },
+   "first": [
+    "A2_011",
+    "n=33 m=3 d=2 bx=2 by=2 k=8 r=100 ign=0 f32",
+    8
+   ]
+  },
+  {
+   "name": "r_strict_lt",
+   "desc": "d2 <= r*r  ->  d2 < r*r   (the \"<\" reading; only boundary cases can see it)",
+   "subs": [
+    [
+     "<= r2)",
+     "< r2)",
+     5
+    ]
+   ],
+   "md5": "B8C7BFD189E86C6936396231354C826D",
+   "expect": "caught",
+   "mism_cases": 38,
+   "mism_elems": 1127,
+   "total": 390,
+   "per_family": {
+    "A_bxeqby": [
+     12,
+     112
+    ],
+    "B_bxgtby": [
+     9,
+     107
+    ],
+    "C_bxltby_defined": [
+     13,
+     83
+    ],
+    "S_special": [
+     4,
+     88
+    ]
+   },
+   "first": [
+    "A1_171",
+    "n=46 m=16 d=2 bx=1 by=1 k=4 r=0.5 ign=0 f32",
+    98
+   ]
+  },
+  {
+   "name": "fill_zero",
+   "desc": "unfilled slot marker (-1,-1) -> (0,0)  (the \"never write -1\" classic)",
+   "subs": [
+    [
+     "o0[slot + c] = -1;",
+     "o0[slot + c] = 0;",
+     1
+    ]
+   ],
+   "md5": "14473D53098F2679BEBAA600B675494F",
+   "expect": "caught",
+   "mism_cases": 304,
+   "mism_elems": 61816,
+   "total": 390,
+   "per_family": {
+    "A_bxeqby": [
+     95,
+     112
+    ],
+    "B_bxgtby": [
+     95,
+     107
+    ],
+    "C_bxltby_defined": [
+     70,
+     83
+    ],
+    "S_special": [
+     44,
+     88
+    ]
+   },
+   "first": [
+    "A1_000",
+    "n=5 m=11 d=3 bx=1 by=1 k=4 r=1 ign=0 f16",
+    44
+   ]
+  },
+  {
+   "name": "beyond_clamp",
+   "desc": "query with b >= bx: empty window -> clamp to the last x batch",
+   "subs": [
+    [
+     "                xb = 0;\n                xe = 0;\n",
+     "                xb = a.px[a.bx - 1];\n                xe = a.px[a.bx];\n",
+     1
+    ]
+   ],
+   "md5": "ADB0A1EB426B7194C251F2523EB6268D",
+   "expect": "caught",
+   "mism_cases": 4,
+   "mism_elems": 24,
+   "total": 390,
+   "per_family": {
+    "A_bxeqby": [
+     0,
+     112
+    ],
+    "B_bxgtby": [
+     0,
+     107
+    ],
+    "C_bxltby_defined": [
+     0,
+     83
+    ],
+    "S_special": [
+     4,
+     88
+    ]
+   },
+   "first": [
+    "S4_empty_mid",
+    "x-batch 1 is empty (px[1]==px[2])",
+    4
+   ]
+  }
+ ]
+}

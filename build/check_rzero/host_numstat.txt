@@ -1,0 +1,8 @@
+$ git diff --no-index --numstat -- ops/radius/v115-suffixlocal ops/radius/v216-rzero
+# 退出码 1（--no-index 有差异即 1）
+# added  deleted  path
+149	25	ops/radius/{v115-suffixlocal => v216-rzero}/NOTES.md
+12	1	ops/radius/{v115-suffixlocal => v216-rzero}/op_host/radius.cpp
+
+$ git diff --no-index --numstat -- <v115>/op_host/radius.cpp <v216>/op_host/radius.cpp
+12	1	ops/radius/{v115-suffixlocal => v216-rzero}/op_host/radius.cpp

@@ -1,0 +1,117 @@
+==================== v12 -> v15 ====================
+==================== v12 -> v21 ====================
+--- v12
++++ v21
+@@ -16,4 +16,6 @@
+     __gm__ int64_t *px;
+     __gm__ int64_t *py;
++    bool seg = false;  // [v21] ignore_same_index 为真 ⇒ 走"分 batch + 批内对角线剔除"分支
++                       //   默认 false：本地模拟器不过 SetTiling，必须显式初始化（v21 首次本地就是漏了这个）
+     __gm__ int64_t *o0;   // out 第 0 行（int64，定长 E）
+     __gm__ int64_t *o1;   // out 第 1 行（= o0 + E）
+@@ -77,5 +79,5 @@
+ // 一条查询的完整扫描：从 xb 扫到 xe，收满 k 就停，剩下的槽位填 (-1,-1)。
+ template <int DD, bool FP16>
+-__aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe,
++__aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_t yb,
+                                        __gm__ uint8_t *xbase,
+                                        float y0, float y1, float y2,
+@@ -94,5 +96,5 @@
+             const float q3 = RadiusDist2<DD, FP16>(xbase, j + 3, y0, y1, y2);
+             if (q0 <= r2) {
+-                if (!(ignSame && (j + 0) == i)) {
++                if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+                     o0[slot + cnt] = i;
+                     o1[slot + cnt] = j + 0;
+@@ -102,5 +104,5 @@
+             }
+             if (q1 <= r2) {
+-                if (!(ignSame && (j + 1) == i)) {
++                if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+                     o0[slot + cnt] = i;
+                     o1[slot + cnt] = j + 1;
+@@ -110,5 +112,5 @@
+             }
+             if (q2 <= r2) {
+-                if (!(ignSame && (j + 2) == i)) {
++                if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+                     o0[slot + cnt] = i;
+                     o1[slot + cnt] = j + 2;
+@@ -118,5 +120,5 @@
+             }
+             if (q3 <= r2) {
+-                if (!(ignSame && (j + 3) == i)) {
++                if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+                     o0[slot + cnt] = i;
+                     o1[slot + cnt] = j + 3;
+@@ -129,5 +131,5 @@
+             const float d2 = RadiusDist2<DD, FP16>(xbase, j, y0, y1, y2);
+             if (d2 <= r2) {
+-                if (!(ignSame && j == i)) {
++                if (!(ignSame && (j - xb) == (i - yb))) {
+                     o0[slot + cnt] = i;
+                     o1[slot + cnt] = j;
+@@ -177,6 +179,17 @@
+         //     ⇒ 只要 golden 用到 ptr 来找窗口起点，边界 query 的结果必然变化 ⇒ 它压根没用 ptr。
+         //   * 全量扫对「精度 / 判据贴边 / 批归属」全部不敏感，与 v08/v09/v10/v11 全部无效一致。
+-        const int64_t xb = 0;
+-        const int64_t xe = a.n;
++        // [v21] ign 为真 ⇒ 批内窗口；ign 为假 ⇒ v12 的全量窗口（用例 1 已 Pass 的路径，不改）
++        const int64_t yb = a.seg ? a.py[b] : 0;
++        int64_t xb = 0;
++        int64_t xe = a.n;
++        if (a.seg) {
++            if (b < a.bx) {
++                xb = a.px[b];
++                xe = a.px[b + 1];
++            } else {
++                xb = 0;
++                xe = 0;
++            }
++        }
+         // 查询行 y[i, :]
+         float y0 = 0.0f;
+@@ -194,6 +207,6 @@
+             if (DD == 3) { y2 = yf[2]; }
+         }
+-        RadiusScanQuery<DD, FP16>(i, xb, xe, a.x, y0, y1, y2, a.r2, a.k, a.ignSame, a.o0, a.o1);
+-    }
+-}
+-
++        RadiusScanQuery<DD, FP16>(i, xb, xe, yb, a.x, y0, y1, y2, a.r2, a.k, a.ignSame, a.o0, a.o1);
++    }
++}
++
+==================== v21 -> v22 ====================
+==================== v22 -> v23 ====================
+--- v22
++++ v23
+@@ -180,7 +180,10 @@
+         //   * 全量扫对「精度 / 判据贴边 / 批归属」全部不敏感，与 v08/v09/v10/v11 全部无效一致。
+         // [v21] ign 为真 ⇒ 批内窗口；ign 为假 ⇒ v12 的全量窗口（用例 1 已 Pass 的路径，不改）
+-        const int64_t yb = a.seg ? a.py[b] : 0;
++        // [v23] 剔除判据用全局序号：yb 置 0 后 (j-xb)==(i-0) 仍带 xb，
++        //   所以这里把 xb 也归零由 segOff 单独控制。
++        const int64_t yb = 0;
+         int64_t xb = 0;
+         int64_t xe = a.n;
++        int64_t segOff = 0;   // [v23] 判据里的批内偏移，置 0 即退化为全局 j==i
+         if (a.seg) {
+             if (b < a.bx) {
+@@ -191,4 +194,5 @@
+                 xe = 0;
+             }
++            segOff = xb;
+         }
+         // 查询行 y[i, :]
+@@ -207,6 +211,6 @@
+             if (DD == 3) { y2 = yf[2]; }
+         }
+-        RadiusScanQuery<DD, FP16>(i, xb, xe, yb, a.x, y0, y1, y2, a.r2, a.k, a.ignSame, a.o0, a.o1);
+-    }
+-}
+-
++        RadiusScanQuery<DD, FP16>(i, segOff, xe, 0, a.x, y0, y1, y2, a.r2, a.k, a.ignSame, a.o0, a.o1);
++    }
++}
++

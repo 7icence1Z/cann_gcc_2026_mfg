@@ -1,0 +1,17 @@
+--- 
++++ 
+@@ -1047,0 +1048,8 @@
++// ===== [v373 · 第 161 炮] 造表只造**会被读到**的项（本炮唯一变量）=====
++    // 可证性：L1097-1099 `valid = min(n-nbase, NB)`、`nvu = valid` ⇒ 任何块的 nvu <= min(n, NB)；
++    //   两张表的读点只有 `Gather(...,nvu)`（L1121-1123，拆平面）与 `GatherMask(...,nvu)`（L1170，命中压实）
++    //   ⇒ 读到的下标恒 < min(n, NB)。n >= NB 时 ntab == NB ⇒ 与原循环界逐字相同（精确 no-op）。
++    // 账单：建表在分块循环**之前**，是每核一次性开销（2 x NB 次标量 SetValue）；
++    //   n < NB 的格子上少造 (NB-n) x 2 次。c8 是固定开销格，若其 n < 2048 收益显著。
++    const uint32_t ntab = (uint32_t)((n < NB) ? n : NB);
++
+@@ -1050 +1058 @@
+-    for (uint32_t e = 0; e < (uint32_t)NB; ++e) {
++    for (uint32_t e = 0; e < ntab; ++e) {
+@@ -1057 +1065 @@
+-    for (uint32_t e = 0; e < (uint32_t)NB; ++e) { ixs.SetValue(e, (int32_t)e); }
++    for (uint32_t e = 0; e < ntab; ++e) { ixs.SetValue(e, (int32_t)e); }

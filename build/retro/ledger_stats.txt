@@ -1,0 +1,18 @@
+总炮数 = 82
+按日期：2026-11-17 = 42，2026-11-18 = 40
+用例 2 读数最高的 12 炮：
+  #65  v247-onecore       0.81875
+  #47  v218-wrapscan      0.7125
+  #8   v115-suffixlocal   0.7
+  #23  v168-lastxwin      0.64375
+  #25  v171-gattr         0.6375
+  #58  v235-bxfallback    0.61875
+  #40  v189-suffixnoign   0.6125
+  #63  v245-strictlt      0.6125
+  #27  v115-suffixlocal   0.5875
+  #71  v253-gexcl         0.575
+  #41  v190-pynorm        0.56875
+  #34  v183-fullwinlocal  0.55625
+用例 2 = 1.0 的炮数 = 0
+用例 2 读数 == 0 的炮：#7 v117b-vec-suffix, #9 v133-vecsync, #10 v135-fillprobe10, #17 v153-batch-prefilter, #19 v164-ecalib, #28 v170-hostwin, #30 v177-nullkernel, #31 v173-closedattrg, #32 v180-allempty, #39 v188-pystart, #43 v215-bxby, #60 v240-rnoquad, #61 v242b-nofix3, #66 v249-localone
+用例 1 非 Pass 的炮：#7 v117b-vec-suffix(WA prec=0.95562 27.860us), #9 v133-vecsync(WA prec=0.95562 36.698us), #10 v135-fillprobe10(WA prec=0.43563 11.300us), #17 v153-batch-prefilter(WA prec=0.93604 36.661us), #28 v170-hostwin(Compile Error prec=0), #30 v177-nullkernel(WA prec=0.000625 13.283us), #31 v173-closedattrg(WA prec=0.95854 39.510us), #32 v180-allempty(WA prec=0.87875 16.773us), #39 v188-pystart(WA prec=0.95771 43.231us), #43 v215-bxby(WA prec=0.013542 12.797us), #60 v240-rnoquad(WA prec=0.73438 52.568us), #61 v242b-nofix3(Compile Error prec=0), #66 v249-localone(Skipped prec=0)

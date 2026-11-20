@@ -1,0 +1,8 @@
+﻿== 提交前门禁: ops/radius/v319-spinmeter (probe 语义, 驱动 tools/radius_hostsim.py) ==
+  OK   [S1] pack_gate PASS（--strict-warn）
+  OK   [S2] 8 文件齐备，合计 45095 B
+  OK   [S3] 相对 v318-clamplast 变化 4 个文件: .../NOTES.md", op_host/radius.cpp", op_kernel/radius.cpp", op_kernel/radius_tiling.h"
+  OK   [S4] 本地偏差 64/519（probe 语义，允许；⚠️ 不代表题面语义）
+  OK   [S5] NOTES.md 已声明预期与读法
+  OK   [S6] 实现语义 = wrap-attr-global-scan-beyondclamp
+RESULT: PASS 可以提交

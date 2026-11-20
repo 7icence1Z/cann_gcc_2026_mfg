@@ -1,0 +1,24 @@
+﻿== 提交前门禁: v210-statement (contract 语义, 参考 tools/radius_hostsim.py) ==
+  FAIL [S1] pack_gate 未通过
+== D:/cann_gcc_2026_mfg/v210-statement ==
+FAIL [A1] 目录不存在：D:\cann_gcc_2026_mfg\v210-statement
+RESULT: FAIL
+
+
+  FAIL [S2] 缺上传集文件: CMakeLists.txt, README.md, op_host/CMakeLists.txt, op_host/radius.cpp, op_kernel/CMakeLists.txt, op_kernel/radius.cpp, op_kernel/radius_tiling.h, op_kernel/tiling_key_radius.h
+  FAIL [S4] 本地模拟器没有输出汇总（编译失败？）
+hostsim 模式: seg=0 policy=spec（seg=0：历史驱动，ign 分支不会被跑到）
+Traceback (most recent call last):
+  File "D:\cann_gcc_2026_mfg\tools\radius_hostsim.py", line 876, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "D:\cann_gcc_2026_mfg\tools\radius_hostsim.py", line 820, in main
+    core = extract_core(KERNEL)
+  File "D:\cann_gcc_2026_mfg\tools\radius_hostsim.py", line 48, in extract_core
+    with open(path, 'r', encoding='utf-8') as f:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'D:\\cann_gcc_2026_mfg\\v210-statement\\op_kernel\\radius.cpp'
+
+  FAIL [S6] kernel 与语义矩阵里任何一格都不逐元素全等 ⇒ 本炮语义无法归因
+kernel 不存在: D:\cann_gcc_2026_mfg\v210-statement\op_kernel\radius.cpp
+RESULT: FAIL 不许提交

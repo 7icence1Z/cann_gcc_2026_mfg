@@ -1,0 +1,27 @@
+# radius_env1 MANIFEST
+
+4b962bf68579a72538511404c5ee7ebf       390  v218-wrapscan/CMakeLists.txt
+3c478c6942438c923034115991c73624       391  v218-wrapscan/README.md
+8fe847f485347a13c04f6faca721c014       599  v218-wrapscan/op_host/CMakeLists.txt
+f7c2757b5fd9bf91af56f943f950f74e      6165  v218-wrapscan/op_host/radius.cpp
+a24f638f4d4a7bcc75a0c6b287d9dc67       293  v218-wrapscan/op_kernel/CMakeLists.txt
+b2b1d4f8aa337bfdfd45e0f6627f824a     15040  v218-wrapscan/op_kernel/radius.cpp
+500da3238c8f7e409d1be9a6f48967da       975  v218-wrapscan/op_kernel/radius_tiling.h
+617ecda0a215f355f7493123eb2fefc3       322  v218-wrapscan/op_kernel/tiling_key_radius.h
+4b962bf68579a72538511404c5ee7ebf       390  v278-portfolio/CMakeLists.txt
+3c478c6942438c923034115991c73624       391  v278-portfolio/README.md
+8fe847f485347a13c04f6faca721c014       599  v278-portfolio/op_host/CMakeLists.txt
+f7c2757b5fd9bf91af56f943f950f74e      6165  v278-portfolio/op_host/radius.cpp
+a24f638f4d4a7bcc75a0c6b287d9dc67       293  v278-portfolio/op_kernel/CMakeLists.txt
+4528d663374e13ccbf2b908c1fe7e39f     19026  v278-portfolio/op_kernel/radius.cpp
+500da3238c8f7e409d1be9a6f48967da       975  v278-portfolio/op_kernel/radius_tiling.h
+617ecda0a215f355f7493123eb2fefc3       322  v278-portfolio/op_kernel/tiling_key_radius.h
+7678a072ec7f5f3b67fd8ac61d658876      3799  remote_run.sh
+8fdce88931ab55342c95e7c460d4b040      3194  harness/env_dump.sh
+1490604d4eff22f8b88115bf11835304      4706  RUN.md
+
+总计 19 个文件
+
+注意：下列文件是平台原样 CRLF（逐字节保真，cmake 不受影响）：
+  v218-wrapscan/op_host/CMakeLists.txt (24)
+  v278-portfolio/op_host/CMakeLists.txt (24)

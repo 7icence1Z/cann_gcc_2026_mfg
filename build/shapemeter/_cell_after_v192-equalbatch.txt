@@ -1,0 +1,67 @@
+﻿  case00 bx=1 by=1 D=2 k=8 n=60 m=20  best=full-none-global-scan              mism=0
+  case01 bx=1 by=1 D=3 k=8 n=60 m=20  best=full-global-global-scan            mism=0
+  case02 bx=2 by=2 D=2 k=4 n=80 m=24  best=suffix-none-global-scan            mism=0
+  case03 bx=3 by=3 D=2 k=4 n=80 m=24  best=suffix-local-global-scan           mism=0
+  case04 bx=2 by=3 D=2 k=4 n=50 m=18  best=suffix-none-global-scan            mism=0
+  case05 bx=3 by=2 D=2 k=4 n=50 m=18  best=suffix-none-global-scan            mism=0
+  case06 bx=4 by=4 D=2 k=2 n=3 m=5  best=suffix-none-global-scan            mism=0
+  case07 bx=2 by=2 D=2 k=32 n=12 m=6  best=suffix-none-global-scan            mism=0
+  case08 bx=2 by=2 D=2 k=6 n=40 m=10  best=full-none-global-scan              mism=0
+  case09 bx=2 by=2 D=3 k=4 n=64 m=16  best=suffix-local-global-scan           mism=0
+  case10 bx=5 by=5 D=2 k=3 n=100 m=8  best=suffix-equalbatch-globalj          mism=0
+  case11 bx=1 by=1 D=2 k=1 n=7 m=1  best=full-none-global-scan              mism=0
+
+语义格比对（全 12 个用例的错元素总数，升序）
+  cell                                     mismatch
+  suffix-equalbatch-globalj                       0
+  suffix-attrlocal-global-scan                    3
+  suffix-attr-global-scan                        34
+  closed-attrlocal-global-scan                   45
+  closed-attr-global-scan                        76
+  suffix-none-global-scan                        97
+  closed-none-global-scan                       139
+  beyond-empty                                  139
+  suffix-global-global-scan                     154
+  closed-global-global-scan                     175
+  suffix-local-global-scan                      180
+  beyond-clamp-last                             187
+  closed-local-global-scan                      202
+  suffix-attrlocal-local-scan                   243
+  suffix-attrlocal-global-pystart               263
+  full-attrlocal-local-scan                     284
+  closed-attrlocal-local-scan                   284
+  full-attr-global-scan                         285
+  full-attrlocal-global-scan                    285
+  suffix-none-local-scan                        306
+  full-none-local-scan                          347
+  closed-none-local-scan                        347
+  full-none-global-scan                         348
+  suffix-global-local-scan                      358
+  suffix-local-local-scan                       361
+  closed-global-local-scan                      379
+  closed-local-local-scan                       384
+  full-global-local-scan                        392
+  full-local-global-scan                        392
+  full-local-local-scan                         392
+  full-global-global-scan                       393
+  suffix-attrlocal-global-dist                  710
+  suffix-none-global-dist                       756
+  suffix-none-local-dist                        762
+  suffix-global-global-dist                     769
+  suffix-global-local-dist                      774
+  suffix-local-global-dist                      775
+  closed-none-global-dist                       775
+  suffix-local-local-dist                       777
+  closed-none-local-dist                        783
+  closed-global-global-dist                     785
+  closed-local-global-dist                      792
+  closed-global-local-dist                      793
+  closed-local-local-dist                       798
+  full-none-global-dist                         801
+  full-none-local-dist                          804
+  full-global-global-dist                       804
+  full-local-global-dist                        806
+  full-global-local-dist                        809
+  full-local-local-dist                         810
+
+实现语义 = suffix-equalbatch-globalj

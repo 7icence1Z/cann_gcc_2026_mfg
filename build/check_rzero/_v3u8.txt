@@ -1,0 +1,25 @@
+﻿$ python tools/pre_submit.py ops/radius/v216-rzero --base ops/radius/v115-suffixlocal
+# 退出码 1
+
+== 提交前门禁: ops/radius/v216-rzero (contract 语义, 驱动 tools/radius_hostsim.py) ==
+  FAIL [S1] pack_gate 未通过
+cpp, op_kernel/radius_tiling.h, op_kernel/tiling_key_radius.h
+OK   [A1 ] 平台固定件齐全（上传但不必改）：CMakeLists.txt, README.md, op_host/CMakeLists.txt, op_kernel/CMakeLists.txt
+OK   [A1 ] 本地文档 1 个（不在 8 文件上传集里，会被忽略、不影响判题）：NOTES.md
+FAIL [A1 ] 包内非上传文件 1 个（线上不存在；只有被 #include 引到才会编译失败）：PATCH_RZERO.md（--strict-warn）
+OK   [A2 ] 编译面 22.1 KB / 390.0 KB（余 367.9 KB）：op_host/radius.cpp=7.0 KB, op_kernel/radius.cpp=13.8 KB, op_kernel/radius_tiling.h=1.0 KB, op_kernel/tiling_key_radius.h=0.3 KB
+OK   [A3 ] workspace = 0：op_host/radius.cpp:90 currentWorkspace[0]=0
+OK   [A4 ] 敏感串扫描干净（eyJ1c / cannjudge_auth= / gho_ / PRIVATE KEY / cookie 键值串 / 凭据文件）
+OK   [A5 ] 无 PRINTF / getenv / printf( / std::cout
+OK   [A6 ] 4 个上传文件都是 LF（无 CRLF）
+OK   [A7 ] 算子名一致（归一后都是 radius）：radius = op_host OP_ADD(Radius), op_host class Radius, op_host GetTilingData<RadiusTilingData>, op_kernel/radius.cpp, op_kernel/radius_tiling.h, struct RadiusTilingData（radius_tiling.h）, op_kernel/tiling_key_radius.h, ASCENDC_TPL_*_DECL(Radius)
+OK   [A1i] 本地相对头 4 处全部落在 8 文件上传集内：op_host/radius.cpp:13 ../op_kernel/radius_tiling.h → op_kernel/radius_tiling.h；op_host/radius.cpp:14 ../op_kernel/tiling_key_radius.h → op_kernel/tiling_key_radius.h；op_kernel/radius.cpp:32 radius_tiling.h → op_kernel/radius_tiling.h；op_kernel/radius.cpp:33 tiling_key_radius.h → op_kernel/tiling_key_radius.h（另有 CANN/系统头 5 个不计：ascendc/host_api/tiling/template_argument.h, cstdint, kernel_operator.h, register/op_def_registry.h, tiling/platform/platform_ascendc.h）
+RESULT: FAIL
+
+
+  OK   [S2] 8 文件齐备，合计 24271 B
+  OK   [S3] 相对 v115-suffixlocal 变化 3 个文件: .../NOTES.md", .../PATCH_RZERO.md", op_host/radius.cpp"
+  OK   [S6] 实现语义 = suffix-attrlocal-global-scan
+  OK   [S4] 本地字面参考分歧 64/519 项，但 kernel 已逐元素精确等于语义格 suffix-attrlocal-global-scan ⇒ 分歧源自参考内置的题面字面窗假设，不阻断；语义证据以 S6 为准
+RESULT: FAIL 不许提交
+

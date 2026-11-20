@@ -1,0 +1,156 @@
+
+=== old519 : 519 用例（退化 N/M/K==0: 53）
+  扫描对（query x 全 x 数组）        pairs_all = 644979        池内 pairs_pool = 639433
+  d2 == r2 精确相等（全数组）        tie_all      = 2        (= 0.000310088% of pairs_all)
+     其中 r2 > 0                      tie_all_r2gt0 = 2
+     其中 r2 == 0（r=0 或下溢）       tie_all_r2zero= 0
+  d2 == r2 精确相等（扫描池内）      tie_pool     = 2  (r2>0: 2, r2==0: 0)
+  |d2-r2| <= 1e-12（全数组 / 池内）  2 / 2
+  |d2-r2| <= 1e-6（池内）            4
+  相对容差 1e-6（池内）              124
+  --- 输出级差分 ---
+  <=  vs  <        槽 3        元素 5        查询 1      用例 1
+  j==i vs 批内号   槽 13       元素 22       查询 9      用例 3
+  first-K vs last-K  槽 12572    元素 12572    查询 1478   用例 154
+  --- 命中数分布（spec 窗/剔除）---
+  评估查询数 5074
+  hits >= K : 1627 (32.0654%)   == K : 149   == K+1 : 82   > K : 1478   == 0 : 2208
+  平均命中 hits/query = 10.886   被剔自身对 global=655 local=662
+  r<=0 用例 72（其中 r==0: 72）; r>0 但 r2 下溢为 0 的用例 0
+  --- 按 sat 类别 ---
+  [old] cases=466 queries_eval=5074 hits>=K=1627 (32.07%) ==K=149 ==K+1=82 >K=1478
+        tie_all=2 tie_pool=2 | le_vs_lt slots=3 elems=5 | glo_vs_loc slots=13 elems=22
+  --- 有精确边界 tie 的用例（最多 12 条）---
+   case511.txt [old] r=1            tie_all=2      tie_pool=2      (r2>0: 2, r2==0: 0)
+   合计 1 条用例含 tie（占非退化用例 0.21%）
+  r == 0 的非退化用例 72 条
+
+=== pairwise178 : 178 用例（退化 N/M/K==0: 47）
+  扫描对（query x 全 x 数组）        pairs_all = 2932768       池内 pairs_pool = 1813097
+  d2 == r2 精确相等（全数组）        tie_all      = 59688    (= 2.03521% of pairs_all)
+     其中 r2 > 0                      tie_all_r2gt0 = 59688
+     其中 r2 == 0（r=0 或下溢）       tie_all_r2zero= 0
+  d2 == r2 精确相等（扫描池内）      tie_pool     = 39682  (r2>0: 39682, r2==0: 0)
+  |d2-r2| <= 1e-12（全数组 / 池内）  59688 / 39682
+  |d2-r2| <= 1e-6（池内）            39682
+  相对容差 1e-6（池内）              39682
+  --- 输出级差分 ---
+  <=  vs  <        槽 1172     元素 2344     查询 282    用例 31
+  j==i vs 批内号   槽 204      元素 217      查询 22     用例 12
+  first-K vs last-K  槽 17212    元素 17212    查询 594    用例 42
+  --- 命中数分布（spec 窗/剔除）---
+  评估查询数 2966
+  hits >= K : 687 (23.1625%)   == K : 93   == K+1 : 4   > K : 594   == 0 : 2036
+  平均命中 hits/query = 138.385   被剔自身对 global=136 local=160
+  r<=0 用例 21（其中 r==0: 21）; r>0 但 r2 下溢为 0 的用例 18
+  --- 按 sat 类别 ---
+  [sat] cases=33 queries_eval=648 hits>=K=645 (99.54%) ==K=92 ==K+1=0 >K=553
+        tie_all=0 tie_pool=0 | le_vs_lt slots=0 elems=0 | glo_vs_loc slots=174 elems=180
+  [sparse] cases=62 queries_eval=2016 hits>=K=0 (0.00%) ==K=0 ==K+1=0 >K=0
+        tie_all=0 tie_pool=0 | le_vs_lt slots=0 elems=0 | glo_vs_loc slots=0 elems=0
+  [edge] cases=36 queries_eval=302 hits>=K=42 (13.91%) ==K=1 ==K+1=4 >K=41
+        tie_all=59688 tie_pool=39682 | le_vs_lt slots=1172 elems=2344 | glo_vs_loc slots=30 elems=37
+  --- 有精确边界 tie 的用例（最多 12 条）---
+   case0001.txt [edge] r=1            tie_all=4      tie_pool=2      (r2>0: 2, r2==0: 0)
+   case0002.txt [edge] r=1            tie_all=2      tie_pool=1      (r2>0: 1, r2==0: 0)
+   case0007.txt [edge] r=1            tie_all=96     tie_pool=32     (r2>0: 32, r2==0: 0)
+   case0010.txt [edge] r=1            tie_all=28672  tie_pool=28672  (r2>0: 28672, r2==0: 0)
+   case0011.txt [edge] r=0.5          tie_all=3      tie_pool=2      (r2>0: 2, r2==0: 0)
+   case0022.txt [edge] r=0.5          tie_all=7      tie_pool=0      (r2>0: 0, r2==0: 0)
+   case0023.txt [edge] r=1            tie_all=20     tie_pool=8      (r2>0: 8, r2==0: 0)
+   case0031.txt [edge] r=0.5          tie_all=1      tie_pool=1      (r2>0: 1, r2==0: 0)
+   case0034.txt [edge] r=0.5          tie_all=10     tie_pool=0      (r2>0: 0, r2==0: 0)
+   case0038.txt [edge] r=0.5          tie_all=258    tie_pool=107    (r2>0: 107, r2==0: 0)
+   case0040.txt [edge] r=0.5          tie_all=200    tie_pool=40     (r2>0: 40, r2==0: 0)
+   case0046.txt [edge] r=1            tie_all=2      tie_pool=2      (r2>0: 2, r2==0: 0)
+   合计 36 条用例含 tie（占非退化用例 27.48%）
+  --- r>0 但 r*r 下溢为 0（r=1e-30）的用例 18 条，池内 d2==0 的 tie 合计 0 ---
+   case0004.txt [sparse] f32 tie_pool=0 hits=0
+   case0012.txt [sparse] f32 tie_pool=0 hits=0
+   case0014.txt [sparse] f16 tie_pool=0 hits=0
+   case0021.txt [sparse] f32 tie_pool=0 hits=0
+   case0036.txt [sparse] f16 tie_pool=0 hits=0
+   case0043.txt [sparse] f16 tie_pool=0 hits=0
+   case0061.txt [sparse] f32 tie_pool=0 hits=0
+   case0081.txt [sparse] f32 tie_pool=0 hits=0
+   case0082.txt [sparse] f16 tie_pool=0 hits=0
+   case0095.txt [sparse] f32 tie_pool=0 hits=0
+   case0098.txt [sparse] f32 tie_pool=0 hits=0
+   case0106.txt [sparse] f16 tie_pool=0 hits=0
+  r == 0 的非退化用例 21 条
+
+=== full1800 : 1800 用例（退化 N/M/K==0: 521）
+  扫描对（query x 全 x 数组）        pairs_all = 36493906      池内 pairs_pool = 12347820
+  d2 == r2 精确相等（全数组）        tie_all      = 3574212  (= 9.794% of pairs_all)
+     其中 r2 > 0                      tie_all_r2gt0 = 3574212
+     其中 r2 == 0（r=0 或下溢）       tie_all_r2zero= 0
+  d2 == r2 精确相等（扫描池内）      tie_pool     = 1419522  (r2>0: 1419522, r2==0: 0)
+  |d2-r2| <= 1e-12（全数组 / 池内）  3574212 / 1419522
+  |d2-r2| <= 1e-6（池内）            1419522
+  相对容差 1e-6（池内）              1419522
+  --- 输出级差分 ---
+  <=  vs  <        槽 90788    元素 181576   查询 6275   用例 299
+  j==i vs 批内号   槽 16136    元素 16241    查询 609    用例 150
+  first-K vs last-K  槽 172940   元素 172940   查询 9535   用例 361
+  --- 命中数分布（spec 窗/剔除）---
+  评估查询数 30038
+  hits >= K : 9984 (33.2379%)   == K : 449   == K+1 : 267   > K : 9535   == 0 : 16943
+  平均命中 hits/query = 183.229   被剔自身对 global=2177 local=3091
+  r<=0 用例 176（其中 r==0: 176）; r>0 但 r2 下溢为 0 的用例 168
+  --- 按 sat 类别 ---
+  [sat] cases=256 queries_eval=6820 hits>=K=6516 (95.54%) ==K=371 ==K+1=1 >K=6145
+        tie_all=0 tie_pool=0 | le_vs_lt slots=0 elems=0 | glo_vs_loc slots=9278 elems=9306
+  [sparse] cases=673 queries_eval=16508 hits>=K=0 (0.00%) ==K=0 ==K+1=0 >K=0
+        tie_all=0 tie_pool=0 | le_vs_lt slots=0 elems=0 | glo_vs_loc slots=0 elems=0
+  [edge] cases=350 queries_eval=6710 hits>=K=3468 (51.68%) ==K=78 ==K+1=266 >K=3390
+        tie_all=3574212 tie_pool=1419522 | le_vs_lt slots=90788 elems=181576 | glo_vs_loc slots=6858 elems=6935
+  --- 有精确边界 tie 的用例（最多 12 条）---
+   case0001.txt [edge] r=0.5          tie_all=5      tie_pool=2      (r2>0: 2, r2==0: 0)
+   case0003.txt [edge] r=0.5          tie_all=4096   tie_pool=4096   (r2>0: 4096, r2==0: 0)
+   case0006.txt [edge] r=0.5          tie_all=1032   tie_pool=258    (r2>0: 258, r2==0: 0)
+   case0011.txt [edge] r=0.5          tie_all=2048   tie_pool=2048   (r2>0: 2048, r2==0: 0)
+   case0013.txt [edge] r=1            tie_all=64     tie_pool=64     (r2>0: 64, r2==0: 0)
+   case0018.txt [edge] r=1            tie_all=2      tie_pool=1      (r2>0: 1, r2==0: 0)
+   case0019.txt [edge] r=1            tie_all=15     tie_pool=9      (r2>0: 9, r2==0: 0)
+   case0021.txt [edge] r=0.5          tie_all=129    tie_pool=65     (r2>0: 65, r2==0: 0)
+   case0027.txt [edge] r=0.5          tie_all=224    tie_pool=224    (r2>0: 224, r2==0: 0)
+   case0034.txt [edge] r=0.5          tie_all=8      tie_pool=4      (r2>0: 4, r2==0: 0)
+   case0035.txt [edge] r=1            tie_all=40     tie_pool=10     (r2>0: 10, r2==0: 0)
+   case0044.txt [edge] r=0.5          tie_all=224    tie_pool=0      (r2>0: 0, r2==0: 0)
+   合计 346 条用例含 tie（占非退化用例 27.05%）
+  --- r>0 但 r*r 下溢为 0（r=1e-30）的用例 168 条，池内 d2==0 的 tie 合计 0 ---
+   case0025.txt [sparse] f32 tie_pool=0 hits=0
+   case0026.txt [sparse] f16 tie_pool=0 hits=0
+   case0033.txt [sparse] f16 tie_pool=0 hits=0
+   case0060.txt [sparse] f32 tie_pool=0 hits=0
+   case0076.txt [sparse] f32 tie_pool=0 hits=0
+   case0081.txt [sparse] f16 tie_pool=0 hits=0
+   case0095.txt [sparse] f16 tie_pool=0 hits=0
+   case0100.txt [sparse] f32 tie_pool=0 hits=0
+   case0105.txt [sparse] f16 tie_pool=0 hits=0
+   case0127.txt [sparse] f16 tie_pool=0 hits=0
+   case0132.txt [sparse] f16 tie_pool=0 hits=0
+   case0143.txt [sparse] f32 tie_pool=0 hits=0
+  r == 0 的非退化用例 176 条
+
+================ 构造探针 ================
+[a] 同点集不同批切法探针 (N=M=24, D=2, bx=2 by=2, K=8, r=1.0, ign=1)
+    px=[np.int64(0), np.int64(14), np.int64(24)] py=[np.int64(0), np.int64(10), np.int64(24)]
+    hits=254  被剔自身对 global=20 local=20
+    全局号 vs 批内号：槽 52 / 元素 52 / 查询 12  （>0 ⇒ 分支活着）
+    用例写出: build/drawaudit/work/probe_samepoints_pxne.py.txt
+    [对照] gen_case(same_points=True) 探针（ptr_y 强制 = ptr_x）：槽 0 / 元素 0
+[b] 整型网格坐标探针（判题若用整型坐标，d2==r*r 就不是零测集）
+    N=64 M=16 D=2 坐标∈{0..3}^2 r=1     r2=1        pairs_all=1024 tie_all=165 (16.11%)
+        <= vs < : 槽 117 / 元素 178 / 查询 16
+    N=64 M=16 D=2 坐标∈{0..3}^2 r=2     r2=4        pairs_all=1024 tie_all=138 (13.48%)
+        <= vs < : 槽 79 / 元素 79 / 查询 16
+    N=64 M=16 D=2 坐标∈{0..3}^2 r=1.5   r2=2.25     pairs_all=1024 tie_all=0 (0.00%)
+        <= vs < : 槽 0 / 元素 0 / 查询 0
+[c] r=1e-30（r>0、r*r 下溢为 0）golden 门控探针
+    shift=0 ign=0 : tie_pool(d2==r2==0)=8  golden 填充槽=8  hits(spec)=8
+    shift=1 ign=1 : tie_pool(d2==r2==0)=8  golden 填充槽=8  hits(spec)=8
+[e] 与本仓冻结 oracle 的交叉验证（radius_ref.golden，四格）
+    old519 : 抽查 39 条 x 4 格，不一致 0
+    pairwise178 : 抽查 32 条 x 4 格，不一致 0
+    full1800 : 抽查 32 条 x 4 格，不一致 0

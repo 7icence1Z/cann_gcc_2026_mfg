@@ -1,0 +1,2 @@
+bash /tmp/chk280.sh > /tmp/v280chk3.log 2>&1
+echo DONE_RC=\True >> /tmp/v280chk3.log

@@ -1,0 +1,17 @@
+diff --git a/ops/radius/v115-suffixlocal/op_kernel/radius.cpp b/ops/radius/v169-fullscan/op_kernel/radius.cpp
+index aca6353..964decd 100644
+--- a/ops/radius/v115-suffixlocal/op_kernel/radius.cpp
++++ b/ops/radius/v169-fullscan/op_kernel/radius.cpp
+@@ -273,5 +273,11 @@ public:
+         //   ⇒ 同一升序扫描、但左边缘被裁掉 ~半批 ⇒ 列表整体平移，吻合 32-p 的重合率。
+         //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+-        args_.seg = (td.bx > 1u);
++            // [v169] 强制关掉分批窗口：全局扫描 [0,n) + 剔除基准 yb=0
++        //   剔除判据退化成 (j - 0) == (i - 0) 即 j == i —— 正好是全局自剔除，
++        //   就是注释 L208 那个 naive numpy 模型：
++        //       d2 = ((x - y[i])**2).sum(-1); idx = np.nonzero(d2 <= r*r)[0]
++        //       if ign: idx = idx[idx != i];  take idx[:k]
++        //   这一格一直没被干净跑过（旧读数都在 seg 门控下）。
++        args_.seg = false;
+         args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+         args_.o1 = args_.o0 + args_.m * args_.k;   // C8: row1 起点

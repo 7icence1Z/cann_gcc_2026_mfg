@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.16.0)
+project(custom_project)
+find_package(ASC REQUIRED)
+set(package_name custom)
+add_subdirectory(op_host)
+add_subdirectory(op_kernel)

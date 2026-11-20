@@ -1,0 +1,42 @@
+variant	window	batch	excl	ign	frame	order	crit	zero	fill	gate	probe	basis
+v111-xbatch-skip	?	ptr_x	global	on	global	scan	le	r	neg1	ign		NOTES L5-L8: 窗=[px[bp],px[bp+1]) + 全局 j==i；radius.cpp:291 seg=(ignoreSame!=0) ⇒ 用例2 的 ign 未证 ⇒ 窗/剔除二义
+v114-suffixskip	suffix	ptr_y	global	on	global	scan	le	r	neg1	bx		radius.cpp:275-276 seg=(bx>1), ignSame=(ignoreSame!=0)；EX radius.cpp:168 j==i；NOTES=「v84 窗+全局剔除」
+v116-suffixlocalj	suffix	ptr_y	none	off	row1local	scan	le	r	neg1	bx		radius.cpp:276 ignSame=false（剔除轴全关）；NOTES 标题=v84 窗+写批内号
+v118-ringsweep	suffix	ptr_y	none	off	global	?	le	r	neg1	bx	ring	NOTES=环扫（环序不在九维空间内）+无剔除；radius.cpp:283 ignSame=false
+v120-yframej	suffix	ptr_y	none	off	yframe	scan	le	r	neg1	bx		NOTES: row1=j−px[b]+py[b]；radius.cpp:276 ignSame=false
+v128-capfill	suffix	ptr_y	none	off	global	scan	le	r	neg1	bx	capfill	NOTES: 把每查询命中数压到 ~0.456K（改填充率，不是改语义格）
+v117b-vec-suffix	suffix	ptr_y	none	off	global	scan	le	r	neg1	bx	vec	向量化路径：用例1 WA 0.95562 ⇒ 数值错；语义格=v84
+v115-suffixlocal	suffix	ptr_y	batchlocal	on	global	scan	le	r	neg1	bx		radius.cpp:275-276 seg=(bx>1), ignSame=(ignoreSame!=0)；EX radius.cpp:168 (j−xb)==(i−yb)
+v115	suffix	ptr_y	batchlocal	on	global	scan	le	r	neg1	bx		同 v115-suffixlocal（14:5x 重交同一包，用于确认用例 2 每次重随机）；radius.cpp:275
+v133-vecsync	?	ptr_y	none	off	global	scan	le	r	neg1	bx	vec	向量化同步路径：用例1 WA ⇒ 数值错，格子不可归属
+v135-fillprobe10	suffix	ptr_y	none	off	global	scan	le	r	neg1	bx	fillprobe	NOTES=填充率探针；该包 op_kernel 里已无 EXCL 行（剔除代码被删）；用例1 读 0.43563 ⇒ 探针在用例1 上开了
+v125-closedglobal	?	ptr_y	global	on	global	scan	le	r	neg1	ign		radius.cpp:270-274 seg=(ignoreSame!=0) ⇒ 用例1 门关走全量窗(Pass) ⇒ 用例2 窗二义(闭合|全量)
+v142-bygatedfull	suffix	ptr_y	batchlocal	on	global	scan	le	r	neg1	bx	bygated	NOTES=by 门控全填探针；radius.cpp:282 seg=(bx>1)
+v148-pyslice	?	ptr_y	global	on	global	scan	le	r	neg1	ign		radius.cpp:269-273 与 v125 逐行相同；NOTES.md 是 v125 的复制(2013B) ⇒ 改点不可考
+v150-fp16arith	suffix	ptr_y	batchlocal	on	global	scan	le	r	neg1	bx	fp16	radius.cpp:313-314 同 v115；只改 fp16 算术
+v151-closedby	closed	ptr_y	global	on	global	scan	le	r	neg1	by		radius.cpp:272 seg=(by>1) ⇒ 用例1 门关(Pass)；NOTES=闭合批窗
+v134-closedlocal	?	ptr_y	batchlocal	on	global	scan	le	r	neg1	ign		radius.cpp:272 seg=(ignoreSame!=0) ⇒ 用例2 窗二义(闭合|全量)；EX 局部剔除
+v153-batch-prefilter	closed	ptr_y	?	on	global	scan	le	r	neg1	bx	prefilter	用例1=0.93604 WA ⇒ 闭合窗在用例1 上真的执行了 ⇒ 门控必在 bx 上；op_kernel 已无 EXCL 行
+v163-structread	?	ptr_y	batchlocal	on	?	scan	le	r	neg1	ign	structread	结构化读数探针；门控=v156 的 (fp16||n<256||ign)
+v164-ecalib	?	ptr_y	batchlocal	on	?	scan	le	r	neg1	ign	ecalib	E 刻度探针；门控同 v156
+v165-fraccode	?	ptr_y	batchlocal	on	?	scan	le	r	neg1	ign	fraccode	分数编码探针；门控同 v156
+v166-oneflip	?	ptr_y	batchlocal	on	?	scan	le	r	neg1	ign	oneflip	一位翻转探针；门控同 v156
+v167-code3	?	ptr_y	batchlocal	on	?	scan	le	r	neg1	ign	code3	3bit 编码探针；门控同 v156
+v168-lastxwin	suffix	ptr_y	batchlocal	on	global	scan	le	r	neg1	bx		NOTES: b>=bx 的空窗改成沿用末批后缀窗（beyond=clamp_last）
+v169-fullscan	full	ptr_y	global	on	global	scan	le	r	neg1	none		radius.cpp:281 args_.seg=false ⇒ 全量窗+yb=0 ⇒ j==i + 全局号（NOTES L12-13 明写）
+v171-gattr	suffix	ptr_y	global	on	global	scan	le	r	neg1	bx		EX radius.cpp:168 j==i；NOTES.md 是 v115 的复制(2013B) 但代码是全局剔除 ⇒ 名称 gattr 自洽
+v170-hostwin	suffix	ptr_y	batchlocal	on	global	scan	le	r	neg1	none		host 算窗，默认档与 v115 逐位相同（NOTES L7）
+v175-spinprobe	?	ptr_y	batchlocal	on	?	scan	le	r	neg1	bx	spin	自旋/时序探针
+v177-nullkernel	?	ptr_y	batchlocal	on	?	scan	le	r	neg1	bx	null	空 kernel（什么都不写）⇒ 读到的就是缓冲预填值
+v173-closedattrg	closed	ptr_y	global	on	global	scan	le	r	neg1	bx		闭合窗+全局剔除；radius.cpp:285 seg=(bx>1) ⇒ 用例1 WA 0.95854
+v180-allempty	?	ptr_y	batchlocal	on	?	scan	le	r	neg1	bx	allempty	全空填探针（每槽都写 (-1,-1)）
+v182-pyslice	?	ptr_y	batchlocal	on	?	scan	le	r	neg1	bx		NOTES.md 是复制(2013B) ⇒ 改点不可考
+v183-fullwinlocal	full	ptr_y	batchlocal	on	row1local	scan	le	r	neg1	bx		EX radius.cpp:168 (j−xex)== ⇒ 剔除原点是 xex（第三套原点，≠xb）；名称=全量窗+局部号
+v184-orphanempty	?	ptr_y	batchlocal	on	?	scan	le	r	neg1	bx	orphan	无主批(b>=bx)处置探针
+v185-naivefull	full	ptr_y	none	off	global	scan	le	r	neg1	none		radius.cpp:281-282 seg=false + ignSame=false ⇒ 全量窗+不剔除（最素朴 golden 假设）
+v186-fillrate	?	ptr_y	batchlocal	on	?	scan	le	r	neg1	bx	fillrate	填充率探针（用例2 读 1/160 ⇒ 比例事实）
+v187-splitb0	?	ptr_y	batchlocal	on	?	scan	le	r	neg1	bx	splitb0	清空 b>=1 的探针
+v188-pystart	pystart	ptr_y	batchlocal	on	global	scan	le	r	neg1	bx		NOTES: xb=py[b]；用例1 WA 0.95771 ⇒ py[0]>0（与题面 ptr[0]=0 矛盾，未解）
+v189-suffixnoign	suffix	ptr_y	none	off	global	scan	le	r	neg1	bx		radius.cpp:276 ignSame=false（注释「剔除轴全关」）
+v190-pynorm	pystart	ptr_y	batchlocal	on	global	scan	le	r	neg1	bx	pynorm	名称 pynorm ⇒ 起点 py[b]−py[0]
+v191-localj	full	ptr_y	batchlocal	on	row1local	scan	le	r	neg1	none		radius.cpp:284 seg=false ⇒ 全量窗+全局剔除；row1 用 xj0=(b>0&&b<bx)?px[b]:0（半局部号 bug）

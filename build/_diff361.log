@@ -1,0 +1,97 @@
+﻿--- v358
++++ v361
+@@ -943,5 +943,6 @@
+ };
+ 
+-template <int DD>
++// [v361] `FP16` 是编译期常量：块载入那一段按它二选一，其余逐字同 fp32 版。
++template <int DD, bool FP16>
+ __aicore__ inline bool RadiusGridScan(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+                                       int64_t a0, int64_t b0, int64_t a1, int64_t b1) {
+@@ -964,4 +965,7 @@
+     const uint32_t oIXB = cur; cur = ((cur + (uint32_t)(NRC_GM_PLANE ? 0 : (NB * 4)) + 63u) & ~63u);  // 字节偏移表 ix（仅 B 路）
+     const uint32_t oRAW = cur; cur = ((cur + (uint32_t)(NRC_GM_PLANE ? 0 : (NB * DD * 4)) + 63u) & ~63u);
++    // [v361] fp16 原始交错平面 NB*DD*2 B。**只在 FP16 实体化里占空间**：
++    //   fp32 实体化时 oRAWH = oQY0 且长度 0 ⇒ ubEnd 与基线逐字节相同（c3–c6 的 UB 布局不动）。
++    const uint32_t oRAWH = cur; cur = ((cur + (uint32_t)((FP16 && !NRC_GM_PLANE) ? (NB * DD * 2) : 0) + 63u) & ~63u);
+     const uint32_t oQY0 = cur; cur = ((cur + (uint32_t)(QM * 4) + 63u) & ~63u);
+     const uint32_t oQY1 = cur; cur = ((cur + (uint32_t)(QM * 4) + 63u) & ~63u);
+@@ -989,4 +993,6 @@
+ #if !NRC_GM_PLANE
+     LocalTensor<float>    raw (TPosition::VECCALC, oRAW, (uint32_t)(NB * DD));
++    // [v361] fp16 侧：长度在 fp32 实体化里是 1 且与 oQY0 同址，但那段代码不会被编译进来。
++    LocalTensor<half>     rawH(TPosition::VECCALC, oRAWH, (uint32_t)((FP16 && !NRC_GM_PLANE) ? (NB * DD) : 1));
+ #endif
+     LocalTensor<float>    qy0 (TPosition::VECCALC, oQY0, (uint32_t)QM);
+@@ -999,4 +1005,7 @@
+     GlobalTensor<float> gx;
+     gx.SetGlobalBuffer(xgp);
++    // [v361] fp16 侧的 GM 视图（每次调用只有一次指针赋值，无搬运）
++    GlobalTensor<half> gxh;
++    gxh.SetGlobalBuffer(reinterpret_cast<__gm__ half *>(a.x));
+ 
+     // [v350 · 第 150 炮 A] **摘掉「探针 1」整块**：它在进函数时无条件执行，且是全文件唯一
+@@ -1052,8 +1061,17 @@
+         int64_t remain = 0;
+         for (int64_t q = 0; q < nq; ++q) {
+-            __gm__ float *yf = reinterpret_cast<__gm__ float *>(a.y) + (qbase + q) * DD;
+-            qy0.SetValue((uint32_t)q, yf[0]);
+-            qy1.SetValue((uint32_t)q, yf[1]);
+-            if (DD == 3) { qy2.SetValue((uint32_t)q, yf[2]); }
++            if (FP16) {
++                // [v361] 走**原标量函数** RadiusHalf2Float（全 65536 输入与 numpy 逐位对拍过）
++                //   ⇒ y0/y1/y2 与标量基线逐位相同，也与 Cast(CAST_NONE) 逐位相同（fp16→fp32 无损）。
++                __gm__ uint16_t *yh = reinterpret_cast<__gm__ uint16_t *>(a.y) + (qbase + q) * DD;
++                qy0.SetValue((uint32_t)q, RadiusHalf2Float(yh[0]));
++                qy1.SetValue((uint32_t)q, RadiusHalf2Float(yh[1]));
++                if (DD == 3) { qy2.SetValue((uint32_t)q, RadiusHalf2Float(yh[2])); }
++            } else {
++                __gm__ float *yf = reinterpret_cast<__gm__ float *>(a.y) + (qbase + q) * DD;
++                qy0.SetValue((uint32_t)q, yf[0]);
++                qy1.SetValue((uint32_t)q, yf[1]);
++                if (DD == 3) { qy2.SetValue((uint32_t)q, yf[2]); }
++            }
+             qct.SetValue((uint32_t)q, 0u);
+             const bool fl = !canScan;
+@@ -1082,7 +1100,19 @@
+ #else
+             const uint32_t nf8 = (uint32_t)(((valid * DD) + 7) & ~((int64_t)7));
+-            DataCopy(raw, gx[(uint32_t)(nbase * DD)], nf8);
+-            SetFlag<HardEvent::MTE2_V>(0);
+-            WaitFlag<HardEvent::MTE2_V>(0);
++            if (FP16) {
++                // [v361] fp16 的 32 B 粒度 = 16 个 half ⇒ 向上补到 16 的倍数（与 fp16 门控臂 L786 同形态）。
++                //   Cast 长度取 al*DD（al <= NB ⇒ al*DD <= NB*DD = rawH 容量）：
++                //   [valid, al) 的残留通道解出什么无所谓 —— c0/c1/c2 随即被 Duplicate(VEC_FAR) 整段覆盖，
++                //   Gather 只覆盖 [0,nvu)，CompareScalar 的掩码又按 maskCount=nvu 截断（官方 265 行同形态）。
++                const uint32_t nfh = (uint32_t)(((valid * DD) + 15) & ~((int64_t)15));
++                DataCopy(rawH, gxh[(uint32_t)(nbase * DD)], nfh);
++                SetFlag<HardEvent::MTE2_V>(0);
++                WaitFlag<HardEvent::MTE2_V>(0);
++                Cast(raw, rawH, RoundMode::CAST_NONE, (int)(al * DD));
++            } else {
++                DataCopy(raw, gx[(uint32_t)(nbase * DD)], nf8);
++                SetFlag<HardEvent::MTE2_V>(0);
++                WaitFlag<HardEvent::MTE2_V>(0);
++            }
+             Duplicate(c0, GRID_FAR, (uint32_t)NB);
+             Duplicate(c1, GRID_FAR, (uint32_t)NB);
+@@ -1185,5 +1215,5 @@
+         //   门控（n ≥ 2048）之外的一切输入 —— fp16 / 多批 / 小 n —— 走的还是 v327 原路，一个字不动。
+         if (a.n >= GRID_NB) {
+-            if (RadiusGridScan<DD>(a, qs0, qs1, a0, b0, a1, b1)) { return; }
++            if (RadiusGridScan<DD, false>(a, qs0, qs1, a0, b0, a1, b1)) { return; }
+         }
+         RadiusVecGateScan<DD>(a, qs0, qs1, a0, b0, a1, b1);
+@@ -1196,4 +1226,10 @@
+     //   `a.n >= 256` 以下（极短数组）继续走 v325 原路径：搬一次块的固定开销不划算。
+     if (FP16 && !a.seg && a.n >= 256) {
++        // [v361] **本发唯一变量**：fp16 也先试稠密臂（等价性同 fp32 版，另加一条：
++        //   y 解码与 d2 都用 fp32，且 fp16→fp32 无损 ⇒ 与门控臂的 RadiusDist2 复核逐位同判）。
++        //   稠密臂自判 UB 超预算会 return false ⇒ 自动退回 fp16 门控臂，行为与基线一致。
++        if (a.n >= GRID_NB) {
++            if (RadiusGridScan<DD, true>(a, qs0, qs1, a0, b0, a1, b1)) { return; }
++        }
+         RadiusVecGateScanHalf<DD>(a, qs0, qs1, a0, b0, a1, b1);
+         return;
+--- diff lines: 96

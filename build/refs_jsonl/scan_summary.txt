@@ -1,0 +1,47 @@
+== line counts ==
+  docs_analysis.jsonl      records=    179  kw_hit_records=    21
+  code_elec.jsonl          records=   1396  kw_hit_records=    37
+  code_cann.jsonl          records=  16690  kw_hit_records=   220
+  code_s5s6_2024.jsonl     records=   5749  kw_hit_records=   188
+  code_skill.jsonl         records=   1011  kw_hit_records=    11
+  index.jsonl              records=  25025  kw_hit_records=    24
+
+== id cardinality ==
+  unique ids total     = 25000
+  unique ids in index  = 25000
+  unique ids in code_* = 24846
+  unique ids in docs   = 179
+  code ids covered by index = 24846 / 24846
+  docs ids covered by index = 179 / 179
+  ids appearing more than once (any file) = 25000
+  ids appearing in more than one FILE     = 25000
+    f3b2fa8089e1: [('docs_analysis.jsonl', 1), ('index.jsonl', 1)]
+    0a5ee3c456bb: [('docs_analysis.jsonl', 2), ('index.jsonl', 2)]
+    abd631d3446f: [('docs_analysis.jsonl', 3), ('index.jsonl', 3)]
+    2ff6aac87f05: [('docs_analysis.jsonl', 4), ('index.jsonl', 4)]
+    d56cb7f15dbe: [('docs_analysis.jsonl', 5), ('index.jsonl', 5)]
+    70a089a7cce4: [('docs_analysis.jsonl', 6), ('index.jsonl', 6)]
+    3f00481dce70: [('docs_analysis.jsonl', 7), ('index.jsonl', 7)]
+    b2add1e00d2c: [('docs_analysis.jsonl', 8), ('index.jsonl', 8)]
+    ec808d0ab1dc: [('docs_analysis.jsonl', 9), ('index.jsonl', 9)]
+    48e60355c292: [('docs_analysis.jsonl', 10), ('index.jsonl', 10)]
+
+== keyword hit counts (records, per file) ==
+  keyword               docs_analysis   code_elec   code_canncode_s5s6_2024  code_skill       index
+  radius                          19          20          27           0           2          12
+  neighbor                         0           8          52           2           5           0
+  neighbour                        0           1           1           0           1           0
+  knn                              1           0          52           0           0           4
+  pointcloud                       0           0           0           0           0           0
+  point_cloud                      0           0           0           0           0           0
+  point cloud                      0           5          10           0           0           0
+  ptr_x                            1           0          16           0           0           0
+  ptr_y                            0           0          18           0           0           0
+  ignore_same_index                0           0          10           0           0           0
+  max_num_neighbors                0           0          10           0           0           0
+  RadiusSample                     0           0           0           0           0           0
+  FurthestPoint                    0           0           0           0           0           0
+  BallQuery                        1           1           2           0           0           2
+  ball                             3           5         100         186           4           8
+
+total elapsed 4.4s

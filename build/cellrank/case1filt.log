@@ -1,0 +1,60 @@
+﻿[case1filt] baseline=suffix-attrlocal-global-scan  elements=245760  (bx>1, by==1, 5 cfgs x 6 seeds)
+cell                                  agree  verify
+suffix-attrlocal-local-scan         1.00000  PASS
+suffix-attrlocal-global-scan        1.00000  PASS
+suffix-attr-global-scan             1.00000  PASS
+full-attrlocal-local-scan           1.00000  PASS
+full-attrlocal-global-scan          1.00000  PASS
+full-attr-global-scan               1.00000  PASS
+closed-attrlocal-local-scan         1.00000  PASS
+closed-attrlocal-global-scan        1.00000  PASS
+closed-attr-global-scan             1.00000  PASS
+suffix-none-local-scan              0.97397  reject
+suffix-none-global-scan             0.97397  reject
+full-none-local-scan                0.97397  reject
+full-none-global-scan               0.97397  reject
+closed-none-local-scan              0.97397  reject
+closed-none-global-scan             0.97397  reject
+beyond-empty                        0.97397  reject
+beyond-clamp-last                   0.97397  reject
+suffix-local-local-scan             0.96142  reject
+suffix-local-global-scan            0.96142  reject
+suffix-global-local-scan            0.96142  reject
+suffix-global-global-scan           0.96142  reject
+full-local-local-scan               0.96142  reject
+full-local-global-scan              0.96142  reject
+full-global-local-scan              0.96142  reject
+full-global-global-scan             0.96142  reject
+closed-local-local-scan             0.96142  reject
+closed-local-global-scan            0.96142  reject
+closed-global-local-scan            0.96142  reject
+closed-global-global-scan           0.96142  reject
+closed-none-local-dist              0.50219  reject
+closed-none-global-dist             0.50219  reject
+closed-local-local-dist             0.50216  reject
+closed-local-global-dist            0.50216  reject
+closed-global-local-dist            0.50216  reject
+closed-global-global-dist           0.50216  reject
+suffix-local-local-dist             0.50073  reject
+suffix-local-global-dist            0.50073  reject
+suffix-global-local-dist            0.50073  reject
+suffix-global-global-dist           0.50073  reject
+full-local-local-dist               0.50073  reject
+full-local-global-dist              0.50073  reject
+full-global-local-dist              0.50073  reject
+full-global-global-dist             0.50073  reject
+suffix-none-local-dist              0.50073  reject
+suffix-none-global-dist             0.50073  reject
+full-none-local-dist                0.50073  reject
+full-none-global-dist               0.50073  reject
+
+survivors = 9 / 47
+    suffix-attrlocal-local-scan
+    suffix-attrlocal-global-scan
+    suffix-attr-global-scan
+    full-attrlocal-local-scan
+    full-attrlocal-global-scan
+    full-attr-global-scan
+    closed-attrlocal-local-scan
+    closed-attrlocal-global-scan
+    closed-attr-global-scan

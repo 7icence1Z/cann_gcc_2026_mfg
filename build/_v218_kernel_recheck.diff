@@ -1,0 +1,26 @@
+﻿diff --git a/ops/radius/v115-suffixlocal/op_kernel/radius.cpp b/ops/radius/v218-wrapscan/op_kernel/radius.cpp
+index aca6353..592b9b0 100644
+--- a/ops/radius/v115-suffixlocal/op_kernel/radius.cpp
++++ b/ops/radius/v218-wrapscan/op_kernel/radius.cpp
+@@ -114 +114,2 @@ __aicore__ inline float RadiusDist2(__gm__ uint8_t *base, int64_t j, float y0, f
+-// 一条查询的完整扫描：从 xb 扫到 xe，收满 k 就停，剩下的槽位填 (-1,-1)。
++// 一条查询的完整扫描：从 xb 起**环绕**扫一圈（先 [xb, xe)，再 [0, xb)），收满 k 就停，
++// 剩下的槽位填 (-1,-1)。
+@@ -125,0 +127,8 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
++        // [v218] 环绕扫描（wrapscan）：扫描序 = xb, xb+1, …, n-1, 0, 1, …, xb-1。
++        //   pass 0 扫第一段 [xb, xe)（seg 开时 xe == n），pass 1 接第二段 [0, xb)；
++        //   两段共用同一个命中计数 cnt 与同一个上限 k —— 循环条件里的 cnt < k 就是
++        //   "第一段收满 k 就不进第二段"，没满则继续在第二段里补，补满即停。
++        //   两段合起来正好覆盖全部 n 个点（池拉满），只是顺序从 xb 起。
++        //   xb == 0（seg 关 / 批号越界）⇒ 第二段长度 0、空转 ⇒ 与底座逐位相同。
++        for (int64_t pass = 0; pass < 2 && cnt < k; ++pass) {
++            const int64_t jend = (pass == 0) ? xe : xb;
+@@ -127 +136 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+-        for (; j + 4 <= xe; j += 4) {
++        for (; j + 4 <= jend; j += 4) {
+@@ -165 +174 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+-        for (; j < xe; ++j) {
++        for (; j < jend; ++j) {
+@@ -175,0 +185,2 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
++            j = 0;   // [v218] 第二段 [0, xb) 从 0 起（第一段已满 k 时上面的循环条件直接跳出）
++        }

@@ -1,0 +1,15 @@
+L=/tmp/v280chk.log
+{
+  echo "== log tail =="
+  tail -8 /tmp/v280.log
+  echo "== big_bn4 out head =="
+  head -10 /mnt/workspace/radius_ut/out/big_bn4.out.txt
+  echo "== big_bn4 out wc =="
+  wc -l /mnt/workspace/radius_ut/out/big_bn4.out.txt
+  echo "== big_bn4 row0 值分布 =="
+  awk '{print $2}' /mnt/workspace/radius_ut/out/big_bn4.out.txt | sort -n | uniq -c | tr '\n' ' ' | head -c 1200
+  echo
+  echo "== big_bn4 row1 值分布 =="
+  awk '{print $3}' /mnt/workspace/radius_ut/out/big_bn4.out.txt | sort -n | uniq -c | tr '\n' ' ' | head -c 600
+  echo
+} > $L 2>&1

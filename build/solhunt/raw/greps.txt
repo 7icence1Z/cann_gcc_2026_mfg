@@ -1,0 +1,117 @@
+===== D:\cann_gcc_2026_mfg\ops\radius\v202-faithful\op_kernel\radius.cpp
+lines 332
+   8 //   C3 命中条件 `d2 <= r*r`；r <= 0 时按题面无命中（整段 -1）
+  12 //   C7 禁止跨 batch 配对：x 范围只取 ptr_x[b]，b 是查询 i 在 ptr_y 里所属的批
+  13 //   C8 out 是 int64，(2, E) 行主序 ⇒ row0 在 [0,E)，row1 在 [E,2E)
+  55     bool seg = false;  // [v21] ignore_same_index 为真 ⇒ 走"分 batch + 批内对角线剔除"分支
+  79             m <<= 1;
+ 116 // 一条查询的完整扫描：从 xb 扫到 xe，收满 k 就停，剩下的槽位填 (-1,-1)。
+ 118 __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_t yb,
+ 119                                        __gm__ uint8_t *xbase,
+ 124     //        v115 比的是批内偏移 (j-xb)==(i-yb)，px[b]!=py[b] 时会剔错点。yb 因此不再参与剔除。
+ 128     // C3: r <= 0 ⇒ 无命中（题面维度约束明写"r = 0 时无命中，该查询槽位全为 (-1,-1)"）
+ 130         int64_t j = xb;
+ 132         for (; j + 4 <= xe; j += 4) {
+ 133             const float q0 = RadiusDist2<DD, FP16>(xbase, j + 0, y0, y1, y2);
+ 134             const float q1 = RadiusDist2<DD, FP16>(xbase, j + 1, y0, y1, y2);
+ 135             const float q2 = RadiusDist2<DD, FP16>(xbase, j + 2, y0, y1, y2);
+ 136             const float q3 = RadiusDist2<DD, FP16>(xbase, j + 3, y0, y1, y2);
+ 137             if (q0 <= r2) {
+ 145             if (q1 <= r2) {
+ 153             if (q2 <= r2) {
+ 161             if (q3 <= r2) {
+ 170         for (; j < xe; ++j) {
+ 171             const float d2 = RadiusDist2<DD, FP16>(xbase, j, y0, y1, y2);
+ 172             if (d2 <= r2) {
+ 184     for (int64_t c = cnt; c < k; ++c) {
+ 200             if (a.py[mid] <= a.q0) {
+ 208     for (int64_t i = a.q0; i < a.q1; ++i) {
+ 210         while ((b + 1) < a.by && a.py[b + 1] <= i) {
+ 213         // [v12] golden 的实现是朴素 numpy 全量扫，**完全不用 ptr_x/ptr_y**：
+ 214         //     d2 = ((x - y[i]) ** 2).sum(-1); idx = np.nonzero(d2 <= r*r)[0][:k]
+ 216         //   * v07 把窗口右端从 ptr_x[b+1] 改成 N，失配 199 -> 13 ⇒ golden 确实跨批扫描，
+ 219         //     ⇒ 只要 golden 用到 ptr 来找窗口起点，边界 query 的结果必然变化 ⇒ 它压根没用 ptr。
+ 222         const int64_t yb = a.seg ? a.py[b] : 0;
+ 223         int64_t xb = 0;
+ 224         int64_t xe = a.n;
+ 225         if (a.seg) {
+ 227                 xb = a.px[b];
+ 229                 // 题面 L252「禁止跨 batch 配对」；px[b]==px[b+1]（空 x 批）时 xb==xe ⇒ 整段 (-1,-1)。
+ 230                 xe = a.px[b + 1];
+ 232                 xb = 0;
+ 233                 xe = 0;
+ 251         RadiusScanQuery<DD, FP16>(i, xb, xe, yb, a.x, y0, y1, y2, a.r, a.r2, a.k, a.ignSame, a.o0, a.o1);
+ 262     __aicore__ inline void Init(GM_ADDR x, GM_ADDR y, GM_ADDR ptr_x, GM_ADDR ptr_y, GM_ADDR out) {
+ 265         args_.px = reinterpret_cast<__gm__ int64_t *>(ptr_x);
+ 266         args_.py = reinterpret_cast<__gm__ int64_t *>(ptr_y);
+ 283         args_.seg = (td.bx > 1u);
+ 285         args_.o1 = args_.o0 + args_.m * args_.k;   // C8: row1 起点
+ 297     if (m <= 0 || td_.k == 0u) {
+ 302     if (bn <= 0 || bid < 0 || bid >= bn) {
+ 321 __global__ __aicore__ void radius(GM_ADDR x, GM_ADDR y, GM_ADDR ptr_x, GM_ADDR ptr_y, GM_ADDR out,
+ 329     op.Init(x, y, ptr_x, ptr_y, out);
+===== D:\cann_gcc_2026_mfg\build\solhunt\raw\opsgnn_radius.py
+lines 179
+  18 _RADIUS_ARG_NAMES = ("x", "y", "r", "batch_x", "batch_y",
+  19                      "max_num_neighbors", "num_workers",
+  20                      "batch_size", "ignore_same_index")
+  23 def _parse_radius_arguments(args: Tuple, kwargs: dict) -> tuple:
+  37     values.setdefault("batch_x", None)
+  38     values.setdefault("batch_y", None)
+  39     values.setdefault("max_num_neighbors", 32)
+  41     values.setdefault("batch_size", None)
+  43     return tuple(values[name] for name in _RADIUS_ARG_NAMES)
+  46 def _resolve_batch_size(x, y, batch_x, batch_y, batch_size):
+  47     if batch_size is None:
+  48         batch_size = 1
+  49         if batch_x is not None:
+  50             if x.size(0) != batch_x.numel():
+  52                     "radius: batch_x length must equal x.size(0)")
+  53             batch_size = int(batch_x.max()) + 1
+  54         if batch_y is not None:
+  55             if y.size(0) != batch_y.numel():
+  57                     "radius: batch_y length must equal y.size(0)")
+  58             batch_size = max(batch_size, int(batch_y.max()) + 1)
+  59     if batch_size <= 0:
+  60         raise ValueError("radius: batch_size must be positive")
+  61     return batch_size
+  64 def radius(*args, **kwargs) -> Tensor:
+  71         x: source points, shape ``[n, num_features]``.
+  72         y: query points, shape ``[m, num_features]``.
+  74         batch_x: optional per-point batch ids for :obj:`x` ``[n]``.
+  75         batch_y: optional per-point batch ids for :obj:`y` ``[m]``.
+  76         max_num_neighbors: maximum number of neighbors to return per query;
+  80         batch_size: number of batches (inferred from batch ids when unset).
+  83     (x, y, r, batch_x, batch_y, max_num_neighbors, num_workers, batch_size,
+  86     if max_num_neighbors <= 0:
+  88             "radius(): max_num_neighbors must be positive; torch_cluster's -1 "
+  92         return torch.empty(2, 0, dtype=torch.long, device=x.device)
+  94     x = x.reshape(-1, 1) if x.dim() == 1 else x
+  95     y = y.reshape(-1, 1) if y.dim() == 1 else y
+  99     batch_size = _resolve_batch_size(x, y, batch_x, batch_y, batch_size)
+ 101     ptr_x: Optional[Tensor] = None
+ 102     ptr_y: Optional[Tensor] = None
+ 103     if batch_size > 1:
+ 104         if batch_x is None or batch_y is None:
+ 106                 "radius: batch_x and batch_y are required when batch_size > 1")
+ 107         arange = torch.arange(batch_size + 1, device=x.device)
+ 108         ptr_x = torch.bucketize(arange, batch_x)
+ 109         ptr_y = torch.bucketize(arange, batch_y)
+ 117     return _pybind.radius(x, y, ptr_x, ptr_y, r, max_num_neighbors,
+ 121 _RADIUS_GRAPH_ARG_NAMES = ("x", "r", "batch", "loop", "max_num_neighbors",
+ 122                            "flow", "num_workers", "batch_size")
+ 125 def _parse_radius_graph_arguments(args: Tuple, kwargs: dict) -> tuple:
+ 142     values.setdefault("batch", None)
+ 144     values.setdefault("max_num_neighbors", 32)
+ 147     values.setdefault("batch_size", None)
+ 148     return tuple(values[name] for name in _RADIUS_GRAPH_ARG_NAMES)
+ 151 def radius_graph(*args, **kwargs) -> Tensor:
+ 157         x: node positions, shape ``[n, num_features]``.
+ 159         batch: optional per-node batch ids ``[n]``.
+ 161         max_num_neighbors: maximum number of neighbors to return per node.
+ 164         batch_size: number of batches (inferred from batch ids when unset).
+ 166     (x, r, batch, loop, max_num_neighbors, flow, num_workers,
+ 167      batch_size) = _parse_radius_graph_arguments(args, kwargs)
+ 172     edge_index = radius(x, x, r, batch, batch, max_num_neighbors,
+ 173                         num_workers, batch_size,
+ 179     return torch.stack([row, col], dim=0)

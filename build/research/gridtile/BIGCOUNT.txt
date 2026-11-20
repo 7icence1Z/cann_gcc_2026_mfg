@@ -1,0 +1,9 @@
+case                       r   arm  blocks   runs    pairs       m*n   pairs%
+c4like-cluster-r0.5      0.5    grid    2560 531240 66126492 996139600   6.638%
+c4like-cluster-r2          2    grid    2560 580352 98854802 996139600   9.924%
+c4like-cluster-r10        10 decline       0      0        0 996139600   0.000%
+c4like-cluster-r40        40 decline       0      0        0 996139600   0.000%
+c4like-uniform-r0.5      0.5    grid    2560 2700511  4332180 996139600   0.435%
+c4like-uniform-r2          2    grid    2560 4046983 13374208 996139600   1.343%
+c4like-uniform-r10        10 decline       0      0        0 996139600   0.000%
+c4like-uniform-r40        40 decline       0      0        0 996139600   0.000%

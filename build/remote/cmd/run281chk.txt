@@ -1,0 +1,2 @@
+bash /tmp/chk281.sh > /tmp/v281chk.log 2>&1
+echo RC=$? >> /tmp/v281chk.log

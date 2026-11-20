@@ -1,0 +1,48 @@
+Exception in thread Thread-1 (_readerthread):
+Traceback (most recent call last):
+  File "C:\Python314\Lib\threading.py", line 1082, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Python314\Lib\threading.py", line 1024, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\subprocess.py", line 1614, in _readerthread
+    buffer.append(fh.read())
+                  ~~~~~~~^^
+UnicodeDecodeError: 'gbk' codec can't decode byte 0xae in position 68: illegal multibyte sequence
+=== kernel 三要素 ===
+v218 kernel (字节, 行, CRLF, md5) = (15040, 335, 0, 'b2b1d4f8aa337bfdfd45e0f6627f824a')
+v219 kernel (字节, 行, CRLF, md5) = (15200, 335, 0, 'ead87b6f9b59b1076b0bc6d329b60640')
+
+=== 其余 7 文件逐字节 ===
+CMakeLists.txt                   SAME  4b962bf68579a72538511404c5ee7ebf
+README.md                        SAME  3c478c6942438c923034115991c73624
+op_host/CMakeLists.txt           SAME  8fe847f485347a13c04f6faca721c014
+op_host/radius.cpp               SAME  f7c2757b5fd9bf91af56f943f950f74e
+op_kernel/CMakeLists.txt         SAME  a24f638f4d4a7bcc75a0c6b287d9dc67
+op_kernel/radius_tiling.h        SAME  500da3238c8f7e409d1be9a6f48967da
+op_kernel/tiling_key_radius.h    SAME  617ecda0a215f355f7493123eb2fefc3
+7files_all_same = True
+
+=== NOTES.md 卫生 ===
+bytes=13489 lines=224 crlf=0 ctrl=[]
+has_S5_heading = False
+
+=== 上传集体积 ===
+v218 = 24175
+v219 = 24335
+
+=== radius_ref.py 必须仍是 3a8af7eacbe3d9f1248ad33abd39b9f9 ===
+radius_ref.py md5 = 3a8af7eacbe3d9f1248ad33abd39b9f9
+
+=== grep -c "o1\[" 计数 ===
+occurrences of  o1[  = 6
+occurrences of  - xb;  = 5
+occurrences of  o1[slot + c] = -1;  = 1
+
+=== git: 未 commit 检查 ===
+Traceback (most recent call last):
+  File "D:\cann_gcc_2026_mfg\build\final_check219.py", line 63, in <module>
+    cwd=ROOT, capture_output=True, text=True).stdout.strip())
+                                                     ^^^^^
+AttributeError: 'NoneType' object has no attribute 'strip'

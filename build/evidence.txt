@@ -1,0 +1,122 @@
+== v25 证据包（生成: python build/collect_evidence.py）==
+
+-- 上传 8 文件体积/md5 --
+  CMakeLists.txt                         390 B  4b962bf68579a72538511404c5ee7ebf
+  README.md                              391 B  3c478c6942438c923034115991c73624
+  op_host/CMakeLists.txt                 599 B  8fe847f485347a13c04f6faca721c014
+  op_host/radius.cpp                    7320 B  ebf4b6e072cb8e8cbb432610bb1acddb
+  op_kernel/CMakeLists.txt               293 B  a24f638f4d4a7bcc75a0c6b287d9dc67
+  op_kernel/radius.cpp                 16827 B  86fbf476823c9bfbe3aad2605de7c506
+  op_kernel/radius_tiling.h              975 B  500da3238c8f7e409d1be9a6f48967da
+  op_kernel/tiling_key_radius.h          322 B  617ecda0a215f355f7493123eb2fefc3
+  合计 27117 B（红线 390 KB = 399360 B）
+
+-- A1 hostsim 旧驱动(seg=0, 批内窗 ref) vs v25  —— 历史读数 --
+$ tools/radius_hostsim.py --all --kernel ops/radius/v25/op_kernel/radius.cpp
+exit=1
+hostsim 模式: seg=0 policy=spec（seg=0：历史驱动，ign 分支不会被跑到）
+FAIL[multi] bn=1 row=0 slot=2 (query 0, kth 2): got 0 want -1 | D=2 K=4 M=20 N=50 B=4 r=1 ign=1 fp16=0
+FAIL[multi] bn=3 row=0 slot=2 (query 0, kth 2): got 0 want -1 | D=2 K=4 M=20 N=50 B=4 r=1 ign=1 fp16=0
+FAIL[multi] bn=7 row=0 slot=2 (query 0, kth 2): got 0 want -1 | D=2 K=4 M=20 N=50 B=4 r=1 ign=1 fp16=0
+FAIL[multi] bn=40 row=0 slot=2 (query 0, kth 2): got 0 want -1 | D=2 K=4 M=20 N=50 B=4 r=1 ign=1 fp16=0
+FAIL[multi] bn=1 row=0 slot=0 (query 0, kth 0): got 0 want -1 | D=2 K=4 M=11 N=26 B=2 r=1 ign=0 fp16=1
+FAIL[multi] bn=3 row=0 slot=0 (query 0, kth 0): got 0 want -1 | D=2 K=4 M=11 N=26 B=2 r=1 ign=0 fp16=1
+FAIL[multi] bn=7 row=0 slot=0 (query 0, kth 0): got 0 want -1 | D=2 K=4 M=11 N=26 B=2 r=1 ign=0 fp16=1
+FAIL[multi] bn=40 row=0 slot=0 (query 0, kth 0): got 0 want -1 | D=2 K=4 M=11 N=26 B=2 r=1 ign=0 fp16=1
+FAIL[multi] bn=1 row=0 slot=3 (query 0, kth 3): got 0 want -1 | D=2 K=4 M=13 N=23 B=4 r=1 ign=1 fp16=0
+  ...(53 行略)...
+FAIL[multi] bn=7 row=0 slot=10 (query 2, kth 2): got 2 want -1 | D=3 K=4 M=14 N=33 B=2 r=1 ign=0 fp16=0
+FAIL[multi] bn=40 row=0 slot=10 (query 2, kth 2): got 2 want -1 | D=3 K=4 M=14 N=33 B=2 r=1 ign=0 fp16=0
+519 用例, 64 处不一致
+stderr(尾部):
+
+-- A2 hostsim 新驱动(seg=1, policy=v25) vs v25  —— 修完 seg 后的真读数 --
+$ RADIUS_POLICY=v25 RADIUS_SEG=1 tools/radius_hostsim.py --all --kernel ops/radius/v25/op_kernel/radius.cpp
+exit=0
+hostsim 模式: seg=1 policy=v25
+519 用例, 0 处不一致
+stderr(尾部):
+
+-- A3 hostsim 新驱动(seg=1, policy=v22) vs v25  —— 对照: 造不出 x==y ⇒ 同 A2 --
+$ RADIUS_POLICY=v22 RADIUS_SEG=1 tools/radius_hostsim.py --all --kernel ops/radius/v25/op_kernel/radius.cpp
+exit=0
+hostsim 模式: seg=1 policy=v22
+519 用例, 0 处不一致
+stderr(尾部):
+
+-- A4 hostsim 新驱动(seg=1, policy=v22) vs v22  —— 当前基线自证 --
+$ RADIUS_POLICY=v22 RADIUS_SEG=1 tools/radius_hostsim.py --all --kernel ops/radius/v22/op_kernel/radius.cpp
+exit=0
+hostsim 模式: seg=1 policy=v22
+519 用例, 0 处不一致
+stderr(尾部):
+
+-- A5 hostsim (seg=0, policy=full) vs v12  —— 用例 1 Pass 的全量窗语义 --
+$ tools/radius_hostsim_w0.py --all --kernel ops/radius/v25/op_kernel/radius.cpp
+exit=0
+519 用例, 0 处不一致
+stderr(尾部):
+
+-- B1 pre_submit 默认（旧驱动 seg=0 + 批内窗 ref） --
+$ tools/pre_submit.py ops/radius/v25 --base ops/radius/v12 --semantics contract
+exit=1
+  OK   [S1] pack_gate PASS（--strict-warn）
+  OK   [S2] 8 文件齐备，合计 27117 B
+  OK   [S3] 相对 v12 变化 3 个文件: .../NOTES.md", op_host/radius.cpp", op_kernel/radius.cpp"
+  FAIL [S4] contract 语义要求全绿，实际 64/519 不一致
+RESULT: FAIL 不许提交
+
+-- B2 pre_submit + RADIUS_SEG=1 RADIUS_POLICY=v25（权威工具、正确驱动） --
+$ RADIUS_POLICY=v25 RADIUS_SEG=1 tools/pre_submit.py ops/radius/v25 --base ops/radius/v12 --semantics contract
+exit=0
+  OK   [S1] pack_gate PASS（--strict-warn）
+  OK   [S2] 8 文件齐备，合计 27117 B
+  OK   [S3] 相对 v12 变化 3 个文件: .../NOTES.md", op_host/radius.cpp", op_kernel/radius.cpp"
+  OK   [S4] 本地语义 519/519 全绿（radius_hostsim.py 参考）
+RESULT: PASS 可以提交
+
+-- B3 build/hostsim_edge.py（边界用例，双参考） --
+$ build/hostsim_edge.py
+exit=0
+[ OK ] G5-k0-null-out         k=0 且 o0/o1=nullptr 时无写入、无崩溃
+[ OK ] D2-no-third-comp       D=2 K=4 r=1       ign=0 fp16=0 N=4 M=1 B=1 refs=agree ref=batch  (读第3分量必错)
+[ OK ] fp16-D2                D=2h K=1 r=1       ign=0 fp16=1 N=9 M=5 B=1 refs=agree ref=batch  (行长4B/6B)
+[ OK ] fp16-D2                D=2h K=4 r=1       ign=0 fp16=1 N=9 M=5 B=1 refs=agree ref=batch  (行长4B/6B)
+[ OK ] fp16-D2                D=2h K=65 r=1       ign=0 fp16=1 N=9 M=5 B=1 refs=agree ref=batch  (行长4B/6B)
+[ OK ] fp16-D3                D=3h K=1 r=1       ign=0 fp16=1 N=9 M=5 B=1 refs=agree ref=batch  (行长4B/6B)
+[ OK ] fp16-D3                D=3h K=4 r=1       ign=0 fp16=1 N=9 M=5 B=1 refs=agree ref=batch  (行长4B/6B)
+[ OK ] fp16-D3                D=3h K=65 r=1       ign=0 fp16=1 N=9 M=5 B=1 refs=agree ref=batch  (行长4B/6B)
+[ OK ] empty-mid              D=2 K=4 r=1       ign=0 fp16=0 N=5 M=5 B=4 refs=agree ref=batch
+[ OK ] empty-lead-trail       D=2 K=4 r=1       ign=1 fp16=0 N=2 M=2 B=4 refs=agree ref=batch
+[ OK ] bx-ne-by(a)            D=2 K=4 r=1       ign=0 fp16=0 N=5 M=4 B=3 refs=agree ref=batch
+[ OK ] bx-ne-by(b)            D=3 K=4 r=1       ign=1 fp16=0 N=5 M=3 B=2 refs=agree ref=batch
+[ OK ] all-empty-x            D=2 K=4 r=1       ign=0 fp16=0 N=0 M=3 B=1 refs=agree ref=batch  (N=0)
+[ OK ] all-empty-y            D=2 K=4 r=1       ign=0 fp16=0 N=5 M=0 B=1 refs=agree ref=batch  (M=0)
+[ OK ] empty-fp16             D=2h K=4 r=1       ign=1 fp16=1 N=7 M=5 B=3 refs=agree ref=batch
+[ OK ] r-edge                 D=3 K=64 r=0       ign=0 fp16=0 N=7 M=5 B=1 refs=agree ref=batch
+[ OK ] r-edge                 D=3 K=64 r=-1      ign=0 fp16=0 N=7 M=5 B=1 refs=agree ref=batch
+[ OK ] r-edge                 D=3 K=64 r=-1e-09  ign=0 fp16=0 N=7 M=5 B=1 refs=agree ref=batch
+[ OK ] r-edge                 D=3 K=64 r=1e+30   ign=0 fp16=0 N=7 M=5 B=1 refs=agree ref=batch
+[ OK ] r-edge                 D=3 K=64 r=1e-30   ign=0 fp16=0 N=7 M=5 B=1 refs=agree ref=batch
+[ OK ] r=1e30 多批(敏感)  D=2 K=4 r=1e+30   ign=0 fp16=0 N=7 M=5 B=2 refs=DIFFER ref=full   (ign=0 ⇒ 全量窗，golden 见用例1)
+[ OK ] r0-samexy              D=2h K=1 r=0       ign=1 fp16=1 N=6 M=6 B=2 refs=agree ref=batch
+[ OK ] K-boundary             D=2 K=1 r=3       ign=0 fp16=0 N=37 M=5 B=1 refs=agree ref=batch
+[ OK ] K-boundary             D=2 K=64 r=3       ign=0 fp16=0 N=37 M=5 B=1 refs=agree ref=batch
+[ OK ] K-boundary             D=2 K=65 r=3       ign=0 fp16=0 N=37 M=5 B=1 refs=agree ref=batch
+[ OK ] K-boundary             D=2 K=1024 r=3       ign=0 fp16=0 N=37 M=5 B=1 refs=agree ref=batch
+[ OK ] K=32 零命中         D=2 K=32 r=0.01    ign=0 fp16=0 N=9 M=50 B=1 refs=agree ref=batch  (全 -1)
+[ OK ] K=32 零命中+bx≠by+空批 D=3 K=32 r=0.01    ign=1 fp16=0 N=8 M=6 B=3 refs=agree ref=batch
+[ OK ] K=32 混合+bx≠by+fp16 D=2h K=32 r=1       ign=1 fp16=1 N=11 M=6 B=3 refs=agree ref=batch
+[ OK ] M*K=4e6-fill           D=2 K=4 r=0       ign=0 fp16=0 N=4 M=1000000 B=1 refs=agree ref=batch  (8e6 次 int64 写)
+[ OK ] M*K=4e6-sat            D=3h K=1000 r=1e+30   ign=0 fp16=1 N=8 M=4000 B=1 refs=agree ref=batch
+[ OK ] M=1                    D=2 K=4 r=1       ign=0 fp16=0 N=7 M=1 B=1 refs=agree ref=batch
+[ OK ] N=1                    D=3 K=4 r=1e+30   ign=0 fp16=0 N=1 M=50 B=1 refs=agree ref=batch
+[ OK ] N>>M                   D=2 K=8 r=0.001   ign=0 fp16=0 N=100000 M=2 B=1 refs=agree ref=batch
+[ OK ] M>>N                   D=2 K=1 r=1e+30   ign=0 fp16=0 N=2 M=100000 B=1 refs=agree ref=batch
+[ OK ] Bx=By=1                D=2 K=4 r=1       ign=0 fp16=0 N=5 M=5 B=1 refs=agree ref=batch
+[ OK ] x==y D2                D=2 K=8 r=1e+30   ign=1 fp16=0 N=10 M=10 B=1 refs=agree ref=batch  (剔除 j==i)
+[ OK ] x==y D3 fp16 多批    D=3h K=65 r=1e+30   ign=1 fp16=1 N=11 M=11 B=3 refs=DIFFER ref=batch
+[ OK ] x==y ign=false         D=2 K=4 r=1       ign=0 fp16=0 N=7 M=7 B=2 refs=agree ref=batch
+[ OK ] x!=y 同值 ign=true   D=2 K=8 r=1e+30   ign=1 fp16=0 N=5 M=5 B=1 refs=agree ref=batch  (按契约不剔除)
+EDGE 40 用例, 0 处不一致 | 双参考分歧 2 例
+

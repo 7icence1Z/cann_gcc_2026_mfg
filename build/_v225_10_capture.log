@@ -1,0 +1,26 @@
+== v225-wraplt / 10 capture：重跑 6 份证据并按 UTF-8+LF 落盘 ==
+ref md5(开始) = 3D64739D32615330FDAAF7FDB05D4D3A
+kernel md5(v218) = B2B1D4F8AA337BFDFD45E0F6627F824A
+kernel md5(v225) = 3E16C9FFAB891F942B1129391828A068
+
+$ C:\Python314\python.exe tools/pre_submit.py ops/radius/v225-wraplt --base ops/radius/v218-wrapscan
+  rc=0  写 build/_v225_03_gate.log（714 B，UTF-8 LF）
+
+$ C:\Python314\python.exe tools/cell_diff.py --kernel ops/radius/v225-wraplt/op_kernel/radius.cpp --strict-on-implemented --verbose
+  rc=0  写 build/_v225_04_cell_diff.log（4475 B，UTF-8 LF）
+
+$ C:\Python314\python.exe tools/cell_diff.py --kernel ops/radius/v225-wraplt/op_kernel/radius.cpp --cell wrap-attrlocal-global-scan-lt
+  rc=0  写 build/_v225_05_cell_lt.log（3410 B，UTF-8 LF）
+
+$ C:\Python314\python.exe tools/cell_diff.py --kernel ops/radius/v218-wrapscan/op_kernel/radius.cpp --strict-on-implemented
+  rc=0  写 build/_v225_06_cell_v218.log（3459 B，UTF-8 LF）
+
+$ git --no-pager diff --no-index --unified=0 ops/radius/v218-wrapscan/op_kernel/radius.cpp ops/radius/v225-wraplt/op_kernel/radius.cpp
+  rc=1  写 build/_v225_07_diff_u0.patch（1514 B，UTF-8 LF）
+$ git --no-pager diff --no-index --numstat ops/radius/v218-wrapscan/op_kernel/radius.cpp ops/radius/v225-wraplt/op_kernel/radius.cpp
+  rc=1  写 build/_v225_08_numstat.log（341 B，UTF-8 LF）
+
+写 build/_v225_09_md5.log（1226 B）  7/8 IDENTICAL
+
+ref md5(结束) = 3D64739D32615330FDAAF7FDB05D4D3A
+RESULT: CAPTURE OK（6 份证据全部 UTF-8 LF）

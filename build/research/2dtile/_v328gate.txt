@@ -1,0 +1,103 @@
+﻿LINES 1232
+ 240|             for (int64_t t = xb; t < xbe; ++t) {
+ 247|             for (int64_t t = 0; t < n && cnt < ch; ++t) {
+ 256|             for (int64_t pass = 0; pass < 2 && cnt < k; ++pass) {
+ 259|                 for (int64_t t = jb; t < je; ++t) {
+ 275|         for (int64_t pass = 0; pass < 2 && cnt < k; ++pass) {
+ 280|         for (; j + 4 <= jend; j += 4) {
+ 314|         for (; j < jend; ++j) {
+ 338|     for (int64_t c = cnt; c < k; ++c) {
+ 381|     for (int64_t q = 0; q < QB; ++q) {
+ 389|     for (int64_t q = 0; q < QB; ++q) {
+ 414|         for (; j + 4 <= n; j += 4) {
+ 422|             for (int64_t q = 0; q < QB; ++q) {
+ 425|                 for (int u = 0; u < 4; ++u) {
+ 444|         for (; j < n; ++j) {
+ 449|             for (int64_t q = 0; q < QB; ++q) {
+ 472|     for (int64_t q = 0; q < QB; ++q) {
+ 474|         for (int64_t c = cnt[q]; c < k; ++c) {
+ 486|     for (int64_t i0 = qs0; i0 < qs1; i0 += qb) {
+ 501| // ���ƣ��� x �� VEC_CH ��һ��⽻��� DD ��ƽ��פ�� UB��ÿ��ֻ��һ�Σ�����һ������ѯ����
+ 502| //   ��������Ԫһ���� VEC_CH ����� d2��clamp(r2s - d2, 0, 1) ��ָʾ������WholeReduceMax
+ 513| // �ſض�����**���Ų��޹�**����WholeReduceMax ÿ�� repeat �� 2 ��Ԫ�أ�ֵ + ����λ�ͣ���
+ 522| constexpr int64_t VEC_CH  = 1024;              // ÿ�������64 ������������ v133 �����֤���Ŀ��һ�£�
+ 523| constexpr int64_t VEC_REP = VEC_CH / 64;       // ÿ�� 64 �� gate ����
+ 524| constexpr int64_t VEC_QB  = 16;                // һ����ѯ������һ�ν⽻�� + һ�ο���ˮ�ſգ�
+ 525| constexpr int64_t VEC_GSL = 256;               // ÿ����ѯ��ռ�� gate �ۣ�A �� [0,128) + B �� [128,256)
+ 529| //   �� `WholeReduceMax` �������ǡ�������̬���������ǡ�λ�����项�������ֶ���һ�Σ�A �� / B �飩��
+ 542|     const uint32_t oRaw = cur; cur += (uint32_t)(VEC_CH * DD * 4);
+ 543|     const uint32_t oIdx = cur; cur += (uint32_t)(VEC_CH * 4);
+ 544|     const uint32_t oC0  = cur; cur += (uint32_t)(VEC_CH * 4);
+ 545|     const uint32_t oC1  = cur; cur += (uint32_t)(VEC_CH * 4);
+ 546|     const uint32_t oC2  = cur; cur += (uint32_t)(VEC_CH * 4);
+ 547|     const uint32_t oD2  = cur; cur += (uint32_t)(VEC_CH * 4);
+ 548|     const uint32_t oTT  = cur; cur += (uint32_t)(VEC_CH * 4);
+ 549|     const uint32_t oGG  = cur; cur += (uint32_t)(VEC_QB * VEC_GSL * 4);
+ 551|     LocalTensor<float>    raw(TPosition::VECCALC, oRaw, (uint32_t)(VEC_CH * DD));
+ 552|     LocalTensor<uint32_t> idx(TPosition::VECCALC, oIdx, (uint32_t)VEC_CH);
+ 553|     LocalTensor<float>    c0 (TPosition::VECCALC, oC0,  (uint32_t)VEC_CH);
+ 554|     LocalTensor<float>    c1 (TPosition::VECCALC, oC1,  (uint32_t)VEC_CH);
+ 555|     LocalTensor<float>    c2 (TPosition::VECCALC, oC2,  (uint32_t)VEC_CH);
+ 556|     LocalTensor<float>    d2 (TPosition::VECCALC, oD2,  (uint32_t)VEC_CH);
+ 557|     LocalTensor<float>    tt (TPosition::VECCALC, oTT,  (uint32_t)VEC_CH);
+ 558|     LocalTensor<float>    gg (TPosition::VECCALC, oGG,  (uint32_t)(VEC_QB * VEC_GSL));
+ 565|     for (uint32_t e = 0; e < (uint32_t)VEC_CH; ++e) {
+ 574|     for (int64_t bq = qs0; bq < qs1; bq += VEC_QB) {
+ 575|         const int64_t nq = ((qs1 - bq) < VEC_QB) ? (qs1 - bq) : VEC_QB;
+ 576|         int64_t cnt[VEC_QB];
+ 577|         float   y0[VEC_QB], y1[VEC_QB], y2[VEC_QB];
+ 578|         bool    full[VEC_QB];
+ 580|         for (int64_t q = 0; q < nq; ++q) {
+ 589|         const int64_t fullEnd = (n / VEC_CH) * VEC_CH;
+ 591|         const int64_t nIter   = fullEnd / VEC_CH + (hasTail ? 1 : 0);
+ 592|         for (int64_t it = 0; it < nIter && remain > 0; ++it) {
+ 597|             const int64_t base = it * VEC_CH;
+ 598|             const int64_t  valid = ((n - base) < VEC_CH) ? (n - base) : VEC_CH;
+ 607|             Duplicate(c0, VEC_FAR, (uint32_t)VEC_CH);
+ 608|             Duplicate(c1, VEC_FAR, (uint32_t)VEC_CH);
+ 609|             if (DD == 3) { Duplicate(c2, VEC_FAR, (uint32_t)VEC_CH); }
+ 618|             // ---- �����ۣ������� VEC_QB ����ѯһ�����꣬���� gate ���趼���� ----
+ 621|             for (int64_t q = 0; q < nq; ++q) {
+ 623|                 Adds(d2, c0, -y0[q], (uint32_t)VEC_CH);
+ 624|                 Mul(d2, d2, d2, (uint32_t)VEC_CH);
+ 625|                 Adds(tt, c1, -y1[q], (uint32_t)VEC_CH);
+ 626|                 Mul(tt, tt, tt, (uint32_t)VEC_CH);
+ 627|                 Add(d2, d2, tt, (uint32_t)VEC_CH);
+ 629|                     Adds(tt, c2, -y2[q], (uint32_t)VEC_CH);
+ 630|                     Mul(tt, tt, tt, (uint32_t)VEC_CH);
+ 631|                     Add(d2, d2, tt, (uint32_t)VEC_CH);
+ 635|                 Muls(tt, d2, -1.0f, (uint32_t)VEC_CH);
+ 636|                 Adds(tt, tt, r2s, (uint32_t)VEC_CH);
+ 637|                 Maxs(tt, tt, 0.0f, (uint32_t)VEC_CH);
+ 638|                 Mins(tt, tt, 1.0f, (uint32_t)VEC_CH);
+ 640|                 const int64_t gb = q * VEC_GSL;
+ 642|                 WholeReduceMax(gg[gb], tt, uint64_t(64), (uint8_t)VEC_REP, 1, 1, 8);
+ 645|                 WholeReduceMax(gg[gb + 128], tt, m64, (int32_t)VEC_REP, 1, 1, 8);
+ 651|             for (int64_t q = 0; q < nq; ++q) {
+ 653|                 const int64_t gb = q * VEC_GSL;
+ 654|                 for (int64_t rb = 0; rb < VEC_REP; ++rb) {
+ 662|                     for (uint32_t e = 0; e < 64u; ++e) {
+ 683|         for (int64_t q = 0; q < nq; ++q) {
+ 685|             for (int64_t c = cnt[q]; c < kk; ++c) {
+ 697| //   �� ÿ���һ�� `Cast(rawF, rawH, RoundMode::CAST_NONE, VEC_CH*DD)`��������Ԫ�� fp16 ��� fp32��
+ 726|     const int     castN = (int)(VEC_CH * DD);   // һ�ν����飨VEC_CH*DD �� 64 �ı��� ? �޽ض�λ��
+ 730|     const uint32_t oRawH = cur; cur += (uint32_t)(VEC_CH * DD * 2);   // fp16 ԭʼ����ƽ��
+ 731|     const uint32_t oRawF = cur; cur += (uint32_t)(VEC_CH * DD * 4);   // ��� fp32 �Ľ���ƽ��
+ 732|     const uint32_t oIdx  = cur; cur += (uint32_t)(VEC_CH * 4);
+ 733|     const uint32_t oC0   = cur; cur += (uint32_t)(VEC_CH * 4);
+ 734|     const uint32_t oC1   = cur; cur += (uint32_t)(VEC_CH * 4);
+ 735|     const uint32_t oC2   = cur; cur += (uint32_t)(VEC_CH * 4);
+ 736|     const uint32_t oD2   = cur; cur += (uint32_t)(VEC_CH * 4);
+ 737|     const uint32_t oTT   = cur; cur += (uint32_t)(VEC_CH * 4);
+ 738|     const uint32_t oGG   = cur; cur += (uint32_t)(VEC_QB * VEC_GSL * 4);
+ 740|     LocalTensor<half>     rawH(TPosition::VECCALC, oRawH, (uint32_t)(VEC_CH * DD));
+ 741|     LocalTensor<float>    rawF(TPosition::VECCALC, oRawF, (uint32_t)(VEC_CH * DD));
+ 742|     LocalTensor<uint32_t> idx (TPosition::VECCALC, oIdx,  (uint32_t)VEC_CH);
+ 743|     LocalTensor<float>    c0  (TPosition::VECCALC, oC0,   (uint32_t)VEC_CH);
+ 744|     LocalTensor<float>    c1  (TPosition::VECCALC, oC1,   (uint32_t)VEC_CH);
+ 745|     LocalTensor<float>    c2  (TPosition::VECCALC, oC2,   (uint32_t)VEC_CH);
+ 746|     LocalTensor<float>    d2  (TPosition::VECCALC, oD2,   (uint32_t)VEC_CH);
+ 747|     LocalTensor<float>    tt  (TPosition::VECCALC, oTT,   (uint32_t)VEC_CH);
+ 748|     LocalTensor<float>    gg  (TPosition::VECCALC, oGG,   (uint32_t)(VEC_QB * VEC_GSL));
+ 751|     for (uint32_t e = 0; e < (uint32_t)VEC_CH; ++e) {
+ 760|     for (int64_t bq = qs0; bq < qs1; bq += VEC_QB) {

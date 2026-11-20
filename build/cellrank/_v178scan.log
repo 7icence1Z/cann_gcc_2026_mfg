@@ -1,0 +1,33 @@
+﻿L3    // [v173-closedattrg] 语义格 = closed-attr-global-scan
+L124  // [v178] 剔除条件**回退成批内号**相等：j == jself，jself = i + px[b] - py[b]
+L125  //   （= px[b] + (i - py[b])）。窗口仍是 v173 的闭合批窗 [px[b], px[b+1])。
+L227          // [v173] 闭合批窗，**无条件**生效（不再由 args_.seg 门控）：
+L240              // [v178] 本查询"自己那个点"在 x 里的全局号：jself = px[b] + (i - py[b])
+L291          // [v173] 窗口/剔除不再挂在 args_.seg 上（见 RadiusRunRange 里的说明）：
+L296          args_.seg = (td.bx > 1u);
+L297          args_.ignSame = (td.ignoreSame != 0u);   // C4: 剔除条件在此基础上判 j == i（全局号）
+---- head 1..24 ----
+L1    // Kernel侧核函数实现
+L2    //
+L3    // [v173-closedattrg] 语义格 = closed-attr-global-scan
+L4    //   相对 v115-suffixlocal（suffix-attrlocal-global-scan）只改两处语义：
+L5    //     ① 窗口右端 N ⇒ ptr_x[b+1]（闭合批窗，L223 附近）；左端本来就是 ptr_x[b]
+L6    //     ② 剔除条件 (j-xb)==(i-yb) ⇒ j==i（全局号，L135/L143/L151/L159/L170）
+L7    //   依据：题面 L254「剔除条件 = x 的全局序号等于查询全局序号 i」、L271「批内按 x 扫描序
+L8    //   截断」、L310「禁止跨 batch 配对」；与该文件头注释 C4/C7 本来就声明的契约一致。
+L9    //   选择依据见 build/cellrank/REPORT.md（47 格全表 + 填充数标定 + 单批逐位一致性）。
+L10   //
+L11   // [v01] 04 Radius —— 纯标量扫描版，目标是"先把契约做对 + 把 µs 级开销压到最低"。
+L12   //
+L13   // 契约（逐条对应题面，任何一条错了就是 WA）：
+L14   //   C1 对每个查询 i 按 i 升序处理；批内按 x 全局序号**升序**扫描
+L15   //   C2 d2 = ||x[j] - y[i]||² 用 **float32** 计算（fp16 输入先无损转 fp32）
+L16   //   C3 命中条件 `d2 <= r*r`；r <= 0 时按题面无命中（整段 -1）
+L17   //   C4 ignore_same_index 的剔除条件是 **x 的全局序号 == 查询全局序号 i**（不是批内下标）
+L18   //   C5 收满 K 个就停：first-K 按**扫描序**截断，不是按距离取最近 K
+L19   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+L20   //   C7 禁止跨 batch 配对：x 范围只取 ptr_x[b]，b 是查询 i 在 ptr_y 里所属的批
+L21   //   C8 out 是 int64，(2, E) 行主序 ⇒ row0 在 [0,E)，row1 在 [E,2E)
+L22   //
+L23   // 性能取舍（v01 有意为之）：
+L24   //   * workspace = 0，无 SyncAll，无跨核通信 ⇒ 小用例只剩"launch + 该扫的点"

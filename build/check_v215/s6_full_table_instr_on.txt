@@ -1,0 +1,56 @@
+﻿
+语义格比对（全 12 个用例的错元素总数，升序）
+  cell                                     mismatch
+  full-none-local-scan                         1254
+  full-local-local-scan                        1254
+  full-none-local-dist                         1254
+  full-local-local-dist                        1254
+  full-attrlocal-local-scan                    1254
+  full-global-local-scan                       1255
+  full-global-local-dist                       1255
+  full-none-global-scan                        1259
+  full-global-global-scan                      1259
+  full-local-global-scan                       1259
+  suffix-none-global-scan                      1259
+  suffix-none-local-scan                       1259
+  suffix-global-global-scan                    1259
+  suffix-global-local-scan                     1259
+  suffix-local-global-scan                     1259
+  suffix-local-local-scan                      1259
+  closed-none-global-scan                      1259
+  closed-none-local-scan                       1259
+  closed-global-global-scan                    1259
+  closed-global-local-scan                     1259
+  closed-local-global-scan                     1259
+  closed-local-local-scan                      1259
+  full-none-global-dist                        1259
+  full-global-global-dist                      1259
+  full-local-global-dist                       1259
+  suffix-none-global-dist                      1259
+  suffix-none-local-dist                       1259
+  suffix-global-global-dist                    1259
+  suffix-global-local-dist                     1259
+  suffix-local-global-dist                     1259
+  suffix-local-local-dist                      1259
+  closed-none-global-dist                      1259
+  closed-none-local-dist                       1259
+  closed-global-global-dist                    1259
+  closed-global-local-dist                     1259
+  closed-local-global-dist                     1259
+  closed-local-local-dist                      1259
+  beyond-empty                                 1259
+  beyond-clamp-last                            1259
+  full-attr-global-scan                        1259
+  full-attrlocal-global-scan                   1259
+  suffix-attr-global-scan                      1259
+  suffix-attrlocal-global-scan                 1259
+  suffix-attrlocal-local-scan                  1259
+  closed-attr-global-scan                      1259
+  closed-attrlocal-global-scan                 1259
+  closed-attrlocal-local-scan                  1259
+  suffix-equalbatch-globalj                    1259
+  suffix-attrlocal-global-dist                 1259
+  suffix-attrlocal-global-pystart              1259
+
+没有任何一格逐元素全等；最接近的是 full-none-local-scan（错 1254 个元素）
+⇒ 这颗 kernel 实现的语义不在矩阵内，或实现有 bug。

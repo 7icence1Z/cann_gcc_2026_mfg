@@ -1,0 +1,27 @@
+[ 12%] Generating scripts/install.sh, scripts/upgrade.sh, scripts/uninstall.sh
+[ 25%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/radius.cpp.o
+[ 62%] Building CXX object op_host/CMakeFiles/cust_opapi.dir/__/autogen/aclnn_radius.cpp.o
+[ 62%] Generating ascendc_kernels/tbe/op_info_cfg/ai_core/npu_supported_ops.json
+[ 62%] Generating ../autogen/copy_kernel_src.timestamp
+[ 62%] Built target gen_version_info
+/mnt/workspace/radius_env1/build-v218-wrapscan/autogen /mnt/workspace/radius_env1/build-v218-wrapscan/op_kernel/ascendc_kernels/tbe/op_info_cfg/ai_core
+[ 62%] Built target modify_vendor
+[INFO] Succeeded generated /mnt/workspace/radius_env1/build-v218-wrapscan/op_kernel/ascendc_kernels/tbe/op_info_cfg/ai_core/npu_supported_ops.json
+[ 62%] Built target custom_npu_supported_ops
+[ 62%] Built target ascendc_kernels_copy_kernel_srcs
+[ 75%] Generating ascendc_kernels/tbe/op_info_cfg/ai_core/ascend910b/aic-ascend910b-ops-info.json
+
+
+==============check valid for ops info start==============
+==============check valid for ops info end================
+
+
+Compile op info cfg successfully.
+[ 75%] Built target ascendc_kernels_ops_info_gen_ascend910b
+[ 75%] Built target cust_opapi
+[ 87%] Linking CXX shared library libcust_opapi.so
+[ 87%] Built target custom_ascendc_cust_opapi
+[ 87%] Built target cust_optiling
+[100%] Linking CXX shared library libcust_opmaster_rt2.0.so
+[100%] Built target custom_ascendc_cust_optiling
+[100%] Built target optiling_compat

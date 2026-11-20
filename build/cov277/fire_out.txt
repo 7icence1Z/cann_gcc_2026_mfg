@@ -1,0 +1,26 @@
+已登记 6afdb04885ad43bbe05d61d5 -> v277-row0minus（接下来跑 shots.py sync）
+[submit] problem=6af1ca066bd0f9be379a6c84 dir=ops/radius/v277-row0minus dryRun=False
+   tiling_h          975 B
+   tiling_key_h      322 B
+   host_cpp         6165 B
+   kernel_cpp      17784 B
+[submit] -> sid=6afdb04885ad43bbe05d61d5 status=None
+{"code": 0, "msg": "success", "data": {"submissionId": "6afdb04885ad43bbe05d61d5"}}
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  id=6afdb04885ad43bbe05d61d5  status=Wrong Answer  number=#None  score=None  verdict=None
+  case      time_us      tbest           status     prec
+  None       40.227          -             Pass        1
+  None       10.720          -     Wrong Answer 0.012499999999999956
+  None            -          -          Skipped        0
+  None            -          -          Skipped        0
+  None            -          -          Skipped        0
+  None            -          -          Skipped        0
+  None            -          -          Skipped        0
+  None            -          -          Skipped        0

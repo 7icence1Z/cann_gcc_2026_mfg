@@ -1,0 +1,14 @@
+kernel = D:\cann_gcc_2026_mfg\ops\radius\v218-wrapscan\op_kernel\radius.cpp
+CORE 段取自 v218；只改驱动里的块循环
+
+| 用例 | bn(GetBlockNum) | 实际执行的块 t | 未写查询 | 未写的槽位数 |
+|---|---|---|---|---|
+| caseA_m5_single.txt | 40 | 40 | 无 | 0 |
+| caseA_m5_single.txt | 40 | 39 | [4] | 2 |
+| caseA_m5_single.txt | 40 | 20 | [2, 3, 4] | 6 |
+| caseB_m7_multibatch.txt | 40 | 40 | 无 | 0 |
+| caseB_m7_multibatch.txt | 40 | 39 | [6] | 1 |
+| caseB_m7_multibatch.txt | 40 | 20 | [3, 4, 5, 6] | 6 |
+| caseB_m7_multibatch.txt | 3 | 3 | 无 | 0 |
+| caseB_m7_multibatch.txt | 3 | 2 | [4, 5, 6] | 4 |
+| caseB_m7_multibatch.txt | 3 | 1 | [2, 3, 4, 5, 6] | 7 |

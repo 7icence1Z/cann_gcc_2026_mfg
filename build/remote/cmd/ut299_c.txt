@@ -1,0 +1,1 @@
+cd /mnt/workspace/radius_ut && head -4 out/d3_bn2.out.txt; echo ---FMT---; ./build/ut c2probe 40 2 2 1000 80 2 2 7 12345 0; echo "RC=$?"; ls -l out/c2probe.out.txt 2>/dev/null; echo ---HEAD---; head -8 out/c2probe.out.txt 2>/dev/null; echo ---CNT---; grep -c SLOT out/c2probe.out.txt 2>/dev/null; echo UTB_OK

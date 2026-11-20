@@ -1,0 +1,1 @@
+bash /mnt/workspace/radius_ut/run.sh v298-ptrxspace > /tmp/v298.log 2>&1; echo "RUN_RC=$?" >> /tmp/v298.log; md5sum /mnt/workspace/radius_env1/code/v298-ptrxspace/op_kernel/radius.cpp | cut -c1-32 >> /tmp/v298.log; echo DONE298 >> /tmp/v298.log

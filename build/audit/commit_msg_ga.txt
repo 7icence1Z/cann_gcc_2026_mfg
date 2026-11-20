@@ -1,0 +1,12 @@
+gitattributes: 换行策略钉死为 LF 入库/检出（修 clone 后 A6 误报 CRLF 的坑）
+
+core.autocrlf=true 且此前无 .gitattributes ⇒ 索引存 LF 但 checkout 写 CRLF，
+任何 `git checkout .` / `git reset --hard` / 新 clone 都会把
+ops/radius/*/op_kernel/*.cpp 写成 CRLF，撞上 tools/pre_submit.py 的 A6 整包拦截，
+报错看起来像包坏了。现在 * text=auto eol=lf。
+
+data/statements.md 单独 -text：它的换行是 \r\r\n（两套行号口径的根源，
+raw-LF 的 L242-L312 是权威口径），任何换行转换都会毁掉它。
+
+验证：git add --renormalize . ⇒ 2446 个跟踪文件里 0 个内容变化，只有本文件新增；
+data/statements.md md5 仍为 a03bf8932f63a9f9bde8cbbb6ce59ff5（61,456 B 不变）。

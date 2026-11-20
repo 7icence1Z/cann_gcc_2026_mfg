@@ -1,0 +1,12 @@
+--- default(no env)
+  child stdout bytes : b'519 \xd3\xc3\xc0\xfd, 64 \xb4\xa6\xb2\xbb\xd2\xbb\xd6\xc2\r\n'
+  decode utf-8  -> regex NO MATCH
+  decode gbk    -> regex MATCH ('519', '64')
+--- PYTHONIOENCODING=utf-8
+  child stdout bytes : b'519 \xe7\x94\xa8\xe4\xbe\x8b, 64 \xe5\xa4\x84\xe4\xb8\x8d\xe4\xb8\x80\xe8\x87\xb4\r\n'
+  decode utf-8  -> regex MATCH ('519', '64')
+  decode gbk    -> regex NO MATCH
+
+--- hostsim --all on BASE v115-suffixlocal
+  rc=1  summary=519 用例, 64 处不一致
+  (v220 的门禁 S4 读数同一数字 64/519 ⇒ 该分歧是底座继承的，不是本包引入)

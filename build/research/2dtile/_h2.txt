@@ -1,0 +1,19 @@
+rows=46 YES=43 NO=3 bad=0
+HDR|============================================================================================================
+HDR|[2dtile] v331-2dtile-fp32 整文件编译 / 伪 UB / 伪向量 API —— 与 v325 标量输出逐字节对拍
+HDR|============================================================================================================
+HDR|  col0  ops/radius/v325-multiplex/op_kernel/radius.cpp        45761 B  md5 494CCD4D6FDCE9ED0C344E788B1DA158  crlf 0
+HDR|  col1  ops/radius/v331-2dtile-fp32/op_kernel/radius.cpp      75875 B  md5 659E0984D5C20E909D60FA2A2F33D030  crlf 0
+HDR|  col3  ops/radius/v327-vecgate3/op_kernel/radius.cpp         59726 B  md5 FC28B275F80F2E5DD235C7ECF8AD0D19  crlf 0
+HDR|  shim2dt.h md5 AD57BFCD263432478B48F66A2F15FF2D  crlf 0
+NO |seg-d2-bx2by2-n4097        4097    40  2    8    0   f32 OK          OK            NO
+NO |seg-d2-bx3by2-n1025        1025    40  2    8    0   f32 OK          OK            NO
+NO |n128-d2-m33                 128    33  2    8    0   f32 OK          OK            NO
+2     on    on    OK 8/8    82541       82541       同字节
+2     on    off   OK 8/8    82541       82541       同字节
+2     off   on    OK 8/8    82541       82541       同字节
+8     on    on    OK 8/8    82541       82541       同字节
+8     on    off   OK 8/8    82541       82541       同字节
+8     off   on    OK 8/8    82541       82541       同字节
+  这一项必然一致，它只证明"归约照常跑"；真正的判据是上面那张表的**逐字节**一列）：不一致 0 处
+汇总：主矩阵反例 0 条；门控对冲反例 0 条；归约计数不一致 0 处（见上方说明，这一项不构成判据）。

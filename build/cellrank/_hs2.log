@@ -1,0 +1,100 @@
+﻿L240                      out[i * c.K + t] = -1;
+L241                      out[E + i * c.K + t] = -1;
+L242                  }
+L243              }
+L244          }
+L245          return out;
+L246      }
+L247      for (int64_t b = 0; b < by; ++b) {
+L248          const int64_t yb = c.py[b], ye = c.py[b + 1];
+L249          int64_t xb = 0, xe = c.N;
+L250          if (win == 1) {
+L251              if (pyslice) {                              // [v148] x 按 ptr_y 切，末批不截右端
+L252                  if ((b + 1) < by) { xb = c.py[b]; xe = c.py[b + 1]; }
+L253                  else { xb = 0; xe = c.N; }
+L254              } else if (fullfb && bx > 0 && b >= bx) {          // [v137] 越界批：回退到全量窗
+L255                  xb = 0; xe = c.N;
+L256              } else if (bclampfb && bx > 0 && b >= bx) { // [v138] 越界批：夹到末批
+L257                  xb = c.px[bx - 1]; xe = c.N;
+L258              } else {
+L259              int64_t bb = (bclamp && b >= bx) ? (bx - 1) : b;
+L260              if (bb >= 0 && bb < bx) {
+L261                  xb = prefixf ? 0 : (lefty ? c.py[bb] : c.px[bb]);
+L262                  xe = prefixf ? ((bb + 1 <= bx) ? c.px[bb + 1] : c.N)
+L263                               : (openr ? c.N : (clamplast && bb + 1 >= bx ? c.N : c.px[bb + 1]));
+L264              } else {
+L265                  xb = 0;
+L266                  xe = 0;
+L267              }
+L268              }
+L269          }
+L270          for (int64_t i = yb; i < ye; ++i) {
+L271              if (pxwin && c.ign && bx > 0) {     // [v111] 窗口由查询 i 自己落在 px 的哪个批决定；内核只在 seg(=ign) 时切批
+L272                  int64_t bp = 0;
+L273                  while ((bp + 1) < bx && c.px[bp + 1] <= i) { ++bp; }
+L274                  const bool ok = (bp < bx);
+L275                  xb = ok ? c.px[bp] : 0;
+L276                  xe = ok ? c.px[bp + 1] : 0;
+L277              }
+L278              if (qcap && bx > 1 && i >= c.N) { for (int64_t t = 0; t < c.K; ++t) { out[i * c.K + t] = -1; out[E + i * c.K + t] = -1; } continue; }
+L279              int64_t cnt = 0;
+L280              const int64_t sb = slotbl ? (i - yb) : i;   // [v152] 批内槽位基址
+L281              if (c.r > 0.0f) {                        // 题面: r = 0 时无命中
+L282                  const int64_t jn = ring ? xe : (xe - xb);
+L283                  for (int64_t t = 0; t < jn; ++t) {
+L284                      const int64_t j = ring ? ((xb + t < xe) ? (xb + t) : (xb + t - xe)) : (xb + t);
+L285                      float d2 = 0.0f;
+L286                      for (int64_t d = 0; d < c.D; ++d) {
+L287                          float a = rd(c, c.xbuf, j, d) - rd(c, c.ybuf, i, d);
+L288                          if (hparith && c.fp16) { a = ref_hr(a); const float sq = ref_hr(a * a); d2 = (d == 0) ? sq : ref_hr(d2 + sq); }
+L289                          else { d2 = (d == 0) ? (a * a) : (d2 + a * a); }
+L290                      }
+L291                      const float r2x = (hparith && c.fp16) ? ref_hr(r2) : r2;
+L292                      if (d2 <= r2x) {
+L293                          if (rm && (rmlocal ? ((j - xb) == (i - yb)) : (j == i)) && (!selfpair || d2 == 0.0f)) continue;
+L294                          out[sb * c.K + cnt] = i;
+L295                          out[E + sb * c.K + cnt] = ljy ? (j - xb + yb) : (lj ? (j - (ljpx ? ((bx > 1 && b >= 0 && b < bx) ? c.px[b] : 0) : xb)) : j);
+L296                          ++cnt;
+L297                          if (cnt >= capK_sel(c.K, capf)) break;
+L298                      }
+L299                  }
+L300              }
+L301              for (int64_t t = cnt; t < c.K; ++t) {
+L302                  out[sb * c.K + t] = -1;
+L303                  out[E + sb * c.K + t] = -1;
+L304              }
+L305          }
+L306      }
+L307      return out;
+L308  }
+L309  
+L310  static int g_fail = 0;      // 放在 run_kernel 之前: 它要报越界
+L311  static int g_cases = 0;
+L312  
+L313  // 按 bn 个"核"分段跑 kernel 核心逻辑（区间划分必须与 host 一致: q0=m*bid/bn）
+L314  template <int DD, bool FP16>
+L315  static void run_kernel(const CaseIn& c, std::vector<int64_t>& out, int64_t bn) {
+L316      const int64_t E = c.M * c.K;
+L317      const int64_t PAD = 64;
+L318      std::vector<int64_t> big((size_t)(2 * E + 2 * PAD), 424242);  // 两端哨兵: 抓越界写
+L319      out.assign((size_t)(2 * E), 777);                             // 777 = 未写哨兵: 抓漏写
+L320      __gm__ uint8_t* xp = (__gm__ uint8_t*)c.xbuf.data();
+L321      __gm__ uint8_t* yp = (__gm__ uint8_t*)c.ybuf.data();
+L322      __gm__ int64_t* px = (__gm__ int64_t*)c.px.data();
+L323      __gm__ int64_t* py = (__gm__ int64_t*)c.py.data();
+L324      __gm__ int64_t* o0 = big.data() + PAD;
+L325      for (int64_t bid = 0; bid < bn; ++bid) {
+L326          RadiusCoreArgs a;
+L327          a.m = c.M; a.k = c.K;
+L328          // G_SEG=1 时与 op_host/radius.cpp 的 SetTiling 逐字段对齐；
+L329          // G_SEG=0 时保留旧值（bx=by=B），以便复现历史读数。
+L330          a.bx = G_SEG ? (int64_t)c.px.size() - 1 : c.B;
+L331          a.by = G_SEG ? (int64_t)c.py.size() - 1 : c.B;
+L332      if (G_POLICY == 20) a.ignSame = a.ignSame && (a.bx > 1) && (a.by > 1) && (a.bx != a.by);   // [v126] 只在多批且 bx!=by 时剔除
+L333          a.n = c.N;
+L334          a.q0 = c.M * bid / bn;
+L335          a.q1 = c.M * (bid + 1) / bn;
+L336          if (a.q0 >= a.q1) continue;
+L337          a.r2 = G_SEG ? ((c.r > 0.0f) ? (c.r * c.r) : 0.0f) : (c.r * c.r);
+L338          // host 里 ignSame = 属性 && (x 与 y 同一块 GM)；模拟器 x/y 恒为两块独立缓冲
+L339          a.ignSame = G_SEG ? (c.ign && (G_POLICY == 0 || G_POLICY == 1 || G_POLICY == 14 || G_POLICY == 15 || G_POLICY == 16 || G_POLICY == 20 || G_POLICY == 21 || G_POLIC

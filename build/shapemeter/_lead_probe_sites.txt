@@ -1,0 +1,51 @@
+==== v207-jmeter
+ 122                                        bool probe,
+ 148                     o0[slot + cnt] = probe ? -2 : i;
+ 149                     o1[slot + cnt] = j + 0;
+ 156                     o0[slot + cnt] = probe ? -2 : i;
+ 157                     o1[slot + cnt] = j + 1;
+ 164                     o0[slot + cnt] = probe ? -2 : i;
+ 165                     o1[slot + cnt] = j + 2;
+ 172                     o0[slot + cnt] = probe ? -2 : i;
+ 173                     o1[slot + cnt] = j + 3;
+ 183                     o0[slot + cnt] = probe ? -2 : i;
+ 184                     o1[slot + cnt] = j;
+ 194         o0[slot + c] = probe ? -2 : -1;
+ 195         o1[slot + c] = probe ? -2 : -1;
+ 262         // ?? 1 ? bx==1 && by==1 ? probe == false ? ????? 1 ?**???? v202**?
+ 263         const bool probe = (a.bx > 1 || a.by > 1);
+ 265                                   probe, a.o0, a.o1);
+==== v208-jmeter-local
+ 122                                        bool probe,
+ 145                     o0[slot + cnt] = probe ? -2 : i;
+ 146                     o1[slot + cnt] = probe ? (j + 0 - xb) : (j + 0);
+ 153                     o0[slot + cnt] = probe ? -2 : i;
+ 154                     o1[slot + cnt] = probe ? (j + 1 - xb) : (j + 1);
+ 161                     o0[slot + cnt] = probe ? -2 : i;
+ 162                     o1[slot + cnt] = probe ? (j + 2 - xb) : (j + 2);
+ 169                     o0[slot + cnt] = probe ? -2 : i;
+ 170                     o1[slot + cnt] = probe ? (j + 3 - xb) : (j + 3);
+ 180                     o0[slot + cnt] = probe ? -2 : i;
+ 181                     o1[slot + cnt] = probe ? (j - xb) : j;
+ 191         o0[slot + c] = probe ? -2 : -1;
+ 192         o1[slot + c] = probe ? -2 : -1;
+ 259         // ?? 1 ? bx==1 && by==1 ? probe == false ? ????? 1 ?**???? v202**?
+ 260         const bool probe = (a.bx > 1 || a.by > 1);
+ 262                                   probe, a.o0, a.o1);
+==== v209-row0probe
+ 122                                        bool probe,
+ 149                     o0[slot + cnt] = i;
+ 150                     o1[slot + cnt] = probe ? -1 : (j + 0);
+ 157                     o0[slot + cnt] = i;
+ 158                     o1[slot + cnt] = probe ? -1 : (j + 1);
+ 165                     o0[slot + cnt] = i;
+ 166                     o1[slot + cnt] = probe ? -1 : (j + 2);
+ 173                     o0[slot + cnt] = i;
+ 174                     o1[slot + cnt] = probe ? -1 : (j + 3);
+ 184                     o0[slot + cnt] = i;
+ 185                     o1[slot + cnt] = probe ? -1 : j;
+ 195         o0[slot + c] = -1;
+ 196         o1[slot + c] = -1;
+ 263         // ?? 1 ? bx==1 && by==1 ? probe == false ? ????? 1 ?**???? v202**?
+ 264         const bool probe = (a.bx > 1 || a.by > 1);
+ 266                                   probe, a.o0, a.o1);

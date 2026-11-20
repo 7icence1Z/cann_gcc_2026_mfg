@@ -1,0 +1,26 @@
+[01] header: [v228] 单变量声明块
+     old 出现 1 次（期望 1）
+[02] struct: m 的注释（同时是 y 点数 / 候选池大小）
+     old 出现 1 次（期望 1）
+[03] ScanQuery: 函数头注释 + 候选基址形参改名
+     old 出现 1 次（期望 1）
+[04] ScanQuery: 起点取模（j = xb -> s = xb % xe, j = s）
+     old 出现 1 次（期望 1）
+[05] ScanQuery: 环绕注释块（n -> xe，xb -> s）
+     old 出现 1 次（期望 1）
+[06] ScanQuery: 折返点 jend 第二段 xb -> s
+     old 出现 1 次（期望 1）
+[07] ScanQuery: 候选基址 5 处调用点 xbase -> cbase
+     old 出现 5 次（期望 5）
+[08] RunRange: 默认候选池 xe = a.n -> a.m
+     old 出现 1 次（期望 1）
+[09] RunRange: seg 分支候选池 xe = a.n -> a.m
+     old 出现 1 次（期望 1）
+[10] RunRange: 候选基址 a.x -> a.y
+     old 出现 1 次（期望 1）
+[11] ScanQuery: 第二段复位处注释（xb -> s）
+     old 出现 1 次（期望 1）
+
+before md5=B2B1D4F8AA337BFDFD45E0F6627F824A bytes=15040 lines=335
+after  md5=2FE6E485A61BAF6400BA48109ADABD10 bytes=16320 lines=348
+CRLF=0  控制字符=0

@@ -1,0 +1,46 @@
+==============================================================================
+v196-emeter / v197-mmeter 自检（独立 numpy 参考 + io-case 直跑 kernel 段，不经 hostsim 内置参考）
+  v115 md5 = 3d62a5844b0e1975d031aa4f318650dd
+  v196 md5 = 688a581e99516fa9f3cb03bda4d182fb
+  v197 md5 = 7646b3054e3cd0c060be161487b629e1
+
+--- E1 v196 满填：matched 必须恰好 = C（C = min(40, E/2)）---
+[e1a] N=200 M=20 K=8 BX=2 BY=2 r=1e+30 | E=160 C=40 | 金标填充 160/160 | matched=40 | 结构不符 0
+     ⇒ PASS（matched = C，与填充率无关）
+[e1b] N=200 M=5 K=32 BX=2 BY=2 r=1e+30 | E=160 C=40 | 金标填充 160/160 | matched=40 | 结构不符 0
+     ⇒ PASS（matched = C，与填充率无关）
+[e1c] N=200 M=75 K=32 BX=2 BY=2 r=1e+30 | E=2400 C=40 | 金标填充 2400/2400 | matched=40 | 结构不符 0
+     ⇒ PASS（matched = C，与填充率无关）
+[e1d] N=200 M=40 K=4 BX=2 BY=2 r=1e+30 | E=160 C=40 | 金标填充 160/160 | matched=40 | 结构不符 0
+     ⇒ PASS（matched = C，与填充率无关）
+[e1e] N=200 M=4 K=40 BX=3 BY=3 r=1e+30 | E=160 C=40 | 金标填充 160/160 | matched=40 | 结构不符 0
+     ⇒ PASS（matched = C，与填充率无关）
+[e1f] N=200 M=2 K=80 BX=2 BY=2 r=1e+30 | E=160 C=40 | 金标填充 160/160 | matched=40 | 结构不符 0
+     ⇒ PASS（matched = C，与填充率无关）
+
+--- E2 v196 稀疏：matched 仍必须 = C（空槽占一半）---
+[e2a] N=400 M=5 K=32 BX=2 BY=2 r=0.15 | E=160 C=40 | 金标填充 72/160 | matched=40 | 结构不符 0
+     ⇒ PASS（matched = C，与填充率无关）
+[e2b] N=400 M=4 K=40 BX=2 BY=2 r=0.1 | E=160 C=40 | 金标填充 24/160 | matched=40 | 结构不符 0
+     ⇒ PASS（matched = C，与填充率无关）
+[e2c] N=400 M=20 K=8 BX=2 BY=2 r=0.12 | E=160 C=40 | 金标填充 142/160 | matched=40 | 结构不符 0
+     ⇒ PASS（matched = C，与填充率无关）
+
+--- E3 v197：matched 必须 = F0 + Z ---
+[m3a] M=5 K=32 r=1e+30 | E=160 | 填充 160/160 | F0=32 Z=0 | matched=32 vs F0+Z=32 | 构造不符 0
+     ⇒ PASS（matched = F0 + Z）
+[m3b] M=4 K=40 r=1e+30 | E=160 | 填充 160/160 | F0=40 Z=0 | matched=40 vs F0+Z=40 | 构造不符 0
+     ⇒ PASS（matched = F0 + Z）
+[m3c] M=20 K=8 r=1e+30 | E=160 | 填充 160/160 | F0=8 Z=0 | matched=8 vs F0+Z=8 | 构造不符 0
+     ⇒ PASS（matched = F0 + Z）
+[m3d] M=5 K=32 r=0.15 | E=160 | 填充 72/160 | F0=8 Z=88 | matched=96 vs F0+Z=96 | 构造不符 0
+     ⇒ PASS（matched = F0 + Z）
+[m3e] M=4 K=40 r=0.1 | E=160 | 填充 24/160 | F0=3 Z=136 | matched=139 vs F0+Z=139 | 构造不符 0
+     ⇒ PASS（matched = F0 + Z）
+
+--- E4 by == 1：与 v115 逐位相同 ---
+[b1a] BY=1 BX=1 M=20 K=8 | v115 726 B | v196 字节级相同 | v197 字节级相同
+[b1b] BY=1 BX=1 M=5 K=32 | v115 756 B | v196 字节级相同 | v197 字节级相同
+[b1c] BY=1 BX=1 M=75 K=32 | v115 13337 B | v196 字节级相同 | v197 字节级相同
+
+RESULT: 全部 PASS

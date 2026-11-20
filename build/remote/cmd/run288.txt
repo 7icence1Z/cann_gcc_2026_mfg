@@ -1,0 +1,6 @@
+mkdir -p /mnt/workspace/radius_env1/code/v288-realpair/op_kernel
+bash /mnt/workspace/radius_ut/run.sh v288-realpair > /tmp/v288.log 2>&1
+echo "RUN_RC=$?" >> /tmp/v288.log
+md5sum /mnt/workspace/radius_env1/code/v288-realpair/op_kernel/radius.cpp | cut -c1-16 >> /tmp/v288.log
+bash /tmp/chk288.sh > /tmp/v288chk.log 2>&1
+echo "CHK_RC=$?" >> /tmp/v288chk.log

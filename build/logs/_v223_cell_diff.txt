@@ -1,0 +1,75 @@
+  case00 bx=1 by=1 D=2 k=8 n=60 m=20  best=full-none-global-scan              mism=0
+  case01 bx=1 by=1 D=3 k=8 n=60 m=20  best=full-global-global-scan            mism=0
+  case02 bx=2 by=2 D=2 k=4 n=80 m=24  best=suffix-none-global-scan            mism=0
+  case03 bx=3 by=3 D=2 k=4 n=80 m=24  best=suffix-global-global-scan          mism=0
+  case04 bx=2 by=3 D=2 k=4 n=50 m=18  best=suffix-none-global-scan            mism=0
+  case05 bx=3 by=2 D=2 k=4 n=50 m=18  best=suffix-none-global-scan            mism=0
+  case06 bx=4 by=4 D=2 k=2 n=3 m=5  best=closed-none-global-scan            mism=0
+  case07 bx=2 by=2 D=2 k=32 n=12 m=6  best=closed-none-global-scan            mism=0
+  case08 bx=2 by=2 D=2 k=6 n=40 m=10  best=full-none-global-scan              mism=0
+  case09 bx=2 by=2 D=3 k=4 n=64 m=16  best=suffix-global-global-scan          mism=0
+  case10 bx=5 by=5 D=2 k=3 n=100 m=8  best=suffix-equalbatch-globalj          mism=0
+  case11 bx=1 by=1 D=2 k=1 n=7 m=1  best=full-none-global-scan              mism=0
+
+�����ȶԣ�ȫ 12 �������Ĵ�Ԫ������������
+  cell                                     mismatch
+  closed-equalbatch-globalj                       0
+  closed-attr-global-scan                         3
+  closed-attrlocal-global-scan                   34
+  suffix-attr-global-scan                        45
+  closed-none-global-scan                        66
+  beyond-empty                                   66
+  suffix-equalbatch-globalj                      73
+  suffix-attrlocal-global-scan                   76
+  wrap-equalbatch-global-scan                    84
+  closed-global-global-scan                     102
+  suffix-none-global-scan                       108
+  beyond-clamp-last                             114
+  wrap-attrlocal-global-scan                    118
+  suffix-global-global-scan                     132
+  wrap-attrlocal-global-scanidx                 137
+  closed-local-global-scan                      191
+  suffix-local-global-scan                      220
+  closed-attrlocal-local-scan                   242
+  suffix-attrlocal-local-scan                   284
+  suffix-attrlocal-global-pystart               301
+  closed-none-local-scan                        305
+  wrap-attrlocal-local-scan                     323
+  full-attrlocal-local-scan                     325
+  full-attr-global-scan                         326
+  full-attrlocal-global-scan                    326
+  wrap-attrlocal-local-scanidx                  326
+  closed-global-local-scan                      337
+  closed-local-local-scan                       342
+  suffix-none-local-scan                        347
+  suffix-global-local-scan                      367
+  suffix-local-local-scan                       370
+  full-none-local-scan                          388
+  full-none-global-scan                         389
+  full-global-local-scan                        404
+  full-local-local-scan                         404
+  full-global-global-scan                       405
+  full-local-global-scan                        405
+  closed-none-global-dist                       735
+  closed-none-local-dist                        741
+  closed-global-global-dist                     745
+  closed-global-local-dist                      751
+  closed-local-global-dist                      751
+  suffix-attrlocal-global-dist                  752
+  closed-local-local-dist                       756
+  suffix-global-global-dist                     780
+  suffix-global-local-dist                      782
+  suffix-none-global-dist                       785
+  suffix-local-global-dist                      785
+  suffix-local-local-dist                       785
+  suffix-none-local-dist                        787
+  wrap-attrlocal-global-distidx                 813
+  full-global-global-dist                       816
+  wrap-attrlocal-local-distidx                  816
+  full-local-global-dist                        819
+  full-global-local-dist                        820
+  full-local-local-dist                         821
+  full-none-global-dist                         827
+  full-none-local-dist                          829
+
+ʵ������ = closed-equalbatch-globalj

@@ -1,0 +1,83 @@
+﻿418 }
+419 
+420 static void put_xy(CaseIn& c, std::mt19937& rng, double scale) {
+421     if (c.fp16) {
+422         c.xbuf.resize((size_t)c.N * c.D * 2);
+423         c.ybuf.resize((size_t)c.M * c.D * 2);
+424         std::uniform_real_distribution<double> u(-scale, scale);
+425         uint16_t* xh = (uint16_t*)c.xbuf.data();
+426         uint16_t* yh = (uint16_t*)c.ybuf.data();
+427         // 只生成"正规且能无损往返"的值: 取 float32 后按 half 规格量化回来
+428         for (size_t t = 0; t < (size_t)c.N * c.D; ++t) {
+429             const float v = (float)u(rng);
+430             xh[t] = (uint16_t)half_quant(v);
+431         }
+432         for (size_t t = 0; t < (size_t)c.M * c.D; ++t) {
+433             const float v = (float)u(rng);
+434             yh[t] = (uint16_t)half_quant(v);
+435         }
+436     } else {
+437         c.xbuf.resize((size_t)c.N * c.D * 4);
+438         c.ybuf.resize((size_t)c.M * c.D * 4);
+439         std::uniform_real_distribution<double> u(-scale, scale);
+440         float* xf = (float*)c.xbuf.data();
+441         float* yf = (float*)c.ybuf.data();
+442         for (size_t t = 0; t < (size_t)c.N * c.D; ++t) xf[t] = (float)u(rng);
+443         for (size_t t = 0; t < (size_t)c.M * c.D; ++t) yf[t] = (float)u(rng);
+444     }
+445 }
+446 
+447 // 单批随机
+448 static void case_single(std::mt19937& rng, int64_t N, int64_t M, int64_t D, int64_t K,
+449                         float r, bool ign, bool fp16, const char* tag) {
+450     CaseIn c;
+451     c.D = D; c.K = K; c.M = M; c.N = N; c.B = 1; c.r = r; c.ign = ign; c.fp16 = fp16;
+452     c.px = {0, N};
+453     c.py = {0, M};
+454     put_xy(c, rng, 2.0);
+455     check(c, tag);
+456 }
+457 
+458 // 多批（含空批）
+459 static void case_multi(std::mt19937& rng, std::vector<int64_t> nx, std::vector<int64_t> ny,
+460                        int64_t D, int64_t K, float r, bool ign, bool fp16, const char* tag) {
+461     CaseIn c;
+462     c.D = D; c.K = K; c.B = (int64_t)nx.size(); c.r = r; c.ign = ign; c.fp16 = fp16;
+463     c.px.clear(); c.py.clear();
+464     c.px.push_back(0); c.py.push_back(0);
+465     for (auto v : nx) c.px.push_back(c.px.back() + v);
+466     for (auto v : ny) c.py.push_back(c.py.back() + v);
+467     c.N = c.px.back(); c.M = c.py.back();
+468     put_xy(c, rng, 2.0);
+469     check(c, tag);
+470 }
+471 
+472 int main() {
+473     setvbuf(stdout, NULL, _IONBF, 0);            // 崩溃时也不要丢日志
+474     setvbuf(stderr, NULL, _IONBF, 0);            // mingw 下 stderr 重定向时仍会缓冲
+475     std::mt19937 rng(20261116u);
+476     fprintf(stderr, "PH enter-main\n");
+477 
+478     // ---- 0. 题面给出的样例: x=[[0,0],[1,0],[5,5]] y=[[0,0]] r=1.5 K=2 ----
+479     {
+480         CaseIn c;
+481         c.D = 2; c.K = 2; c.M = 1; c.N = 3; c.B = 1; c.r = 1.5f;
+482         c.px = {0, 3}; c.py = {0, 1};
+483         float xf[6] = {0.f, 0.f, 1.f, 0.f, 5.f, 5.f};
+484         float yf[2] = {0.f, 0.f};
+485         c.xbuf.assign((uint8_t*)xf, (uint8_t*)xf + sizeof(xf));
+486         c.ybuf.assign((uint8_t*)yf, (uint8_t*)yf + sizeof(yf));
+487         std::vector<int64_t> got;
+488         run_kernel<2, false>(c, got, 1);
+489         const bool ok = got.size() == 4 && got[0] == 0 && got[1] == 0 &&
+490                         got[2] == 0 && got[3] == 1;
+491         printf("%s 题面样例: out=[[%lld,%lld],[%lld,%lld]] 期望 [[0,0],[0,1]]\n",
+492                ok ? "PASS" : "FAIL", (long long)got[0], (long long)got[1],
+493                (long long)got[2], (long long)got[3]);
+494         if (!ok) ++g_fail;
+495         ++g_cases;
+496     }
+497 
+498     // ---- 1. 单批随机（D/K/r/ign/fp16 全组合） ----
+499     const int64_t Ks[] = {1, 2, 3, 7, 32};
+500     const float Rs[] = {0.0f, 0.05f, 0.5f, 1.0f, 3.0f, 10.0f};

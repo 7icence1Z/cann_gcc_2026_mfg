@@ -1,0 +1,18 @@
+case                          n     m  D    K  ign dtype vs_oracle    vs_v332      vec?      get    gmask
+       FALLBACK = ̽���ʶ ? �� v332 ���ֽ���ͬ��һ���ֽڶ����ĵ��˻���·��
+A/B+H6     ˵��                                             vs_oracle   vs_v332     ����
+P0/H6=2    B + λ�򱻴��� ? ͬ������ԭ���˻� v332                      9/9         9/9         FALLBACK
+P1/H6=2    A + λ�򱻴��� ? ̽��ָ�Ʋ�ƥ�� ? ����ԭ���˻� v328              9/9         9/9         FALLBACK
+  n4097-d2-k8                v332   ubMax =   92096 B  (46.8% of 196608)
+  n4097-d2-k8                v340A  ubMax =  173248 B  (88.1% of 196608)
+  n4097-d2-k8                v340B  ubMax =  145152 B  (73.8% of 196608)
+  n6144-d3-k8                v332   ubMax =  108064 B  (55.0% of 196608)
+  n6144-d3-k8                v340A  ubMax =  177024 B  (90.0% of 196608)
+  n6144-d3-k8                v340B  ubMax =  148992 B  (75.8% of 196608)
+  n131071-d2-k8-m8           v332   ubMax =   92096 B  (46.8% of 196608)
+  n131071-d2-k8-m8           v340A  ubMax =  173248 B  (88.1% of 196608)
+  n131071-d2-k8-m8           v340B  ubMax =  145152 B  (73.8% of 196608)
+  sparse-n131071-d3-k8-m4    v332   ubMax =  108064 B  (55.0% of 196608)
+  sparse-n131071-d3-k8-m4    v340A  ubMax =  177024 B  (90.0% of 196608)
+  sparse-n131071-d3-k8-m4    v340B  ubMax =  148992 B  (75.8% of 196608)
+  Ҳ**��**���� ?s��UB �㼣�� g_ub_max ʵ�⣨������ UBT ��������������α UB �ĵ�ַ�ˡ�

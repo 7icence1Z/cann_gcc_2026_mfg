@@ -1,0 +1,113 @@
+==============================================================================
+build/_halffuzz/d2_order.py —— kernel 的 d2 与 numpy 参考是否逐位同构
+  numpy 2.5.3 / python 3.14.5
+==============================================================================
+
+-- 0) 三个文件的 md5（复算前先核这三行，文件一改行号就失效）-------------
+  kernel radius.cpp    B2B1D4F8AA337BFDFD45E0F6627F824A  ops/radius/v218-wrapscan/op_kernel/radius.cpp
+  op_host radius.cpp   F7C2757B5FD9BF91AF56F943F950F74E  ops/radius/v218-wrapscan/op_host/radius.cpp
+  tools/radius_ref.py  7451A646E7C85C8993F1444273626FF2  tools/radius_ref.py
+
+-- 1) 逐字引文 -------------------------------------------------------
+  [A] ops/radius/v218-wrapscan/op_kernel/radius.cpp (FP16 分支的 d2)
+     90: template <int DD, bool FP16>
+     91: __aicore__ inline float RadiusDist2(__gm__ uint8_t *base, int64_t j, float y0, float y1, float y2) {
+     92:     if (FP16) {
+     93:         __gm__ uint16_t *p = reinterpret_cast<__gm__ uint16_t *>(base) + j * DD;
+     94:         float a0 = RadiusHalf2Float(p[0]) - y0;
+     95:         float a1 = RadiusHalf2Float(p[1]) - y1;
+     96:         float d2 = a0 * a0 + a1 * a1;
+     97:         if (DD == 3) {
+     98:             float a2 = RadiusHalf2Float(p[2]) - y2;
+     99:             d2 = d2 + a2 * a2;
+    100:         }
+    101:         return d2;
+    102:     }
+  [B] ops/radius/v218-wrapscan/op_host/radius.cpp (r2 在 host 侧算)
+     68:         tiling->r2 = (r > 0.0f) ? (r * r) : 0.0f;
+  [C] tools/radius_ref.py  golden()  的 d2（向量版）
+    674:         d2 = np.zeros(j1 - j0, dtype=np.float32)
+    675:         yi = y[i]
+    676:         for dd in range(dim):
+    677:             t = xs[:, dd] - yi[dd]  # float32
+    678:             d2 += t * t             # float32, sequential over dimensions
+    679:         jj = np.flatnonzero((d2 < r2) if band == 'lt' else (d2 <= r2))
+  [D] tools/radius_ref.py  stage_c() 的 d2（标量版，逐元素显式 float32）
+    789:             acc = np.float32(0.0)
+    790:             for dd in range(dim):
+    791:                 t = np.float32(x[j, dd]) - np.float32(y[i, dd])
+    792:                 acc = np.float32(acc + np.float32(t * t))
+    793:             if not bool((acc < r2) if c.get('band', 'le') == 'lt' else (acc <= r2)):
+  [E] tools/radius_ref.py  f16→f32 加宽 与 r2
+    534:     x = np.ascontiguousarray(case.x, dtype=np.float32)
+    535:     y = np.ascontiguousarray(case.y, dtype=np.float32)
+    578:         r32 = np.float32(case.r)
+    579:         if not (float(r32) > 0.0):
+    580:             # r <= 0 (or NaN, which is invalid input anyway) -> no hits at all
+    581:             return out
+    582:         r2 = np.float32(r32 * r32)
+
+-- 2) 符号级：参考多算了一步 `acc = 0; acc = acc + t*t`，它等于 `t*t` 吗？------
+  随机 f32 位型 3984458 个（去掉 Inf/NaN）：fl32(0 + x) != x 的有 0 个
+  而 t*t 恒为 +0 或正数（永不为 -0）⇒ 参考的首步 float32(0.0) + 恒等于 t*t 本身。
+  结论：参考 (0+a0²)+a1²(+a2²) 与 kernel fl32(a0²+a1²)(+a2²) 是**逐位同构**的。
+
+-- 3.1) D=2, 1e6 组随机 f16 ∈ [-1,1] 的 (x,y) 对 ------------------------
+  kernel(非融合) vs numpy参考(0起手) : 位型不同 0 条  ⇒ 同构
+  kernel vs FMA 收缩                 : 位型不同 43243 条 (4.3243%)
+  kernel vs 乱序累加 (p0+p2)+p1      : 位型不同 0 条 (0.0000%)
+  kernel vs float64 累加后回落 f32    : 位型不同 80353 条 (8.0353%)
+    r=0.5  (r2=0.25): 判定翻转 kernel↔FMA  0 条;  kernel↔乱序 0 条;  kernel↔f64回落 0 条;  d2 恰等于 r2 的 0 条
+    r=1    (r2=1): 判定翻转 kernel↔FMA  0 条;  kernel↔乱序 0 条;  kernel↔f64回落 0 条;  d2 恰等于 r2 的 1 条
+    r=2    (r2=4): 判定翻转 kernel↔FMA  0 条;  kernel↔乱序 0 条;  kernel↔f64回落 0 条;  d2 恰等于 r2 的 1 条
+
+-- 3.2) D=3, 1e6 组随机 f16 ∈ [-1,1] 的 (x,y) 对 ------------------------
+  kernel(非融合) vs numpy参考(0起手) : 位型不同 0 条  ⇒ 同构
+  kernel vs FMA 收缩                 : 位型不同 30815 条 (3.0815%)
+  kernel vs 乱序累加 (p0+p2)+p1      : 位型不同 93653 条 (9.3653%)
+  kernel vs float64 累加后回落 f32    : 位型不同 179326 条 (17.9326%)
+    r=0.5  (r2=0.25): 判定翻转 kernel↔FMA  0 条;  kernel↔乱序 0 条;  kernel↔f64回落 0 条;  d2 恰等于 r2 的 0 条
+    r=1    (r2=1): 判定翻转 kernel↔FMA  0 条;  kernel↔乱序 0 条;  kernel↔f64回落 0 条;  d2 恰等于 r2 的 0 条
+    r=2    (r2=4): 判定翻转 kernel↔FMA  0 条;  kernel↔乱序 0 条;  kernel↔f64回落 0 条;  d2 恰等于 r2 的 0 条
+
+-- 4) r2 的算法 -------------------------------------------------------
+  host: tiling->r2 = (r > 0.0f) ? (r * r) : 0.0f;        （float32 乘）
+  ref : r2 = np.float32(r32 * r32)，且 not (r32 > 0) 时整段无命中（同一条判据）
+  r          host r2          ref r2           same?   备注
+  0.5       0.25  0.25  yes      
+  1         1  1  yes      
+  1.0007    1.00140047  1.00140047  yes      
+  2         4  4  yes      
+  1e-23     0  0  yes      **r2 下溢成 0**：kernel 的 `if (r2 > 0.0f)` 使扫描整段跳过 ⇒ 无命中；ref 走 `d2 <= 0.0` ⇒ 距离恰好为 0 的点仍会命中（见下方 §4b）
+  0         0  0  yes      r<=0 / NaN：两边都直接判"整段无命中"，r2 不参与
+  -1        0  1  NO       r<=0 / NaN：两边都直接判"整段无命中"，r2 不参与
+  nan       0  nan  NO       r<=0 / NaN：两边都直接判"整段无命中"，r2 不参与
+  ⇒ 除 r<=0（两边行为一致，都是整段空）之外，r2 逐位相同；
+    r = 1.0 时 r2 = 1.0 精确可表示 ⇒ 边界就是 1.0 这个数本身。
+
+-- 4b) 顺带发现的一处"非数值路径"差异（与本题假设无关，但记一笔）---------
+  r > 0 且 r*r 在 float32 下溢成 0（需要 r < 1.1e-19）时：
+    kernel : radius.cpp:125 `if (r2 > 0.0f)` ⇒ 整个扫描被跳过 ⇒ 该查询全 (-1,-1)
+    ref    : golden() 的 579 行只挡 `not (r32 > 0)`，r2 == 0 时仍走 `d2 <= r2`
+             ⇒ 若存在与查询**完全重合**的点（d2 == 0.0），ref 会产出命中
+  这是两边唯一的语义分岔，但它要求 r 小到 1e-19 量级（那样的用例 golden 几乎全空），
+  与用例 2 的 WA 无关，也不属于"fp16 解码"这条假设。
+
+-- 5) 边界翻转率（唯一还剩的不同构风险 = FMA 收缩）----------------------
+  判据：两个方案最多差 1 ulp ⇒ 只有当某一个把 d2 正好落在 r2 上、另一个落在
+        r2 ± 1ulp 时才会翻。这里直接数这种事件在 2e7 组 (x,y) 对里出现几次。
+  D=2, 20000000 组 (x,y) 对：
+    r2=0.25    d2 恰好 == r2 的     0 条 (0.000e+00/对)   因此翻转判定 0 条 (0.000e+00/对)
+    r2=1       d2 恰好 == r2 的     5 条 (2.500e-07/对)   因此翻转判定 0 条 (0.000e+00/对)
+    r2=4       d2 恰好 == r2 的     1 条 (5.000e-08/对)   因此翻转判定 0 条 (0.000e+00/对)
+
+  D=3, 20000000 组 (x,y) 对：
+    r2=0.25    d2 恰好 == r2 的     0 条 (0.000e+00/对)   因此翻转判定 0 条 (0.000e+00/对)
+    r2=1       d2 恰好 == r2 的     1 条 (5.000e-08/对)   因此翻转判定 0 条 (0.000e+00/对)
+    r2=4       d2 恰好 == r2 的     0 条 (0.000e+00/对)   因此翻转判定 0 条 (0.000e+00/对)
+
+  ⇒ 换算到判题用例：即使 ccec 真的把 `a0*a0 + a1*a1` 收缩成 FMA，
+    每 1e5 个 (查询,点) 对里期望翻转 ~0.0x 个；一个 160 槽的用例即使翻 1 个槽
+    也只动 precision 1/320 = 0.003，与实测 0.2–0.7 的缺口差两个数量级。
+
+（本页同时写入 d2_order_out.txt）

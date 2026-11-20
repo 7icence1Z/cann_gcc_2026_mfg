@@ -1,0 +1,7 @@
+﻿== 提交前门禁: ops/radius/v173-closedattrg (contract 语义, 参考 tools/radius_hostsim.py) ==
+  OK   [S1] pack_gate PASS（--strict-warn）
+  OK   [S2] 8 文件齐备，合计 24342 B
+  OK   [S3] 相对 v12 变化 2 个文件: .../NOTES.md", op_kernel/radius.cpp"
+  OK   [S4] 本地自洽 519/519（radius_hostsim.py 内置参考；⚠️ 只证明自洽，不代表题面语义）
+  OK   [S6] 实现语义 = closed-attr-global-scan
+RESULT: PASS 可以提交

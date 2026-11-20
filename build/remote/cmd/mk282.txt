@@ -1,0 +1,4 @@
+set -e
+D=/mnt/workspace/radius_env1/code/v282-lastquarter/op_kernel
+mkdir -p "$D"
+echo MKDIR_OK

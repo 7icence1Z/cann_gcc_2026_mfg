@@ -1,0 +1,6 @@
+mkdir -p /mnt/workspace/radius_env1/code/v286-emptycensus/op_kernel
+bash /mnt/workspace/radius_ut/run.sh v286-emptycensus > /tmp/v286.log 2>&1
+echo "RUN_RC=$?" >> /tmp/v286.log
+md5sum /mnt/workspace/radius_env1/code/v286-emptycensus/op_kernel/radius.cpp | cut -c1-16 >> /tmp/v286.log
+bash /tmp/chk286.sh > /tmp/v286chk.log 2>&1
+echo "CHK_RC=$?" >> /tmp/v286chk.log

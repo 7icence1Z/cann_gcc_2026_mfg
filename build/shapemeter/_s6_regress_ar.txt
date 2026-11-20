@@ -1,0 +1,18 @@
+== v115-suffixlocal: 50 格 before / 50 格 after
+   nearest  before: ['suffix-attrlocal-global-scan'] = 0
+   nearest  after : ['suffix-attrlocal-global-scan'] = 0
+   farthest before: full-local-local-dist = 810   （并列 1）
+   farthest after : full-local-local-dist = 810   （并列 1）
+   added: none   removed: none
+   changed counts: none
+   verdict: UNCHANGED
+== v202-faithful: 50 格 before / 50 格 after
+   nearest  before: ['closed-attr-global-scan'] = 0
+   nearest  after : ['closed-attr-global-scan'] = 0
+   farthest before: full-none-local-dist = 829   （并列 1）
+   farthest after : full-none-local-dist = 829   （并列 1）
+   added: none   removed: none
+   changed counts: none
+   verdict: UNCHANGED
+
+RESULT: PASS 50 格逐格不变、最近/最远格的名字与距离都不变

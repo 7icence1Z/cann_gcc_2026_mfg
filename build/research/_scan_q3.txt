@@ -1,0 +1,22 @@
+index.jsonl keys=['id', 'category', 'season', 'team', 'operator', 'path', 'file', 'lang', 'lines', 'bytes', 'doc_no', 'summary']
+index.jsonl records=25025 radius_paths=0 ball_query_paths=0 ball_op_kernel=0
+docs_analysis.jsonl keys=['id', 'category', 'season', 'team', 'operator', 'path', 'file', 'lang', 'lines', 'bytes', 'doc_no', 'content']
+docs_analysis.jsonl records=179 radius_paths=0 ball_query_paths=0 ball_op_kernel=0
+code_cann.jsonl keys=['id', 'category', 'season', 'team', 'operator', 'path', 'file', 'lang', 'lines', 'bytes', 'content']
+code_cann.jsonl records=16690 radius_paths=10 ball_query_paths=10 ball_op_kernel=1
+   RAD 算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/docs/202608/radius_task_doc.md
+   RAD 大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/KuaaMU/docs/design.md
+   RAD _官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/gcw_HFxe2py0/docs/design.md
+   RAD 大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/ty1202/docs/design.md
+   RAD 究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/zhouzirui/docs/design.md
+   RAD promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/docs/202608/radius_task_doc.md
+   RAD 大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/KuaaMU/docs/design.md
+   RAD _官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/gcw_HFxe2py0/docs/design.md
+   RAD 大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/ty1202/docs/design.md
+   RAD 究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/zhouzirui/docs/design.md
+code_elec.jsonl keys=['id', 'category', 'season', 'team', 'operator', 'path', 'file', 'lang', 'lines', 'bytes', 'content']
+code_elec.jsonl records=1396 radius_paths=0 ball_query_paths=0 ball_op_kernel=0
+code_s5s6_2024.jsonl keys=['id', 'category', 'season', 'team', 'operator', 'path', 'file', 'lang', 'lines', 'bytes', 'content']
+code_s5s6_2024.jsonl records=5749 radius_paths=0 ball_query_paths=0 ball_op_kernel=0
+code_skill.jsonl keys=['id', 'category', 'season', 'team', 'operator', 'path', 'file', 'lang', 'lines', 'bytes', 'content']
+code_skill.jsonl records=1011 radius_paths=0 ball_query_paths=0 ball_op_kernel=0

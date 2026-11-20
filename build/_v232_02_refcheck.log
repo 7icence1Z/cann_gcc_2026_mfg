@@ -1,0 +1,43 @@
+============================================================================================
+[v232] tools/radius_ref.py 改动审计（只增不改）
+============================================================================================
+当前     : 89439 B  md5=D8E418F472521FCEC1188D17EC576213
+逆向还原 : 86443 B  md5=4228BC78D18DB5A2A9985C7C0AE80AFA
+断言 1 恢复出的文件 md5 == 任务书给的改动前 md5 (4228BC78D18DB5A2A9985C7C0AE80AFA) : True
+断言 2 恢复出的文件字节数 == 86443 : True（实测 86443）
+
+旧 MATRIX = 66 格，新 MATRIX = 67 格
+断言 3 格数 66 -> 67（应为 66 -> 67） : True
+断言 4 去掉新格后，新旧 MATRIX **逐项逐键相同**（新格插在 [56] 位，其后两格顺延） : True
+          新格名 = 'wrap-nextstart-global-scan'
+          新格 = {'name': 'wrap-nextstart-global-scan', 'window': 'wrap', 'excl': 'attrlocal', 'jframe': 'global', 'order': 'scan', 'beyond': 'empty', 'batch': 'py', 'start': 'pxnext', 'fill': -1, 'note': 'wrap pool, scan opens at ptr_x[b+1] (one batch later) instead of ptr_x[b] -- v232 off-by-one'}
+          新格是最后一格吗: False（旧末格 'suffix-attrlocal-global-pystart' 仍在其后）
+
+断言 5 10 用例 × 66 旧格 = 660 次 golden() 逐元素比 : 0 次不同
+
+============================================================================================
+回归（任务书点名）：① v115 ≡ suffix-attrlocal-global-scan  ② v218 ≡ wrap-attrlocal-global-scan
+============================================================================================
+  这两条是**真 kernel** 的读数，由 build/_v232_03_cells.py（hostsim 跑 v115/v218 的 kernel）与 cell_diff 给出；本脚本只核 ref 侧：
+  ① 的格存在且未变: True
+  ② 的格存在且未变: True
+
+============================================================================================
+新格 wrap-nextstart-global-scan vs v218 格 wrap-attrlocal-global-scan（ref 侧）
+============================================================================================
+  case00 bx=1 by=1 ign=0 : diff=0 同（本用例不可分辨）
+  case01 bx=1 by=1 ign=1 : diff=0 同（本用例不可分辨）
+  case02 bx=2 by=2 ign=0 : diff=96 ← 能分辨
+  case03 bx=3 by=3 ign=1 : diff=96 ← 能分辨
+  case04 bx=2 by=3 ign=0 : diff=48 ← 能分辨
+  case05 bx=3 by=2 ign=0 : diff=72 ← 能分辨
+  case06 bx=4 by=4 ign=0 : diff=8 ← 能分辨
+  case07 bx=2 by=2 ign=0 : diff=72 ← 能分辨
+  case08 bx=2 by=2 ign=0 : diff=0 同（本用例不可分辨）
+  case09 bx=2 by=2 ign=1 : diff=64 ← 能分辨
+  case10 bx=5 by=5 ign=0 : diff=24 ← 能分辨
+  case11 bx=1 by=1 ign=0 : diff=0 同（本用例不可分辨）
+
+⇒ 8/12 条 PLAN 用例上两格可分辨。
+
+RESULT: ALL PASS

@@ -1,0 +1,96 @@
+=== docs_analysis.jsonl L1  keys=['id', 'category', 'season', 'team', 'operator', 'path', 'file', 'lang', 'lines', 'bytes', 'doc_no', 'content']
+  title: 00_阅读台账.md
+  ctx: 13,950/14) / k52 copysign(10,975/13) / k53 hypot+hypot_zip(13,598/11) / k54 fmin+fmin_zip(11,407/9)。K257-K296。 - 并行中：k46 我方fire+host / k47 RLSE / k48 radius+poisson / k49 天才南大fire族 / k44✅ k45✅（doc44/45 已交付）。 - 待排批次：glugradjvp+glujvp / argmin / trunc+logcumsumexp / gcd+gatherv3+groupnorm / reducelogsumexp族 / fresnelcos+fractionalmaxpool3d系 / linspace+expand+replicationpad2d / 其余 ~50 小族。  ### 格式升级（1
+
+=== docs_analysis.jsonl L48  keys=['id', 'category', 'season', 'team', 'operator', 'path', 'file', 'lang', 'lines', 'bytes', 'doc_no', 'content']
+  title: 48_我方radius与poisson逐行.md
+  ctx: # 48 · 我方 radius 与 poisson 逐行对照（k48）  > 对象 A：radius 两版 kernel —— agent/local（393 行，早期）与 cand/hist8788（813 行，最终候选） > 对象 B：第四题 PoissonNllLoss —— zip 模板 + work/code 真实实现（419 行 kernel.h + 216 行 tiling.cpp，45.61 分版） > 对照：PoissonNllLoss_优化经验总结.md（2,898 行）逐条落行号 > 本文档
+
+=== docs_analysis.jsonl L50  keys=['id', 'category', 'season', 'team', 'operator', 'path', 'file', 'lang', 'lines', 'bytes', 'doc_no', 'content']
+  title: 50_lcm族13份对照注释.md
+  ctx: 97）：数据块数 ≤5×核数时核数逐次减半——过碎的分块让每核固定开销占比失控，"宁少勿碎"。 10. **TileSize 与 64 对齐双轨**（Neptune8 :505,523-527）：Compare/Select 的比较数要 256B 对齐（64×4B），搬运数按真实长度——与 k48 radius 的 cntA/cnt 双长度纪律同源。 11. **Backup 版的广播是坏的**（Tangefly Backup :687-715 四分支 Process 被注释）：仓库里留档的"备份"可能连主功能都不完整，引用旧版前必须 diff 分派分支。 12. **pre 表的来历**：彳亍口巴:228 与 HustAga:5 表完全一致但从未使用——队间代码流传的痕迹；抄表不抄用法的" cargo cult"要警惕。  ## 四、容易想错的（要避免）  **A. 这些代码自己写坏的地
+
+=== docs_analysis.jsonl L73  keys=['id', 'category', 'season', 'team', 'operator', 'path', 'file', 'lang', 'lines', 'bytes', 'doc_no', 'content']
+  title: 73_treelinemindistance族7份对照注释.md
+  ctx: # 73 · treelinemindistance 族 8 份对照注释（25,804 行 → 实测 30,929 行）  > 题面语义（全族一致）：`tree_points[B,N,3]`（树障点云）对 `line_segments[B,M,2,3]`（输电线段端点对， > 内存布局 6 元组 ax ay az cx cy cz），输出 `min_distance[B,N]`（真实欧氏距离）+ > `nearest_segment_idx[B,N]`（argmin，平局取最小索引）。核心数学 = 点到线段距离： > `t = dot(AP,AC)/|AC|²` 钳位到 [0,1]，`d²=|AP−t·AC|²`。fp16 输入提升 fp32 计算，输出前降精度。 > 支持范围各家一致：
+
+=== docs_analysis.jsonl L115  keys=['id', 'category', 'season', 'team', 'operator', 'path', 'file', 'lang', 'lines', 'bytes', 'doc_no', 'content']
+  title: sync_48.md
+  ctx: # sync_48（k48 · radius + poisson 实证增补）  来源：48_我方radius与poisson逐行.md（radius cand 813 行 + agent 393 行；poisson work/code kernel.h 419 行 + tiling.cpp 216 行；经验总结 2,898 行对照 30 条）。  ## R2 死亡名单新增  - SyncAll() 小 workspace：4 次提交全 TLE（cpu_timeout），本平台多流调度下核间永久等待（poisson 经验总结 §
+
+=== docs_analysis.jsonl L154  keys=['id', 'category', 'season', 'team', 'operator', 'path', 'file', 'lang', 'lines', 'bytes', 'doc_no', 'content']
+  title: 00_AI_总入口.md
+  ctx:  算子竞赛（CANNJudge / 电力专场 / 操作系统赛，平台 910B/CANN9.0） 的 AI。用户的主战场是" ReduceLogSumExp（#2349）"，此前完成 poisson_nll_loss（#2348）、 swiglu、fire_candidate_decode、pinv、radius 等电力赛题。  **这个库是什么**：约 3.7GB 的算子资料总库，包含—— - **竞赛大佬的代码**：电力赛 15 队 × 3 算子 + S5/S6/2024 冠军赛 92 族 + 官方/公开赛季全部族 - **CANN 官方案例库**：64 个官方案例（flash-attention/MoE/DeepSeek/matmul/quant/Norm 全系） - **我方 6 个工程的全部版本**（现行版 + 历史版本 + 170 份迭代快照） - **150 份分析文档**（8
+
+=== docs_analysis.jsonl L155  keys=['id', 'category', 'season', 'team', 'operator', 'path', 'file', 'lang', 'lines', 'bytes', 'doc_no', 'content']
+  title: 01_AI_完整阅读文档.md
+  ctx: 家桶｜33-35 我方 v154/v189 上下｜36 cuhksz｜37 fire 四队｜38 shu/seu｜ 39 qj dispatch｜40 收官拼图+MIX｜41 xjtu 16 头｜42-43 host 层｜44-46 我方三算子全量+fire host｜ 47 我方 RLSE｜48 radius+poisson｜49 天才南大全族｜50-68 公开 92 族（lcm/blshift/copysign/hypot/ fmin/glugrad/glujvp/argmin/trunc+lce/gcd+gatherv3/groupnorm+RLSE/fresnel+fmax3d/六小族/ 滚动 ABCD/收官 EF）｜69 solve/lstsq 支线｜70-71 我方历史+重构派里程碑｜72-75 det/treeline/eigh/ffn｜ 76-78 官方赛季 A/B｜79-
+
+=== docs_analysis.jsonl L158  keys=['id', 'category', 'season', 'team', 'operator', 'path', 'file', 'lang', 'lines', 'bytes', 'doc_no', 'content']
+  title: _INDEX.md
+  ctx:  1 | 413,884 | FireCandidateDecodeFusion：技术复盘 + 全量文件包 + 解压源码 | | `pinv` | 46 | 339,630 | pinv 算子：handover 全量 + 两个最高分版本（v124=29.54 分、v87=28.03 分） | | `radius` | 83 | 84,889 | radius 算子工程（含 agent / cand 多版本 / kit / proj / subs） | | `swiglu_电力` | 67 | 81,654 | 电力赛 SwiGLU：线上版 + 全量工程档案 + 05_电力巡检算子 | | `天才南大_迭代包` | 310 | 2,387,443 | 对手「天才南大」的 461M 迭代交付包（v40b→v48 十余版，可看演进路线） | | `电力_跨机迁移` | 16 | 36,546 |
+
+=== docs_analysis.jsonl L159  keys=['id', 'category', 'season', 'team', 'operator', 'path', 'file', 'lang', 'lines', 'bytes', 'doc_no', 'content']
+  title: _MOVE_BACK_MAP.tsv
+  ctx: 	C:/Users/大聪明/Desktop/其他比赛\第五题	OK C:/Users/大聪明/Desktop/算子库\我的工程\2349_reduce_log_sum_exp_旧副本	C:/Users/大聪明/Desktop/第五题	OK C:/Users/大聪明/Desktop/算子库\我的工程\radius	C:/Users/大聪明/Desktop/其他比赛\radius	OK C:/Users/大聪明/Desktop/算子库\我的工程\第四题	C:/Users/大聪明/Desktop/其他比赛\第四题	OK C:/Users/大聪明/Desktop/算子库\我的工程\天才南大_迭代包	C:/Users/大聪明/Desktop/其他比赛/比赛\07天才南大	OK C:/Users/大聪明/Desktop/算子库\我的工程\电力_跨机迁移	C:/Users/大聪明/Desktop/其他比
+
+=== docs_analysis.jsonl L160  keys=['id', 'category', 'season', 'team', 'operator', 'path', 'file', 'lang', 'lines', 'bytes', 'doc_no', 'content']
+  title: _MOVE_MAP.tsv
+  ctx: p/算子库/我的工程/2349_reduce_log_sum_exp	OK C:/Users/大聪明/Desktop/第五题	C:/Users/大聪明/Desktop/算子库/我的工程/2349_reduce_log_sum_exp_旧副本	OK C:/Users/大聪明/Desktop/其他比赛/radius	C:/Users/大聪明/Desktop/算子库/我的工程/radius	OK C:/Users/大聪明/Desktop/其他比赛/第四题	C:/Users/大聪明/Desktop/算子库/我的工程/第四题	OK C:/Users/大聪明/Desktop/其他比赛/比赛/05	C:/Users/大聪明/Desktop/算子库/我的工程/swiglu_电力/05_电力巡检算子	OK C:/Users/大聪明/Desktop/其他比赛/比赛/power-operator-线上SwiGL
+
+=== docs_analysis.jsonl L161  keys=['id', 'category', 'season', 'team', 'operator', 'path', 'file', 'lang', 'lines', 'bytes', 'doc_no', 'content']
+  title: _MOVE_MAP_执行前备份.tsv
+  ctx: p/算子库/我的工程/2349_reduce_log_sum_exp	OK C:/Users/大聪明/Desktop/第五题	C:/Users/大聪明/Desktop/算子库/我的工程/2349_reduce_log_sum_exp_旧副本	OK C:/Users/大聪明/Desktop/其他比赛/radius	C:/Users/大聪明/Desktop/算子库/我的工程/radius	OK C:/Users/大聪明/Desktop/其他比赛/第四题	C:/Users/大聪明/Desktop/算子库/我的工程/第四题	OK C:/Users/大聪明/Desktop/其他比赛/比赛/05	C:/Users/大聪明/Desktop/算子库/我的工程/swiglu_电力/05_电力巡检算子	OK C:/Users/大聪明/Desktop/其他比赛/比赛/power-operator-线上SwiGL
+
+=== docs_analysis.jsonl L162  keys=['id', 'category', 'season', 'team', 'operator', 'path', 'file', 'lang', 'lines', 'bytes', 'doc_no', 'content']
+  title: _distill_raw.json
+  ctx: group": "mine",    "rel": "我的工程/pinv/最高分_v87_28.03/op_kernel/linalg_pinv.cpp"   },   {    "loc": 176,    "path": "C:\\Users\\大聪明\\Desktop\\算子库\\我的工程\\radius\\agent\\local\\code\\op_host\\radius.cpp",    "if": 21,    "if_constexpr": 0,    "else": 0,    "for": 0,    "while": 0,    "ternary": 7,    "macro": 0,    "template": 0,    "func": 25,    "false_and": 0,    "if0": 0,    "ops_per_line": 0.881, 
+
+=== docs_analysis.jsonl L165  keys=['id', 'category', 'season', 'team', 'operator', 'path', 'file', 'lang', 'lines', 'bytes', 'doc_no', 'content']
+  title: _op_index_v2.tsv
+  ctx: 大爱仙尊	官方参考/大爱仙尊pinv_20261108	15537	24	2	0 大爱仙尊pinv_20261102_submission	官方/公开		大爱仙尊	官方参考/大爱仙尊pinv_20261102_submission	15537	24	2	0 BallQuery	我方		U	我的工程/radius/ref_subs/accel/RadiusÕèáÚǃµû¦µíêÕîà_20261116/sources/06_GitHub_S2_BallQuery_linnlh/BallQuery	918	3	0	0 BallQuery	我方		U	我的工程/radius/ref_subs/accel/RadiusÕèáÚǃµû¦µíêÕîà_20261116/sources/07_GitHub_S2_BallQuery_sunkafei/BallQuery	5069	39	0	0 G0_ba
+
+=== docs_analysis.jsonl L167  keys=['id', 'category', 'season', 'team', 'operator', 'path', 'file', 'lang', 'lines', 'bytes', 'doc_no', 'content']
+  title: _成果汇总_复制清单.json
+  ctx: _sum_exp/work",     "doc": "47"    },    {     "src": "我的工程/2349_reduce_log_sum_exp/HANDOFF.md",     "doc": "HANDOFF(若有)"    },    {     "src": "我的工程/radius",     "doc": "48"    },    {     "src": "我的工程/第四题/PoissonNllLoss_优化经验总结.md",     "doc": "48"    },    {     "src": "我的工程/天才南大_迭代包/OJ提交/交付_62基线",     "doc": "49"    },    {     "src": "我的工程/天才南大_迭代包/OJ提交/交付_U1_中大档重写",     "doc": "49"    },    {
+
+=== docs_analysis.jsonl L171  keys=['id', 'category', 'season', 'team', 'operator', 'path', 'file', 'lang', 'lines', 'bytes', 'doc_no', 'content']
+  title: 对照报告_全算子_20261117.md
+  ctx: _op-jjj | | safetybelt | 6 队（**我本机无代码**） | — | xjtu_delicate02 / ecjtu_dihidao | | reduce_log_sum_exp | 11 份（S5 公开库） | — | 见 `逐行对照报告_20261117.md` | | radius | 无同题公开实现 | — | — |  pinv 的详细逐行清单已单独成文：`对照报告_pinv_逐行.md`。本文覆盖其余算子，并给出横向结论。  ---  ## 一、横向结论一：**全 31 队都在 host 里按精确 shape 特化，这不是个例**  统计 `官方参考/elec-ops-inspection` 全部队伍，host 层出现 `m==/d==/rows== 具体数字` 的次数：  | 队伍 | shape 常量比较 | tiling 分支 | |---|---
+
+=== docs_analysis.jsonl L173  keys=['id', 'category', 'season', 'team', 'operator', 'path', 'file', 'lang', 'lines', 'bytes', 'doc_no', 'content']
+  title: 未覆盖源码目录审计.txt
+  ctx: _modules     1352 行   5 文件  ./官方参考/_cann_cases_ref/26-flash-attention-grad/code/op_kernel/arch32/basic_modules/cube_modules     1247 行   7 文件  ./我的工程/radius/ref_subs/accel/RadiusÕèáÚǃµû¦µíêÕîà_20261116/sources/08_GitCode_DrivingSDK_radius     1219 行   1 文件  ./我的工程/pinv/handover/power-operator/tools/v74c_diag     1194 行  54 文件  ./我的工程/天才南大_迭代包/tools/cannbot/vendor/cannbot-skills/ops/ascendc-sync-au
+
+=== docs_analysis.jsonl L174  keys=['id', 'category', 'season', 'team', 'operator', 'path', 'file', 'lang', 'lines', 'bytes', 'doc_no', 'content']
+  title: 案例库_算子踩坑映射.md
+  ctx: ，含 2026-11-17 新增的 K 类方向性错误）为准。** > 保留本文件只作历史留档；两处内容冲突时，一律按 skill 里的 R4 执行。  用途：**新算子开工前逐条过一遍，跑一次 lint，命中的按编号查案例。** 来源：我方 6 个算子（RLSE / pinv / SwiGLU / radius / fire / 电力迁移）逐行审计 ＋ 公开库 217 份实现统计 ＋ 群聊同行经验。 所有数字均为本地实测，可复现（`tools/op_lint.py`）。  编号规则：`A` 同步流水 · `B` 路径与死码 · `C` 输出路径 · `D` 搬运 · `E` 分派常量 · `F` 数值 · `G` 验证纪律 · `H` 策略  ---  ## 一、命中总表（我方 6 个算子的实测）  | 编号 | 一句话 | 我方命中 | |---|---|---| | A1 | 循环体内
+
+=== docs_analysis.jsonl L177  keys=['id', 'category', 'season', 'team', 'operator', 'path', 'file', 'lang', 'lines', 'bytes', 'doc_no', 'content']
+  title: 自我审计_20261117.md
+  ctx: /_op_index_v2.tsv` | 217 → **814 条** |  ---  ## 四、还没做的（诚实清单）  | 事项 | 状态 | 为什么没做 | 什么时候该做 | |---|---|---|---| | **逐行对照只做了 pinv** | ❌ | swiglu / fire / radius / RLSE 只做了度量级横向对比（Cube、key、标量密度），没有逐行读参照 | 下次优化这些算子时，按 `AI硬性规则 §四 SOP` 逐行做 | | **RLSE infershape 输出契约未修** | ❌ | `reduce_log_sum_exp_infershape.cpp:21` 把输入 shape 直接赋给输出，`keep_dims` 完全未实现。改之前需要确认判题机是否依赖 infershape | 下次动 2349 时，**先**确认依赖关系再改 | | 
+
+=== docs_analysis.jsonl L178  keys=['id', 'category', 'season', 'team', 'operator', 'path', 'file', 'lang', 'lines', 'bytes', 'doc_no', 'content']
+  title: 蒸馏报告_20261116.md
+  ctx: *。    pinv 一个工程就 46 处。最典型的是 2349 的 `rLSE:1480`：`false && (wsEnable_ …)` 直接把    `RunSplitB()` 关成死代码——这正是"写了但没用上、判题机走保底路线"的机制。  4. **标量同步密度是 9 倍，拖尾最狠的是 radius（9.78‰，108 倍）**，且带 48 处硬编码事件 ID。    公开库**零硬编码 ID**。  5. **框架原语用得少**：`AllocTensor` 2.9 vs 16.0‰（5.5 倍差）、`DataCopy` 2.6 vs 10.0‰。    你更偏 `DataCopyPad`（7.2 vs 6.1‰）——Pad 每次都带对齐判断，非尾块用它纯亏。    `Compare` 0.1 vs 0.9‰、`Select` 0.7 vs 2.2‰：高手用**向量化条件选择*
+
+=== docs_analysis.jsonl L179  keys=['id', 'category', 'season', 'team', 'operator', 'path', 'file', 'lang', 'lines', 'bytes', 'doc_no', 'content']
+  title: 逐行对照报告_20261117.md
+  ctx:  1,552 行 | **有，11 份**（白兰队 621 / 只有我 354 / 354队 1,472…） | | SwiGLU | 2,239 行 | 无（S5 挑战赛只有 GluJvp/GluGradJvp，不同题） | | pinv | 4,801 行 | 无（公开库无 pinv） | | radius | 816 行 | 无 | | fire_candidate_decode | 2,079 行 | 无 | | 电力_跨机迁移（早期 swi_glu/pinv/fire） | 592/504/768 行 | 无，作为自己的基线 |  **只有 RLSE 能做真正的"双方逐行对照"**。其余五个没有同题公开码， 所以那几节改成"逐行审计"——讲清每一句在付什么代价，以及公开库的通用写法长什么样。 不硬凑对照，避免编造。  ---  ## 1. RLSE：真正可比的唯一一个  ### 
+
+### docs_analysis.jsonl 总行 179，命中 20
+
+=== code_skill.jsonl L38  keys=['id', 'category', 'season', 'team', 'operator', 'path', 'file', 'lang', 'lines', 'bytes', 'content']
+  title: render.py
+  ctx: ote { margin: 0 0 6px; line-height: 1.35; }     .insight-conf { display: inline-block; min-width: 48px; margin-right: 4px;                     border-radius: 999px; padding: 1px 6px; font-size: 10px;                     font-weight: 700; text-transform: uppercase; }     .insight-note.high .insight-conf { background: #fee2e2; color: #991b1b; }     .insight-note.medium .insight-conf { background: #f
+
+=== code_skill.jsonl L40  keys=['id', 'category', 'season', 'team', 'operator', 'path', 'file', 'lang', 'lines', 'bytes', 'content']
+  title: sample_matching.py
+  ctx: FIDENCE_THRESHOLD = 0.75    # body_shape_ms < 0.75 → low_shape_confidence LENGTH_BAND = (0.85, 1.15)     # tail / head 窗口落在 [L*0.85, L*1.15] ENDPOINT_RADIUS = 3            # 端点微调 ±K NMS_OVERLAP = 0.30             # 区间重叠 > 30% 丢弃后者 ARBITRATE_SCORE_TOLERANCE = 0.05      # 两个 component 差 < 0.05 进入 shape 仲裁 ARBITRATE_SHAPE_TOLERANCE = 0.02      # shape 也差 < 0.02 → ambiguous_match SUSPECTED_UNDECLARED_
+
+=== code_skill.jsonl L583  keys=['id', 'category', 'season', 'team', 'operator', 'path', 'file', 'lang', 'lines', 'bytes', 'content']
+  title: open_source_operator_table.md
+  ctx: | | `square_v2` | `math` | `ops-math/experimental/math/square_v2/` | | `squared_difference` | `math` | `ops-math/math/squared_difference/` | | `stack_ball_query` | `conversion` | `ops-math/conversion/stack_ball_query/` | | `stack_group_points` | `objdetect` | `ops-cv/objdetect/stack_group_points/` | | `stateless_bernoulli` | `random` | `ops-math/random/stateless_bernoulli/` | | `stateless_drop_out
+
+### code_skill.jsonl 总行 1011，命中 3
+

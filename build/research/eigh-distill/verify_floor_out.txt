@@ -1,0 +1,19 @@
+=== FLOOR.md ===
+bytes=40564 lines=556 crlf=0 ctrl=[]
+foreign={'greek': 1}
+fences=2 (even=True) table_rows=156 headings=32
+longlines(>220)=[(51, 235), (520, 254), (534, 260)]
+maxlinelen=260
+
+=== REPORT.md ===
+bytes=92585 lines=1247 crlf=0 ctrl=[]
+foreign={'greek': 1}
+fences=40 (even=True) table_rows=400 headings=115
+longlines(>220)=[(188, 359), (189, 247), (191, 359), (193, 320), (383, 327), (696, 264), (697, 262), (1155, 517), (1158, 310), (1207, 235), (1208, 229)]
+maxlinelen=517
+
+=== 交叉引用 ===
+FLOOR 提 REPORT.md 次数 = 9
+REPORT 提 FLOOR.md 次数 = 3
+=== 关键数字齐全性 ===
+missing=[]

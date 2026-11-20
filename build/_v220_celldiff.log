@@ -1,0 +1,69 @@
+  case00 bx=1 by=1 D=2 k=8 n=60 m=20  best=full-none-global-scan              mism=0
+  case01 bx=1 by=1 D=3 k=8 n=60 m=20  best=full-global-global-scan            mism=0
+  case02 bx=2 by=2 D=2 k=4 n=80 m=24  best=full-none-local-scan               mism=0
+  case03 bx=3 by=3 D=2 k=4 n=80 m=24  best=full-global-local-scan             mism=0
+  case04 bx=2 by=3 D=2 k=4 n=50 m=18  best=full-none-local-scan               mism=0
+  case05 bx=3 by=2 D=2 k=4 n=50 m=18  best=full-none-local-scan               mism=0
+  case06 bx=4 by=4 D=2 k=2 n=3 m=5  best=full-none-local-scan               mism=0
+  case07 bx=2 by=2 D=2 k=32 n=12 m=6  best=full-none-local-scan               mism=0
+  case08 bx=2 by=2 D=2 k=6 n=40 m=10  best=full-none-global-scan              mism=0
+  case09 bx=2 by=2 D=3 k=4 n=64 m=16  best=full-global-local-scan             mism=0
+  case10 bx=5 by=5 D=2 k=3 n=100 m=8  best=full-none-local-scan               mism=0
+  case11 bx=1 by=1 D=2 k=1 n=7 m=1  best=full-none-global-scan              mism=0
+
+语义格比对（全 12 个用例的错元素总数，升序）
+  cell                                     mismatch
+  full-attrlocal-local-scan                       0
+  full-none-local-scan                           63
+  full-local-local-scan                         133
+  full-global-local-scan                        142
+  wrap-attrlocal-global-scan                    246
+  wrap-attrlocal-local-scan                     262
+  full-attr-global-scan                         264
+  full-attrlocal-global-scan                    264
+  suffix-attrlocal-global-pystart               277
+  suffix-attr-global-scan                       284
+  suffix-attrlocal-global-scan                  284
+  suffix-attrlocal-local-scan                   284
+  suffix-equalbatch-globalj                     284
+  closed-attr-global-scan                       325
+  closed-attrlocal-global-scan                  325
+  closed-attrlocal-local-scan                   325
+  full-none-global-scan                         327
+  suffix-none-global-scan                       347
+  suffix-none-local-scan                        347
+  full-global-global-scan                       381
+  full-local-global-scan                        381
+  closed-none-global-scan                       388
+  closed-none-local-scan                        388
+  beyond-empty                                  388
+  suffix-global-global-scan                     399
+  suffix-global-local-scan                      399
+  suffix-local-global-scan                      400
+  suffix-local-local-scan                       400
+  closed-global-global-scan                     420
+  closed-global-local-scan                      420
+  closed-local-global-scan                      421
+  closed-local-local-scan                       421
+  beyond-clamp-last                             436
+  full-none-local-dist                          770
+  suffix-attrlocal-global-dist                  776
+  full-none-global-dist                         785
+  full-global-local-dist                        785
+  full-local-local-dist                         789
+  full-local-global-dist                        797
+  full-global-global-dist                       798
+  suffix-none-global-dist                       805
+  suffix-none-local-dist                        805
+  suffix-global-global-dist                     817
+  suffix-global-local-dist                      817
+  suffix-local-global-dist                      818
+  suffix-local-local-dist                       818
+  closed-none-global-dist                       824
+  closed-none-local-dist                        824
+  closed-global-global-dist                     834
+  closed-global-local-dist                      834
+  closed-local-global-dist                      835
+  closed-local-local-dist                       835
+
+实现语义 = full-attrlocal-local-scan

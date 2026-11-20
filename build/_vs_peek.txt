@@ -1,0 +1,112 @@
+﻿--- 619
+616             WaitFlag<HardEvent::V_MTE2>(0);
+617 
+618             // ---- 向量臂：本块内 VEC_QB 条查询一次算完，两组 gate 假设都落盘 ----
+619             SetFlag<HardEvent::S_V>(0);      // 上一块的标量 gate 读结束 → 本块向量写
+620             WaitFlag<HardEvent::S_V>(0);
+621             for (int64_t q = 0; q < nq; ++q) {
+--- 620
+617 
+618             // ---- 向量臂：本块内 VEC_QB 条查询一次算完，两组 gate 假设都落盘 ----
+619             SetFlag<HardEvent::S_V>(0);      // 上一块的标量 gate 读结束 → 本块向量写
+620             WaitFlag<HardEvent::S_V>(0);
+621             for (int64_t q = 0; q < nq; ++q) {
+622                 if (full[q]) { continue; }
+--- 647
+644                 uint64_t m64[2] = { ~0ull, 0ull };
+645                 WholeReduceMax(gg[gb + 128], tt, m64, (int32_t)VEC_REP, 1, 1, 8);
+646             }
+647             SetFlag<HardEvent::V_S>(0);
+648             WaitFlag<HardEvent::V_S>(0);
+649 
+--- 648
+645                 WholeReduceMax(gg[gb + 128], tt, m64, (int32_t)VEC_REP, 1, 1, 8);
+646             }
+647             SetFlag<HardEvent::V_S>(0);
+648             WaitFlag<HardEvent::V_S>(0);
+649 
+650             // ---- 标量臂：只对"开门的 64 点块"做精确复核（门是超集，复核用原函数原阈值）----
+--- 807
+804             WaitFlag<HardEvent::V_MTE2>(0);
+805 
+806             // ---- 向量臂：本块内 VEC_QB 条查询一次算完，两组 gate 假设都落盘 ----
+807             SetFlag<HardEvent::S_V>(0);      // 上一块的标量 gate 读结束 → 本块向量写
+808             WaitFlag<HardEvent::S_V>(0);
+809             for (int64_t q = 0; q < nq; ++q) {
+--- 808
+805 
+806             // ---- 向量臂：本块内 VEC_QB 条查询一次算完，两组 gate 假设都落盘 ----
+807             SetFlag<HardEvent::S_V>(0);      // 上一块的标量 gate 读结束 → 本块向量写
+808             WaitFlag<HardEvent::S_V>(0);
+809             for (int64_t q = 0; q < nq; ++q) {
+810                 if (full[q]) { continue; }
+--- 835
+832                 uint64_t m64[2] = { ~0ull, 0ull };
+833                 WholeReduceMax(gg[gb + 128], tt, m64, (int32_t)VEC_REP, 1, 1, 8);
+834             }
+835             SetFlag<HardEvent::V_S>(0);
+836             WaitFlag<HardEvent::V_S>(0);
+837 
+--- 836
+833                 WholeReduceMax(gg[gb + 128], tt, m64, (int32_t)VEC_REP, 1, 1, 8);
+834             }
+835             SetFlag<HardEvent::V_S>(0);
+836             WaitFlag<HardEvent::V_S>(0);
+837 
+838             // ---- 标量臂：只对"开门的 64 点块"做精确复核（门是超集，复核用原函数原阈值）----
+--- 1060
+1057 
+1058             if (nbase == 0) {
+1059                 // ---- 标定：第 0 块的坐标范围 → 原点 anchor 与格边 s ----
+1060                 SetFlag<HardEvent::V_S>(0);
+1061                 WaitFlag<HardEvent::V_S>(0);
+1062                 float mn0 = c0.GetValue(0);
+--- 1061
+1058             if (nbase == 0) {
+1059                 // ---- 标定：第 0 块的坐标范围 → 原点 anchor 与格边 s ----
+1060                 SetFlag<HardEvent::V_S>(0);
+1061                 WaitFlag<HardEvent::V_S>(0);
+1062                 float mn0 = c0.GetValue(0);
+1063                 float mx0 = mn0;
+--- 1092
+1089                 anc1 = mn1;
+1090                 anc2 = mn2;
+1091                 // ---- 查询格号：与点**同一段算式**（舍入完全一致，见 P2）----
+1092                 SetFlag<HardEvent::S_V>(0);
+1093                 WaitFlag<HardEvent::S_V>(0);
+1094                 Adds(scr, qy0, -anc0, (uint32_t)nq);
+--- 1093
+1090                 anc2 = mn2;
+1091                 // ---- 查询格号：与点**同一段算式**（舍入完全一致，见 P2）----
+1092                 SetFlag<HardEvent::S_V>(0);
+1093                 WaitFlag<HardEvent::S_V>(0);
+1094                 Adds(scr, qy0, -anc0, (uint32_t)nq);
+1095                 Muls(scr, scr, invs, (uint32_t)nq);
+--- 1121
+1118                     Add(cellf, cellf, scr, (uint32_t)nq);         // (cz*NS + cy)*NS + cx
+1119                 }
+1120                 PipeBarrier<PIPE_V>();
+1121                 SetFlag<HardEvent::V_S>(0);
+1122                 WaitFlag<HardEvent::V_S>(0);
+1123                 for (int64_t q = 0; q < nq; ++q) {
+--- 1122
+1119                 }
+1120                 PipeBarrier<PIPE_V>();
+1121                 SetFlag<HardEvent::V_S>(0);
+1122                 WaitFlag<HardEvent::V_S>(0);
+1123                 for (int64_t q = 0; q < nq; ++q) {
+1124                     qcl.SetValue((uint32_t)q, cellf.GetValue((uint32_t)q));
+--- 1160
+1157             PipeBarrier<PIPE_V>();
+1158 
+1159             // ---- 建网格：直方图 → 前缀 → 稳定散列（格内 j 升序，见 P3）----
+1160             SetFlag<HardEvent::V_S>(0);
+1161             WaitFlag<HardEvent::V_S>(0);
+1162             for (int64_t c = 0; c < NC; ++c) { cps.SetValue((uint32_t)c, 0u); }
+--- 1161
+1158 
+1159             // ---- 建网格：直方图 → 前缀 → 稳定散列（格内 j 升序，见 P3）----
+1160             SetFlag<HardEvent::V_S>(0);
+1161             WaitFlag<HardEvent::V_S>(0);
+1162             for (int64_t c = 0; c < NC; ++c) { cps.SetValue((uint32_t)c, 0u); }
+1163             PipeBarrier<PIPE_ALL>();

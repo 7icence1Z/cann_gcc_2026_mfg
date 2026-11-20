@@ -1,0 +1,42 @@
+﻿==================== _mk_case (x, y, r, k, ptr_x, ptr_y, ignore_same=False, dtype='f32')
+def _mk_case(x, y, r, k, ptr_x, ptr_y, ignore_same=False, dtype='f32'):
+    return CASE(x=np.ascontiguousarray(x, dtype=np.float32),
+                y=np.ascontiguousarray(y, dtype=np.float32),
+                r=float(r), k=int(k),
+                ptr_x=np.asarray(ptr_x, dtype=np.int64).reshape(-1),
+                ptr_y=np.asarray(ptr_y, dtype=np.int64).reshape(-1),
+                ignore_same=bool(ignore_same), dtype=dtype)
+
+==================== _encode_floats (arr, dtype)
+def _encode_floats(arr, dtype):
+    arr = np.ascontiguousarray(arr, dtype=np.float32)
+    if dtype == 'f32':
+        blob = np.ascontiguousarray(arr, dtype='<f4')
+    elif dtype == 'f16':
+        with np.errstate(over='ignore', invalid='ignore'):
+            half = arr.astype(np.float16)
+        back = half.astype(np.float32)
+        if not np.array_equal(back, arr, equal_nan=True):
+            raise ValueError('array holds values that are not exactly '
+                             'representable in float16; refusing to write a '
+                             'lossy f16 case')
+        blob = np.ascontiguousarray(half, dtype='<f2')
+    else:
+        raise ValueError(f'unsupported dtype {dtype!r}')
+    return blob.tobytes().hex()
+
+==================== _quantize_f16 (a)
+def _quantize_f16(a):
+    with np.errstate(over='ignore', invalid='ignore'):
+        return np.ascontiguousarray(a.astype(np.float16).astype(np.float32))
+
+==================== _as_case_arrays (case)
+def _as_case_arrays(case):
+    x = np.ascontiguousarray(case.x, dtype=np.float32)
+    y = np.ascontiguousarray(case.y, dtype=np.float32)
+    if x.ndim != 2 or y.ndim != 2:
+        raise ValueError('case.x and case.y must be 2-D (N,D) and (M,D)')
+    if x.shape[1] != y.shape[1]:
+        raise ValueError('case.x and case.y disagree on D')
+    return x, y
+

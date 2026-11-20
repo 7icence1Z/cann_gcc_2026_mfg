@@ -1,0 +1,77 @@
+1     ap = argparse.ArgumentParser()
+2     ap.add_argument('--half', action='store_true')
+3     ap.add_argument('--all', action='store_true')
+4     ap.add_argument('--keep', action='store_true')
+5     ap.add_argument('--seg', action='store_true',
+6                     help='按 host SetTiling 设置 args_.seg/ignSame/bx/by/r2（v21+ 才有 seg 字段）')
+7     ap.add_argument('--policy', default=None, choices=['spec', 'full', 'v25', 'v22', 'v12', 'bjlocal', 'suffix', 'pxquery', 'pywin', 'suffixcap', 'clast', 'bclamp', 'localj', 'selfpair', 'pxwin', 'suffixskip', 'suffixlocal', 'localgate', 'closedg', 'capfill', 'suffixlj', 'ring', 'yframe', 'closedlocal', 'closedlocalfull', 'closedlocalclamp', 'prefixg', 'prefixnone', 'pyslice', 'hparith'],
+8                     help='ref_run 的窗口/剔除策略，默认 spec（=旧行为，批内窗+ign 剔除）')
+9     ap.add_argument('--kernel', default=None,
+10                     help='要抽 CORE 段的 kernel 源文件 (默认 v01)')
+11     ap.add_argument('--io-case', default=None,
+12                     help='IO 模式：读用例文件跑 kernel 核心并写输出（格式见 tools/radius_ref.py）')
+13     ap.add_argument('--io-out', default=None,
+14                     help='IO 模式的输出文件；省略则打到 stdout')
+15     ap.add_argument('--io-bn', type=int, default=1,
+16                     help='IO 模式模拟的核数（默认 1）')
+17     a = ap.parse_args()
+18     global KERNEL, DRIVER
+19     if a.kernel:
+20         KERNEL = os.path.abspath(a.kernel)
+21     do_alg = (not a.half) or a.all
+22     do_half = a.half or a.all
+23 
+24     # 语义开关：命令行优先，其次环境变量（pre_submit 不转发 hostsim 参数，只能走环境变量）
+25     seg_on = 1 if (a.seg or os.environ.get('RADIUS_SEG', '').lower() in ('1', 'true', 'yes')) else 0
+26     # [v60] RADIUS_FULLSKIP=1: 全量窗 + ign 时全局 j==i 剔除（v60 的语义），
+27     #   其余字段仍按 G_SEG=1 与 op_host/SetTiling 对齐 ⇒ 配 RADIUS_POLICY=full 应当全绿。
+28     fullskip = os.environ.get('RADIUS_FULLSKIP', '').lower() in ('1', 'true', 'yes')
+29     # [v81] RADIUS_BXMODE=1: a.seg = (a.bx > 1)，与 v81 的 SetTiling 一致
+30     bxmode = os.environ.get('RADIUS_BXMODE', '').lower() in ('1', 'true', 'yes')
+31     bymode = os.environ.get('RADIUS_BYMODE', '').lower() in ('1', 'true', 'yes')   # [v151] a.seg = (by > 1)
+32     pol_name = a.policy or (os.environ.get('RADIUS_POLICY') or 'spec').lower()
+33     pol_val = {'spec': 0, 'full': 1, 'v25': 2, 'v22': 3, 'v12': 4, 'bjlocal': 5, 'suffix': 6, 'pxquery': 7, 'pywin': 8, 'pxwin': 14, 'suffixcap': 9, 'clast': 10, 'bclamp': 11, 'localj': 12, 'selfpair': 13, 'suffixskip': 15, 'suffixlocal': 16, 'localgate': 20, 'closedg': 21, 'closedby': 30, 'slotbl': 31, 'capfill': 22, 'suffixlj': 17, 'ring': 18, 'yframe': 19, 'closedlocal': 23, 'closedlocalfull': 24, 'pyslice': 28, 'hparith': 29, 'closedlocalclamp': 25, 'prefixg': 26, 'prefixnone': 27}.get(pol_name)
+34     if pol_val is None:
+35         raise SystemExit('未知 RADIUS_POLICY=%r' % pol_name)
+36     DRIVER = (DRIVER.replace('__G_SEG__', str(seg_on))
+37                     .replace('__G_POLICY__', str(pol_val))
+38                     .replace('__G_CAPR__', str(os.environ.get('RADIUS_CAPR', '456')))
+39                     .replace('__SEG_ASSIGN__', ('a.seg = (a.by > 1);' if bymode else ('a.seg = (a.bx > 1);' if bxmode else (('a.seg = 0;' if fullskip else 'a.seg = c.ign;') if seg_on else ';')))))
+40     print('hostsim 模式: seg=%d policy=%s%s' % (seg_on, pol_name,
+41           '' if seg_on else '（seg=0：历史驱动，ign 分支不会被跑到）'))
+42 
+43     os.makedirs(BUILD, exist_ok=True)
+44     gxx = 'g++'
+45     rc = 0
+46 
+47     if a.io_case:
+48         src = os.path.join(BUILD, 'radius_io.cpp')
+49         exe = os.path.join(BUILD, 'radius_io.exe')
+50         core = extract_core(KERNEL)
+51         cut = DRIVER.index('int main(')
+52         io_src = PRELUDE + HELPER + HALF_REF + core + DRIVER[:cut] + IO_MAIN
+53         with open(src, 'w', encoding='utf-8') as f:
+54             f.write(io_src)
+55         p = run([gxx, '-O1', '-std=c++17', '-w', '-DRADIUS_IOMODE', '-o', exe, src])
+56         if p.returncode != 0:
+57             print('IO 编译失败:\n' + (p.stderr or '')[:6000] + (p.stdout or '')[:2000])
+58             return 2
+59         cmd = [exe, os.path.abspath(a.io_case)]
+60         if a.io_out:
+61             cmd.append(os.path.abspath(a.io_out))
+62         cmd.append(str(a.io_bn))
+63         p = run(cmd)
+64         if p.returncode != 0:
+65             print('IO 运行失败 rc=%d' % p.returncode)
+66             print((p.stderr or '')[-4000:])
+67             rc = 1
+68         elif not a.io_out:
+69             print(p.stdout, end='')
+70         else:
+71             print('IO ok: %s -> %s' % (a.io_case, a.io_out))
+72         if a.keep:
+73             print('保留: %s' % src)
+74         else:
+75             for fn in (src, exe):
+76                 try:
+77                     os.remove(fn)

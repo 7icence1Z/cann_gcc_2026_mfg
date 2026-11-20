@@ -1,0 +1,1 @@
+bash /mnt/workspace/radius_ut/run.sh v295-ptrtail > /tmp/v295.log 2>&1; echo "RUN_RC=$?" >> /tmp/v295.log; md5sum /mnt/workspace/radius_env1/code/v295-ptrtail/op_kernel/radius.cpp | cut -c1-16 >> /tmp/v295.log; bash /tmp/chk294.sh > /tmp/v295chk.log 2>&1; echo "CHK_RC=$?" >> /tmp/v295chk.log; echo DONE295 >> /tmp/v295chk.log

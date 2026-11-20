@@ -1,0 +1,26 @@
+[v327-halfdecode] 机器码逐符号比较（g++ -O1，同一驱动，只换 CORE）
+base = v325-multiplex CORE   new = v327-halfdecode CORE
+目标文件: D:\cann_gcc_2026_mfg\build\research\halfdecode\work\base.o / D:\cann_gcc_2026_mfg\build\research\halfdecode\work\new.o
+符号数: base=44 new=43
+  仅 base 有: _Z15RadiusLoadPointILi3ELb1EEvPhxRfS1_S1_（new 侧内联掉了；属 fp16 实例化的内联决策差异）
+
+类别           相同     不同
+fp32         11      0
+fp16          0     12
+other        20      0
+
+  不同 [fp16   ] _Z14RadiusRunRangeILi2ELb1EEvRK14RadiusCoreArgsxxxxxx                  指令 256 -> 242，base 独有 79 条 / new 独有 65 条
+  不同 [fp16   ] _Z14RadiusRunRangeILi3ELb1EEvRK14RadiusCoreArgsxxxxxx                  指令 317 -> 276，base 独有 149 条 / new 独有 108 条
+  不同 [fp16   ] _Z15RadiusScanBlockILi2ELb1ELi1EEvRK14RadiusCoreArgsxxxxxx             指令 704 -> 586，base 独有 534 条 / new 独有 416 条
+  不同 [fp16   ] _Z15RadiusScanBlockILi2ELb1ELi2EEvRK14RadiusCoreArgsxxxxxx             指令 790 -> 686，base 独有 396 条 / new 独有 292 条
+  不同 [fp16   ] _Z15RadiusScanBlockILi2ELb1ELi4EEvRK14RadiusCoreArgsxxxxxx             指令 790 -> 690，base 独有 428 条 / new 独有 328 条
+  不同 [fp16   ] _Z15RadiusScanBlockILi2ELb1ELi8EEvRK14RadiusCoreArgsxxxxxx             指令 865 -> 760，base 独有 510 条 / new 独有 405 条
+  不同 [fp16   ] _Z15RadiusScanBlockILi3ELb1ELi1EEvRK14RadiusCoreArgsxxxxxx             指令 519 -> 782，base 独有 389 条 / new 独有 652 条
+  不同 [fp16   ] _Z15RadiusScanBlockILi3ELb1ELi2EEvRK14RadiusCoreArgsxxxxxx             指令 1046 -> 884，base 独有 583 条 / new 独有 421 条
+  不同 [fp16   ] _Z15RadiusScanBlockILi3ELb1ELi4EEvRK14RadiusCoreArgsxxxxxx             指令 1069 -> 896，base 独有 730 条 / new 独有 557 条
+  不同 [fp16   ] _Z15RadiusScanBlockILi3ELb1ELi8EEvRK14RadiusCoreArgsxxxxxx             指令 1142 -> 946，base 独有 744 条 / new 独有 548 条
+  不同 [fp16   ] _Z15RadiusScanQueryILi2ELb1EEvxxxxPhfffffxbPxS1_xxxxbxxb               指令 1097 -> 954，base 独有 750 条 / new 独有 607 条
+  不同 [fp16   ] _Z15RadiusScanQueryILi3ELb1EEvxxxxPhfffffxbPxS1_xxxxbxxb               指令 1473 -> 1248，base 独有 994 条 / new 独有 769 条
+
+结论：fp32 实例化 11 个（全部逐指令相同）；驱动/参考 20 个（全部相同）；fp16 实例化 12 个（12 个不同）；解码函数本身 内联进 fp16 实例化（无独立符号）
+RESULT: PASS

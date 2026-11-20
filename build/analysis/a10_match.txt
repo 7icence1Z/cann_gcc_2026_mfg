@@ -1,0 +1,86 @@
+变体目录数: 55，可解析 55 个
+按 4 文件全同分组：55 组
+（无 4 文件全同的变体目录）
+
+============================================================================================================
+① 3 份提交 JSON 内嵌源码 → 匹配哪个变体目录
+============================================================================================================
+p_api_submissions_6afae52e6bd0f9be37422ce2.json  ID=1362621 create=2026-11-16T11:12:46.569Z status=Wrong Answer
+   kernel_cpp 10774B md5=12f60c37e7470f73251d4ca9e93901e9  -> 变体 ['v19']
+   host_cpp   5744B md5=71c7066f463d453a01670d29c4e661b0
+   tiling_h   701B md5=500da3238c8f7e409d1be9a6f48967da
+   total_testcase_count=15 judge_revision=0 theory_score=0
+   files=[{"path": "CMakeLists.txt", "key": "CMakeLists.txt", "label": "CMakeLists.txt", "content": "cmake_minimum_required(VERSION 3.16.0)\n\nproject(custom_project)\n\nif(NOT DEFINED CANNJUDGE_COMPILE_JOBS)\n    set(CANNJUDGE_COMPILE_JOBS 4)\nendif()\n\nset(ASCEND_COMPUTE_UNIT ascend910b)\nfind_package(ASC
+
+p_api_submissions_6afae75c6bd0f9be37464701.json  ID=1362768 create=2026-11-16T11:22:04.587Z status=Wrong Answer
+   kernel_cpp 11562B md5=ca1459719d05e996d5c63041e8b0d95c  -> 变体 ['v23']
+   host_cpp   5563B md5=f7c2757b5fd9bf91af56f943f950f74e
+   tiling_h   701B md5=500da3238c8f7e409d1be9a6f48967da
+   total_testcase_count=15 judge_revision=0 theory_score=0
+   files=[{"path": "CMakeLists.txt", "key": "CMakeLists.txt", "label": "CMakeLists.txt", "content": "cmake_minimum_required(VERSION 3.16.0)\n\nproject(custom_project)\n\nif(NOT DEFINED CANNJUDGE_COMPILE_JOBS)\n    set(CANNJUDGE_COMPILE_JOBS 4)\nendif()\n\nset(ASCEND_COMPUTE_UNIT ascend910b)\nfind_package(ASC
+
+p_api_submissions_6afae9f36bd0f9be374b1fd2.json  ID=1362924 create=2026-11-16T11:33:07.170Z status=Wrong Answer
+   kernel_cpp 12586B md5=0d5b8d45a115462a54bb78f6a6310834  -> 变体 ['v40-probe-meta']
+   host_cpp   5563B md5=f7c2757b5fd9bf91af56f943f950f74e
+   tiling_h   701B md5=500da3238c8f7e409d1be9a6f48967da
+   total_testcase_count=15 judge_revision=0 theory_score=0
+   files=[{"path": "CMakeLists.txt", "key": "CMakeLists.txt", "label": "CMakeLists.txt", "content": "cmake_minimum_required(VERSION 3.16.0)\n\nproject(custom_project)\n\nif(NOT DEFINED CANNJUDGE_COMPILE_JOBS)\n    set(CANNJUDGE_COMPILE_JOBS 4)\nendif()\n\nset(ASCEND_COMPUTE_UNIT ascend910b)\nfind_package(ASC
+
+============================================================================================================
+② 变体目录清单（kernel.cpp 大小 / md5）
+============================================================================================================
+  v01                 10447B  ca7a77f1b7513d91fc7d9dd11af3099e
+  v02                 10480B  94e8f0341a255c82bcbc82190ba07e89
+  v03                 10541B  3bdc5f0250da5f32d17b00a474b8cbd6
+  v04                 10509B  f6608952f0002bc5008ea9cc65adc4b3
+  v05                 10626B  02d3c95e2081a123b55d5a1a25e2a529
+  v06                 10472B  ba43c101653be9d91e2c5b916ff4b713
+  v07                 10597B  bac79530eaf6efc3ba2f3ad652490f4f
+  v08                 10850B  6df7aa38532eeb891de7c8edb09ce853
+  v09                 12027B  c61d59db9c2881cb0257fe12595a6cf1
+  v10                 10592B  33001edc1e66005290924b7228ae1dce
+  v11                 10670B  b1c099ea55c0b12861cc4e3c01eba582
+  v12                 10774B  12f60c37e7470f73251d4ca9e93901e9
+  v13                 11435B  fbdb60c947b5bf6cae703dd3be6bb36d
+  v14                 14351B  1956934dfa37d08b1be421f15703c7ce
+  v14a                10764B  5bd797016ac31e8b48eab6cac03d82c4
+  v14b                11914B  597c71f6da8c583ba22310ee522309c8
+  v14c                10637B  3ad9fdbd5ce91364b24c6208ff1e8d77
+  v15                 11078B  712e8c0f06bef68aa657cd7422df8779
+  v16                 11609B  420356b031aea52cb245d8b36bb24d7f
+  v17                 11482B  287add4a64545b05de86493cb5018187
+  v17a                11665B  166562e632fc15fe4223b93c25c74b52
+  v17b                10785B  2d1d601b2b71b8b04146baebf8eeddc1
+  v17c                 9981B  1d56ebaa3c4be5043bb3b93bd57f910a
+  v18                 10672B  10f2aa2611e9c4ecbcf81d57eecc79fb
+  v19                 10774B  12f60c37e7470f73251d4ca9e93901e9
+  v20                 11287B  38633eaa896788b1dea6e1c50ea71998
+  v21                 11391B  a63a55c96226131af87754129e5ee4ee
+  v22                 11454B  45a3d6d5a4706737b3a6f5d8e717aeaa
+  v23                 11562B  ca1459719d05e996d5c63041e8b0d95c
+  v24                 11732B  73b0668763f80126930624109ea93bf3
+  v25                 13468B  86fbf476823c9bfbe3aad2605de7c506
+  v26                 12054B  2fd4f78101f81a305548e5e2b731102a
+  v27                 11449B  6f0e706e08a6bda82b5790076617ce7c
+  v28                 11464B  6ccac05f7f33709de2269bc2d12a5c7b
+  v29                 13282B  2b4580f5cd491835195048263d45e42a
+  v30                 12544B  fa8739400dec368b8c04ddae70ce5b57
+  v31                 13707B  c93e337d298ed1607adf560d1036c24a
+  v32                 13688B  e612feee2d6cc682c9024954caf65fb5
+  v33                 13668B  744e6ae77a5292e219083aaf353c5b1a
+  v34                 12685B  e05cdae4eec5303896d6e9631c10b023
+  v40-probe-meta      12586B  0d5b8d45a115462a54bb78f6a6310834
+  v41-compact         12378B  2b2a58548f2e99f2803ecf11ead64229
+  v42-localj          11541B  3b21d72b0d25746228f6502c50cf4f24
+  v43-pxbatch         12028B  957321462f27e6d31f8f72bef4ad9527
+  v44-hitprobe        11945B  115d1ef5e89c6d241ebc7ef17d59e0a4
+  v45-shard45         11942B  cf6dc5e41dc73e3c75db264e7beed045
+  v46-fill2           11558B  75868581262d5cfce5e8f87362acdd0f
+  v47-row1neg1        11635B  af29b4fcb8fae54d07f008dce9c72192
+  v48-row1neg2        11635B  f4264f55c6f0ca60f4b5596ac33168bc
+  v49-yptrwin         11481B  5f1c721e962d038e864cbeefc9a6f850
+  v50-yptrwin-skip    11491B  b046cab628065c80c502328e8958e573
+  v51-v22repeat       11505B  5b2d5fc6d2d28b567732c917604beb89
+  v52-globalskip      11341B  49c46967a29a9690615bf9b86f7a8383
+  v53-tailwin         11431B  bf11b9331d07fe1814efc24b47e3d105
+  v54-tailwin-skip    11275B  c6de62cae7b774931a5a4fd9e5f7f44f

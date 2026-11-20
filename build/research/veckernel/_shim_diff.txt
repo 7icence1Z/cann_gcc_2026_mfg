@@ -1,0 +1,95 @@
+--- vec_shim.h
++++ vec_shim2.h
+@@ -2,6 +2,8 @@
+ // =====================================================================
+-// AscendC 向量 API 桩 —— 只用于本地语义门禁（tools/radius_hostsim_vec.py）
+-// 签名照 CANN 9.0.0 官方文档逐页核实（见 docs/research/vector_api.md §2）
+-// ⚠️ 桩只保证"算法逻辑对不对"，不保证真机 API 名字/语义一定对；
+-//    桩里出现而文档未核实的调用，禁止进入待提交包（见文档 §6 未核实清单）。
++// AscendC 向量 API 桩 —— **vec_shim2**（本地 A/B 模型）
++//   来源：build/vec_shim.h 的原样拷贝，**只改一处**：WholeReduceMax 的 dst 跨步。
++//   为什么另起一份而不是改原件：refs/radius-research/reproduce_vector_layout.py
++//   等既有脚本依赖原件的 `8*r` 行为（它们正是用"两种落点"做对照实验），
++//   改原件会把那套历史对照一起毁掉。
++// ⚠️ 与原件一样：桩只保证"算法逻辑对不对"，不保证真机 API 名字/语义一定对。
+ // =====================================================================
+@@ -14,3 +16,3 @@
+ 
+-// 模拟 192 KB UB（真机 A2 每 AIV 核 192 KB，文档 §2.8）
++// 模拟 192 KB UB（真机 A2 每 AIV 核 192 KB）
+ static unsigned char g_vec_ub[192 * 1024] __attribute__((aligned(32)));
+@@ -18,3 +20,4 @@
+ enum class TPosition { VECCALC = 0, VECIN = 1, VECOUT = 2 };
+-enum class HardEvent { MTE2_V = 0, V_MTE2 = 1, MTE3_V = 2, V_MTE3 = 3, V_S = 4, S_V = 5, MTE2_MTE3 = 6 };
++enum class HardEvent { MTE2_V = 0, V_MTE2 = 1, MTE3_V = 2, V_MTE3 = 3, V_S = 4, S_V = 5, MTE2_MTE3 = 6,
++                       S_MTE3 = 7, V_MTE2b = 8 };
+ template <HardEvent E> inline void SetFlag(int32_t) {}
+@@ -104,4 +107,9 @@
+ // ---- 跨步取列 ----
+-// ⚠️ srcOffset 与 srcBaseAddr **都是字节域**（依据 refs/others 的 linalg_pinv.cpp:63/67，
+-//    两处都显式乘 sizeof(float)）⇒ 元素下标 = (base + offset) / sizeof(T)。
++// ⚠️ srcOffset 与 srcBaseAddr **都是字节域**（相对于 src 的 UB 基址）。
++//   证据（仓内两处，均为真机跑过的提交）：
++//     refs/others/code/op_kernel/linalg_pinv.cpp:63  indices.SetValue(i, i * pitch * sizeof(float));
++//     refs/others/code/op_kernel/linalg_pinv.cpp:67  Gather(norms, matrix, indices, column * sizeof(float), n);
++//     refs/others/code/op_kernel/pinv_pipeline.h:340  Muls(offsets, offsets, int32_t(pitch*4), size);
++//     refs/others/code/op_kernel/pinv_pipeline.h:343  Gather(v, a, indices, (p*pitch+p)*4, remaining);
++//   ⇒ 元素下标 = (base + offset) / sizeof(T)
+ template <typename T>
+@@ -115,4 +123,32 @@
+ 
+-// ---- 规约（本仓实证形态：WholeReduceMax + uint64_t[2] 车道位掩码）----
+-//   repeat 内被 mask 选中的元素取 max；dstRepStride 单位 = 32B 块 ⇒ 结果落在 dst[r*dstRepStride*8]。
++// ---- 规约（本仓实证形态：WholeReduceMax + uint64_t[2] 车道位掩码，ORDER_VALUE_INDEX）----
++//
++//  ✅✅ [vec_shim2 的唯一修正] dst 跨步单位
++//      ORDER_VALUE_INDEX + dstRepStride=1 时，**一次 repeat 在 dst 里占 2 个元素**：
++//        第 r 次 repeat → 值 = dst[2*r*dstRepStride + 0]、索引 = dst[2*r*dstRepStride + 1]
++//      （文档原文："dstRepStride 的单位为两个元素的字节数"；float ⇒ 每次 repeat 前进 8 B）
++//      ⇒ dstRepStride=1 时落点步长是 **2 个 float**，不是 8 个。
++//
++//      证据链（仓内真机实证 > 文档，四处互相独立）：
++//       ① refs/others/code/op_kernel/pinv_stable.h:1146-1147
++//            float value = red.GetValue(chunk * 2);
++//            selected = chunk * 64 + red.ReinterpretCast<uint32_t>().GetValue(chunk * 2 + 1);
++//          ⇒ 值在 2*chunk、索引在 2*chunk+1（写死在下标里，无法用别解释）。
++//       ② refs/others/code/op_kernel/pinv_stable.h:1130-1132
++//            WholeReduceMax(red, prod, 64, chunks, 1, 1, 8);       // 多 repeat，dstRepStride=1
++//            WholeReduceMax(red[chunks * 2], ...);                 // 尾块从 **chunks*2** 接着写
++//          ⇒ 多 repeat 的累积步长 = 2 元素/repeat（这条正是本仓 v133 缺的先例）。
++//       ③ refs/others/code/op_kernel/pinv_pipeline.h:347（与 pinv_window_pipeline.h:92、
++//          pinv_cube_residual.h:96 同形）
++//            summary = 0x5555 & ((1 << (chunks*2)) - 1)  ⇒ 二次规约只取**偶数 lane**的值
++//          ⇒ chunks 个 repeat 一共占 chunks*2 个 lane，每 lane 2 元素 ⇒ 又是 2 元素/repeat。
++//       ④ refs/others/code/op_kernel/pinv_pipeline.h:348-349
++//            chunk = (*reinterpret_cast<uint32_t*>(&bits)) / 2;      // 索引本身以 2 元素为步
++//            selected = p + chunk*64 + red.GetValue(chunk*2+1);
++//          ⇒ 索引字段的语义 = repeat 内的**元素号**（0..63），且它是按位型存的
++//            （所以 refs 里一律 `ReinterpretCast<uint32_t>()` 再读，不能当 float 值读）。
++//
++//      ⚠️ 老桩 build/vec_shim.h:117-131 按 `8*r` 写 ⇒ 与 v117b/v133 的 `gg.GetValue(rb*8)` 同错，
++//         本地门禁对这条 API 是**循环论证**；refs/radius-research/README.md:7-15 的
++//         "164/645 不一致"就是这么产生的。本文件把它改成 2*r，桩与文档/真机先例对齐。
+ template <typename T>
+@@ -123,3 +159,4 @@
+         float m = -3.4e38f;
+-        const uint32_t off = (uint32_t)r * (uint32_t)srcRepStride * 8u;
++        uint32_t mi = 0;
++        const uint32_t off = (uint32_t)r * (uint32_t)srcRepStride * 8u;   // src 侧单位仍是 32 B 块
+         for (int32_t e = 0; e < 64; ++e) {
+@@ -127,5 +164,13 @@
+             const float v = (float)src.p[off + (uint32_t)e * (uint32_t)srcBlkStride];
+-            if (v > m) m = v;
++            if (v > m) { m = v; mi = (uint32_t)e; }
+         }
+-        dst.p[(uint32_t)r * (uint32_t)dstRepStride * 8u] = (T)m;
++        // ←←← 修正点：8u → 2u
++        const uint32_t slot = (uint32_t)r * (uint32_t)dstRepStride * 2u;
++        dst.p[slot] = (T)m;
++        // 索引槽存的是 **uint32 位型**（真机上要用 ReinterpretCast<uint32_t>() 读回）
++        if (sizeof(T) == 4u) {
++            *reinterpret_cast<uint32_t *>(&dst.p[slot + 1u]) = mi;
++        } else {
++            dst.p[slot + 1u] = (T)mi;
++        }
+     }

@@ -1,0 +1,74 @@
+kernel=D:\cann_gcc_2026_mfg\ops\radius\v142-bygatedfull\op_kernel\radius.cpp
+DETAIL[multi] bn=1 by=4 mism=102 got-2=80 row0=22 row1=80 | D=2 K=4 M=20 N=50 B=4 r=1 ign=1 fp16=0
+DETAIL[multi] bn=3 by=4 mism=102 got-2=80 row0=22 row1=80 | D=2 K=4 M=20 N=50 B=4 r=1 ign=1 fp16=0
+DETAIL[multi] bn=7 by=4 mism=102 got-2=80 row0=22 row1=80 | D=2 K=4 M=20 N=50 B=4 r=1 ign=1 fp16=0
+DETAIL[multi] bn=40 by=4 mism=102 got-2=80 row0=22 row1=80 | D=2 K=4 M=20 N=50 B=4 r=1 ign=1 fp16=0
+DETAIL[multi] bn=1 by=2 mism=48 got-2=44 row0=4 row1=44 | D=2 K=4 M=11 N=26 B=2 r=1 ign=0 fp16=1
+DETAIL[multi] bn=3 by=2 mism=48 got-2=44 row0=4 row1=44 | D=2 K=4 M=11 N=26 B=2 r=1 ign=0 fp16=1
+DETAIL[multi] bn=7 by=2 mism=48 got-2=44 row0=4 row1=44 | D=2 K=4 M=11 N=26 B=2 r=1 ign=0 fp16=1
+DETAIL[multi] bn=40 by=2 mism=48 got-2=44 row0=4 row1=44 | D=2 K=4 M=11 N=26 B=2 r=1 ign=0 fp16=1
+DETAIL[multi] bn=1 by=4 mism=83 got-2=52 row0=31 row1=52 | D=2 K=4 M=13 N=23 B=4 r=1 ign=1 fp16=0
+DETAIL[multi] bn=3 by=4 mism=83 got-2=52 row0=31 row1=52 | D=2 K=4 M=13 N=23 B=4 r=1 ign=1 fp16=0
+DETAIL[multi] bn=7 by=4 mism=83 got-2=52 row0=31 row1=52 | D=2 K=4 M=13 N=23 B=4 r=1 ign=1 fp16=0
+DETAIL[multi] bn=40 by=4 mism=83 got-2=52 row0=31 row1=52 | D=2 K=4 M=13 N=23 B=4 r=1 ign=1 fp16=0
+DETAIL[multi] bn=1 by=2 mism=69 got-2=48 row0=21 row1=48 | D=2 K=4 M=12 N=37 B=2 r=1 ign=0 fp16=0
+DETAIL[multi] bn=3 by=2 mism=69 got-2=48 row0=21 row1=48 | D=2 K=4 M=12 N=37 B=2 r=1 ign=0 fp16=0
+DETAIL[multi] bn=7 by=2 mism=69 got-2=48 row0=21 row1=48 | D=2 K=4 M=12 N=37 B=2 r=1 ign=0 fp16=0
+DETAIL[multi] bn=40 by=2 mism=69 got-2=48 row0=21 row1=48 | D=2 K=4 M=12 N=37 B=2 r=1 ign=0 fp16=0
+DETAIL[multi] bn=1 by=2 mism=67 got-2=36 row0=31 row1=36 | D=2 K=4 M=9 N=17 B=2 r=1 ign=1 fp16=1
+DETAIL[multi] bn=3 by=2 mism=67 got-2=36 row0=31 row1=36 | D=2 K=4 M=9 N=17 B=2 r=1 ign=1 fp16=1
+DETAIL[multi] bn=7 by=2 mism=67 got-2=36 row0=31 row1=36 | D=2 K=4 M=9 N=17 B=2 r=1 ign=1 fp16=1
+DETAIL[multi] bn=40 by=2 mism=67 got-2=36 row0=31 row1=36 | D=2 K=4 M=9 N=17 B=2 r=1 ign=1 fp16=1
+DETAIL[multi] bn=1 by=4 mism=114 got-2=92 row0=22 row1=92 | D=2 K=4 M=23 N=40 B=4 r=1 ign=0 fp16=0
+DETAIL[multi] bn=3 by=4 mism=114 got-2=92 row0=22 row1=92 | D=2 K=4 M=23 N=40 B=4 r=1 ign=0 fp16=0
+DETAIL[multi] bn=7 by=4 mism=114 got-2=92 row0=22 row1=92 | D=2 K=4 M=23 N=40 B=4 r=1 ign=0 fp16=0
+DETAIL[multi] bn=40 by=4 mism=114 got-2=92 row0=22 row1=92 | D=2 K=4 M=23 N=40 B=4 r=1 ign=0 fp16=0
+DETAIL[multi] bn=1 by=3 mism=89 got-2=64 row0=25 row1=64 | D=2 K=4 M=16 N=27 B=3 r=1 ign=1 fp16=0
+DETAIL[multi] bn=3 by=3 mism=89 got-2=64 row0=25 row1=64 | D=2 K=4 M=16 N=27 B=3 r=1 ign=1 fp16=0
+DETAIL[multi] bn=7 by=3 mism=89 got-2=64 row0=25 row1=64 | D=2 K=4 M=16 N=27 B=3 r=1 ign=1 fp16=0
+DETAIL[multi] bn=40 by=3 mism=89 got-2=64 row0=25 row1=64 | D=2 K=4 M=16 N=27 B=3 r=1 ign=1 fp16=0
+DETAIL[multi] bn=1 by=3 mism=130 got-2=96 row0=34 row1=96 | D=2 K=4 M=24 N=47 B=3 r=1 ign=0 fp16=1
+DETAIL[multi] bn=3 by=3 mism=130 got-2=96 row0=34 row1=96 | D=2 K=4 M=24 N=47 B=3 r=1 ign=0 fp16=1
+DETAIL[multi] bn=7 by=3 mism=130 got-2=96 row0=34 row1=96 | D=2 K=4 M=24 N=47 B=3 r=1 ign=0 fp16=1
+DETAIL[multi] bn=40 by=3 mism=130 got-2=96 row0=34 row1=96 | D=2 K=4 M=24 N=47 B=3 r=1 ign=0 fp16=1
+DETAIL[multi] bn=1 by=3 mism=67 got-2=36 row0=31 row1=36 | D=2 K=4 M=9 N=27 B=3 r=1 ign=0 fp16=0
+DETAIL[multi] bn=3 by=3 mism=67 got-2=36 row0=31 row1=36 | D=2 K=4 M=9 N=27 B=3 r=1 ign=0 fp16=0
+DETAIL[multi] bn=7 by=3 mism=67 got-2=36 row0=31 row1=36 | D=2 K=4 M=9 N=27 B=3 r=1 ign=0 fp16=0
+DETAIL[multi] bn=40 by=3 mism=67 got-2=36 row0=31 row1=36 | D=2 K=4 M=9 N=27 B=3 r=1 ign=0 fp16=0
+DETAIL[multi] bn=1 by=2 mism=28 got-2=16 row0=12 row1=16 | D=3 K=4 M=4 N=32 B=2 r=1 ign=1 fp16=1
+DETAIL[multi] bn=3 by=2 mism=28 got-2=16 row0=12 row1=16 | D=3 K=4 M=4 N=32 B=2 r=1 ign=1 fp16=1
+DETAIL[multi] bn=7 by=2 mism=28 got-2=16 row0=12 row1=16 | D=3 K=4 M=4 N=32 B=2 r=1 ign=1 fp16=1
+DETAIL[multi] bn=40 by=2 mism=28 got-2=16 row0=12 row1=16 | D=3 K=4 M=4 N=32 B=2 r=1 ign=1 fp16=1
+DETAIL[multi] bn=1 by=4 mism=121 got-2=64 row0=57 row1=64 | D=3 K=4 M=16 N=23 B=4 r=1 ign=0 fp16=0
+DETAIL[multi] bn=3 by=4 mism=121 got-2=64 row0=57 row1=64 | D=3 K=4 M=16 N=23 B=4 r=1 ign=0 fp16=0
+DETAIL[multi] bn=7 by=4 mism=121 got-2=64 row0=57 row1=64 | D=3 K=4 M=16 N=23 B=4 r=1 ign=0 fp16=0
+DETAIL[multi] bn=40 by=4 mism=121 got-2=64 row0=57 row1=64 | D=3 K=4 M=16 N=23 B=4 r=1 ign=0 fp16=0
+DETAIL[multi] bn=1 by=2 mism=96 got-2=52 row0=44 row1=52 | D=3 K=4 M=13 N=40 B=2 r=1 ign=1 fp16=0
+DETAIL[multi] bn=3 by=2 mism=96 got-2=52 row0=44 row1=52 | D=3 K=4 M=13 N=40 B=2 r=1 ign=1 fp16=0
+DETAIL[multi] bn=7 by=2 mism=96 got-2=52 row0=44 row1=52 | D=3 K=4 M=13 N=40 B=2 r=1 ign=1 fp16=0
+DETAIL[multi] bn=40 by=2 mism=96 got-2=52 row0=44 row1=52 | D=3 K=4 M=13 N=40 B=2 r=1 ign=1 fp16=0
+DETAIL[multi] bn=1 by=2 mism=8 got-2=4 row0=4 row1=4 | D=3 K=4 M=1 N=23 B=2 r=1 ign=1 fp16=0
+DETAIL[multi] bn=3 by=2 mism=8 got-2=4 row0=4 row1=4 | D=3 K=4 M=1 N=23 B=2 r=1 ign=1 fp16=0
+DETAIL[multi] bn=7 by=2 mism=8 got-2=4 row0=4 row1=4 | D=3 K=4 M=1 N=23 B=2 r=1 ign=1 fp16=0
+DETAIL[multi] bn=40 by=2 mism=8 got-2=4 row0=4 row1=4 | D=3 K=4 M=1 N=23 B=2 r=1 ign=1 fp16=0
+DETAIL[multi] bn=1 by=4 mism=130 got-2=84 row0=46 row1=84 | D=3 K=4 M=21 N=74 B=4 r=1 ign=0 fp16=0
+DETAIL[multi] bn=3 by=4 mism=130 got-2=84 row0=46 row1=84 | D=3 K=4 M=21 N=74 B=4 r=1 ign=0 fp16=0
+DETAIL[multi] bn=7 by=4 mism=130 got-2=84 row0=46 row1=84 | D=3 K=4 M=21 N=74 B=4 r=1 ign=0 fp16=0
+DETAIL[multi] bn=40 by=4 mism=130 got-2=84 row0=46 row1=84 | D=3 K=4 M=21 N=74 B=4 r=1 ign=0 fp16=0
+DETAIL[multi] bn=1 by=3 mism=66 got-2=40 row0=26 row1=40 | D=3 K=4 M=10 N=22 B=3 r=1 ign=0 fp16=0
+DETAIL[multi] bn=3 by=3 mism=66 got-2=40 row0=26 row1=40 | D=3 K=4 M=10 N=22 B=3 r=1 ign=0 fp16=0
+DETAIL[multi] bn=7 by=3 mism=66 got-2=40 row0=26 row1=40 | D=3 K=4 M=10 N=22 B=3 r=1 ign=0 fp16=0
+DETAIL[multi] bn=40 by=3 mism=66 got-2=40 row0=26 row1=40 | D=3 K=4 M=10 N=22 B=3 r=1 ign=0 fp16=0
+DETAIL[multi] bn=1 by=2 mism=117 got-2=64 row0=53 row1=64 | D=3 K=4 M=16 N=19 B=2 r=1 ign=1 fp16=0
+DETAIL[multi] bn=3 by=2 mism=117 got-2=64 row0=53 row1=64 | D=3 K=4 M=16 N=19 B=2 r=1 ign=1 fp16=0
+DETAIL[multi] bn=7 by=2 mism=117 got-2=64 row0=53 row1=64 | D=3 K=4 M=16 N=19 B=2 r=1 ign=1 fp16=0
+DETAIL[multi] bn=40 by=2 mism=117 got-2=64 row0=53 row1=64 | D=3 K=4 M=16 N=19 B=2 r=1 ign=1 fp16=0
+DETAIL[multi] bn=1 by=2 mism=101 got-2=56 row0=45 row1=56 | D=3 K=4 M=14 N=33 B=2 r=1 ign=0 fp16=0
+DETAIL[multi] bn=3 by=2 mism=101 got-2=56 row0=45 row1=56 | D=3 K=4 M=14 N=33 B=2 r=1 ign=0 fp16=0
+DETAIL[multi] bn=7 by=2 mism=101 got-2=56 row0=45 row1=56 | D=3 K=4 M=14 N=33 B=2 r=1 ign=0 fp16=0
+DETAIL[multi] bn=40 by=2 mism=101 got-2=56 row0=45 row1=56 | D=3 K=4 M=14 N=33 B=2 r=1 ign=0 fp16=0
+519 用例, 0 处不一致
+[detail] 用例 by==1: 501   by>1: 17
+[detail] 全元素不一致总数 = 5744 (row0=2032 row1=3712) 其中 got==-2 = 3712
+[detail] by>1 用例内: 不一致 = 5744, 其中 got==-2 = 3712
+[detail] by==1 用例内: 不一致 = 0 (必须为 0)

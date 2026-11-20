@@ -1,0 +1,91 @@
+fp16 位变换: 0/65536 不一致
+PASS 题面样例: out=[[0,0],[0,1]] 期望 [[0,0],[0,1]]
+FAIL[multi] bn=1 row=0 slot=2 (query 0, kth 2): got 0 want -1 | D=2 K=4 M=20 N=50 B=4 r=1 ign=1 fp16=0
+FAIL[multi] bn=3 row=0 slot=2 (query 0, kth 2): got 0 want -1 | D=2 K=4 M=20 N=50 B=4 r=1 ign=1 fp16=0
+FAIL[multi] bn=7 row=0 slot=2 (query 0, kth 2): got 0 want -1 | D=2 K=4 M=20 N=50 B=4 r=1 ign=1 fp16=0
+FAIL[multi] bn=40 row=0 slot=2 (query 0, kth 2): got 0 want -1 | D=2 K=4 M=20 N=50 B=4 r=1 ign=1 fp16=0
+FAIL[multi] bn=1 row=0 slot=0 (query 0, kth 0): got 0 want -1 | D=2 K=4 M=11 N=26 B=2 r=1 ign=0 fp16=1
+FAIL[multi] bn=3 row=0 slot=0 (query 0, kth 0): got 0 want -1 | D=2 K=4 M=11 N=26 B=2 r=1 ign=0 fp16=1
+FAIL[multi] bn=7 row=0 slot=0 (query 0, kth 0): got 0 want -1 | D=2 K=4 M=11 N=26 B=2 r=1 ign=0 fp16=1
+FAIL[multi] bn=40 row=0 slot=0 (query 0, kth 0): got 0 want -1 | D=2 K=4 M=11 N=26 B=2 r=1 ign=0 fp16=1
+FAIL[multi] bn=1 row=0 slot=3 (query 0, kth 3): got 0 want -1 | D=2 K=4 M=13 N=23 B=4 r=1 ign=1 fp16=0
+FAIL[multi] bn=3 row=0 slot=3 (query 0, kth 3): got 0 want -1 | D=2 K=4 M=13 N=23 B=4 r=1 ign=1 fp16=0
+FAIL[multi] bn=7 row=0 slot=3 (query 0, kth 3): got 0 want -1 | D=2 K=4 M=13 N=23 B=4 r=1 ign=1 fp16=0
+FAIL[multi] bn=40 row=0 slot=3 (query 0, kth 3): got 0 want -1 | D=2 K=4 M=13 N=23 B=4 r=1 ign=1 fp16=0
+FAIL[multi] bn=1 row=0 slot=2 (query 0, kth 2): got 0 want -1 | D=2 K=4 M=12 N=37 B=2 r=1 ign=0 fp16=0
+FAIL[multi] bn=3 row=0 slot=2 (query 0, kth 2): got 0 want -1 | D=2 K=4 M=12 N=37 B=2 r=1 ign=0 fp16=0
+FAIL[multi] bn=7 row=0 slot=2 (query 0, kth 2): got 0 want -1 | D=2 K=4 M=12 N=37 B=2 r=1 ign=0 fp16=0
+FAIL[multi] bn=40 row=0 slot=2 (query 0, kth 2): got 0 want -1 | D=2 K=4 M=12 N=37 B=2 r=1 ign=0 fp16=0
+FAIL[multi] bn=1 row=0 slot=8 (query 2, kth 0): got -1 want 2 | D=2 K=4 M=9 N=17 B=2 r=1 ign=1 fp16=1
+FAIL[multi] bn=3 row=0 slot=8 (query 2, kth 0): got -1 want 2 | D=2 K=4 M=9 N=17 B=2 r=1 ign=1 fp16=1
+FAIL[multi] bn=7 row=0 slot=8 (query 2, kth 0): got -1 want 2 | D=2 K=4 M=9 N=17 B=2 r=1 ign=1 fp16=1
+FAIL[multi] bn=40 row=0 slot=8 (query 2, kth 0): got -1 want 2 | D=2 K=4 M=9 N=17 B=2 r=1 ign=1 fp16=1
+FAIL[multi] bn=1 row=0 slot=0 (query 0, kth 0): got 0 want -1 | D=2 K=4 M=23 N=40 B=4 r=1 ign=0 fp16=0
+FAIL[multi] bn=3 row=0 slot=0 (query 0, kth 0): got 0 want -1 | D=2 K=4 M=23 N=40 B=4 r=1 ign=0 fp16=0
+FAIL[multi] bn=7 row=0 slot=0 (query 0, kth 0): got 0 want -1 | D=2 K=4 M=23 N=40 B=4 r=1 ign=0 fp16=0
+FAIL[multi] bn=40 row=0 slot=0 (query 0, kth 0): got 0 want -1 | D=2 K=4 M=23 N=40 B=4 r=1 ign=0 fp16=0
+FAIL[multi] bn=1 row=0 slot=4 (query 1, kth 0): got 1 want -1 | D=2 K=4 M=16 N=27 B=3 r=1 ign=1 fp16=0
+FAIL[multi] bn=3 row=0 slot=4 (query 1, kth 0): got 1 want -1 | D=2 K=4 M=16 N=27 B=3 r=1 ign=1 fp16=0
+FAIL[multi] bn=7 row=0 slot=4 (query 1, kth 0): got 1 want -1 | D=2 K=4 M=16 N=27 B=3 r=1 ign=1 fp16=0
+FAIL[multi] bn=40 row=0 slot=4 (query 1, kth 0): got 1 want -1 | D=2 K=4 M=16 N=27 B=3 r=1 ign=1 fp16=0
+FAIL[multi] bn=1 row=0 slot=1 (query 0, kth 1): got 0 want -1 | D=2 K=4 M=24 N=47 B=3 r=1 ign=0 fp16=1
+FAIL[multi] bn=3 row=0 slot=1 (query 0, kth 1): got 0 want -1 | D=2 K=4 M=24 N=47 B=3 r=1 ign=0 fp16=1
+FAIL[multi] bn=7 row=0 slot=1 (query 0, kth 1): got 0 want -1 | D=2 K=4 M=24 N=47 B=3 r=1 ign=0 fp16=1
+FAIL[multi] bn=40 row=0 slot=1 (query 0, kth 1): got 0 want -1 | D=2 K=4 M=24 N=47 B=3 r=1 ign=0 fp16=1
+FAIL[multi] bn=1 row=0 slot=1 (query 0, kth 1): got 0 want -1 | D=2 K=4 M=9 N=27 B=3 r=1 ign=0 fp16=0
+FAIL[multi] bn=3 row=0 slot=1 (query 0, kth 1): got 0 want -1 | D=2 K=4 M=9 N=27 B=3 r=1 ign=0 fp16=0
+FAIL[multi] bn=7 row=0 slot=1 (query 0, kth 1): got 0 want -1 | D=2 K=4 M=9 N=27 B=3 r=1 ign=0 fp16=0
+FAIL[multi] bn=40 row=0 slot=1 (query 0, kth 1): got 0 want -1 | D=2 K=4 M=9 N=27 B=3 r=1 ign=0 fp16=0
+FAIL[multi] bn=1 row=0 slot=4 (query 1, kth 0): got 1 want -1 | D=3 K=4 M=4 N=32 B=2 r=1 ign=1 fp16=1
+FAIL[multi] bn=3 row=0 slot=4 (query 1, kth 0): got 1 want -1 | D=3 K=4 M=4 N=32 B=2 r=1 ign=1 fp16=1
+FAIL[multi] bn=7 row=0 slot=4 (query 1, kth 0): got 1 want -1 | D=3 K=4 M=4 N=32 B=2 r=1 ign=1 fp16=1
+FAIL[multi] bn=40 row=0 slot=4 (query 1, kth 0): got 1 want -1 | D=3 K=4 M=4 N=32 B=2 r=1 ign=1 fp16=1
+FAIL[multi] bn=1 row=0 slot=9 (query 2, kth 1): got 2 want -1 | D=3 K=4 M=16 N=23 B=4 r=1 ign=0 fp16=0
+FAIL[multi] bn=3 row=0 slot=9 (query 2, kth 1): got 2 want -1 | D=3 K=4 M=16 N=23 B=4 r=1 ign=0 fp16=0
+FAIL[multi] bn=7 row=0 slot=9 (query 2, kth 1): got 2 want -1 | D=3 K=4 M=16 N=23 B=4 r=1 ign=0 fp16=0
+FAIL[multi] bn=40 row=0 slot=9 (query 2, kth 1): got 2 want -1 | D=3 K=4 M=16 N=23 B=4 r=1 ign=0 fp16=0
+FAIL[multi] bn=1 row=0 slot=0 (query 0, kth 0): got 0 want -1 | D=3 K=4 M=21 N=74 B=4 r=1 ign=0 fp16=0
+FAIL[multi] bn=3 row=0 slot=0 (query 0, kth 0): got 0 want -1 | D=3 K=4 M=21 N=74 B=4 r=1 ign=0 fp16=0
+FAIL[multi] bn=7 row=0 slot=0 (query 0, kth 0): got 0 want -1 | D=3 K=4 M=21 N=74 B=4 r=1 ign=0 fp16=0
+FAIL[multi] bn=40 row=0 slot=0 (query 0, kth 0): got 0 want -1 | D=3 K=4 M=21 N=74 B=4 r=1 ign=0 fp16=0
+FAIL[multi] bn=1 row=0 slot=4 (query 1, kth 0): got 1 want -1 | D=3 K=4 M=10 N=22 B=3 r=1 ign=0 fp16=0
+FAIL[multi] bn=3 row=0 slot=4 (query 1, kth 0): got 1 want -1 | D=3 K=4 M=10 N=22 B=3 r=1 ign=0 fp16=0
+FAIL[multi] bn=7 row=0 slot=4 (query 1, kth 0): got 1 want -1 | D=3 K=4 M=10 N=22 B=3 r=1 ign=0 fp16=0
+FAIL[multi] bn=40 row=0 slot=4 (query 1, kth 0): got 1 want -1 | D=3 K=4 M=10 N=22 B=3 r=1 ign=0 fp16=0
+FAIL[multi] bn=1 row=0 slot=4 (query 1, kth 0): got 1 want -1 | D=3 K=4 M=16 N=19 B=2 r=1 ign=1 fp16=0
+FAIL[multi] bn=3 row=0 slot=4 (query 1, kth 0): got 1 want -1 | D=3 K=4 M=16 N=19 B=2 r=1 ign=1 fp16=0
+FAIL[multi] bn=7 row=0 slot=4 (query 1, kth 0): got 1 want -1 | D=3 K=4 M=16 N=19 B=2 r=1 ign=1 fp16=0
+FAIL[multi] bn=40 row=0 slot=4 (query 1, kth 0): got 1 want -1 | D=3 K=4 M=16 N=19 B=2 r=1 ign=1 fp16=0
+FAIL[multi] bn=1 row=0 slot=10 (query 2, kth 2): got 2 want -1 | D=3 K=4 M=14 N=33 B=2 r=1 ign=0 fp16=0
+FAIL[multi] bn=3 row=0 slot=10 (query 2, kth 2): got 2 want -1 | D=3 K=4 M=14 N=33 B=2 r=1 ign=0 fp16=0
+FAIL[multi] bn=7 row=0 slot=10 (query 2, kth 2): got 2 want -1 | D=3 K=4 M=14 N=33 B=2 r=1 ign=0 fp16=0
+FAIL[multi] bn=40 row=0 slot=10 (query 2, kth 2): got 2 want -1 | D=3 K=4 M=14 N=33 B=2 r=1 ign=0 fp16=0
+
+519 用例, 60 处不一致
+
+stderr(尾部):
+ ign=1 fp16=0 N=40 M=13 B=2
+CASE multi D=3 K=4 r=1 ign=0 fp16=1 N=19 M=12 B=1
+CASE multi D=3 K=4 r=1 ign=1 fp16=0 N=23 M=1 B=2
+CASE multi D=3 K=4 r=1 ign=0 fp16=0 N=74 M=21 B=4
+CASE multi D=3 K=4 r=1 ign=1 fp16=1 N=12 M=13 B=1
+CASE multi D=3 K=4 r=1 ign=0 fp16=0 N=22 M=10 B=3
+CASE multi D=3 K=4 r=1 ign=1 fp16=0 N=19 M=16 B=2
+CASE multi D=3 K=4 r=1 ign=0 fp16=1 N=13 M=3 B=1
+CASE multi D=3 K=4 r=1 ign=1 fp16=0 N=17 M=11 B=1
+CASE multi D=3 K=4 r=1 ign=0 fp16=0 N=33 M=14 B=2
+CASE M=0 D=2 K=4 r=1 ign=0 fp16=0 N=10 M=0 B=1
+CASE K=0 D=2 K=0 r=1 ign=0 fp16=0 N=10 M=5 B=1
+CASE N=0 D=2 K=4 r=1 ign=0 fp16=0 N=0 M=5 B=1
+CASE N=0-fp16 D=2 K=4 r=1 ign=1 fp16=1 N=0 M=5 B=1
+CASE M=1 D=2 K=4 r=1 ign=0 fp16=0 N=7 M=1 B=1
+CASE ignore-and-self D=2 K=4 r=1 ign=1 fp16=0 N=1 M=1 B=1
+CASE self-hit D=2 K=4 r=1 ign=0 fp16=0 N=1 M=1 B=1
+CASE boundary D=2 K=8 r=1 ign=0 fp16=0 N=4 M=3 B=1
+CASE big D=2 K=32 r=0.7 ign=0 fp16=1 N=999 M=137 B=1
+CASE big D=3 K=32 r=0.7 ign=0 fp16=0 N=999 M=137 B=1
+CASE big D=2 K=32 r=0.7 ign=0 fp16=1 N=999 M=137 B=1
+CASE big D=3 K=32 r=0.7 ign=0 fp16=0 N=999 M=137 B=1
+CASE r=1e30 D=3 K=32 r=1e+30 ign=0 fp16=0 N=12 M=5 B=1
+CASE r=1e30-fp16 D=2 K=32 r=1e+30 ign=1 fp16=1 N=12 M=5 B=1
+

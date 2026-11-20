@@ -1,0 +1,4 @@
+fp16 rows=2  YES=2
+  fp16-d2-n4097-m40          4097    40  2    8    0   f16 OK          OK           YES
+  fp16-d3-n1025-m33          1025    33  3    8    0   f16 OK          OK           YES
+f32 rows=44  YES=41 NO=3

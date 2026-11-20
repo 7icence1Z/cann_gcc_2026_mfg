@@ -1,0 +1,77 @@
+====================================================================================================
+[v236] 自建 A/B 对拍（真 kernel：v218 vs v236；私有 IO 根 build/_v236_io/，不碰 build/radius_io.exe）
+====================================================================================================
+kernel D:\cann_gcc_2026_mfg\ops\radius\v218-wrapscan\op_kernel\radius.cpp
+  md5 B2B1D4F8AA337BFDFD45E0F6627F824A  15040 B  335 行
+kernel D:\cann_gcc_2026_mfg\ops\radius\v236-dgeneric\op_kernel\radius.cpp
+  md5 4808829D8A26F418B15CC520E8F146E0  20564 B  453 行
+
+已编译私有 exe：build/_v236_io/ab_v218.exe / build/_v236_io/ab_v236.exe
+
+-- A 组：D∈{2,3}（v218 与 v236 必须逐字节 0 差）----------------------------------------
+  A01-D2-single-f32          D=2 bx=1 by=1 K= 4 ign=0 f32 n= 60 m= 20 r=1.2161 rc=0/0 差异元素=0 字节全等=True numpy复算=True canary=0
+  A02-D2-single-f32-ign      D=2 bx=1 by=1 K= 4 ign=1 f32 n= 60 m= 20 r=1.1657 rc=0/0 差异元素=0 字节全等=True numpy复算=True canary=0
+  A03-D3-single-f16          D=3 bx=1 by=1 K= 8 ign=0 f16 n= 50 m= 15 r=2.5735 rc=0/0 差异元素=0 字节全等=True numpy复算=True canary=0
+  A04-D3-single-f16-ign      D=3 bx=1 by=1 K= 8 ign=1 f16 n= 50 m= 15 r=2.6175 rc=0/0 差异元素=0 字节全等=True numpy复算=True canary=0
+  A05-D2-by2-bx1             D=2 bx=1 by=2 K= 4 ign=0 f32 n= 50 m= 25 r=1.3043 rc=0/0 差异元素=0 字节全等=True numpy复算=True canary=0
+  A06-D3-bx2-by3             D=3 bx=2 by=3 K= 4 ign=0 f32 n= 25 m= 21 r=2.7054 rc=0/0 差异元素=0 字节全等=True numpy复算=True canary=0
+  A07-D2-bx3-by2-f16-ign     D=2 bx=3 by=2 K= 4 ign=1 f16 n= 27 m= 20 r=1.7465 rc=0/0 差异元素=0 字节全等=True numpy复算=True canary=0
+  A08-D2-emptybatch          D=2 bx=4 by=4 K= 3 ign=1 f32 n= 22 m= 18 r=1.9134 rc=0/0 差异元素=0 字节全等=True numpy复算=True canary=0
+  A09-D2-kgtn                D=2 bx=1 by=1 K=32 ign=0 f32 n= 12 m=  6 r=3.4236 rc=0/0 差异元素=0 字节全等=True numpy复算=True canary=0
+  A10-D2-mgtn                D=2 bx=1 by=1 K= 2 ign=0 f32 n=  8 m= 40 r=2.4116 rc=0/0 差异元素=0 字节全等=True numpy复算=True canary=0
+  A11-D3-ngtm                D=3 bx=1 by=1 K= 4 ign=0 f32 n=200 m=  5 r=1.0095 rc=0/0 差异元素=0 字节全等=True numpy复算=True canary=0
+  A12-D2-rzero               D=2 bx=1 by=1 K= 4 ign=0 f32 n= 30 m= 12 r=0.0000 rc=0/0 差异元素=0 字节全等=True numpy复算=True canary=0
+  A13-D3-bx2-by2-dense-f16   D=3 bx=2 by=2 K= 4 ign=0 f16 n= 40 m= 14 r=2.1079 rc=0/0 差异元素=0 字节全等=True numpy复算=True canary=0
+  ⇒ A 组：13 条，0 差 13 条，异常 0 条
+
+-- B 组：D∈{4,5,8}（v218 走 2 维路径 ⇒ 必须真分岔；v236 用 numpy 逐查询复算核对）--------------------
+
+  B01-D4-bx2-by2-f32  D=4 bx=2 by=2 K=3 ign=0 f32 n=22 m=11 r=2.147877 rc=0/0
+    v218(2 维路径) 填槽=33/33   v236(通用 D 路径) 填槽=33/33   差异槽=23 差异元素=23（>0: True）
+    numpy 独立复算(D=4 距离 + 环绕扫描序前 K)：v236 逐查询全等 = True   canary=0
+    numpy 每查询命中数（扫描序池内，K=3）：[8, 8, 7, 10, 6, 10, 10, 12, 8, 8, 12]
+    逐查询核对：一致 11/11 条查询；不一致 0 条
+
+  B02-D4-bx3-by2-f32-ign  D=4 bx=3 by=2 K=4 ign=1 f32 n=25 m=13 r=2.425167 rc=0/0
+    v218(2 维路径) 填槽=52/52   v236(通用 D 路径) 填槽=52/52   差异槽=41 差异元素=41（>0: True）
+    numpy 独立复算(D=4 距离 + 环绕扫描序前 K)：v236 逐查询全等 = True   canary=0
+    numpy 每查询命中数（扫描序池内，K=4）：[7, 5, 19, 8, 16, 8, 9, 10, 16, 14, 8, 15, 16]
+    逐查询核对：一致 13/13 条查询；不一致 0 条
+
+  B03-D5-bx2-by3-f16  D=5 bx=2 by=3 K=3 ign=0 f16 n=20 m=12 r=2.573265 rc=0/0
+    v218(2 维路径) 填槽=24/36   v236(通用 D 路径) 填槽=24/36   差异槽=16 差异元素=16（>0: True）
+    numpy 独立复算(D=5 距离 + 环绕扫描序前 K)：v236 逐查询全等 = True   canary=0
+    numpy 每查询命中数（扫描序池内，K=3）：[4, 10, 9, 14, 13, 10, 8, 6, 0, 0, 0, 0]
+    逐查询核对：一致 12/12 条查询；不一致 0 条
+
+  B04-D8-bx1-by1-f32  D=8 bx=1 by=1 K=2 ign=0 f32 n=30 m=8 r=2.743474 rc=0/0
+    v218(2 维路径) 填槽=16/16   v236(通用 D 路径) 填槽=16/16   差异槽=13 差异元素=13（>0: True）
+    numpy 独立复算(D=8 距离 + 环绕扫描序前 K)：v236 逐查询全等 = True   canary=0
+    numpy 每查询命中数（扫描序池内，K=2）：[7, 3, 11, 3, 9, 8, 2, 5]
+    逐查询核对：一致 8/8 条查询；不一致 0 条
+
+  B05-D5-bx1-by1-f16-ign  D=5 bx=1 by=1 K=4 ign=1 f16 n=20 m=6 r=3.028201 rc=0/0
+    v218(2 维路径) 填槽=24/24   v236(通用 D 路径) 填槽=24/24   差异槽=14 差异元素=14（>0: True）
+    numpy 独立复算(D=5 距离 + 环绕扫描序前 K)：v236 逐查询全等 = True   canary=0
+    numpy 每查询命中数（扫描序池内，K=4）：[14, 8, 8, 8, 14, 15]
+    逐查询核对：一致 6/6 条查询；不一致 0 条
+
+  ⇒ B 组：5 条，真分岔（差异>0）5 条，numpy 全等 5 条，异常 0 条
+
+-- C 组：退化输入（两包 rc 必须 0，不崩）----------------------------------------
+  C01-D1-single-f32    D=1 bx=1 by=1 K=4 n=8 m=6 r=2.0  rc(v218)=0 rc(v236)=0 canary=0/0 numpy复算=True 
+  C02-D1-bx2-by2-f16   D=1 bx=2 by=2 K=4 n=8 m=6 r=2.0  rc(v218)=0 rc(v236)=0 canary=0/0 numpy复算=True 
+  C03-bx0              D=2 bx=0 by=1 K=4 n=8 m=4 r=2.0  rc(v218)=0 rc(v236)=0 canary=0/0 numpy复算=True 
+  C04-by0              D=2 bx=1 by=0 K=4 n=8 m=4 r=2.0  rc(v218)=0 rc(v236)=0 canary=0/0 numpy复算=True 
+  C05-n0               D=2 bx=2 by=2 K=4 n=0 m=4 r=2.0  rc(v218)=0 rc(v236)=0 canary=0/0 numpy复算=True 
+  C06-m0               D=2 bx=1 by=2 K=4 n=8 m=0 r=2.0  rc(v218)=0 rc(v236)=0 canary=0/0 numpy复算=True 
+  C07-k0               D=2 bx=1 by=1 K=0 n=8 m=4 r=2.0  rc(v218)=0 rc(v236)=0 canary=0/0 numpy复算=True 
+  C08-r0               D=2 bx=1 by=1 K=4 n=8 m=4 r=0.0  rc(v218)=0 rc(v236)=0 canary=0/0 numpy复算=True 
+  C09-kgtn-D3          D=3 bx=1 by=1 K=20 n=5 m=4 r=3.0  rc(v218)=0 rc(v236)=0 canary=0/0 numpy复算=True 
+  C10-n0-m0            D=2 bx=1 by=1 K=4 n=0 m=0 r=2.0  rc(v218)=0 rc(v236)=0 canary=0/0 numpy复算=True 
+  ⇒ C 组：10 条，rc 全 0 = True
+
+====================================================================================================
+结论：A 组 13/13 条逐字节 0 差；B 组 5/5 条 v236 = numpy 独立复算；C 组 rc 全 0
+总判定：PASS
+====================================================================================================

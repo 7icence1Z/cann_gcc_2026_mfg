@@ -1,0 +1,43 @@
+========================================================================================================
+[34x] fp16 dense/grid vs gated-scalar witness :: shim UB full-file A/B
+      col0 v348 / col1 v340(witness) / col2 v346-grid / col3 v344(witness)
+========================================================================================================
+four columns compiled
+
+case                     tokens  tokens/8 | col0-vs-col1   col2-vs-col3   | cmp0/gmsk0 cmp2/gmsk2 dc0/dc2/dc1[base0?]
+----------------------------------------------------------------------------------------------------------------------
+h01-n256-below           64      8       | OK             OK             |      0/0           0/0      512/512/512 YES
+h02-n1023-below          64      8       | OK             OK             |      0/0           0/0      2048/2048/2048 YES
+h03-n1024-exact          64      8       | OK             OK             |     10/10          0/0      2048/2048/2048 YES
+h04-n1025-exact+1        64      8       | OK             OK             |     10/10          0/0      2064/2064/2064 YES
+h05-n2048-gridblk        320     40      | OK             OK             |     42/42          0/0      4096/4096/12288 YES
+h06-n2049-gridblk+1      320     40      | OK             OK             |     82/82          0/0      4112/4112/12336 YES
+h07-n4096-denseblk       320     40      | OK             OK             |     82/82          0/0      8192/8192/24576 YES
+h08-n4097-denseblk+1     320     40      | OK             OK             |    122/122         0/0      8208/8208/24624 YES
+h09-n8192-d3             320     40      | OK             OK             |    162/162         0/0      24576/24576/73728 YES
+h10-n8193-d3             320     40      | OK             OK             |    202/202         0/0      24592/24592/73776 YES
+h11-n16385-d2-m520       4160    520     | OK             OK             |   3155/3155        0/0      65568/65568/1077712 YES
+h12-n16385-d3-m40        160     20      | OK             OK             |    362/362         0/0      49168/49168/147504 YES
+h13-nohit                320     40      | OK             OK             |     42/42          0/0      4096/4096/12288 YES
+h14-sameset-noign        320     40      | OK             OK             |     42/42          0/0      4096/4096/12288 YES
+h15-sameset-ign          8192    1024    | OK             OK             |   1026/1026        0/0      4096/131072/131072 YES
+h16-r0-empty             128     16      | OK             OK             |      2/2           0/0      0/0/0 YES
+h17-k1                   16      2       | OK             OK             |     18/18          0/0      4096/4096/4096 YES
+h18-k32-d3               512     64      | OK             OK             |     34/34          0/0      12288/12288/12288 YES
+h19-m1                   8       1       | OK             OK             |      3/3           0/0      4096/8192/4096 YES
+h20-many-topkful         16384   2048    | OK             OK             |   2050/2050        0/0      16384/266240/262144 YES
+h21-tailhit-n1025        64      8       | OK             OK             |     10/10          0/0      2064/2064/2064 YES
+h22-tailhit-n4097-d3     64      8       | OK             OK             |     26/26          0/0      12304/12304/12304 YES
+h23-n65537-d2            64      8       | OK             OK             |     59/59          0/0      36864/36864/36864 YES
+h24-n2049-d3-k4-m8       32      4       | OK             OK             |     18/18          0/0      6160/6160/6160 YES
+
+[evidence] col0 (RadiusDenseScanHalf) cases with n>=1024 but cmp==0 (new path NOT taken) = 0 []
+[evidence] col2 (v346 grid) cases whose dc equals baseline (grid took its own bailout, non-zero evidence) = 10 ['h03-n1024-exact', 'h04-n1025-exact+1', 'h15-sameset-ign', 'h16-r0-empty', 'h17-k1', 'h18-k32-d3', 'h21-tailhit-n1025', 'h22-tailhit-n4097-d3', 'h23-n65537-d2', 'h24-n2049-d3-k4-m8']
+
+[bn=3] multi-core q-range subset:
+  h07-n4096-denseblk       bn=3  OK             OK             cmp0=86 cmp2=0
+  h11-n16385-d2-m520       bn=3  OK             OK             cmp0=3159 cmp2=0
+  h13-nohit                bn=3  OK             OK             cmp0=46 cmp2=0
+  h23-n65537-d2            bn=3  OK             OK             cmp0=63 cmp2=0
+
+counterexamples total = 0

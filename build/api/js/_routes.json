@@ -1,0 +1,509 @@
+{
+ "/api/submissions/global/list": [
+  "/app.js",
+  "/js/pages/admin.js",
+  "/js/pages/contest-submissions.js",
+  "/js/pages/group-admin/settings.js"
+ ],
+ "/api/users/${encodeURIComponent(userId)}": [
+  "/app.js"
+ ],
+ "/api/users/me/${userId}": [
+  "/js/core/shared.js"
+ ],
+ "/api/": [
+  "/js/core/routing.js"
+ ],
+ "/api/contests/group/${groupId}": [
+  "/js/services/shared.js"
+ ],
+ "/api/problems/group/${groupId}": [
+  "/js/services/shared.js"
+ ],
+ "/api/groups/${normalizedId}": [
+  "/js/services/shared.js"
+ ],
+ "/api/contests/${normalizedId}": [
+  "/js/services/shared.js"
+ ],
+ "/api/contests/name/${pathSeg(normalizedId)}": [
+  "/js/services/shared.js"
+ ],
+ "/api/groups/name/${pathSeg(token)}": [
+  "/js/services/shared.js"
+ ],
+ "/api/groups": [
+  "/js/pages/admin.js",
+  "/js/pages/group.js",
+  "/js/pages/me/shared.js",
+  "/js/services/shared.js"
+ ],
+ "/api/problems/${token}": [
+  "/js/services/shared.js"
+ ],
+ "/api/problems/contest/${contestId}": [
+  "/js/pages/group-admin/contest-detail.js",
+  "/js/pages/group.js",
+  "/js/pages/open.js",
+  "/js/services/shared.js"
+ ],
+ "/api/problems/name/${pathSeg(token)}": [
+  "/js/services/shared.js"
+ ],
+ "/api/users/object/${normalizedId}": [
+  "/js/services/shared.js"
+ ],
+ "/api/groups/public": [
+  "/js/services/shared.js"
+ ],
+ "/api/contests/group/${group._id}": [
+  "/js/services/shared.js"
+ ],
+ "/api/submissions/contest/${contestId}/stats": [
+  "/js/pages/open.js",
+  "/js/services/shared.js"
+ ],
+ "/api/users/me/${encodeURIComponent(user.ID)}": [
+  "/js/services/shared.js"
+ ],
+ "/api/users/logout": [
+  "/js/pages/me/settings.js",
+  "/js/ui/shared.js"
+ ],
+ "/api/messages": [
+  "/js/pages/admin.js",
+  "/js/pages/me/messages.js",
+  "/js/ui/shared.js"
+ ],
+ "/api/messages/${btn.dataset.msgId}/action": [
+  "/js/ui/shared.js"
+ ],
+ "/api/messages/${btn.dataset.msgDelete}": [
+  "/js/ui/shared.js"
+ ],
+ "/api/group-tags": [
+  "/js/pages/admin.js",
+  "/js/pages/group-admin/settings.js",
+  "/js/pages/group.js"
+ ],
+ "/api/groups/${groupId}/users": [
+  "/js/pages/group.js",
+  "/js/pages/problem/editor.js"
+ ],
+ "/api/groups/${groupId}/counts": [
+  "/js/pages/group-admin/settings.js",
+  "/js/pages/group.js"
+ ],
+ "/api/groups/${groupId}/users/${state.user._id}/nickname": [
+  "/js/pages/group.js"
+ ],
+ "/api/groups/${groupId}/users/${operatorId}": [
+  "/js/pages/group.js"
+ ],
+ "/api/problems/contest/${selectedContest._id}": [
+  "/js/pages/group.js"
+ ],
+ "/api/contests/${contestId}/manage-permission": [
+  "/js/pages/group-admin/contest-detail.js",
+  "/js/pages/group.js",
+  "/js/pages/problem/detail.js"
+ ],
+ "/api/groups/${groupId}/custom-module": [
+  "/js/pages/group-admin/custom-module.js",
+  "/js/pages/group.js"
+ ],
+ "/api/contests/${contestId}/gitcode-signup/refresh": [
+  "/js/pages/group.js",
+  "/js/pages/open.js"
+ ],
+ "/api/contests/${contestId}/huawei-signup/refresh": [
+  "/js/pages/group.js",
+  "/js/pages/open.js"
+ ],
+ "/api/users/oauth/${provider}/login/exchange": [
+  "/js/pages/auth.js"
+ ],
+ "/api/users/register/${provider}": [
+  "/js/pages/auth.js"
+ ],
+ "/api/users/captcha": [
+  "/js/pages/auth.js",
+  "/js/pages/me/settings.js"
+ ],
+ "/api/users/login": [
+  "/js/pages/auth.js"
+ ],
+ "/api/users/password/reset/code": [
+  "/js/pages/auth.js"
+ ],
+ "/api/users/password/reset": [
+  "/js/pages/auth.js"
+ ],
+ "/api/users/register/email/code": [
+  "/js/pages/auth.js"
+ ],
+ "/api/users/register/email": [
+  "/js/pages/auth.js"
+ ],
+ "/api/users/oauth/${provider}/authorize": [
+  "/js/pages/auth.js",
+  "/js/pages/me/shared.js"
+ ],
+ "/api/group-tags/admin": [
+  "/js/pages/admin.js"
+ ],
+ "/api/group-tags/rules": [
+  "/js/pages/admin.js"
+ ],
+ "/api/group-tags/${editingId}": [
+  "/js/pages/admin.js"
+ ],
+ "/api/group-tags/${id}": [
+  "/js/pages/admin.js"
+ ],
+ "/api/groups/${button.dataset.groupId}": [
+  "/js/pages/admin.js"
+ ],
+ "/api/messages/${button.dataset.msgId}/action": [
+  "/js/pages/admin.js",
+  "/js/pages/me/messages.js"
+ ],
+ "/api/groups/${a.dataset.groupId}": [
+  "/js/pages/admin.js"
+ ],
+ "/api/operators": [
+  "/js/pages/admin.js"
+ ],
+ "/api/judge-machines": [
+  "/js/pages/admin.js",
+  "/js/pages/group-admin/contest-detail.js"
+ ],
+ "/api/judge-machines/${machine._id}": [
+  "/js/pages/admin.js"
+ ],
+ "/api/judge-machines/${button.dataset.machineId}": [
+  "/js/pages/admin.js"
+ ],
+ "/api/problem-bank-categories": [
+  "/js/pages/admin.js",
+  "/js/pages/group-admin/problem-bank.js",
+  "/js/pages/group-admin/theory-exam-modal.js"
+ ],
+ "/api/bank-problems": [
+  "/js/pages/admin.js",
+  "/js/pages/group-admin/problem-bank.js",
+  "/js/pages/group-admin/theory-exam-modal.js",
+  "/js/pages/theory-problem-form.js"
+ ],
+ "/api/problem-bank-categories/${selectedCat}": [
+  "/js/pages/admin.js",
+  "/js/pages/group-admin/problem-bank.js"
+ ],
+ "/api/problem-bank-categories/${catForm.cat_id.value}": [
+  "/js/pages/admin.js",
+  "/js/pages/group-admin/problem-bank.js"
+ ],
+ "/api/bank-problems/${problemId}/archive-to-global": [
+  "/js/pages/admin.js"
+ ],
+ "/api/admin/identity/cooldowns": [
+  "/js/pages/admin.js"
+ ],
+ "/api/admin/identity/cooldowns/${encodeURIComponent(button.dataset.clearCooldown)}": [
+  "/js/pages/admin.js"
+ ],
+ "/api/announcements": [
+  "/js/pages/admin.js",
+  "/js/pages/open.js"
+ ],
+ "/api/announcements/${button.dataset.annId}": [
+  "/js/pages/admin.js"
+ ],
+ "/api/announcements/${editingId}": [
+  "/js/pages/admin.js"
+ ],
+ "/api/judge-machines/${machineId}": [
+  "/js/pages/admin.js"
+ ],
+ "/api/stats/me": [
+  "/js/pages/open.js"
+ ],
+ "/api/stats/today": [
+  "/js/pages/open.js"
+ ],
+ "/api/stats/trend": [
+  "/js/pages/open.js"
+ ],
+ "/api/announcements/${encodeURIComponent(String(item._id || ''))}": [
+  "/js/pages/open.js"
+ ],
+ "/api/submissions/user/${userId}/problem-progress?problemIds=${encodeURIComponent(ids)}": [
+  "/js/pages/open.js"
+ ],
+ "/api/contests/${contestKey}/manage-permission": [
+  "/js/pages/open.js"
+ ],
+ "/api/contests/${apiContestId}/manage-permission": [
+  "/js/pages/contest-screen.js"
+ ],
+ "/api/problems/contest/${apiContestId}": [
+  "/js/pages/contest-screen.js"
+ ],
+ "/api/submissions/contest/${apiContestId}/stats": [
+  "/js/pages/contest-screen.js"
+ ],
+ "${base}/registration": [
+  "/js/pages/contest-registration.js"
+ ],
+ "${base}/registrations?page=${page}&status=${encodeURIComponent(status)}": [
+  "/js/pages/contest-registration.js"
+ ],
+ "${base}/registrations/${a._id}": [
+  "/js/pages/contest-registration.js"
+ ],
+ "/api/contests/${id}": [
+  "/js/pages/contest-registration.js"
+ ],
+ "/api/me/overview": [
+  "/js/pages/me/shared.js"
+ ],
+ "/api/me/problem-ranks": [
+  "/js/pages/me/home.js"
+ ],
+ "/api/me/contest-ranks": [
+  "/js/pages/me/home.js"
+ ],
+ "/api/submissions/user/${state.user._id}": [
+  "/js/pages/me/home.js"
+ ],
+ "/api/me/participated-problems": [
+  "/js/pages/me/problems.js"
+ ],
+ "/api/me/contests": [
+  "/js/pages/me/contests.js"
+ ],
+ "/api/me/groups": [
+  "/js/pages/me/groups.js"
+ ],
+ "/api/submissions/contest/${contest._id}/stats": [
+  "/js/pages/me/groups.js"
+ ],
+ "/api/problems/contest/${contest._id}": [
+  "/js/pages/group-admin/ongoing.js",
+  "/js/pages/me/groups.js"
+ ],
+ "/api/submissions/user/${state.user._id}/problem-progress": [
+  "/js/pages/me/groups.js"
+ ],
+ "/api/groups/${selectedGroupObjectId}/counts": [
+  "/js/pages/me/groups.js"
+ ],
+ "/api/groups/${leaveGroupId}/users/${operatorId}": [
+  "/js/pages/me/groups.js"
+ ],
+ "/api/users/me/${state.user.ID}": [
+  "/js/pages/me/settings.js"
+ ],
+ "/api/users/me/${state.user.ID}/bindings": [
+  "/js/pages/me/settings.js"
+ ],
+ "/api/users/me/${state.user.ID}/password": [
+  "/js/pages/me/settings.js"
+ ],
+ "/api/users/me/${state.user.ID}/bind/${provider}": [
+  "/js/pages/me/settings.js"
+ ],
+ "/api/users/me/${state.user.ID}/bind/email/code": [
+  "/js/pages/me/settings.js"
+ ],
+ "/api/users/me/${state.user.ID}/bind/email/confirm": [
+  "/js/pages/me/settings.js"
+ ],
+ "/api/messages/${button.dataset.msgId}/read": [
+  "/js/pages/me/messages.js"
+ ],
+ "/api/messages/${button.dataset.msgId}": [
+  "/js/pages/me/messages.js"
+ ],
+ "/api/bank-problems/${problemId}": [
+  "/js/pages/theory-problem-form.js"
+ ],
+ "/api/bank-problems/${form.problem_id.value}": [
+  "/js/pages/theory-problem-form.js"
+ ],
+ "/api/bank-problems/${btn.dataset.problemId}": [
+  "/js/pages/theory-problem-form.js"
+ ],
+ "/api/submissions/${encodeURIComponent(submissionId)}/ban": [
+  "/js/pages/submission-ban.js"
+ ],
+ "/api/contests": [
+  "/js/pages/group-admin/contest-lists.js",
+  "/js/pages/group-admin/ongoing.js"
+ ],
+ "/api/contests/${contestObjectId}/manage-permission": [
+  "/js/pages/group-admin/contest-detail.js"
+ ],
+ "/api/groups/${groupId}": [
+  "/js/pages/group-admin/contest-detail.js",
+  "/js/pages/group-admin/settings.js"
+ ],
+ "/api/problems/${inheritedProblemId}/judge-machines": [
+  "/js/pages/group-admin/contest-detail.js"
+ ],
+ "/api/contests/${contest._id}/admins": [
+  "/js/pages/group-admin/contest-detail.js"
+ ],
+ "/api/contests/${contestId}/edit-logs": [
+  "/js/pages/group-admin/contest-detail.js"
+ ],
+ "/api/contests/${contestId}/submission-bans": [
+  "/js/pages/group-admin/contest-detail.js"
+ ],
+ "/api/contests/${contestId}/problem-ranking-rows": [
+  "/js/pages/group-admin/contest-detail.js"
+ ],
+ "/api/contests/${contestId}/team-info-rows": [
+  "/js/pages/group-admin/contest-detail.js"
+ ],
+ "/api/contests/${contestId}/sync-teams/status": [
+  "/js/pages/group-admin/contest-detail.js"
+ ],
+ "/api/contests/${contestId}/sync-teams": [
+  "/js/pages/group-admin/contest-detail.js"
+ ],
+ "/api/contests/${contestId}/sync-teams/cancel": [
+  "/js/pages/group-admin/contest-detail.js"
+ ],
+ "/api/contests/${contestId}": [
+  "/js/pages/group-admin/contest-detail.js"
+ ],
+ "/api/contests/${contestId}/admins": [
+  "/js/pages/group-admin/contest-detail.js"
+ ],
+ "/api/contests/${contestId}/admins/${targetUserId}": [
+  "/js/pages/group-admin/contest-detail.js"
+ ],
+ "/api/problems/${button.dataset.problemId}": [
+  "/js/pages/group-admin/contest-detail.js"
+ ],
+ "/api/contests/${contestId}/theory-exams/${button.dataset.problemId}": [
+  "/js/pages/group-admin/contest-detail.js"
+ ],
+ "/api/problems/${problemId}": [
+  "/js/pages/group-admin/contest-detail.js",
+  "/js/pages/problem/detail.js",
+  "/js/pages/problem/editor.js",
+  "/js/pages/problem/submission.js",
+  "/js/pages/problem/theory.js"
+ ],
+ "/api/problems/${problemId}/submission-count": [
+  "/js/pages/group-admin/contest-detail.js"
+ ],
+ "/api/problems": [
+  "/js/pages/group-admin/contest-detail.js"
+ ],
+ "/api/problems/${sourceProblemId}/versions": [
+  "/js/pages/group-admin/contest-detail.js"
+ ],
+ "/api/submissions/problem/${problemId}/ranking-submission-packages": [
+  "/js/pages/group-admin/contest-detail.js"
+ ],
+ "/api/contests/${button.dataset.contestId}": [
+  "/js/pages/group-admin/ongoing.js"
+ ],
+ "/api/groups/${groupId}/invitations": [
+  "/js/pages/group-admin/members.js"
+ ],
+ "/api/groups/${groupId}/users/${editingUserId}/privilege": [
+  "/js/pages/group-admin/members.js"
+ ],
+ "/api/groups/${groupId}/users/${editingUserId}/nickname": [
+  "/js/pages/group-admin/members.js"
+ ],
+ "/api/groups/${groupId}/users/${button.dataset.userId}": [
+  "/js/pages/group-admin/members.js"
+ ],
+ "/api/messages/${messageId}": [
+  "/js/pages/group-admin/members.js"
+ ],
+ "/api/groups/${groupId}/custom-module/settings": [
+  "/js/pages/group-admin/settings.js"
+ ],
+ "/api/groups/${groupId}/close-request": [
+  "/js/pages/group-admin/settings.js"
+ ],
+ "/api/groups/${groupId}/custom-module/content": [
+  "/js/pages/group-admin/custom-module.js"
+ ],
+ "/api/bank-problems/sync-to-group": [
+  "/js/pages/group-admin/problem-bank.js"
+ ],
+ "/api/problems/${problem._id || problemId}/versions": [
+  "/js/pages/problem/detail.js"
+ ],
+ "/api/submissions/user/${state.user._id}/problem/${problemId}": [
+  "/js/pages/problem/detail.js"
+ ],
+ "/api/problems/${problemId}/ranking": [
+  "/js/pages/problem/detail.js"
+ ],
+ "/api/submissions/problem/${problemObjectId}/gitcode-submit-status": [
+  "/js/pages/problem/detail.js"
+ ],
+ "/api/submissions/check-cla": [
+  "/js/pages/problem/detail.js"
+ ],
+ "/api/submissions/submit-to-gitcode": [
+  "/js/pages/problem/detail.js"
+ ],
+ "/api/users/oauth/gitcode/authorize": [
+  "/js/pages/problem/detail.js"
+ ],
+ "/api/v5/cann/resources/${encodeURIComponent(key)}": [
+  "/js/pages/problem/detail.js"
+ ],
+ "/api/v5/cann/resources?type=cann&page=1&per_page=100": [
+  "/js/pages/problem/detail.js"
+ ],
+ "/api/problems/${problemId}/template": [
+  "/js/pages/problem/editor.js"
+ ],
+ "/api/submissions/${ctx.query.submissionId}": [
+  "/js/pages/problem/editor.js"
+ ],
+ "/api/submissions/submit": [
+  "/js/pages/problem/editor.js",
+  "/js/pages/problem/theory.js"
+ ],
+ "/api/problems/${problemId}/package": [
+  "/js/pages/problem/editor.js"
+ ],
+ "/api/submissions/${submissionId}": [
+  "/js/pages/problem/submission.js"
+ ],
+ "/api/submissions/${submissionId}/package": [
+  "/js/pages/problem/submission.js"
+ ],
+ "/api/problems/${problemId}/theory-questions": [
+  "/js/pages/problem/theory.js"
+ ],
+ "/api/contests/${contestId}/theory-exams/${e._id}": [
+  "/js/pages/group-admin/theory-exam-modal.js"
+ ],
+ "/api/contests/${contestId}/theory-exams": [
+  "/js/pages/group-admin/theory-exam-modal.js"
+ ],
+ "/api/bank-problems/batch": [
+  "/js/pages/group-admin/theory-exam-modal.js"
+ ],
+ "${endpoint}/${status.job._id}": [
+  "/js/pages/group-admin/problem-append-fields.js"
+ ],
+ "/api/problems/${encodeURIComponent(problemId)}/case-append": [
+  "/js/pages/group-admin/problem-append-fields.js"
+ ],
+ "/api/cannlab${path}": [
+  "/js/pages/problem/cannlab-flow.js"
+ ]
+}

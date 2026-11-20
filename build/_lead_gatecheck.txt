@@ -1,0 +1,36 @@
+﻿====================================================================== v151-closedby
+  53|    bool seg = false;  // [v21] ignore_same_index 为真 ⇒ 走"分 batch + 批内对角线剔除"分支
+ 125|        int64_t j = xb;
+ 127|        for (; j + 4 <= xe; j += 4) {
+ 128|            const float q0 = RadiusDist2<DD, FP16>(xbase, j + 0, y0, y1, y2);
+ 129|            const float q1 = RadiusDist2<DD, FP16>(xbase, j + 1, y0, y1, y2);
+ 130|            const float q2 = RadiusDist2<DD, FP16>(xbase, j + 2, y0, y1, y2);
+ 131|            const float q3 = RadiusDist2<DD, FP16>(xbase, j + 3, y0, y1, y2);
+ 166|            const float d2 = RadiusDist2<DD, FP16>(xbase, j, y0, y1, y2);
+ 217|        const int64_t yb = a.seg ? a.py[b] : 0;
+ 218|        int64_t xb = 0;
+ 219|        int64_t xe = a.n;
+ 222|                xb = a.px[b];
+ 223|                xe = a.px[b + 1];
+ 225|                xb = 0;
+ 226|                xe = 0;
+ 272|    args_.seg = (td.by > 1u);   // [v151] 闭合批窗：by==1 保持全量窗（用例 1 路径不变）
+====================================================================== v188-pystart
+  53|    bool seg = false;  // [v21] ignore_same_index 为真 ⇒ 走"分 batch + 批内对角线剔除"分支
+ 125|        int64_t j = xb;
+ 127|        for (; j + 4 <= xe; j += 4) {
+ 128|            const float q0 = RadiusDist2<DD, FP16>(xbase, j + 0, y0, y1, y2);
+ 129|            const float q1 = RadiusDist2<DD, FP16>(xbase, j + 1, y0, y1, y2);
+ 130|            const float q2 = RadiusDist2<DD, FP16>(xbase, j + 2, y0, y1, y2);
+ 131|            const float q3 = RadiusDist2<DD, FP16>(xbase, j + 3, y0, y1, y2);
+ 133|                if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+ 141|                if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+ 149|                if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+ 157|                if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+ 166|            const float d2 = RadiusDist2<DD, FP16>(xbase, j, y0, y1, y2);
+ 168|                if (!(ignSame && (j - xb) == (i - yb))) {
+ 221|        const int64_t yb = a.seg ? a.py[b] : 0;
+ 222|        int64_t xb = 0;
+ 223|        int64_t xe = a.n;
+ 227|                xb = s;
+ 276|        args_.seg = (td.bx > 1u);

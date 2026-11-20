@@ -1,0 +1,1 @@
+cd /mnt/workspace/radius_ut && ./build/ut hardL 40 2 2 7 6 2 4 100 503 1 >/dev/null 2>&1; ./build/ut hardM 40 2 2 9 7 2 5 100 508 1 >/dev/null 2>&1; echo "--- hardL ---"; cat out/hardL.out.txt; echo "--- hardM ---"; grep -c SLOT out/hardM.out.txt; echo HARD4_OK

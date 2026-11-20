@@ -1,0 +1,144 @@
+diff --git "a/D:\\cann_gcc_2026_mfg\\ops\\radius\\v218-wrapscan\\op_kernel\\radius.cpp" "b/D:\\cann_gcc_2026_mfg\\ops\\radius\\v236-dgeneric\\op_kernel\\radius.cpp"
+index 592b9b0..ab7e82a 100644
+--- "a/D:\\cann_gcc_2026_mfg\\ops\\radius\\v218-wrapscan\\op_kernel\\radius.cpp"
++++ "b/D:\\cann_gcc_2026_mfg\\ops\\radius\\v236-dgeneric\\op_kernel\\radius.cpp"
+@@ -111,6 +111,116 @@ __aicore__ inline float RadiusDist2(__gm__ uint8_t *base, int64_t j, float y0, f
+     return d2;
+ }
+ 
++// ======== [v236] 通用 D 路径（运行期 D；只在 D 不属于 {2, 3} 时进入） ========
++//
++// 底座 v218 的维度分派只有两态（`radius.cpp:314-320`）：`D == 3` 走 `<3>`，**其余全部**走 `<2>`。
++// 于是 `D == 1` 或 `D >= 4` 的输入会被当成 2 维来算（只累加前两维、地址步长按 2 算）
++// ⇒ 距离错、命中集错；`D == 1` 时还会读到 x 行尾之后（越界读）。
++// 这里补一条**通用标量路径**：D 用运行期值（不做模板特化、不开变长数组），逐点读 GM、
++// 逐维累加 `(x[j*D+t] - y[i*D+t])^2`（float32 累加）。除"距离怎么算"外，其余逻辑与 2D/3D 路径逐条等价：
++//   环绕扫描两段、`cnt < k` 早退、`row0 = i`、`row1` = 全局 j、`d2 <= r*r`、未命中 (-1,-1)、
++//   剔除式 `(j - xb) == (i - yb)` 受 ignSame 门控、`b` 的二分 + 单调前进、`xb/xe` 的 `if (b < a.bx)` 分支。
++// 注意：`D == 2` / `D == 3` **不**走这里（分派见 Process），所以这两个维度上的输出与 v218 逐字节相同。
++
++// 运行期 D 的平方距离：x 的第 j 行 vs 查询 i 的 y 行（yrow 指向 y[i*D]）。FP16 先无损转 fp32。
++template <bool FP16>
++__aicore__ inline float RadiusDist2Generic(__gm__ uint8_t *xbase, int64_t j,
++                                           __gm__ uint8_t *yrow, int64_t d) {
++    float d2 = 0.0f;
++    if (FP16) {
++        __gm__ uint16_t *p = reinterpret_cast<__gm__ uint16_t *>(xbase) + j * d;
++        __gm__ uint16_t *q = reinterpret_cast<__gm__ uint16_t *>(yrow);
++        for (int64_t t = 0; t < d; ++t) {
++            const float a = RadiusHalf2Float(p[t]) - RadiusHalf2Float(q[t]);
++            d2 = d2 + a * a;
++        }
++    } else {
++        __gm__ float *p = reinterpret_cast<__gm__ float *>(xbase) + j * d;
++        __gm__ float *q = reinterpret_cast<__gm__ float *>(yrow);
++        for (int64_t t = 0; t < d; ++t) {
++            const float a = p[t] - q[t];
++            d2 = d2 + a * a;
++        }
++    }
++    return d2;
++}
++
++// 一条查询的通用扫描：与 RadiusScanQuery 的环绕两段逐条等价，只是不做 4 点展开、距离按运行期 D 算。
++//   pass 0 = [xb, xe)，pass 1 = [0, xb)，两段共用一个 cnt 与同一个上限 k；
++//   满 k 立即停，剩余槽位补 (-1,-1)。
++template <bool FP16>
++__aicore__ inline void RadiusScanQueryGeneric(int64_t i, int64_t xb, int64_t xe, int64_t yb,
++                                              __gm__ uint8_t *xbase, __gm__ uint8_t *yrow, int64_t d,
++                                              float r2, int64_t k, bool ignSame,
++                                              __gm__ int64_t *o0, __gm__ int64_t *o1) {
++    const int64_t slot = i * k;
++    int64_t cnt = 0;
++    // C3: r <= 0 ⇒ 无命中（与 2D/3D 路径同一判据）
++    if (r2 > 0.0f) {
++        for (int64_t pass = 0; pass < 2 && cnt < k; ++pass) {
++            const int64_t jend = (pass == 0) ? xe : xb;
++            const int64_t jbeg = (pass == 0) ? xb : 0;
++            for (int64_t j = jbeg; j < jend; ++j) {
++                const float d2 = RadiusDist2Generic<FP16>(xbase, j, yrow, d);
++                if (d2 <= r2) {
++                    if (!(ignSame && (j - xb) == (i - yb))) {
++                        o0[slot + cnt] = i;
++                        o1[slot + cnt] = j;
++                        ++cnt;
++                        if (cnt == k) { break; }
++                    }
++                }
++            }
++        }
++    }
++    // C6: 未命中槽位必须是 (-1, -1)
++    for (int64_t c = cnt; c < k; ++c) {
++        o0[slot + c] = -1;
++        o1[slot + c] = -1;
++    }
++}
++
++// 一个核负责的查询区间 [q0, q1)：批号二分起头 + 单调前进，xb/xe/yb 的计算与 RadiusRunRange 逐条相同。
++template <bool FP16>
++__aicore__ inline void RadiusRunRangeGeneric(const RadiusCoreArgs &a, int64_t d) {
++    int64_t b = 0;
++    if (a.by > 0) {
++        int64_t lo = 0;
++        int64_t hi = a.by - 1;
++        while (lo < hi) {
++            const int64_t mid = (lo + hi + 1) >> 1;
++            if (a.py[mid] <= a.q0) {
++                lo = mid;
++            } else {
++                hi = mid - 1;
++            }
++        }
++        b = lo;
++    }
++    const int64_t elem = FP16 ? 2 : 4;   // 每个坐标占的字节数（fp16 / fp32）
++    for (int64_t i = a.q0; i < a.q1; ++i) {
++        while ((b + 1) < a.by && a.py[b + 1] <= i) {
++            ++b;
++        }
++        const int64_t yb = a.seg ? a.py[b] : 0;
++        int64_t xb = 0;
++        int64_t xe = a.n;
++        if (a.seg) {
++            if (b < a.bx) {
++                xb = a.px[b];
++                xe = a.n;
++            } else {
++                xb = 0;
++                xe = 0;
++            }
++        }
++        // 查询行 y[i, :] 的起始地址；直接用运行期 D 步进读 GM（不开数组）
++        __gm__ uint8_t *yrow = a.y + i * d * elem;
++        RadiusScanQueryGeneric<FP16>(i, xb, xe, yb, a.x, yrow, d, a.r2, a.k, a.ignSame, a.o0, a.o1);
++    }
++}
++// ======== [v236] 通用 D 路径结束 ========
++
+ // 一条查询的完整扫描：从 xb 起**环绕**扫一圈（先 [xb, xe)，再 [0, xb)），收满 k 就停，
+ // 剩下的槽位填 (-1,-1)。
+ template <int DD, bool FP16>
+@@ -312,11 +422,19 @@ __aicore__ inline void KernelRadius<DT_X>::Process() {
+         return;
+     }
+     const bool fp16 = (td_.isFp16 != 0u);
+-    const bool d3 = (td_.d == 3u);
++    const bool twoD = (td_.d == 2u);
++    const bool threeD = (td_.d == 3u);
++    // [v236] 三态分派（底座只有两态：`d3 ? <3> : <2>`）：
++    //   D == 2 / D == 3 → 与 v218 **同一个**模板实例（<2> / <3>），逐字节不动；
++    //   其余 D（D == 1 或 D >= 4）→ 通用标量路径（运行期 D），修掉"按 2 维算"的错误。
+     if (fp16) {
+-        if (d3) { RadiusRunRange<3, true>(args_); } else { RadiusRunRange<2, true>(args_); }
++        if (twoD) { RadiusRunRange<2, true>(args_); }
++        else if (threeD) { RadiusRunRange<3, true>(args_); }
++        else { RadiusRunRangeGeneric<true>(args_, static_cast<int64_t>(td_.d)); }
+     } else {
+-        if (d3) { RadiusRunRange<3, false>(args_); } else { RadiusRunRange<2, false>(args_); }
++        if (twoD) { RadiusRunRange<2, false>(args_); }
++        else if (threeD) { RadiusRunRange<3, false>(args_); }
++        else { RadiusRunRangeGeneric<false>(args_, static_cast<int64_t>(td_.d)); }
+     }
+ }
+ 

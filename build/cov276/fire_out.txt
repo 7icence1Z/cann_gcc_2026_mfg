@@ -1,0 +1,26 @@
+已登记 6afdaddf85ad43bbe05903a4 -> v276-zzprobe（接下来跑 shots.py sync）
+[submit] problem=6af1ca066bd0f9be379a6c84 dir=ops/radius/v276-zzprobe dryRun=False
+   tiling_h          975 B
+   tiling_key_h      322 B
+   host_cpp         6165 B
+   kernel_cpp      17699 B
+[submit] -> sid=6afdaddf85ad43bbe05903a4 status=None
+{"code": 0, "msg": "success", "data": {"submissionId": "6afdaddf85ad43bbe05903a4"}}
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  id=6afdaddf85ad43bbe05903a4  status=Wrong Answer  number=#None  score=None  verdict=None
+  case      time_us      tbest           status     prec
+  None       38.864          -             Pass        1
+  None       10.537          -     Wrong Answer  0.09375
+  None            -          -          Skipped        0
+  None            -          -          Skipped        0
+  None            -          -          Skipped        0
+  None            -          -          Skipped        0
+  None            -          -          Skipped        0
+  None            -          -          Skipped        0

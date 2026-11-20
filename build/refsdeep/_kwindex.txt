@@ -1,0 +1,630 @@
+====================================================================================================
+L3963_radius_task_doc.md  (176 lines)
+====================================================================================================
+   5 [cmp,layout] 实现与 `torch_cluster.radius`、`radius_graph`（https://github.com/rusty1s/pytorch_cluster ，版本建议≥ 1.6.0） **接口完全一致** 的 NPU 版本：对 `y` 中每点，找 `x` 中距离 **< r** 的所有邻居（上限 `max_num_neighbors`）。
+  11 [cmp] - 距离：**欧氏距离**（`‖x-y‖ < r`）
+  12 [layout,sample] - 超出 `max_num_neighbors` 时 **随机** 采样邻居（与 GPU 一致，非确定性）
+  13 [index,layout] - 输出：`edge_index [2, E]`
+  30 [batch]     batch_x: Optional[torch.Tensor] = None,
+  31 [batch]     batch_y: Optional[torch.Tensor] = None,
+  32 [layout]     max_num_neighbors: int = 32,
+  34 [batch]     batch_size: Optional[int] = None,
+  35 [ign,index]     ignore_same_index: bool = False,
+  41 [batch]     batch: Optional[torch.Tensor] = None,
+  42 [ign]     loop: bool = False,
+  43 [layout]     max_num_neighbors: int = 32,
+  46 [batch]     batch_size: Optional[int] = None,
+  57 [batch] | `batch_x` / `batch_y` | Optional Long | **须 sorted** |
+  58 [layout] | `max_num_neighbors` | int | 默认 32；每 y 点最多返回邻居数 |
+  60 [ign,index] | `ignore_same_index` | bool | True 时忽略 `x[i]` 与 `y[i]` 同 index（`radius_graph` 用 `not loop`） |
+  64 [ptr] **Host 逻辑**：同 knn，构造 `ptr_x`/`ptr_y` 后调用 `torch.ops.torch_cluster.radius(...)`。
+  68 [batch,ign,index,layout] - 内部调用 `radius(x, x, r, batch, batch, max_num_neighbors, ..., ignore_same_index=not loop)`
+  80 [batch] 1. batch sorted；同 batch 内搜索；
+  81 [sample] 2. 邻居数超限时的 **随机子采样** 须与 torch_cluster 语义一致（允许非确定性）；
+  92 [batch] | TC-02 | batch | 同上 |
+  93 [topk,layout] | TC-03 | max_num_neighbors 截断 | 同上 |
+  94 [ign,index] | TC-04 | ignore_same_index | 同上 |
+  95 [ign] | TC-05 | radius_graph loop/flow | 同上 |
+ 101 [cmp] - 算子所有用例的性能需大于等于0.6倍标杆性能。
+ 104 [sample] 3D 空间里按距离建邻接图。数据：随机 3D 坐标。
+ 106 [layout] | shape (点数, 搜索半径) | float32 | float16 |
+ 125 [topk,sample] | L1 float16/bfloat16/float32 | 每个查询点半径内 **邻居集合** 与 CPU 标杆一致；超限随机截断时 **集合等价**（固定 seed 下 bit-wise） |
+ 127 [ign] | `radius_graph` | loop/flow 组合后 edge 集合与 CPU 一致 |
+ 136 [index] | 序号 | 交付件名称 | 交付件要求 |
+ 138 [cmp] | 1 | 算子设计文档 | 1. 设计文档模板：https://gitcode.com/cann/cann-competitions/blob/master/04_tasks/01_community-task-2026/resources/design_template.md ；<br> 2. 在cann-competitions 仓库（https://gitcode.com/cann/cann-competitions/tree/master/04_tasks/01_community-task-2026/tasklist ）以PR形式提交设计文档，通过评审后合入仓库，详细说明见：https://gitcode.com/cann/cann-competitions/blob/master/04_tasks/01_community-task-2026/README.md|
+ 139 [cmp] | 2 | 自测用例及测试代码 |1. 需要清晰列出精度测试case和性能测试case；<br> 2. 测试代码中的readme文件需要说明测试步骤，保证验收人可以复现测试结果|
+ 140 [cmp] | 3 | 自测报告 | 1. 自测报告模板：https://docs.qq.com/sheet/DUmVWWndaUE12WGFB?tab=BB08J2 ；<br> 2. 需要包含用例参数、精度对比结果及截图、性能数据及截图 |
+ 141 [cmp] | 4 | 待验收代码地址 | 1. 个人代码仓链接、分支、算子目录；需要在个人仓邀请账号Ascend-CANN作为开发者，如下图所示； <br> 2. 算子目录下需要提供readme文件，参考：https://gitcode.com/cann/ops-transformer/blob/master/attention/chunk_gated_delta_rule/README.md <br> |
+ 167 [batch] 3. 申请算力资源后一般在1-2个工作日完成审批，如果没有审批完成，请及时在任务对应的讨论帖留言或者联系昇腾CANN小助手。
+ 172 [sample] 2. 超限随机采样导致浮点验收用 **集合等价** 而非 edge 顺序一致；
+ 173 [ign,index] 3. `ignore_same_index` 与 `loop` 参数关系须与原版一致；
+ 174 [cmp] 4. 开发须严格遵循 Ascend C 编程规范、Python/PyTorch 扩展开发规范及 Ascend 950PR 算子开发相关要求；
+
+   -> 38/176 lines matched
+
+====================================================================================================
+L4585_KuaaMU_design.md  (320 lines)
+====================================================================================================
+  18 [ign,cmp,index,layout] `radius` 是图神经网络（PointNet++、DGCNN 等）中最常用的邻域查询原语之一：对查询点集 `y` 中的每一点，找出参考点集 `x` 中欧氏距离 **< r** 的所有邻居点（每点最多 `max_num_neighbors` 个），输出边索引 `edge_index [2, E]`。`radius_graph` 是 `radius(x, x, ...)` 的自环特例，用于点云/几何 GNN 模型的自监督建图。
+  32 [ptr,batch] | Python 宿主 | `torch_cluster/radius.py` | 空输入早退；1D→2D view；构造 `ptr_x`/`ptr_y`（batch > 1 时用 `bucketize`）；调用 `torch.ops.torch_cluster.radius`；`radius_graph` 复用 `radius` 并按 `flow` 重组行列 |
+  33 [batch] | CPU | `csrc/cpu/radius_cpu.cpp` | 基于 nanoflann KD-tree 的 `radiusSearch`，逐 query 取回命中；同一 batch 内搜索 |
+  34 [r2,cmp,layout] | GPU | `csrc/cuda/radius_cuda.cu` | 每查询点一个 CUDA 线程；遍历同 example 内全部 x 点，逐 F 维累加平方距离 `dist < r*r` 判定；命中写入 `[M × max_num_neighbors]` 缓冲；kernel 后 `masked_select` 压缩为 `[2, E]` |
+  38 [index,layout] 1. **输出布局**：`edge_index[0] = y 中查询点索引`，`edge_index[1] = x 中邻居索引`。
+  39 [cmp] 2. **距离判定**：`Σ_d (x[j,d]-y[i,d])² <= r·r`（含边界；直接比较平方距离，避免开方）。
+  40 [ptr,batch] 3. **batch 语义**：仅搜索同一 example 内的 x（`ptr_x[example]..ptr_x[example+1]`）；batch 须 sorted。
+  41 [topk,layout,sample] 4. **超限处理**：命中数超过 `max_num_neighbors` 时，当前实现按**扫描顺序前 K 个**确定性截断（与 torch_cluster CPU/CUDA 参考一致），任务书允许非确定性随机采样，集合等价为验收判据。
+  42 [ign,index] 5. **`ignore_same_index`**：为 `True` 时跳过 `x` 索引与 `y` 索引相同的点对；`radius_graph` 传 `not loop`。
+  47 [batch,cmp,index,layout] - **功能**：对 `y` 中每点，找 `x` 中欧氏距离 `<= r` 的邻居（上限 `max_num_neighbors`），输出 `edge_index [2, E]`（int64）；仅同一 batch 内搜索。
+  48 [batch,ign,index,layout] - **输入**：`x` [N, F]、`y` [M, F]、`r`（float 标量）、`batch_x`/`batch_y`（可选）、`max_num_neighbors`（默认 32）、`ignore_same_index`、`num_workers`、`batch_size`。
+  49 [index,layout] - **输出**：`edge_index` [2, E] int64。
+  51 [batch,ign] - **`radius_graph`**：内部调用 `radius(x, x, r, batch, batch, ...)`，处理 `loop` 与 `flow` 语义。
+  65 [ptr,batch] 3. 支持 sorted batch；同 batch 内搜索；正确构造 `ptr_x`/`ptr_y`。
+  66 [topk,layout] 4. `max_num_neighbors` 截断按**邻居集合等价**验收。
+  67 [ign,index] 5. 支持 `ignore_same_index` 与 `radius_graph` 的 `loop`/`flow`。
+  80 [batch] 查询点 `y_i ∈ R^F`（i = 0..M-1），其 batch 为 `b = batch_y[i]`：
+  83 [index,layout] edge_index 中所有满足下式的点对 (i, j)：
+  84 [ptr]     j ∈ [ptr_x[b], ptr_x[b+1])
+  85 [r2,cmp]     dist2 = Σ_d (x[j,d] - y[i,d])²  <=  r²
+  86 [ign,index]     且 (ignore_same_index == false 或 j != i)
+  89 [index,layout] 每查询点邻居数上限 `max_num_neighbors`；输出 `edge_index[0]=i`（y 索引）、`edge_index[1]=j`（x 索引）。float16/bfloat16 输入在设备端提升为 float32 累加，降低精度损失。
+  98 [ptr,index,layout] 索引与输出：`ptr_x`/`ptr_y`、`edge_index` 均为 int64。
+ 107 [batch,cmp] | `batch_x` / `batch_y` | Optional Long | 须 sorted；长度分别等于 N / M |
+ 108 [layout] | `max_num_neighbors` | int | 默认 32；>= 1；每 y 点最多返回邻居数 |
+ 110 [ign,index] | `ignore_same_index` | bool | True 时跳过 `j == i` 点对（`radius_graph` 用 `not loop`） |
+ 111 [batch] | `batch_size` | Optional[int] | 缺省自动计算 |
+ 119 [cmp,topk] `radius` 采用 **SIMT（Ascend C 单指令多线程）+ 空间网格剪枝** 方案：查询点按 SIMT 线程并行分派，每个查询点由单一线程处理（无原子操作）；3D 输入构建空间网格，kernel 只探测 27 邻域 cell 的候选点，并用升序 top-K 数组 + early-break 保证输出为 CPU 参考顺序。`feature_dim==3` 且 `K<=64` 且网格密度适中时启用空间网格，否则回退暴力扫描。
+ 125 [ptr,batch,ign,index,glob,layout] `RadiusTilingData` 结构体（n、m、feature_dim、batch_size、max_num_neighbors、r²、ignore_same_index、use_grid、core_num、workspace_pairs、grid_cell_count、config_ptr）以原始字节拷贝到 GM，kernel 逐字段读取。SIMT 启动路径不按值传聚合结构（已证实不可靠），改由 GM 指针传递。网格构建结果（reordered_x、orig_idx、cell_starts、config）作为独立 GM 数组传入，kernel 按 cell_offsets 稠密寻址，无需二次 tiling。
+ 129 [glob] 按 `PlatformAscendCManager::GetCoreNumAiv()` 取全部 AIV 核（56 个）启动 kernel。查询分派：块 `b` 负责连续区间 `[b*queriesPerBlock, (b+1)*queriesPerBlock)`（`queriesPerBlock = ceil(m / blockNum)`），块内 1024 线程 stride 步进。相比全局 grid-stride（`q = globalTid`，只用到前 m/1024 个块），连续区间让全部 AIV 核参与，避免 7/8 核空闲（实测 kernel 4.4ms → 1.5ms）。
+ 134 [batch,index,glob] - **Device 侧网格构建**：单 batch 路径 min/max、cell、sort、index_select、offsets 全部在 NPU 执行，消除 `x.cpu()` 往返和 CPU `torch::sort`（cgroup 下 N≥32K 退化至 ~8ms，device 上 ~0.07ms）。
+ 135 [topk] - **输出压缩在 device 执行**：`repeat_interleave` + `masked_select` 在 NPU 上 将稠密 `m*K` 缓冲压缩为 `[2, E]`，只 D2H 拷贝压缩结果（避免 16MB 全量拷贝）。
+ 139 [cmp,topk] 算子内部按 `feature_dim==3` 且 `K<=64` 且网格密度适中时启用空间网格（`use_grid=1`），否则回退暴力扫描。无需外部 tiling 多档 key。
+ 144 [ptr,ign,index,layout] radius_npu(x, y, ptr_x, ptr_y, r, max_num_neighbors, num_workers, ignore_same_index)
+ 148 [ptr]   ├─ 4. 构造 ptr（None → [0, N]/[0, M]；否则取传入 ptr，校验 sorted、numel 一致）
+ 150 [topk,layout]   ├─ 6. 分配设备中间缓冲（counts[m]、out_row0[m*K]、out_row1[m*K]）
+ 152 [index,glob]   │      index_select、offsets 全在 NPU 执行）
+ 155 [index,layout]   └─ 10. D2H 拷贝压缩结果，返回 edge_index [2, E]
+ 164 [topk] **Init 阶段**：每线程从 GM tiling 读取标量参数（n/m/feature_dim/r²/K/use_grid 等），读取网格配置（cell_size、origin、dims），确定本线程所属块与查询区间。
+ 169 [r2,cmp,index,topk] 3. 扫描 cell 内候选：逐轴早拒绝 → `dist² <= r²` → 升序 top-K 线性插入，`idx >= top[K-1]` 时 early-break。
+ 170 [topk,layout] 4. 写出 out_row0/out_row1（升序）+ counts。
+ 176 [ptr,batch,ign,r2,cmp,index] **搜索**：查询点确定所在 batch（对 `ptr_y` 二分），扫描 `[ptr_x[b], ptr_x[b+1])`（batch_size==1 时扫描全量）。`dist² <= r²` 接受（含边界，与上游一致）；`ignore_same_index && i==q` 跳过。
+ 178 [batch,glob,topk] **空间网格（3D 主路径，`use_grid=1`）**：点按 (batch, cell) 排序，`cell_starts[cell_id]` 稠密偏移表 O(1) 寻址。kernel 对每个查询点探测其所在 cell 的 **27 邻域**，先做 AABB 最小距离拒绝。
+ 180 [index,topk] **排序数组 top-K + early-break**：每个查询维护**升序有序数组 top[64]**，用线性插入维护 `top[K-1]` 门槛；cell 内候选按 index 升序扫描，一旦 `idx >= top[K-1]` 即 break（早停，剪枝 4.8x）。数组天然升序 → 输出直接为 CPU 参考顺序（官方 `torch.equal` 通过）。
+ 182 [r2,cmp] **逐轴早拒绝**：候选先做逐轴范围检查（`|dx|,|dy|,|dz| <= cell_size`）再算 dist²，减少无效 fma。
+ 184 [cmp,topk] **回退暴力扫描**：feature_dim≠3、N/M<8、K>64 或网格过密（>4M cells）时，回退全量扫描 + early-exit 截断（扫描顺序前 K，确定性）。
+ 196 [glob] __attribute__((aiv)) __global__ __aicore__ void RadiusSearchKernel(...) {
+ 197 [cmp]     AscendC::Simt::VF_CALL<RadiusSearchKernelSimt>(AscendC::Simt::Dim3{THREADS}, ...);
+ 211 [batch] 1. `batch_x` / `batch_y` / `batch` 必须 sorted；搜索限定在 batch 内。
+ 215 [topk,sample] 5. 超限邻居按扫描顺序前 K 个确定性截断（与 CPU/CUDA 参考一致）；任务书允许非确定性随机采样，集合等价为验收判据。
+ 219 [cmp,index,topk] 9. 网格路径（feature_dim==3 且 K<=64 且网格不超密）下邻居按 x-index 升序输出；回退暴力路径按扫描顺序输出。两者均与 CPU 参考顺序一致。
+ 220 [ptr,batch] 10. 不支持 `ptr_x`/`ptr_y` 手动传入的稀疏切分（仅通过 batch 推断）。
+ 230 [index,topk,sample] | 精度标准 | radius 输出 int64 索引（整型索引算子），《生态算子开源精度标准》明确"整型计算类算子需按各算子实际业务场景单独制定标准，不在本标准讨论范围内"（experimental_standard 第 0 节）。任务书 §8 自定义精度判据：**L1 邻居集合与 CPU 标杆一致，超限随机截断时集合等价（固定 seed 下 bit-wise）；L2 float64 CPU 回退 bit-wise**。本实现精度更严：非超限场景与 CPU 参考**逐位（bit-wise）一致**（matched_ratio 1.0、绝对误差 0） | 任务书 §8；experimental_standard |
+ 233 [topk,sample] **性能基准与实测**（Ascend 950PR，2026-08-07，官方均值口径 warmup20/iters100/perf_counter，K=32，随机 3D 坐标 randn，与官方 benchmark 数据分布一致）：
+ 235 [cmp] 预算 = A100 耗时 / 0.6；预算占用率 < 100% 即 PASS。
+ 257 [cmp] 全部 10 行通过预算（NPU 耗时 <= A100耗时/0.6）。8K 为最薄余量行（ratio 0.78-0.94，多轮稳定），16K/32K/64K 均有充足余量。
+ 263 [index,topk] 4. **排序数组 top-K + early-break**：`top[K-1]` 门槛使 cell 内扫描按 index 升序早停（剪枝 4.8x），输出天然为 CPU 参考顺序（`torch.equal` 精确通过）。
+ 264 [batch,index,glob] 5. **Device 网格构建**：单 batch 路径 min/max、cell、sort、index_select 全在 NPU 执行，offsets 用 bincount+cumsum，消除 CPU `torch::sort`（cgroup 配额下 N≥32K 退化至 ~8ms）。
+ 266 [topk] 7. **输出压缩在 device**：`repeat_interleave` + `masked_select` 在 NPU 上压缩 `m*K` 缓冲为 `[2, E]`，只 D2H 拷贝压缩结果。
+ 276 [topk] - **精度兼容**：非超限场景与 CPU 参考 bit-wise 一致；超限截断按集合等价验收（与任务书口径一致）。
+ 284 [batch] | TC-01 | 基础 radius | 参考官方 `test_radius.py`：8 点 x / 2 点 y、r=2、max=4，无 batch 与 batch 两分支，`to_set` 集合断言；含 `torch.jit.script` 分支 | 25/25 PASS |
+ 285 [batch,sample] | TC-02 | batch | batch_x/batch_y 多 batch 隔离搜索；`radius_graph` 大图（1000×3 随机点，cKDTree 真值比对） | 25/25 PASS |
+ 286 [cmp,topk,layout] | TC-03 | max_num_neighbors 截断 | 构造命中数 > max 场景（r=100 全连接、max=1）：断言每查询点度数 <= max、集合等价 | 25/25 PASS |
+ 287 [ign,index] | TC-04 | ignore_same_index | x/y 同 tensor 时跳过 `j==i`；`loop=False` 无自环 | 25/25 PASS |
+ 288 [ign] | TC-05 | radius_graph loop/flow | 4 点正方形 r=2.5：`source_to_target` / `target_to_source` 两组方向断言；`loop=True/False` | 25/25 PASS |
+ 292 [topk,layout] | TC-09 | 自研扩展 | 自研 `test_radius_custom.py` 15 例（边界 shape/dtype/截断） | 15/15 PASS |
+ 297 [topk] - 位精确（`scripts/test_bitwise.py`）：14/14 PASS（非超限 bit-wise + 截断 bit-wise）
+
+   -> 67/320 lines matched
+
+====================================================================================================
+L4586_gcw_design.md  (547 lines)
+====================================================================================================
+  18 [ign,cmp,index,layout] `radius` 是图神经网络（GNN）中最常用的邻域查询原语之一：对查询点集 `y` 中的每一点，找出参考点集 `x` 中欧氏距离 **< r** 的所有邻居点（每点最多 `max_num_neighbors` 个），输出边索引 `edge_index [2, E]`。`radius_graph` 是 `radius(x, x, ...)` 的自环特例，用于 PointNet++、DGCNN 等点云/几何 GNN 模型的自监督建图。
+  26 [ptr,batch] | Python 宿主 | `torch_cluster/radius.py` | 空输入早退；1D→2D view；构造 `ptr_x`/`ptr_y`（batch > 1 时用 `bucketize`）；调用自定义算子 `torch.ops.torch_cluster.radius`；`radius_graph` 复用 `radius` 并按 `flow` 重组行列 |
+  27 [batch,layout] | CPU | `csrc/cpu/radius_cpu.cpp` | 基于 nanoflann KD-tree 的 `radiusSearch`（`sorted=false`），逐 query 取回 `max_num_neighbors` 个命中；同一 batch 内搜索 |
+  28 [ptr,r2,cmp,layout] | GPU | `csrc/cuda/radius_cuda.cu` | 每查询点一个 CUDA 线程（block=256）；线程遍历同一 example（`ptr_x[example]..ptr_x[example+1]`）内全部 x 点，逐 F 维累加平方距离 `dist < r*r` 判定；命中写入 `[M × max_num_neighbors]` 大小的 row/col 缓冲；kernel 后 `masked_select` 压缩并 `stack` 为 `[2, E]` |
+  32 [index,layout] 1. **输出布局**：`edge_index[0] = y 中查询点索引`，`edge_index[1] = x 中邻居索引`（官方用例断言集合如 `{(0,0),(0,1),(0,2),(0,3),(1,1),(1,2),(1,5),(1,6)}` 可验证）。
+  33 [cmp] 2. **距离判定**：`Σ_d (x[j,d]-y[i,d])² < r·r`（严格小于；直接比较平方距离，避免开方）。
+  34 [ptr,batch] 3. **batch 语义**：仅搜索同一 example 内的 x（`ptr_x[example]..ptr_x[example+1]`）；batch 须 sorted。
+  35 [topk,layout,sample] 4. **超限处理**：命中数超过 `max_num_neighbors` 时截断/随机采样（详见 3.1.4 节），允许非确定性。
+  36 [ign,index] 5. **`ignore_same_index`**：为 `True` 时跳过 `x` 索引与 `y` 索引相同的点对；`radius_graph` 传 `not loop`。
+  46 [sample] `radius` 的逐查询点独立搜索、动态邻居数、随机采样等特性天然适配 **SIMT 范式**，这也是本设计的核心编程模型。
+  56 [cmp,layout] - 对 `y` 中每个查询点，找出 `x` 中欧氏距离 **< r** 的所有邻居（上限 `max_num_neighbors`）；
+  57 [sample] - 超出上限时随机采样邻居（与 GPU 语义一致，允许非确定性）；
+  58 [index,layout] - 输出 `edge_index [2, E]`；
+  63 [ptr] 1. **PyTorch 层接口对齐**：`radius()` / `radius_graph()` 函数签名、默认值、host 逻辑（构造 `ptr_x`/`ptr_y` 后调用 `torch.ops.torch_cluster.radius`）与参考完全一致，支持 `torch.jit.script`。
+  65 [batch,ign,index,sample] 3. **功能语义对齐**：欧氏距离判定、batch 内搜索、`ignore_same_index`/`loop`、超限随机采样（集合等价）、空输入早退。
+  66 [cmp] 4. **精度达标**：严格满足《生态算子开源精度标准》，以 CPU 版 torch_cluster 为标杆，采用 AscendOpTest 测试。
+  78 [batch] 对查询点 `y_i ∈ R^F`（i = 0..M-1），其 batch 为 `b = batch_y[i]`：
+  81 [index,layout] edge_index 中所有满足下式的点对 (i, j)：
+  82 [ptr]     j ∈ [ptr_x[b], ptr_x[b+1])
+  83 [cmp]     ‖x_j - y_i‖² = Σ_{d=0}^{F-1} (x[j,d] - y[i,d])²  <  r²
+  84 [ign,index]     且 (ignore_same_index == false 或 j != i)
+  87 [index,layout,sample] 每查询点邻居数上限 `max_num_neighbors`，超出时随机采样；输出 `edge_index[0]=i`（y 索引）、`edge_index[1]=j`（x 索引）。
+ 103 [batch,cmp] | `batch_x` / `batch_y` | Optional Long | 须 sorted；长度分别等于 N / M；`batch_size > 1` 时二者都须提供 |
+ 104 [layout] | `max_num_neighbors` | int | 默认 32；≥ 1；每 y 点最多返回邻居数 |
+ 106 [ign,index] | `ignore_same_index` | bool | True 时跳过 `j == i` 点对（`radius_graph` 用 `not loop`） |
+ 107 [batch] | `batch_size` | Optional[int] | 缺省自动计算 |
+ 116 [index,layout] edge_index = [ [i0, i1, ...],      ← 查询点 y 索引（row）
+ 117 [index]                [j0, j1, ...] ]     ← 邻居 x 索引（col）
+ 120 [index,layout] `radius_graph` 按 `flow` 重组：`source_to_target` 时 `row, col = edge_index[1], edge_index[0]`；`target_to_source` 时保持原序。
+ 122 [batch] #### batch 语义
+ 124 [ptr,batch] 同 batch 内搜索：查询点 `y_i` 只与 `[ptr_x[b], ptr_x[b+1])` 范围内的 x 点比较距离；`batch_x`/`batch_y` 须 sorted；允许跳过空 batch（`x_start==x_end` 或 `y_start==y_end` 的 batch 不产生边）。
+ 126 [ign,index] #### ignore_same_index / loop
+ 128 [ign,index] `ignore_same_index=True` 时跳过 `j == i`（x 绝对索引与 y 绝对索引相等）的点对。`radius_graph(x, r, loop=False)` 等价于 `radius(x, x, r, ..., ignore_same_index=not loop)` 并按 flow 重组。
+ 130 [sample] #### 超限邻居采样语义
+ 132 [layout] - 命中数 ≤ `max_num_neighbors`：全部返回（按 x 扫描序写入，顺序确定）。
+ 133 [layout,sample] - 命中数 > `max_num_neighbors`：**随机采样**（与 GPU 一致，非确定性）。设计为**蓄水池采样（Reservoir Sampling）**：
+ 134 [layout]   - 前 `max_num_neighbors` 个命中直接写入槽位；
+ 135 [layout,sample]   - 第 k（k > max）个命中以概率 `max_num_neighbors / k` 随机替换已有槽位中的一个（均匀）；
+ 138 [topk,sample] - 说明：实现层通过 tiling 标志 `useReservoir` 可切换为"确定性截断"（与当前 master 分支 `break` 语义一致），默认按任务书要求启用随机采样；最终以验收环境实际安装参考版本的采样语义为对齐基准，该开关保证两种语义均可复现。
+ 177 [ptr]     m.def("radius(Tensor x, Tensor y, Tensor? ptr_x, Tensor? ptr_y, float r,"
+ 178 [ign,index,layout]           " int max_num_neighbors, int num_workers, bool ignore_same_index) -> Tensor");
+ 186 [ptr,batch] - `ops_gnn.radius` / `ops_gnn.radius_graph` 提供与参考 `radius.py` 逐行一致的 host 逻辑（空输入早退、view、contiguous、batch_size 计算、`bucketize` 构造 ptr），保证不依赖 torch_cluster 包也可单独使用；
+ 195 [batch] | **Tier 1：SIMT 暴力搜索** | `F > 4`、点云稀疏、`r` 与点云尺寸可比（网格剪枝失效） | 每查询点一线程，遍历同 batch 全部 x 点 |
+ 205 [sample] `r` 较大或 `avg_cell_pts` 接近 `N_b` 时自动回退 Tier 1。两模式共用同一搜索/采样/压缩逻辑，仅候选集来源不同。
+ 212 [ptr,ign,index,layout] radius_npu(x, y, ptr_x, ptr_y, r, max_num_neighbors, num_workers, ignore_same_index)
+ 216 [ptr]   ├─ 4. 构造 ptr（None → [0, N]/[0, M]；否则取传入 ptr，校验 sorted、numel 一致）
+ 221 [sample]   ├─ 8. 启动"SIMT 搜索核"（计数 + 写入候选 + 蓄水池采样）
+ 222 [index,glob,layout]   ├─ 9. 启动"压缩核"（count 前缀和 → 按偏移 scatter → edge_index）
+ 223 [index,layout]   └─ 10. 释放临时缓冲，返回 edge_index [2, E]
+ 235 [ptr] | ptr | `ptr_x.numel()==ptr_y.numel()`；单调不减；首元素 0、尾元素 N/M |
+ 236 [layout] | 邻居上限 | `max_num_neighbors ≥ 1` |
+ 240 [batch,glob] 1. **分核**：`coreNum = min(GetCoreNumAiv(), M)`（AIV 满核优先）；查询点按 batch 边界对齐均分到各核，避免跨 batch 拆分（保证核内 batch 局部性）；`yPerCore = ceil(M/coreNum)`，尾核 `yTail = M % coreNum`。
+ 242 [batch,index,glob] 3. **模式参数**（Tier 2）：cell 边长 = `r`，各维 extents = `ceil((coord_max - coord_min) / r) + 1`，`invCellSize = 1/r`；网格按 **batch 独立**构建（每个 batch 一个网格，cell 索引自 batch 内局部坐标计算，天然满足同 batch 搜索约束）。
+ 244 [sample] 5. **tilingkey**：`useGrid`（模式）、`useReservoir`（采样模式）、`ignoreSameIndex` 等布尔位合并为 tilingkey，kernel 侧按位分支，避免重复实例化核。
+ 250 [index,layout] | `candRow` / `candCol` | `M × max_num_neighbors` × int64 | 每查询点候选邻居（x 索引）缓冲 |
+ 252 [glob] | `offsets` | `M+1` × int64 | counts 前缀和（压缩阶段复用） |
+ 253 [index,layout] | `edge_index` | `2 × E` × int64 | 最终输出 |
+ 254 [r2] | Tier2: `cellIds`(N) / `cellOffsets` / `perm`(N) | 各 N 级 | 网格构建临时 |
+ 257 [layout] 内存峰值约 `M·max_num_neighbors·16B`（候选缓冲），M=64K、max=32 时约 32MB，可接受；与 CUDA 参考（同规模 row/col 缓冲 + mask）量级一致。
+ 267 [ptr]     uint32_t numExamples;      // ptr 段数
+ 271 [r2]     uint32_t useGrid;          // 0: Tier1 暴力; 1: Tier2 网格
+ 272 [topk,sample]     uint32_t useReservoir;     // 0: 确定性截断; 1: 蓄水池采样
+ 276 [batch]     uint32_t queriesPerBlock;  // UB 内查询点批大小
+ 282 [batch]     uint32_t cellsPerBatch;    // 单 batch 网格 cell 总数
+ 284 [glob]     __gm__ uint8_t* x;         // 原始或按 cell 重排后的 x
+ 288 [batch,r2]     __gm__ int64_t* cellOffsets; // [B × cellsPerBatch + 1]（Tier2）
+ 309 [glob] __attribute__((aiv)) __global__ __aicore__ void RadiusSearchKernel(...) {
+ 310 [cmp]     AscendC::Simt::VF_CALL<RadiusSearchKernelSimt>(AscendC::Simt::Dim3{THREADS}, ...);
+ 312 [ptr,cmp] // host: RadiusSearchKernel<<<coreNum, nullptr, stream>>>(...)
+ 320 [r2] RadiusSearchKernelSimt(x, y, ptrX, ptrY, r2, maxK, ignoreSame, counts, candRow, candCol, tiling)
+ 321 [glob]   i = 全局线程号映射的查询点
+ 329 [r2]       dist2 = 0
+ 332 [r2]           dist2 += diff * diff
+ 333 [r2,cmp]       if dist2 < r2 and !(ignoreSame && j == i):
+ 334 [cmp]           if count < maxK:
+ 338 [cmp]               if PrngFloat(prng) < (float)maxK / k:      // 概率 maxK/k 替换
+ 349 [batch] 三小核 + 搜索核流水（均按 batch 独立处理）：
+ 352 [glob] ① CellBuildKernel    对 x：cell = 由局部坐标 floor((coord - min) * invCellSize) 编码为
+ 353 [batch]                      cellId（多维 → 一维，stride 乘积）；对每 batch 做 cell 计数（直方图）
+ 354 [batch] ② CellOffsetKernel   每 batch 内对 cell 计数做前缀和 → cellOffsets，并求总点数
+ 355 [batch] ③ CellReorderKernel  按 (batch, cellId) 稳定重排 x 坐标 → xSorted（perm 数组写入 candRow 暂存）
+ 356 [glob] ④ RadiusSearchKernel 对查询点 i：cell_q = 由 y_i 局部坐标计算
+ 357 [ign]                       for 相邻 3^F 个 cell（含自身，坐标为 cell_q ± 1）：
+ 359 [index,glob]                               恢复原始 x 索引（perm）→ 距离判定（同 Tier 1）
+ 363 [r2,cmp] - 距离判定保持**严格 `< r²`**（cell 边长 = r 保证不遗漏 `dist < r` 的点，相邻 cell 覆盖足够）；
+ 364 [index,glob,layout] - `perm` 同时用于输出正确性：edge_index 中邻居索引必须为**原始 x 索引**。
+ 366 [sample] #### 邻居写入与随机采样（蓄水池）
+ 370 [sample] - 候选缓冲按查询点定长（`maxK`），超限替换只发生在蓄水池模式；
+ 372 [sample] - 采样决策与 GPU 一致为**非确定性**；固定 seed 下每个查询点序列确定，可满足"固定 seed 下 bit-wise 复现"验收。
+ 377 [glob] CompactKernel(counts, candRow, candCol, offsets, edgeIndex, tiling)
+ 378 [glob]   ① 对 counts 求前缀和（SIMT 并行：块内扫 + 块间偏移链）→ offsets，E = offsets[M]
+ 380 [glob]      目标写入区间 [offsets[i-1], offsets[i-1] + k)
+ 382 [index,glob]                edgeIndex[1][t] = candCol[i*maxK + s]   // 原始 x 索引
+ 389 [batch,index,layout] Python 层检测 `x.dtype == torch.float64`：将 `x`/`y`/`batch` 拷回 CPU，调用参考 CPU 实现（或本仓自带的 CPU 兜底实现）得到 `edge_index`，再拷回 NPU 设备。结果与 CPU 标杆 **bit-wise 一致**；不做性能考核。替代方案（NPU 低精度拼接：fp64 高/低位拆分为两个 fp32 计算）仅作为 README 文档化备选，默认不启用。
+ 410 [batch,glob] 6. **数据重排与局部性**：Tier 2 将 x 按 (batch, cell) 连续化，候选访问呈顺序流；查询点按核连续切分，同核查询点共享 x 候选块（块级复用）。
+ 425 [batch] 1. `batch_x` / `batch_y` 必须 sorted；搜索限定在 batch 内；
+ 429 [sample] 5. 超限邻居采样允许非确定性（集合等价验收）；
+ 445 [batch]     batch_x: Optional[torch.Tensor] = None,
+ 446 [batch]     batch_y: Optional[torch.Tensor] = None,
+ 447 [layout]     max_num_neighbors: int = 32,
+ 449 [batch]     batch_size: Optional[int] = None,
+ 450 [ign,index]     ignore_same_index: bool = False,
+ 456 [batch]     batch: Optional[torch.Tensor] = None,
+ 457 [ign]     loop: bool = False,
+ 458 [layout]     max_num_neighbors: int = 32,
+ 461 [batch]     batch_size: Optional[int] = None,
+ 465 [ptr,batch] Host 逻辑（与参考一致）：空输入早退 → 1D view → contiguous → batch_size 计算 → `torch.bucketize` 构造 `ptr_x`/`ptr_y` → 调用 `torch.ops.torch_cluster.radius`；`radius_graph` 校验 `flow` 并重组行列。
+ 470 [ptr] radius(Tensor x, Tensor y, Tensor? ptr_x, Tensor? ptr_y, float r,
+ 471 [ign,index,layout]        int max_num_neighbors, int num_workers, bool ignore_same_index) -> Tensor
+ 474 [ptr] 经 `TORCH_LIBRARY_IMPL(torch_cluster, PrivateUse1)` 注册，NPU 设备自动分发；`ptr_x`/`ptr_y` 为 `None` 时表示单 example。
+ 491 [cmp] | 精度标准 | 严格满足《生态算子开源精度标准》（experimental_standard）；以 CPU 版 torch_cluster 为标杆，AscendOpTest 测试 | 任务书 §8 |
+ 492 [ign,topk,sample] | 精度判定 | L1：每查询点半径内邻居集合与 CPU 标杆一致；超限随机截断时集合等价（固定 seed 下 bit-wise）；`radius_graph` 各 loop/flow 组合 edge 集合与 CPU 一致；L2：bit-wise | 任务书 §8 精度策略表 |
+ 503 [batch] | TC-01 | 基础 radius | 参考 `test_radius.py::test_radius`：8 点 x / 2 点 y、r=2、max=4，无 batch 与 batch 两分支，`to_set` 集合断言；含 `torch.jit.script` 分支 |
+ 504 [batch,sample] | TC-02 | batch | `batch_x=[0,0,0,0,2,2,2,2]`、`batch_y=[0,2]` 跳过 batch；`radius_graph` 大图（1000×3 随机点，cKDTree 真值比对） |
+ 505 [topk,layout] | TC-03 | max_num_neighbors 截断 | 构造命中数 > max 场景（如 r=100 全连接、max=1）：断言每查询点度数 ≤ max、集合等价 |
+ 506 [ign,index] | TC-04 | ignore_same_index | 与参考语义一致：x/y 同 tensor 时跳过 `j==i`；`loop=False` 无自环 |
+ 507 [ign] | TC-05 | radius_graph loop/flow | 4 点正方形 r=2.5：`source_to_target` / `target_to_source` 两组方向断言（对照官方用例边集）；`loop=True/False` |
+ 511 [sample] | TC-09 | 随机采样集合等价 | 固定 seed：NPU 超限采样结果与参考（同 seed）按集合等价比对；不同 seed 允许不同集合但均满足半径/上限约束 |
+ 515 [layout] - 依据《生态算子开源精度标准》构建 op base 用例（dtype/shape/参数组合矩阵），真值由 CPU 版 torch_cluster 生成；
+ 516 [ign] - 比对维度：每查询点邻居**集合**（超限场景）或全序（未超限场景）；`radius_graph` 按 loop/flow 组合校验 edge 集合；
+ 517 [r2] - 边界规避：用例构造避免 `dist ≈ r²` 的边界点（避免精度舍入导致集合分歧）；如需覆盖边界，使用 ATK 双标杆策略兜底；
+ 522 [sample] - 5 组基准场景（§3.2.6 表）：随机 3D 点云，`torch.npu.synchronize()` 计时，多次取中位数；
+ 536 [sample] - **精度兼容**：超限随机采样允许非确定性（集合等价），与任务书验收口径一致。
+
+   -> 123/547 lines matched
+
+====================================================================================================
+L4587_ty1202_design.md  (478 lines)
+====================================================================================================
+  19 [batch,cmp,layout] `radius` 是图神经网络和点云网络中的邻域构图算子。对查询点集合 `y` 中的每一个点，在参考点集合 `x` 中查找同一 batch 内、欧氏距离严格小于半径 `r` 的点，并限制每个查询点最多输出 `max_num_neighbors` 个邻居。`radius_graph` 是 `radius(x, x, ...)` 的封装，用于直接生成半径图。
+  21 [batch] PyTorch 层参考实现位于 [`torch_cluster/radius.py`](https://github.com/rusty1s/pytorch_cluster/blob/master/torch_cluster/radius.py)，CUDA 参考实现位于 [`csrc/cuda/radius_cuda.cu`](https://github.com/rusty1s/pytorch_cluster/blob/master/csrc/cuda/radius_cuda.cu)。当前上游 CUDA kernel 为每个 `y` 分配一个线程，在对应 batch 的 `x` 区间内扫描，累计平方距离，并在邻居数达到上限后提前结束；随后使用掩码去除预分配缓冲区中的无效项。
+  27 [batch] 3. batch 只允许在同一图内搜索，且 `batch_x`、`batch_y` 为 sorted；
+  28 [topk,sample] 4. 邻居数超过上限时任务书要求随机截断，并要求固定 seed 时可复现；
+  38 [batch] | `batch_x` | `x` 的 batch 编号 | Optional Tensor | INT64 | 长度为 `N`，单调非降 | `[N]` |
+  39 [batch] | `batch_y` | `y` 的 batch 编号 | Optional Tensor | INT64 | 长度为 `M`，单调非降 | `[M]` |
+  40 [layout] | `max_num_neighbors` | 单个查询点的邻居上限 | int 属性 | INT64 | 建议 `> 0`，默认 32 | 标量 |
+  42 [batch] | `batch_size` | batch 数量 | Optional int | INT64 | 未传时由 batch Tensor 推导 | 标量 |
+  43 [ign,index] | `ignore_same_index` | 是否忽略相同下标 | bool 属性 | BOOL | `radius_graph` 中取 `not loop` | 标量 |
+  44 [index,layout] | `edge_index` | 邻接关系输出 | Tensor | INT64 | 动态边数 `E` | `[2, E]` |
+  50 [batch] - 输入：`x`、`y`、`r`、可选 batch 信息以及邻居上限等属性；
+  51 [index,layout] - 输出：`edge_index[0]` 为查询点下标，`edge_index[1]` 为参考点下标；
+  52 [cmp] - 距离：欧氏距离，判断采用严格小于 `r`；
+  53 [batch] - batch：仅搜索 `batch_x[i] == batch_y[j]` 的点对；
+  55 [topk] - 排序：输出不承诺按距离排序；
+  56 [topk,sample] - 截断：邻居数超过上限时按任务书语义随机选择，普通验收以边集合为准，固定 seed 时要求可复现。
+  62 [batch,ign,cmp,index] 在 Ascend 950PR 上使用 Ascend C 和 PyTorch 扩展实现 `radius` 与 `radius_graph`，使接口、batch 语义、严格半径判断、邻居上限、空输入、`ignore_same_index`、`loop` 和 `flow` 行为与任务书一致。L1 类型在 NPU 上执行，FP64 采用无损 CPU 回退。实现不得构造完整距离矩阵，且任务书性能用例达到给定标杆性能的 0.6 倍及以上。
+  67 [ign] 2. 实现 `radius_graph` Python 封装，正确处理 `loop` 和 `flow`；
+  69 [batch] 4. 支持 sorted batch，并在同 batch 内搜索；
+  70 [ign,index,topk,layout] 5. 支持空输入、`max_num_neighbors` 截断和 `ignore_same_index`；
+  72 [topk,sample] 7. 固定 seed 下随机截断结果可复现；
+  77 [batch,topk,layout] 首版主路径采用 **SIMT brute-force + 提前终止**：一个 SIMT 线程负责一个查询点 `y[j]`，定位其 batch 对应的 `x` 区间后逐点计算距离，命中数达到 `max_num_neighbors` 即停止扫描。该方案与上游 CUDA 核心结构一致，避免了网格建表、排序、前缀和及多 kernel 调度开销。
+  83 [batch,sample] - 性能用例为随机 3D 坐标且默认邻居上限较小，命中 32 个邻居后通常无需扫描完整个 batch；
+  84 [index] - 上游 CUDA 参考实现同样不构造空间索引，而是扫描并提前终止；
+  87 [batch,topk] 网格/哈希不是首版默认路径。若实测发现“小半径、低密度、邻居不足 K”导致大量查询扫描完整 batch，再增加 `GRID_3D` tiling 路径：以边长 `r` 划分 cell，仅检查查询 cell 周围的 27 个 cell。该路径需额外的 cell key、排序/哈希桶和多 kernel 同步，只有扫描节省超过预处理成本时才启用。
+  99 [ptr,batch] - batch 指针 `ptr_x`、`ptr_y`；
+ 101 [topk,layout] - 邻居上限 `K = max_num_neighbors`。
+ 103 [batch] 对每个查询点 `y_j`，先找到其 batch `b(j)`，候选下标范围为：
+ 106 [ptr] i \in [\mathrm{ptr\_x}[b(j)],\ \mathrm{ptr\_x}[b(j)+1])
+ 112 [r2] d^2(i,j)=\sum_{f=0}^{F-1}(x_{i,f}-y_{j,f})^2
+ 118 [r2,cmp] d^2(i,j)<r^2
+ 124 [index] \neg(\text{ignore\_same\_index} \land i=j)
+ 127 [topk] 每个 `j` 最多保留 `K` 个邻居，最终边数满足：
+ 130 [topk] 0\le E\le M\times K
+ 144 [index] FP16/BF16 在寄存器中转为 FP32 后进行差、平方和累加，降低临界半径附近的累计误差；输出仅为索引，不发生数据类型回转。
+ 152 [batch] - 支持多 batch，但 batch Tensor 必须 sorted；
+ 159 [cmp,topk] - 在高密度且 K 较小时，提前终止后的平均扫描量显著小于 `N_b`；
+ 160 [topk] - 固定上界工作区：`O(M × K)`；
+ 170 [topk]     B --> C{空输入或 K=0?}
+ 174 [ptr]     E -- 否 --> G[构造 ptr_x/ptr_y 与 Tiling]
+ 175 [topk,layout]     G --> H[预分配 row/col: M×K]
+ 177 [layout]     I --> J[row != -1 生成有效掩码]
+ 178 [topk]     J --> K[NPU masked_select + stack]
+ 179 [index,topk,layout]     K --> L[edge_index: 2×E]
+ 190 [layout] 3. 校验 `r > 0`、`max_num_neighbors >= 0`；
+ 192 [batch] 5. 校验 `batch_x.numel() == N`、`batch_y.numel() == M`；
+ 193 [batch] 6. batch 非空时要求单调非降。为避免热路径中的 Device-to-Host 同步，release 版本将 sorted 作为前置约束；debug/UT 模式可增加 NPU 校验 kernel；
+ 195 [topk] 8. 空输入或 `K == 0` 直接返回 `[2, 0]`。
+ 197 [ptr,batch] 当 batch 数大于 1 时，按上游 Python 逻辑由 sorted batch 生成 CSR 风格的 `ptr_x`、`ptr_y`；无 batch 时生成 `[0, N]`、`[0, M]`。Kernel 只接收指针数组，不在搜索循环内比较 batch Tensor。
+ 206 [batch] | `numExamples` | batch 数量 |
+ 207 [topk] | `maxNumNeighbors` | 邻居上限 K |
+ 212 [topk,sample] | `samplingMode` | 顺序兼容或随机截断模式 |
+ 213 [glob,sample] | `seed` / `offset` | 默认 NPU Generator 的随机状态 |
+ 215 [ptr] `ptr_x`、`ptr_y` 是运行时 Tensor 输入，不能把其数据值当作静态 tiling 数据。
+ 223 [ptr,batch,topk] - `batch_y` 已排序，连续查询点大概率属于同一 batch，有利于复用 `ptr` 与 `x` 数据缓存；
+ 226 [batch] 这里不套用 Addcdiv 的“大核/小核按元素均分”方式。Radius 每个查询点的扫描长度取决于 batch 大小和命中密度，静态均分无法保证完全一致；采用大量轻量线程交由硬件调度隐藏负载不均。
+ 233 [topk,sample] | `1` | `F == 3`，随机截断 | 任务书默认性能路径，3D 循环完全展开 |
+ 235 [topk,sample] | `3` | 通用 `F`，随机截断 | 通用任务书语义路径 |
+ 239 [topk,sample] 任务书要求随机截断，但当前上游 CUDA 源码采用顺序扫描并保留前 K 个命中点，两者存在语义差异。设计以任务书验收口径为默认值，同时保留顺序扫描 key 用于对齐指定版本参考实现。最终提交前必须用验收环境的 `test_radius.py` 和固定 seed 用例确认默认 key。
+ 245 [topk,layout] - `rowBuffer`：INT64 `[M, K]`，初始化为 `-1`；
+ 246 [topk] - `colBuffer`：INT64 `[M, K]`；
+ 249 [topk] Kernel 每个查询点只写自己的连续 K 个槽位，无需原子操作。搜索完成后，在 NPU 上执行：
+ 251 [layout] 1. `validMask = rowBuffer != -1`；
+ 252 [layout] 2. `row = masked_select(rowBuffer, validMask)`；
+ 254 [index,layout] 4. `edge_index = stack([row, col], dim=0)`。
+ 256 [cmp,topk,layout] 该流程无 CPU 同步，且工作区上界为 `16 × M × K` 字节（不含 mask/count）。以 `M=64K、K=32` 为例，row/col 共约 32 MiB，远小于完整距离矩阵。
+ 258 [layout] 如 profiling 显示 `masked_select + stack` 启动开销占比过高，可将有效标记、分段前缀和和 compact 合并为第二个自定义 kernel；在没有成熟动态 shape 输出协议前，不在首版中引入复杂的 host 回读总边数方案。
+ 260 [topk,sample] #### 6. 随机截断设计
+ 262 [batch,glob,topk,sample] 接口没有显式 generator 参数，因此 C++ 扩展从当前 NPU 默认 Generator 获取 `seed/offset` 并透传给 kernel。随机模式按 batch 或查询线程生成候选扫描的起点/步进，使候选访问次序随 seed 改变，并在命中 K 个后提前终止。要求：
+ 266 [batch,cmp] - 选中下标必须唯一、同 batch 且满足严格半径条件；
+ 267 [topk,sample] - 未超过 K 时必须返回全部邻居，不允许随机丢失；
+ 268 [sample] - 随机状态消耗量固定，不能依赖线程实际扫描长度，否则会破坏后续算子的随机序列可复现性。
+ 270 [topk,sample] 随机候选次序采用无重复置换或等价的无放回策略，避免同一邻居重复写入。具体 Philox 映射需与验收基线固定；若验收基线实际采用上游“前 K 个命中”语义，则切换到顺序 TilingKey，不对外增加新参数。
+ 278 [sample] 1. `Init`：解析 GM 指针、tiling 参数和随机状态；
+ 279 [ign] 2. `LoadQuery`：每线程把自身查询点的坐标载入寄存器；
+ 280 [ptr,batch] 3. `LocateBatch`：在 `ptr_y` 中定位 batch，并取得对应 `x` 起止下标；
+ 281 [topk] 4. `Search`：扫描候选点、计算平方距离、过滤并截断；
+ 282 [layout] 5. `WriteResult`：写入该查询点专属的 row/col 槽位。
+ 284 [batch] SIMT 模式的 GM 读取通过数据缓存进入寄存器，适合本算子的离散访问与复杂分支。传统批量搬运仅在通用 `F` 较大、查询点坐标无法完全驻留寄存器时考虑使用共享 UB 分块。
+ 286 [batch] #### 2. batch 定位
+ 288 [ptr,batch] 线程 `j` 使用 `ptr_y` 对 batch 区间做二分查找，得到 `b`，再读取：
+ 291 [ptr] xBegin = ptr_x[b]
+ 292 [ptr] xEnd   = ptr_x[b + 1]
+ 295 [ptr,batch] 由于查询下标连续且 `ptr_y` 有序，可在后续优化中由线程块首线程缓存本块涉及的少量 batch 边界到共享 UB，减少重复二分和 GM 访问。
+ 305 [r2] dist2 = dx*dx + dy*dy + dz*dz
+ 308 [r2,cmp] 通用 `F` 路径逐维累加。由于每项平方非负，当部分和已经 `>= r²` 时可以提前终止维度循环，减少大特征维场景的无效计算。最终只在 `dist2 < r²` 时判为邻居，严格保留边界语义。
+ 310 [r2,cmp] 对 NaN 坐标，`dist2 < r²` 为 false，不输出该边；Inf 按 IEEE 计算处理。半径在 host 侧先以 FP64 校验，再转换为 kernel 的 FP32 `r²`。临界边测试同时采用任务书要求的 AscendOpTest/ATK 双标杆策略。
+ 314 [glob] 每线程维护局部 `count`：
+ 317 [r2,cmp] if (dist2 < r2 && !(ignoreSameIndex && i == j)) {
+ 318 [topk,layout]     rowBuffer[j * K + count] = j;
+ 319 [topk]     colBuffer[j * K + count] = i;
+ 322 [topk] if (count == K) break;
+ 325 [layout] 线程之间写地址互不重叠，不需要原子累加和跨核同步。未写入位置保持 `row == -1`，供后处理压缩。
+ 330 [batch] - 同一线程块优先处理连续且同 batch 的 `y`，使多个线程访问相同/邻近的 `x` 区间；
+ 332 [batch,topk,sample] - 随机截断路径优先采用线程块或 batch 共享的随机候选次序，在满足验收随机语义的前提下减少完全离散访问；
+ 334 [topk] - 达到 K 后立即停止；通用 F 路径在部分距离超阈值后停止维度累加；
+ 342 [index,layout] edge_index = radius(
+ 343 [batch]     x, x, r, batch, batch,
+ 344 [layout]     max_num_neighbors=max_num_neighbors,
+ 346 [batch]     batch_size=batch_size,
+ 347 [ign,index]     ignore_same_index=not loop,
+ 350 [index,layout]     edge_index = edge_index.flip(0)
+ 351 [index,layout] return edge_index
+ 354 [ign] - `loop=False` 时过滤 `i == j`；
+ 355 [ign] - `loop=True` 时允许自环，但仍需满足距离条件；
+ 364 [batch] 1. 对 `x` 计算 cell 坐标 `floor(x / r)`，将 batch 编号编码进 cell key；
+ 365 [topk] 2. 对 cell key 和点下标排序，构造每个 cell 的连续区间；
+ 366 [ign] 3. 每个 `y` 只枚举自身 cell 及相邻 26 个 cell；
+ 368 [topk] 5. 使用与主路径相同的截断、raw buffer 和 compact 流程。
+ 370 [batch,topk] 该路径只适用于 `F == 3`。启用前必须比较“建表 + 排序 + 查询”的总耗时，而不是只比较查询 kernel。空间哈希必须编码 batch，防止跨图误连；坐标范围过大时不能直接分配稠密三维网格，应采用排序 cell key 或开放寻址哈希。
+ 386 [layout] 验收时统一使用 warm-up、固定数据生成方式、相同 `max_num_neighbors` 和设备侧计时，比较完整 `radius_graph` 调用，而不只统计主搜索 kernel。
+ 391 [topk] 2. K 命中提前终止；
+ 392 [batch] 3. 同 batch 连续查询的缓存复用；
+ 394 [layout] 5. 减少 row/col 初始化与 compact kernel 次数；
+ 410 [batch] 3. batch Tensor 必须为 sorted INT64，并与对应点数等长；
+ 411 [batch] 4. 仅在同 batch 内搜索；
+ 414 [topk] 7. 输出边不保证按距离或下标排序；
+ 415 [topk,sample] 8. 超限随机截断允许非确定性，但固定 seed 模式必须可复现；
+ 425 [batch,ign] | 功能标准 | `radius`、`radius_graph` 接口及 batch/loop/flow/ignore 语义与任务书一致 | Radius 任务书、torch_cluster |
+ 426 [topk] | 精度标准 | 非截断场景邻居集合与 CPU 标杆一致；截断场景所有输出均为合法邻居且固定 seed 可复现；临界场景满足生态算子精度标准 | Radius 任务书、AscendOpTest/ATK |
+ 428 [topk] | 内存标准 | 不构造 `M × N` 距离矩阵，主工作区为 `O(M × K)` | 本设计 |
+ 435 [batch] | TC-02 | 多 batch | 两个 sorted batch | FP16/BF16/FP32 | 无跨 batch 边 |
+ 436 [topk] | TC-03 | 邻居不足 K | 小半径、`K=32` | 全 L1 | 返回全部邻居，无 `-1` 泄漏 |
+ 437 [topk] | TC-04 | 邻居超过 K | 大半径、`K=4` | 全 L1 | 每个 y 至多 4 边，均为合法邻居 |
+ 441 [ign] | TC-08 | radius_graph loop | `loop=True/False` | FP32 | 自环语义正确 |
+ 444 [r2,cmp] | TC-11 | 临界半径 | `dist < r`、`dist == r`、`dist > r` | 全 L1 | 严格小于语义 |
+ 446 [layout] | TC-13 | FP64 | 中小 shape | FP64 | CPU 回退 bit-wise 一致 |
+ 447 [batch] | TC-14 | 非法输入 | dtype/F/batch/r/flow 非法 | - | host 正确报错 |
+ 448 [layout] | TC-15 | 性能 8K~64K | 任务书五组 3D shape/r | FP16/FP32 | 完整调用性能比达标 |
+ 451 [glob,topk,layout,sample] 集合比较时先按 `(row, col)` 排序或转集合，不以原始 edge 顺序作为普通精度判定条件。随机截断用例同时验证边合法性、每查询点计数上限、无重复、seed 可复现性；只有验收参考明确固定 RNG 映射时才做跨设备 bit-wise 子集比较。
+ 457 [topk,sample] | 任务书随机截断与当前上游 CUDA“前 K 个”行为不一致 | 高 | 默认按任务书实现随机模式，同时保留顺序 TilingKey；提交前用指定 torch_cluster 版本和验收用例锁定口径 |
+ 459 [batch,layout] | 稀疏场景扫描完整 batch 导致性能下降 | 中 | 先以任务书 shape 实测；不达标时增加 GRID_3D 路径 |
+ 460 [cmp] | FP16/BF16 临界半径集合与 CPU 不一致 | 高 | FP32 累加、严格 `< r²`；构造边界用例并按任务书启用 ATK 双标杆 |
+ 461 [batch,glob,sample] | 随机扫描破坏 x 缓存局部性 | 中 | 优先 batch/线程块共享候选次序并固定随机状态消耗；在随机性与缓存复用间 profiling 选型 |
+ 462 [ptr,batch] | batch 定位开销或跨 batch 错连 | 中 | 统一使用 ptr_x/ptr_y；sorted 约束；增加多 batch、空 batch 和极不均匀 batch 用例 |
+ 463 [topk] | `M×K` 工作区过大 | 低 | host 做乘法溢出检查；记录工作区上限；K 异常大时返回明确错误或采用分块输出策略 |
+
+   -> 136/478 lines matched
+
+====================================================================================================
+L4588_zhouzirui_design.md  (747 lines)
+====================================================================================================
+  11 [batch] 实现与 `torch_cluster.radius`、`radius_graph` 公共接口一致的 NPU 版本：对每个 y 点找出同 batch 中
+  12 [cmp,layout] 欧氏距离严格小于 r 的 x 点，每点最多返回 `max_num_neighbors` 个邻居。须同时验收 radius 与
+  13 [batch,ign,topk,sample] radius_graph，并覆盖 float16/bfloat16/float32 NPU、float64 L2、batch、随机截断、loop/flow 和空输入。
+  18 [index,layout,sample] `x∈R^(N×F)`、`y∈R^(M×F)`，输出 `edge_index[2,E]`。任务最大基准为随机 3D、N=M=64K；朴素
+  27 [ptr,batch,ign] | Python | `torch_cluster/radius.py` | 空输入、一维 view、contiguous、batch ptr、radius_graph loop/flow。 |
+  29 [layout] | CUDA | `csrc/cuda/radius_cuda.cu` | 一个 thread 处理一个 y；brute-force；padded row/col 后 masked_select。 |
+  32 [topk,sample] 上游 1.6.3 CUDA 超过 K 时按扫描顺序保留前 K，并非随机；任务书明确要求超限随机采样，故随机截断是
+  33 [ign,index] 本任务对旧 CUDA 参考的有意增强。任务签名还包含 1.6.3 schema 没有的 `ignore_same_index`，所以依赖必须
+  39 [ptr,batch] radius Python -> 参数/batch ptr -> torch.ops.torch_cluster.radius
+  42 [ign,index] radius_graph -> radius(x,x,...,ignore_same_index=not loop) -> 按 flow 交换两行
+  52 [ign] | RQ-02 | `radius_graph` 与 `radius` 一并交付 | graph 包装、loop/flow 交叉矩阵。 |
+  53 [ptr,batch,cmp] | RQ-03 | 同 batch 内执行严格欧氏距离 `< r` 搜索 | ptr 限域、FP32 距离累加、严格比较。 |
+  54 [topk] | RQ-04 | 每个查询点最多输出 K 个邻居 | per-query bounded top-K。 |
+  55 [topk,sample] | RQ-05 | 超过 K 时随机无放回采样 | Philox priority top-K，不按遍历顺序截断。 |
+  56 [batch] | RQ-06 | batch 输入有序且不能跨 batch 建边 | Python/Host 校验及 batch-aware hash。 |
+  57 [ign,index] | RQ-07 | `ignore_same_index` 仅排除相同 index | 候选谓词，不按坐标相等排除。 |
+  58 [ign] | RQ-08 | `radius_graph` 支持 loop 和两种 flow | 包装层换行与 self-loop 语义。 |
+  61 [batch] | RQ-11 | 空输入返回 `[2,0]` LongTensor | Python 早返回，不访问空 batch 的 max。 |
+  64 [sample] | RQ-14 | 精度遵循生态算子标准 | CPU/ATK 真值、边界和随机集合验证。 |
+  68 [sample] 本设计覆盖 Python 公共接口、C++/Host 接入、Ascend C Kernel、动态输出紧凑化以及功能、精度、随机性和性能测试。
+  69 [batch,topk] 不在本任务范围内的内容包括反向传播、逐查询半径 Tensor、未排序 batch 的自动重排，以及用当前非目标硬件生成
+  70 [cmp,sample] 950PR 验收数据。性能优化不得改变接口、严格半径边界或随机无放回语义。
+  78 [ptr,batch] | Python 归一化 | x/y、batch、属性 | contiguous x/y、ptr、标准属性 | 默认值和异常类型与公共接口一致。 |
+  79 [topk] | 路径分派 | dtype、F、N/M/K、坐标范围 | EMPTY/CPU_F64/BRUTE/HASH | 分派只影响性能，不改变边集合。 |
+  80 [ptr,batch,cmp] | 候选生成 | 点坐标、ptr 或 hash-grid | 每个 query 的合法候选流 | 同 batch、严格 `< r`、self 规则正确。 |
+  81 [topk,sample] | 随机选择 | 候选流、K、generator 状态 | 每个 query 至多 K 个唯一邻居 | 无放回、固定调用序列可复现。 |
+  82 [layout] | 动态紧凑化 | padded row/col/mask | `[2,E]` LongTensor | 不回读 Host、不产生无效边。 |
+  83 [ign,index,layout] | graph 包装 | radius edge、flow | graph edge_index | loop 和方向只在包装语义中变换。 |
+  87 [layout] 性能考核覆盖任务书给出的五组 3D shape 与 float16/float32。公开 Python API 的端到端时间包含参数处理、
+  88 [index,sample] 索引构建、候选查询、随机选择和输出紧凑化；分阶段计时仅用于定位瓶颈。以任务书 A100 时间 $T_{A100}$ 为基准，
+  96 [sample] 随机规则和输出契约。
+ 108 [ign,index] 实现保持不变。加载阶段执行 schema guard：schema 不存在或缺少 `ignore_same_index` 时终止导入并输出所需
+ 115 [ptr] | Python | `python/ops_gnn/radius.py`、`__init__.py` | 完整参数、ptr、flow、L2 回退、导出。 |
+ 117 [topk,sample] | Kernel | `csrc/npu/kernel/radius/` | hash-grid、查询、随机截断、padded 输出。 |
+ 119 [sample] | 测试 | `test/test_radius.py` | 功能、异常、路径、随机与性能。 |
+ 126 [batch,layout] def radius(x, y, r, batch_x=None, batch_y=None, max_num_neighbors=32,
+ 127 [batch,ign,index]            num_workers=1, batch_size=None, ignore_same_index=False): ...
+ 128 [batch,ign,layout] def radius_graph(x, r, batch=None, loop=False, max_num_neighbors=32,
+ 129 [batch]                  flow='source_to_target', num_workers=1, batch_size=None): ...
+ 138 [cmp] | r | float，无默认值 | 严格搜索半径 | 必须有限且 `r>0`；比较平方距离与 `r²`。 |
+ 139 [batch] | batch_x | Optional[LongTensor] | 每个 x 点的 batch id | 长度 N、非递减；B>1 时与 batch_y 同时存在。 |
+ 140 [batch] | batch_y | Optional[LongTensor] | 每个 y 点的 batch id | 长度 M、非递减；B>1 时与 batch_x 同时存在。 |
+ 141 [topk,layout] | max_num_neighbors | int，32 | 每个 query 的最大输出数 K | `K>=0`；K=0 直接返回空。 |
+ 143 [batch] | batch_size | Optional[int] | batch 总数提示 | 缺省时从已有 batch 推导；显式值必须为正，B>1 时两侧 batch 均存在。 |
+ 144 [ign,index] | ignore_same_index | bool，False | 排除满足 `i==j` 的候选 | 只比较索引，不比较坐标是否相同。 |
+ 151 [cmp] | r | float | 严格搜索半径 | 原样传递。 |
+ 152 [batch] | batch | Optional[LongTensor] | 节点 batch id | 同时作为 batch_x 和 batch_y。 |
+ 153 [ign,index] | loop | bool，False | 是否允许 self-loop | `ignore_same_index=not loop`。 |
+ 154 [layout] | max_num_neighbors | int，32 | 每个目标点最大入邻居数 | 原样传递。 |
+ 155 [index,layout] | flow | str，`source_to_target` | edge_index 方向 | source_to_target 交换两行；target_to_source 保持 radius 行序。 |
+ 157 [batch] | batch_size | Optional[int] | batch 总数提示 | 原样传递。 |
+ 159 [cmp,layout] 返回值统一为输入设备上的 `torch.long`、二维 contiguous Tensor，shape 为 `[2,E]`。E 等于所有查询点
+ 160 [cmp,topk] 最终邻居数之和，满足 `0<=E<=M*K`。结果不承诺跨 seed 的边顺序；固定 seed、输入和调用序列下要求可复现。
+ 164 [batch] 1. 校验 flow、标量属性、已有 batch Tensor 的长度与有序性；
+ 166 [batch,topk] 3. 在访问 batch 最大值前处理 N=0、M=0 或 K=0；
+ 167 [batch] 4. `batch_size` 缺省时分别从已有 batch Tensor 推导 B，二者都缺省时 B=1；
+ 168 [ptr,batch] 5. B=1 时 ptr 保持 None；B>1 时要求 batch_x/batch_y 同时存在，并按上游
+ 169 [ptr,batch]    `bucketize(arange(B+1), batch)` 构造 `ptr_x`、`ptr_y`；
+ 179 [r2] d^2(i,j)=\sum_{f=0}^{F-1}\left(x_{i,f}-y_{j,f}\right)^2
+ 182 [batch,cmp] 同一 batch 内满足严格半径条件的候选集合定义为：
+ 185 [r2,cmp] S_j=\left\{i\;\middle|\;b_x(i)=b_y(j),\quad d^2(i,j)<r^2,\quad
+ 186 [index] \neg\mathrm{ignore\_same\_index}\ \lor\ i\ne j\right\}
+ 189 [topk,layout,sample] 令 $K=\mathrm{max\_num\_neighbors}$，并以 $\mathcal{U}_K(S_j)$ 表示从 $S_j$ 中无放回均匀采样的 K 元子集，
+ 194 [topk] S_j, & |S_j|\le K,\\
+ 195 [topk] \mathcal{U}_K(S_j), & |S_j|>K.
+ 200 [r2,cmp] radius_graph 再依据 `flow` 调整两行。距离判定严格使用 $d^2(i,j)<r^2$，边界 $d(i,j)=r$ 不入边。
+ 206 [layout] | shape | x=`[N,F]`、y=`[M,F]`；兼容上游一维输入 | 一维先 view 为 F=1；不支持 x/y 的 F 广播。 |
+ 209 [cmp] | float32 | NPU L1 | FP32 乘加与严格阈值比较。 |
+ 211 [ptr,batch] | batch | Optional LongTensor | 长度匹配、非递减；ptr 类型为 int64。 |
+ 212 [topk] | r/K | float/int | r 有限且正；K 非负；K=0 返回空。 |
+ 220 [batch] | B>1 但仅提供 batch_x 或 batch_y | 与上游一致触发参数断言。 |
+ 221 [batch,topk] | batch 长度错误或递减 | 抛出参数错误，不自动排序。 |
+ 222 [batch] | batch_size 非正，或 B>1 时缺少任一 batch Tensor | 与上游一致触发参数断言。 |
+ 224 [topk] | K 为负数或非整数 | 抛出参数错误。 |
+ 233 [glob] source /usr/local/Ascend/cann-9.1.0-beta.1/bin/setenv.bash
+ 240 [layout] edge = ops_gnn.radius(x, y, r=0.3, max_num_neighbors=32)
+ 241 [ign] graph = ops_gnn.radius_graph(x, r=0.3, loop=False,
+ 252 [ptr]  A[Python radius] --> B[参数和 ptr]
+ 254 [topk]  C -->|空/K=0| D[2x0]
+ 259 [topk,sample]  F --> I[精确距离+随机 top-K]
+ 261 [layout]  I --> J[Padded row/col/mask]
+ 262 [topk]  J --> K[NPU masked_select+stack]
+ 263 [topk]  K --> L[2xE]
+ 273 [ptr,batch] | Python API | `python/ops_gnn/radius.py` | 接口兼容、batch ptr、空输入、float64、radius_graph。 |
+ 282 [topk] | Kernel 实现 | `csrc/npu/kernel/radius/radius_kernel.h` | 距离谓词、hash、top-K、padded 写出。 |
+ 283 [sample] | 测试 | `test/test_radius.py` | 接口、精度、随机性、异常和路径等价。 |
+ 284 [layout] | 性能测试 | `test/test_radius_perf.py` | 五组公开 shape、warmup、端到端和分阶段计时。 |
+ 290 [ign,index] `torch_cluster::radius` 的参数列表和 `ignore_same_index`；检查通过后再导入 `_pybind.so`，由
+ 304 [glob] seed/offset 区间；调用 NPU compaction。算法、参数校验和 TilingKey 不进入 adapter。
+ 313 [topk]  participant K as Ascend C Kernel
+ 315 [ptr]  P->>P: normalize/check/build ptr
+ 320 [topk]   H->>K: BuildHashGrid
+ 321 [topk]   H->>K: QueryHashGrid
+ 323 [topk]   H->>K: QueryBruteForce
+ 325 [topk,layout]  K-->>H: padded row/col/mask
+ 334 [ptr,topk,layout] Host 检查 device/dtype/shape/F、ptr、r/K 和整数乘法溢出。TilingKey：
+ 338 [topk] | EMPTY | N/M/K 为 0 | 不启动 kernel。 |
+ 340 [batch,index] | BRUTE_FORCE | F>3、小规模、hash 不经济或静态索引/workspace 条件不满足 | batch 内全扫描。 |
+ 345 [index] 索引或 workspace 条件不满足，就选择 BRUTE_FORCE，而不是缩小搜索范围。
+ 352 [ptr,batch] | batchCount | uint32 | ptr 中的 batch 数。 |
+ 359 [glob] | seed/offset | 各 uint64 | 当前 generator 为本次调用保留的 RNG 区间。 |
+ 360 [topk] | paddedCount | uint64 | `M*K`，经安全乘法计算。 |
+ 362 [ptr] Tensor 地址、ptr 和 workspace 指针通过 Kernel 参数传递，不塞入可序列化 tiling 标量。Host 在任何分配前使用
+ 363 [topk] checked-multiply/checked-add 计算 `M*K`、`2*M*K*sizeof(int64)`、hash buffer 和总 workspace；失败时直接报错。
+ 365 [ptr,batch] batch ptr 构造保持上游行为：B=1 时 ptr 为 None，Kernel 将其解释为 x/y 的完整单段；B>1 时先验证 batch
+ 366 [ptr,batch] 非递减，再根据 `batch_size` 生成 `[B+1]` 边界。空 batch 允许出现相邻相等的 ptr。Kernel 只依据 ptr 段
+ 367 [batch] 访问 x/y，不按 batch 最大值分配点对矩阵。
+ 373 [ptr,batch] - brute-force 通过 ptr 只扫本 batch；hash-grid 将 batch 编入 hash 并二次核对。
+ 376 [glob] Query 和 Build 统一采用全局 grid-stride，不再叠加 block 连续区间。设每个 block 的 SIMT 线程数为 T，
+ 377 [glob] 则全局线程 id 与步长为：
+ 383 [cmp] Query 线程处理 `j=tid,tid+stride,...<M`；Build 线程处理 `i=tid,tid+stride,...<N`。这一映射覆盖完整且互不重复。
+ 384 [ign,topk] query 之间没有写冲突，因为每个 query 只写自身 `[j*K,(j+1)*K)` 的 padded 槽位。Hash build 仅在
+ 392 [topk,layout] | row/col | int64，各 `M×K` | padded 输出，初始化 -1。 |
+ 393 [topk] | valid mask | bool/uint8，`M×K` | 紧凑化。 |
+ 394 [topk,sample] | priority | uint64，`M×K` 或分块 | 随机 top-K。 |
+ 397 [batch,cmp] | cell/batch | int64 `N×F` + int32 N | 保存 F<=3 的真实 cell tuple 和 batch，碰撞后精确核对。 |
+ 400 [topk] 该算子是非规则 SIMT 搜索，不把整个 x tile 搬进 UB。线程连续读取一个点的 F 元素；常用 K=32 时 heap
+ 401 [topk] 优先放寄存器/LocalTensor，大 K 使用 GM 分块。所有规模乘法用 int64 预检，OOM 明确报错。N 超过
+ 402 [index,topk] `INT32_MAX` 时禁用 int32 链表并回退使用 int64 索引的 brute-force，不能发生索引截断。
+ 404 [topk] 令 $P=M\times K$，不含框架 allocator 元数据时，padded 主路径的显式 workspace 上界为：
+ 410 [batch,layout] 四项分别对应 row、col、mask 和最坏情况下的 priority。hash 路径另需 bucket_head、next、cell tuple 和 batch
+ 411 [glob,topk] 元数据。priority 在常用 K 可完全驻留线程局部空间时不分配对应 GM 区域；Host 仍按实际路径计算精确字节数，
+ 412 [topk] 不以理论上界盲目分配。若 workspace 超出 allocator 或地址空间限制，功能层返回 OOM，不允许降低 K 继续运行。
+ 416 [layout] Query kernel 写 padded row/col/mask，再在当前 PyTorch NPU stream 调有效槽位紧凑化，得到 `[2,E]`。
+ 417 [layout] 紧凑化逻辑等价于：对 row 和 col 使用同一 mask，分别选出有效元素后 stack；两行长度必须一致。
+ 423 [layout] 完成 mask scan、scatter 和 shape 构造，不能退化为 Host 计数往返。
+ 429 [ptr,batch,r2,cmp] 每个 y thread 由 ptr_y 定位 batch b，扫描 `[ptr_x[b],ptr_x[b+1])`，累加 dist2，执行严格半径和
+ 430 [ign,index] ignore_same_index 谓词。该路径覆盖任意 F，也是 grid 安全回退。
+ 435 [glob] j = global_thread_id
+ 436 [cmp] while j < M:
+ 437 [ptr,batch]     b = locate_batch(ptr_y, j)
+ 438 [topk]     topk = empty max-heap ordered by (priority, i)
+ 439 [ptr]     for i in [ptr_x[b], ptr_x[b + 1]):
+ 440 [ign,index]         if ignore_same_index and i == j: continue
+ 441 [r2]         dist2 = fp32_sum_f((x[i,f] - y[j,f])^2)
+ 442 [r2,cmp]         if isfinite(dist2) and dist2 < radius2:
+ 443 [glob,topk]             insert_or_replace_largest(topk, priority(seed, offset, j, i))
+ 444 [topk]     sort_selected_by_priority(topk)
+ 445 [topk]     write padded slots j*K ... (j+1)*K
+ 446 [glob]     j += global_thread_count
+ 449 [topk,sample] 当合法候选数不超过 K 时，top-K 结构保留所有候选；超过 K 时仅保留随机优先级最小的 K 个。谓词和写出函数
+ 450 [ign,cmp,sample] 与 hash 路径共用，避免两条路径在 `<r`、self-loop 或随机规则上分叉。
+ 454 [batch] cell 边长为 r，`cell_f=floor(coord_f/r)`。Build kernel 生成含 batch 的 64-bit hash，并用 atomic
+ 455 [batch] exchange/CAS 把 x 插入链表，同时保存真实 `(batch,cell tuple)`。Query 访问本 cell 和每维 -1/0/1 的
+ 460 [index] 同步回读标量。这样即使 BuildHashGrid 已产生部分 bucket，也不会使用不完整索引。
+ 462 [cmp] hash-grid 不漏边的依据是：若 $d(i,j)<r$，则任一维均满足 $|x_{i,f}-y_{j,f}|<r$。cell 边长为 r 时，
+ 464 [batch] hash 值只定位 bucket，真实 batch 和 cell tuple 的二次核对消除碰撞假阳性，随后精确距离比较消除立方邻域中的
+ 471 [batch] 3. 对安全点计算 `(batch,cell tuple)` 和 64-bit hash；
+ 473 [batch,index] 5. Query 遍历链时同时核对 batch、完整 cell tuple、索引规则和精确距离。
+ 475 [batch] 负 cell 坐标先按 int64 二进制位模式转换为 uint64，再与 batch、维度编号逐项执行固定 avalanche mix，
+ 479 [glob] fallback flag。workspace 每次调用独立分配/初始化，不使用跨 stream 的全局可变 hash 表。
+ 481 [topk,sample] #### 3.2.3.3 随机截断
+ 483 [glob] Host 在 generator 互斥锁内读取 seed、保留 counter 区间并推进 offset，然后释放锁。为使 hash 与 brute 在同一
+ 484 [glob,sample] 调用中得到相同随机选择，priority 只由调用 RNG 区间和全局点对 `(j,i)` 决定，不依赖候选发现顺序。
+ 487 [index,glob] priority，因此 counter 索引为 `base_offset + floor(p/2)`，lane 由 `p mod 2` 决定。Host 为非空 NPU 调用保留
+ 488 [glob,sample] `ceil(M*N/2)` 个 counter，确保与后续随机调用不重叠；`M*N`、counter 数或 offset 加法溢出时明确报错。
+ 489 [topk] 选择最小 K 个，priority 相同以 i 打破平局。固定 seed、输入和调用序列可 bit-wise 复现；不同调用消费新的
+ 492 [topk,sample] 对每个候选分配独立同分布随机优先级时，取 K 个最小优先级等价于对候选集合随机排列后取前 K，因此满足
+ 493 [glob,topk,sample] 无放回采样。K=32 等常用值使用线程局部 max-heap；大 K 使用 GM 分块 heap/merge。写出前按
+ 494 [topk,sample] `(priority,i)` 排序选中项，使固定 seed 的 edge 顺序稳定。禁止固定 seed、共享所有 query 的同一随机序列，
+ 495 [topk] 或按遍历顺序截前 K。
+ 497 [sample] 测试侧实现同一 Philox priority 规则的 CPU 随机 golden：先由高精度 CPU 得到完整候选集合，再按同一
+ 498 [glob,topk] `(seed,base_offset,j,i)` counter 映射选 K 个。固定 seed 的 bit-wise 比较以该 golden 为准；上游旧
+ 500 [topk,sample] 截断仅用于非截断候选集合参考，不能作为随机真值。
+ 508 [batch]  B -->|BRUTE| D[Batch scan]
+ 510 [r2]  E --> F[Tuple+dist2]
+ 512 [topk]  F --> G[Priority top-K]
+ 520 [topk,sample] - CUDA 1.6.3 是 brute-force/前 K；本实现增加 hash-grid 和任务要求的随机 K。
+ 522 [topk,sample] - CUDA 输出候选发现顺序受扫描顺序影响；本设计固定 seed 时按随机优先级排序，便于跨路径复现。
+ 523 [topk,sample] - CPU KD-tree 仅作为非截断候选集合和 float64 L2 真值，不直接充当随机截断 golden。
+ 527 [topk] 每个 query j 的 padded 槽位固定为 `[j*K,(j+1)*K)`。被选中的第 t 个邻居写入：
+ 530 [topk,layout] row[j*K+t]   = j
+ 531 [topk] col[j*K+t]   = i
+ 532 [topk] mask[j*K+t]  = true
+ 535 [layout] 剩余槽位 mask 为 false，row/col 的占位值不会进入结果。compaction 对两行使用同一 mask，因此输出的第 e 个
+ 536 [topk,layout] row 与 col 始终来自同一 padded 槽位。K=0、M=0 或 N=0 在 Host 早返回，不构造零长度 Kernel launch。
+ 537 [layout] 输出 E 的动态值由 NPU compaction 结果 shape 给出，满足：
+ 540 [topk] E=\sum_{j=0}^{M-1}|T_j|,\qquad 0\le E\le M K
+ 547 [topk] | dtype/device/F 不一致、r/K 非法 | Host 立即报参数错误。 |
+ 548 [batch,topk] | batch 非递减或长度不符 | Python/Host 报错，不自动排序。 |
+ 549 [ptr] | ptr 越界、末值与 N/M 不符 | Host 报错，不启动 kernel。 |
+ 550 [topk] | M×K/H/N 算术溢出或分配失败 | 报溢出/OOM，不缩减输出。 |
+ 563 [batch] 2. batch 必须 sorted，不自动重排。
+ 567 [topk] 6. 不通过删边、缩小 K 或 padded 输出冒充 OOM 场景成功。
+ 574 [ptr,batch] | batch×grid | batch 进入 hash/tuple；brute 由 ptr 限域。 |
+ 575 [ign,topk] | loop×K | loop=False 候选阶段去 i==j；loop=True 自边参与 K。 |
+ 577 [batch] | empty×batch | 在 batch.max 前返回空。 |
+ 578 [glob] | random×算法 | priority 依赖 seed/base_offset/j/i；两路径同调用区间时选择一致。 |
+ 581 [ign,index] | schema×版本 | 检查 ignore_same_index；不兼容显式失败。 |
+ 589 [cmp,topk] | L1 | 非截断时每 query 集合与 CPU 一致；严格 `<r`。 | 任务书 |
+ 590 [topk] | 截断 | degree=K，均为真值候选；固定 seed bit-wise；多 seed 非固定前 K。 | 任务书 |
+ 592 [ign] | graph | loop/flow 集合与方向一致。 | 任务书 |
+ 607 [cmp,topk] 测试先用 float64 CPU 计算每个 query 的完整合法候选集合，距离比较保持严格 `<r`。非截断场景对每个 query
+ 608 [layout] 比较无序邻居集合，并额外检查输出 dtype、device、shape 和两行含义；不把 edge 的偶然遍历顺序当精度标准。
+ 610 [topk] 截断场景分三层判断：
+ 613 [cmp,topk] 2. degree 等于 `min(|S_j|,K)`；
+ 625 [cmp] | TC-03 | 距离为 r-eps/r/r+eps | 只保留严格小于 r 的边。 |
+ 626 [ptr,batch] | TC-04 | B>1，有序 batch，N_b/M_b 不等 | 无跨 batch 边，ptr 段正确。 |
+ 627 [ptr,batch] | TC-05 | batch id 跳号、空 batch 段 | 相邻相等 ptr 不影响后续 batch。 |
+ 628 [batch] | TC-06 | B=1，仅给一侧全零 batch | 与上游单 batch 行为一致。 |
+ 629 [topk,layout] | TC-07 | K=0/1/32/>候选数 | shape、degree 和空返回正确。 |
+ 630 [topk] | TC-08 | 候选数恰好 K、K+1、高密度 | 截断边界无 off-by-one。 |
+ 631 [ign,index] | TC-09 | ignore_same_index True/False | 只排 `i==j`，不排同坐标不同索引。 |
+ 632 [ign] | TC-10 | loop True/False × 两种 flow | self-loop 和两行方向正确。 |
+ 635 [batch] | TC-13 | x/y 任一为空、二者为空 | `[2,0]` LongTensor，不访问 batch.max。 |
+ 636 [topk] | TC-14 | r 非法、K 负、flow 非法 | 明确参数异常，不启动 Kernel。 |
+ 637 [layout] | TC-15 | shape/dtype/device/F 不匹配 | 明确参数异常。 |
+ 638 [batch] | TC-16 | batch 递减、长度错误、B>1 缺一侧 | 与接口约束一致失败。 |
+ 640 [glob,topk] | TC-18 | 强制 HASH 与 BRUTE，候选数>K | 同 seed/base_offset 时 bit-wise 等价。 |
+ 642 [glob,topk] | TC-20 | `M*K`、hashSize、offset 溢出 | Host checked arithmetic 报错。 |
+ 644 [layout] | TC-22 | 五组公开 3D shape × fp16/fp32 | 950PR 端到端性能报告。 |
+ 646 [sample] ### 5.2.3 随机性验证
+ 649 [topk] 不同 seed 测试选取 `|S_j|` 明显大于 K 的 query，确认至少存在两个不同子集，同时所有输出始终满足合法子集和
+ 650 [topk] 无重复约束。统计测试固定 `|S_j|=8、K=2`，使用 4096 个独立 seed；每个候选的理论入选频率为 0.25，要求
+ 651 [topk] 频率偏差不超过二项分布标准差的 5 倍，且卡方检验 `p>=0.001`。该阈值用于识别固定前 K 或严重偏置，不替代
+ 656 [sample] 随机序列不被错误共享。
+ 661 [batch,topk,layout] ops-gnn commit、dtype、shape、r、K、batch、路径和 workspace。公开基准使用 `torch.manual_seed(12345)` 生成
+ 662 [batch,topk] `torch.rand([N,3])` 坐标，x=y、batch=None、K=32，N/r 使用任务书五组取值；若社区验收脚本给出不同数据生成器，
+ 668 [glob] 每组保存原始重复数据，并同时报告最小值、P50 和 P90；任务验收按社区统一口径取值。端到端时间包含 hash build、
+ 669 [topk,layout,sample] query、随机 top-K 和 compaction，分阶段计时不得替代端到端结果。性能测试前后运行同 shape 的正确性检查，
+ 679 [topk,layout] | RQ-04 | per-query top-K | TC-07、TC-08 | degree/shape。 |
+ 680 [topk,sample] | RQ-05 | Philox priority top-K | TC-08、随机性测试 | fixed-seed/统计。 |
+ 681 [ptr,batch] | RQ-06 | Python ptr、batch-aware hash | TC-04～06、TC-16 | batch 隔离/异常。 |
+ 682 [index] | RQ-07 | ignore predicate | TC-09 | 索引与坐标交叉。 |
+ 683 [ign] | RQ-08 | graph loop/flow wrapper | TC-10 | 四象限矩阵。 |
+ 686 [layout] | RQ-11 | Python early return | TC-13 | shape/device。 |
+ 691 [topk,sample] 随机截断按“CPU 候选集合的 K 元合法子集”验收；固定 seed 额外 bit-wise。阈值附近单标杆不足时按任务书用
+ 696 [index] 1. 小规模/F>3 走单 kernel brute-force，避免建索引开销；大规模 1D/2D/3D 通过 profiling 选择 hash-grid。
+ 698 [ptr,batch] 3. 一 thread 对一 query，F=1/2/3 合并读取；batch ptr 限制无效扫描。
+ 699 [glob,topk] 4. K=32 使用局部 heap，减少 GM priority 访问；padded compaction 全程留在 NPU 当前 stream。
+ 700 [sample] 5. 分别测 BuildGrid、Query、随机选择、compaction，优化主要阶段后重测公开 API。
+ 701 [index] 6. 高密度/大 r 导致候选接近 N 时切 brute-force，避免索引维护反而变慢。
+ 705 [layout] 1. 参数顺序、默认值、dtype/shape/device 与任务签名一致。
+ 707 [ign,index] 3. schema 必须含 ignore_same_index；这是目标环境前置检查。
+ 718 [topk] | M×K workspace 大 | int64/OOM 检查，不伪造结果。 |
+ 719 [sample] | 旧 CUDA 与随机任务冲突 | 明确以任务书为准，验证合法子集和 seed。 |
+ 722 [layout] | compaction 动态 shape | 同一 mask 紧凑化两行，非默认 stream 检查生命周期。 |
+
+   -> 237/747 lines matched

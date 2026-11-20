@@ -1,0 +1,58 @@
+﻿===== c2_s3p_dump.sh  (176 chars) =====
+A256	1	s3p	256	4	4	16	PASS	0	TIMING n=40 kernel_us median=17.680 min=7.640 p10=9.120 mean=15.455 max=21.100
+A256	1	v373-ntab	256	4	4	16	PASS	0	TIMING n=40 kernel_us median=17.560 min=10.900 p10=16.600 mean=17.776 max=24.460
+A512	1	s3p	512	4	4	16	PASS	0	TIMING n=40 kernel_us median=17.700 min=11.460 p10=15.700 mean=17.726 max=21.160
+A512	1	v373-ntab	512	4	4	16	PASS	0	TIMING n=40 kernel_us median=17.760 min=12.120 p10=17.240 mean=18.085 max=23.580
+A1k	1	s3p	1024	4	4	16	PASS	0	TIMING n=40 kernel_us median=30.200 min=23.840 p10=24.820 mean=30.480 max=39.920
+A1k	1	v373-ntab	1024	4	4	16	PASS	0	TIMING n=40 kernel_us median=29.900 min=20.200 p10=28.000 mean=29.749 max=36.760
+A2k	1	s3p	2048	4	4	16	PASS	0	TIMING n=40 kernel_us median=41.100 min=29.120 p10=35.740 mean=40.332 max=48.080
+A2k	1	v373-ntab	2048	4	4	16	PASS	0	TIMING n=40 kernel_us median=42.260 min=29.520 p10=40.660 mean=42.870 max=49.280
+A1kK4	1	s3p	1024	4	4	4	FAIL	634	TIMING n=40 kernel_us median=18.140 min=7.100 p10=12.460 mean=17.493 max=26.560
+A1kK4	1	v373-ntab	1024	4	4	4	FAIL	634	TIMING n=40 kernel_us median=26.980 min=16.460 p10=17.420 mean=24.820 max=34.320
+A2kK4	1	s3p	2048	4	4	4	FAIL	634	TIMING n=40 kernel_us median=26.160 min=16.020 p10=23.020 mean=28.293 max=40.320
+A2kK4	1	v373-ntab	2048	4	4	4	FAIL	634	TIMING n=40 kernel_us median=40.940 min=29.380 p10=40.480 mean=40.685 max=46.280
+B1k20	1	s3p	1024	20	20	16	PASS	0	TIMING n=40 kernel_us median=16.180 min=13.840 p10=15.280 mean=16.889 max=29.540
+B1k20	1	v373-ntab	1024	20	20	16	PASS	0	TIMING n=40 kernel_us median=17.320 min=15.480 p10=15.560 mean=17.740 max=29.640
+B2k20	1	s3p	2048	20	20	16	PASS	0	TIMING n=40 kernel_us median=12.980 min=9.020 p10=9.360 mean=14.376 max=27.760
+B2k20	1	v373-ntab	2048	20	20	16	PASS	0	TIMING n=40 kernel_us median=19.700 min=14.340 p10=18.880 mean=20.202 max=26.840
+E512	1	s3p	512	4	4	16	PASS	0	TIMING n=40 kernel_us median=26.900 min=17.800 p10=24.180 mean=26.474 max=36.780
+E512	1	v373-ntab	512	4	4	16	PASS	0	TIMING n=40 kernel_us median=28.320 min=17.380 p10=18.380 mean=26.370 max=33.960
+E1k	1	s3p	1024	4	4	16	PASS	0	TIMING n=40 kernel_us median=40.500 min=31.340 p10=38.040 mean=40.319 max=57.440
+E1k	1	v373-ntab	1024	4	4	16	PASS	0	TIMING n=40 kernel_us median=41.900 min=30.960 p10=31.540 mean=39.240 max=50.300
+E2k	1	s3p	2048	4	4	16	PASS	0	TIMING n=40 kernel_us median=65.500 min=56.180 p10=62.980 mean=65.040 max=77.380
+E2k	1	v373-ntab	2048	4	4	16	PASS	0	TIMING n=40 kernel_us median=67.460 min=56.420 p10=65.780 mean=66.963 max=70.360
+Z192	1	s3p	192	4	4	16	PASS	0	TIMING n=40 kernel_us median=14.420 min=5.020 p10=11.880 mean=13.947 max=19.280
+Z192	1	v373-ntab	192	4	4	16	PASS	0	TIMING n=40 kernel_us median=14.580 min=5.100 p10=13.260 mean=14.835 max=22.100
+U2kE	1	s3p	2048	1	4	64	PASS	0	TIMING n=40 kernel_us median=37.800 min=26.680 p10=27.580 mean=36.266 max=45.920
+U2kE	1	v373-ntab	2048	1	4	64	PASS	0	TIMING n=40 kernel_us median=39.960 min=35.080 p10=37.720 mean=39.530 max=41.840
+A256	2	s3p	256	4	4	16	PASS	0	TIMING n=40 kernel_us median=18.640 min=9.180 p10=12.820 mean=17.922 max=27.880
+A256	2	v373-ntab	256	4	4	16	PASS	0	TIMING n=40 kernel_us median=19.440 min=8.080 p10=13.020 mean=18.202 max=24.340
+A512	2	s3p	512	4	4	16	PASS	0	TIMING n=40 kernel_us median=20.920 min=17.700 p10=18.280 mean=20.923 max=30.120
+A512	2	v373-ntab	512	4	4	16	PASS	0	TIMING n=40 kernel_us median=21.940 min=14.120 p10=19.520 mean=22.263 max=32.140
+A1k	2	s3p	1024	4	4	16	PASS	0	TIMING n=40 kernel_us median=26.280 min=17.220 p10=23.000 mean=26.079 max=34.880
+A1k	2	v373-ntab	1024	4	4	16	PASS	0	TIMING n=40 kernel_us median=27.860 min=24.080 p10=26.800 mean=28.019 max=38.600
+A2k	2	s3p	2048	4	4	16	PASS	0	TIMING n=40 kernel_us median=39.580 min=28.200 p10=32.160 mean=37.436 max=43.980
+A2k	2	v373-ntab	2048	4	4	16	PASS	0	TIMING n=40 kernel_us median=47.160 min=36.980 p10=41.920 mean=47.674 max=58.400
+A1kK4	2	s3p	1024	4	4	4	FAIL	634	TIMING n=40 kernel_us median=13.740 min=6.980 p10=7.220 mean=13.926 max=28.860
+A1kK4	2	v373-ntab	1024	4	4	4	FAIL	634	TIMING n=40 kernel_us median=27.940 min=17.020 p10=18.860 mean=26.197 max=33.540
+A2kK4	2	s3p	2048	4	4	4	FAIL	634	TIMING n=40 kernel_us median=22.720 min=13.040 p10=21.480 mean=22.452 max=36.140
+A2kK4	2	v373-ntab	2048	4	4	4	FAIL	634	TIMING n=40 kernel_us median=39.980 min=29.720 p10=30.700 mean=36.582 max=41.620
+B1k20	2	s3p	1024	20	20	16	PASS	0	TIMING n=40 kernel_us median=16.340 min=7.540 p10=12.280 mean=15.591 max=21.060
+B1k20	2	v373-ntab	1024	20	20	16	PASS	0	TIMING n=40 kernel_us median=15.980 min=7.660 p10=8.260 mean=14.287 max=20.600
+B2k20	2	s3p	2048	20	20	16	PASS	0	TIMING n=40 kernel_us median=24.000 min=16.020 p10=21.160 mean=25.233 max=33.060
+B2k20	2	v373-ntab	2048	20	20	16	PASS	0	TIMING n=40 kernel_us median=18.820 min=11.380 p10=16.020 mean=18.788 max=29.660
+E512	2	s3p	512	4	4	16	PASS	0	TIMING n=40 kernel_us median=28.000 min=17.600 p10=18.820 mean=26.819 max=43.880
+E512	2	v373-ntab	512	4	4	16	PASS	0	TIMING n=40 kernel_us median=27.240 min=17.740 p10=18.440 mean=25.721 max=34.640
+E1k	2	s3p	1024	4	4	16	PASS	0	TIMING n=40 kernel_us median=41.160 min=31.140 p10=31.760 mean=39.025 max=45.380
+E1k	2	v373-ntab	1024	4	4	16	PASS	0	TIMING n=40 kernel_us median=41.580 min=30.640 p10=32.180 mean=40.266 max=44.100
+E2k	2	s3p	2048	4	4	16	PASS	0	TIMING n=40 kernel_us median=67.200 min=57.000 p10=57.960 mean=64.434 max=71.480
+E2k	2	v373-ntab	2048	4	4	16	PASS	0	TIMING n=40 kernel_us median=67.080 min=56.980 p10=57.560 mean=64.326 max=69.820
+Z192	2	s3p	192	4	4	16	PASS	0	TIMING n=40 kernel_us median=22.340 min=15.600 p10=19.400 mean=22.621 max=33.740
+--- markers ---
+ls: cannot access '/workspace/dsh/c2/s3pgrid.done': No such file or directory
+-rw-r--r--. 1 root root 6832 Nov 20 06:30 /workspace/dsh/c2/s2.tsv
+BUILD_RC=0
+install rc=0 lib=68016
+===== s3p end 06:53:58 =====
+pass 1 done 06:56:33 rows=26
+----- rc=0 -----

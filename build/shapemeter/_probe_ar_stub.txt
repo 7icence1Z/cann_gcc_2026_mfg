@@ -1,0 +1,17 @@
+== A 段：`RadiusCoreArgs a;` 之后不写任何字段，看 NSDMI 初值
+a.r        = 0
+a.seg      = 0
+a.r2       = 2.70961e-34   ← 没有 NSDMI，未初始化（每次可能不同）
+value-init b.r2 = 0   ← `RadiusCoreArgs b{}` 才会把 r2 清零
+
+== B 段：r = 1e-30 + 全重合点，io 模式跑真 kernel
+  用例：n=8 m=8 bx=2 by=2 k=3 r=1e-30  same_points=True（每查询都有 d2==0 的重合点）
+  命中槽数（参考实现，门控 r>0）        = 8
+  v202 kernel 实际输出命中槽数          = 0
+  kernel == 参考(r>0 门控) ? False
+  kernel == 全空(r2>0 门控) ? True   ← True 即证明 stub 没写 a.r
+
+  kernel 输出 o0 前 8 槽 = [-1, -1, -1, -1, -1, -1, -1, -1]
+  kernel 输出 o1 前 8 槽 = [-1, -1, -1, -1, -1, -1, -1, -1]
+  参考    o0 前 8 槽 = [0, -1, -1, 1, -1, -1, 2, -1]
+  参考    o1 前 8 槽 = [0, -1, -1, 1, -1, -1, 2, -1]

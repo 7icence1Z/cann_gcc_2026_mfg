@@ -1,0 +1,16 @@
+cat > /tmp/r3c.sh <<'EOF'
+set -u
+I=/home/developer/Ascend/cann-9.0.0/toolkit/tools/tikicpulib/lib/include
+echo "== ICPU_RUN_KF / ICPU_SET_TILING_KEY / ICPU_RUN_KF_DYN =="
+grep -n "define ICPU_RUN_KF\|define ICPU_SET_TILING_KEY\|define ICPU_RUN_KF_DYN\|define ICPU_REG_ALL" $I/tikicpulib.h | head -20
+echo "== GmAlloc / GmFree decl =="
+grep -rn "GmAlloc\|SetKernelMode\|KernelMode::" $I/*.h | head -20
+echo "== tikicpulib.h size =="
+wc -l $I/tikicpulib.h
+echo "== head of tikicpulib.h =="
+sed -n '1,40p' $I/tikicpulib.h
+echo "== AscendC GmAlloc in tikcfw? =="
+grep -rn "GmAlloc" /home/developer/Ascend/cann-9.0.0/compiler/tikcpp/tikcfw/*.h 2>/dev/null | head -10
+echo "== DONE =="
+EOF
+bash /tmp/r3c.sh > /tmp/r3c.log 2>&1; echo R3C_OK

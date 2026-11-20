@@ -1,0 +1,114 @@
+==== v111-xbatch-skip
+  EX radius.cpp:133 ignSame&&(j+0)==
+  EX radius.cpp:141 ignSame&&(j+1)==
+  EX radius.cpp:149 ignSame&&(j+2)==
+  EX radius.cpp:157 ignSame&&(j+3)==
+  EX radius.cpp:168 ignSame&&j==
+==== v114-suffixskip
+  EX radius.cpp:133 ignSame&&(j+0)==
+  EX radius.cpp:141 ignSame&&(j+1)==
+  EX radius.cpp:149 ignSame&&(j+2)==
+  EX radius.cpp:157 ignSame&&(j+3)==
+  EX radius.cpp:168 ignSame&&j==
+==== v116-suffixlocalj
+  EX radius.cpp:168 ignSame&&(j-xb)==
+==== v118-ringsweep
+  EX radius.cpp:168 ignSame&&(j-xb)==
+==== v120-yframej
+  EX radius.cpp:168 ignSame&&(j-xb)==
+==== v128-capfill
+  EX radius.cpp:172 ignSame&&(j-xb)==
+==== v117b-vec-suffix
+  EX radius.cpp:168 ignSame&&(j-xb)==
+  EX radius.cpp:353 ignSame&&j==
+==== v115-suffixlocal
+  EX radius.cpp:168 ignSame&&(j-xb)==
+==== v133-vecsync
+  EX radius.cpp:168 ignSame&&(j-xb)==
+  EX radius.cpp:356 ignSame&&j==
+==== v135-fillprobe10
+==== v125-closedglobal
+  EX radius.cpp:133 ignSame&&(j+0)==
+  EX radius.cpp:141 ignSame&&(j+1)==
+  EX radius.cpp:149 ignSame&&(j+2)==
+  EX radius.cpp:157 ignSame&&(j+3)==
+  EX radius.cpp:168 ignSame&&j==
+==== v142-bygatedfull
+  EX radius.cpp:174 ignSame&&(j-xb)==
+==== v148-pyslice
+  EX radius.cpp:133 ignSame&&(j+0)==
+  EX radius.cpp:141 ignSame&&(j+1)==
+  EX radius.cpp:149 ignSame&&(j+2)==
+  EX radius.cpp:157 ignSame&&(j+3)==
+  EX radius.cpp:168 ignSame&&j==
+==== v150-fp16arith
+  EX radius.cpp:206 ignSame&&(j-xb)==
+==== v151-closedby
+  EX radius.cpp:133 ignSame&&(j+0)==
+  EX radius.cpp:141 ignSame&&(j+1)==
+  EX radius.cpp:149 ignSame&&(j+2)==
+  EX radius.cpp:157 ignSame&&(j+3)==
+  EX radius.cpp:168 ignSame&&j==
+==== v134-closedlocal
+  EX radius.cpp:168 ignSame&&(j-xb)==
+==== v153-batch-prefilter
+==== v163-structread
+  EX radius.cpp:169 ignSame&&(j-xb)==
+==== v164-ecalib
+  EX radius.cpp:169 ignSame&&(j-xb)==
+==== v165-fraccode
+  EX radius.cpp:169 ignSame&&(j-xb)==
+==== v166-oneflip
+  EX radius.cpp:169 ignSame&&(j-xb)==
+==== v167-code3
+  EX radius.cpp:169 ignSame&&(j-xb)==
+==== v168-lastxwin
+  EX radius.cpp:169 ignSame&&(j-xb)==
+==== v169-fullscan
+  EX radius.cpp:168 ignSame&&(j-xb)==
+==== v171-gattr
+  EX radius.cpp:133 ignSame&&(j+0)==
+  EX radius.cpp:141 ignSame&&(j+1)==
+  EX radius.cpp:149 ignSame&&(j+2)==
+  EX radius.cpp:157 ignSame&&(j+3)==
+  EX radius.cpp:168 ignSame&&j==
+==== v170-hostwin
+  EX radius.cpp:207 ignSame&&rel==
+  EX radius.cpp:212 ignSame&&(rel+1)==
+  EX radius.cpp:217 ignSame&&(rel+2)==
+  EX radius.cpp:222 ignSame&&(rel+3)==
+  EX radius.cpp:230 ignSame&&(j-xb)==
+==== v115
+  (none)
+==== v175-spinprobe
+  EX radius.cpp:168 ignSame&&(j-xb)==
+==== v177-nullkernel
+  EX radius.cpp:182 ignSame&&(j-xb)==
+==== v173-closedattrg
+  EX radius.cpp:143 ignSame&&(j+0)==
+  EX radius.cpp:151 ignSame&&(j+1)==
+  EX radius.cpp:159 ignSame&&(j+2)==
+  EX radius.cpp:167 ignSame&&(j+3)==
+  EX radius.cpp:178 ignSame&&(j)==
+==== v180-allempty
+  EX radius.cpp:168 ignSame&&(j-xb)==
+==== v182-pyslice
+  EX radius.cpp:168 ignSame&&(j-xb)==
+==== v183-fullwinlocal
+  EX radius.cpp:168 ignSame&&(j-xex)==
+==== v184-orphanempty
+  EX radius.cpp:168 ignSame&&(j-xb)==
+==== v185-naivefull
+  EX radius.cpp:168 ignSame&&(j-xb)==
+==== v186-fillrate
+  EX radius.cpp:168 ignSame&&(j-xb)==
+==== v187-splitb0
+  EX radius.cpp:168 ignSame&&(j-xb)==
+==== v188-pystart
+  EX radius.cpp:168 ignSame&&(j-xb)==
+==== v189-suffixnoign
+  EX radius.cpp:168 ignSame&&(j-xb)==
+==== v190-pynorm
+  EX radius.cpp:168 ignSame&&(j-xb)==
+==== v191-localj
+  EX radius.cpp:169 ignSame&&(j-xb)==

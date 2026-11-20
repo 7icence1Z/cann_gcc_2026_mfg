@@ -1,0 +1,31 @@
+71 Case file format -- exactly 7 LF terminated lines
+72 -------------------------------------------------
+73   1: <N> <M> <D> <K> <IGN> <DTYPE>     IGN in {0,1}, DTYPE in {f32,f16}
+74   2: <R_HEX>                           python float.hex(); C++ std::hexfloat
+75   3: <BX> <BY>                         (ptr_x/ptr_y length minus one)
+76   4: <ptr_x[0]> ... <ptr_x[BX]>        BX+1 int64, space separated
+77   5: <ptr_y[0]> ... <ptr_y[BY]>        BY+1 int64, space separated
+78   6: <X_HEX>                           raw little-endian bytes of x as hex
+79   7: <Y_HEX>                           raw little-endian bytes of y as hex
+80 
+81 For DTYPE 'f16' the x/y arrays are stored as float16 (2 byte items) and the
+82 X_HEX/Y_HEX length is N*D*2*2 hex chars.  In memory (CASE.x / CASE.y) they are
+83 always float32: float16 inputs are widened to float32 before any distance is
+84 computed.  dump_case refuses to write a 'f16' case whose values are not exactly
+85 representable in float16 (that would silently change the data for the C++
+86 reader).
+87 
+88 Out file format
+89 ---------------
+90   1: <E>                               E = M*K
+91   2: <row0: E int64, space separated>
+92   3: <row1: E int64, space separated>
+93 
+94 CLI
+95 ---
+96   python tools/radius_ref.py --selftest
+97   python tools/radius_ref.py --gen-case <out.txt> --seed S --n N --m M --d D \
+98       --bx BX --by BY --k K --r R [--ign] [--f16] [--empty-x E] [--empty-y E]
+99   python tools/radius_ref.py --golden <case.txt> --cell <name> --out <out.txt>
+100   python tools/radius_ref.py --matrix <case.txt> --dir <dir>
+101   python tools/radius_ref.py --diff <case.txt> --got <out.txt>

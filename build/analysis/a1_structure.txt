@@ -1,0 +1,213 @@
+====================================================================================================
+FILE official_tbest.json 30853 bytes
+====================================================================================================
+root: dict(3) keys=['contest', 'fetchedAt', 'problems']
+  contest: str = 'gcc_2026_mfg'
+  fetchedAt: int = 1794813997349
+  problems: list(16)
+    problems[0]: dict(20) keys=['problem', 'problemNumber', 'problemId', 'title', 'monitorId', 'capturedAt', 'labels', 'testcaseIds', 'tbest', 'leader', 'rows', 'frontier', 'holes', 'activity24h']
+      problem: str = 'ballquery'
+      problemNumber: int = 1
+      problemId: str = '6af1c92b6bd0f9be3798a712'
+      title: str = '点云计算：BallQuery'
+      monitorId: str = 'ad1f3316-2630-4f60-97d3-3006d7ef4712'
+      capturedAt: int = 1794813425190
+
+====================================================================================================
+FILE tbest.json 818533 bytes
+====================================================================================================
+root: dict(2) keys=['monitors', 'history']
+  monitors: dict(16) keys=['ad1f3316-2630-4f60-97d3-3006d7ef4712', '7d4a85aa-427f-4013-a887-67829618f93d', 'e285f94d-031f-4b8c-a0ad-5c64537fa86a', 'b5e16059-73cf-494b-bfa6-17a87472d9ea', 'ae5b2cf7-211a-4bd7-9151-031ff907ca5b', 'a2c485c9-36f9-4cc0-82ed-b4f86f7b64ec', '4448109c-bee7-4be6-a66d-fdfb7e86ae36', 'a82edf22-ac1d-46f7-bde9-97554097c695', '9db4d2f7-a188-4c33-afbd-0dd183e368e3', '16784d74-dbe1-442a-b90c-56547a5652c0', '81b0002c-dba6-490e-aba2-215941e2b3ac', '68c95dcf-641f-496c-b566-4f4bf058cd4a', '2bef17fd-5369-469a-85ef-ac6ac427b250', 'dbfbbffd-a50d-493c-a7ac-b8780df6083c']
+    ad1f3316-2630-4f60-97d3-3006d7ef4712: dict(7) keys=['contest', 'problemNumber', 'problem', 'problemId', 'title', 'state', 'createdAt']
+      contest: str = 'gcc_2026_mfg'
+      problemNumber: int = 1
+      problem: str = 'ballquery'
+      problemId: str = '6af1c92b6bd0f9be3798a712'
+      title: str = '点云计算：BallQuery'
+      state: str = 'active'
+    7d4a85aa-427f-4013-a887-67829618f93d: dict(7) keys=['contest', 'problemNumber', 'problem', 'problemId', 'title', 'state', 'createdAt']
+      contest: str = 'gcc_2026_mfg'
+      problemNumber: int = 2
+      problem: str = 'furthestpointsample'
+      problemId: str = '6af1c8736bd0f9be37971169'
+      title: str = '点云计算：FurthestPointSample'
+      state: str = 'active'
+    e285f94d-031f-4b8c-a0ad-5c64537fa86a: dict(7) keys=['contest', 'problemNumber', 'problem', 'problemId', 'title', 'state', 'createdAt']
+      contest: str = 'gcc_2026_mfg'
+      problemNumber: int = 3
+      problem: str = 'gridcluster'
+      problemId: str = '6af1cab46bd0f9be379bc6c6'
+      title: str = '点云计算：GridCluster'
+      state: str = 'active'
+    b5e16059-73cf-494b-bfa6-17a87472d9ea: dict(7) keys=['contest', 'problemNumber', 'problem', 'problemId', 'title', 'state', 'createdAt']
+      contest: str = 'gcc_2026_mfg'
+      problemNumber: int = 4
+      problem: str = 'radius'
+      problemId: str = '6af1ca066bd0f9be379a6c84'
+      title: str = '点云计算：Radius'
+      state: str = 'active'
+    ae5b2cf7-211a-4bd7-9151-031ff907ca5b: dict(7) keys=['contest', 'problemNumber', 'problem', 'problemId', 'title', 'state', 'createdAt']
+      contest: str = 'gcc_2026_mfg'
+      problemNumber: int = 10
+      problem: str = 'cylinderquery'
+      problemId: str = '6af1c67a6bd0f9be3792fb4a'
+      title: str = '机器人抓取：CylinderQuery'
+      state: str = 'active'
+    a2c485c9-36f9-4cc0-82ed-b4f86f7b64ec: dict(7) keys=['contest', 'problemNumber', 'problem', 'problemId', 'title', 'state', 'createdAt']
+      contest: str = 'gcc_2026_mfg'
+      problemNumber: int = 11
+      problem: str = 'gathercoo'
+      problemId: str = '6af1cbe56bd0f9be379e1c23'
+      title: str = '图计算：GatherCoo'
+      state: str = 'active'
+  history: dict(16) keys=['ad1f3316-2630-4f60-97d3-3006d7ef4712', '7d4a85aa-427f-4013-a887-67829618f93d', 'e285f94d-031f-4b8c-a0ad-5c64537fa86a', 'b5e16059-73cf-494b-bfa6-17a87472d9ea', 'ae5b2cf7-211a-4bd7-9151-031ff907ca5b', 'a2c485c9-36f9-4cc0-82ed-b4f86f7b64ec', '4448109c-bee7-4be6-a66d-fdfb7e86ae36', 'a82edf22-ac1d-46f7-bde9-97554097c695', '9db4d2f7-a188-4c33-afbd-0dd183e368e3', '16784d74-dbe1-442a-b90c-56547a5652c0', '81b0002c-dba6-490e-aba2-215941e2b3ac', '68c95dcf-641f-496c-b566-4f4bf058cd4a', '2bef17fd-5369-469a-85ef-ac6ac427b250', 'dbfbbffd-a50d-493c-a7ac-b8780df6083c']
+    ad1f3316-2630-4f60-97d3-3006d7ef4712: dict(3) keys=['pages', 'n', 'snaps']
+      pages: int = 40
+      n: int = 297
+      snaps: list(297)
+    7d4a85aa-427f-4013-a887-67829618f93d: dict(3) keys=['pages', 'n', 'snaps']
+      pages: int = 40
+      n: int = 126
+      snaps: list(126)
+    e285f94d-031f-4b8c-a0ad-5c64537fa86a: dict(3) keys=['pages', 'n', 'snaps']
+      pages: int = 40
+      n: int = 125
+      snaps: list(125)
+    b5e16059-73cf-494b-bfa6-17a87472d9ea: dict(3) keys=['pages', 'n', 'snaps']
+      pages: int = 40
+      n: int = 114
+      snaps: list(114)
+    ae5b2cf7-211a-4bd7-9151-031ff907ca5b: dict(3) keys=['pages', 'n', 'snaps']
+      pages: int = 40
+      n: int = 136
+      snaps: list(136)
+    a2c485c9-36f9-4cc0-82ed-b4f86f7b64ec: dict(3) keys=['pages', 'n', 'snaps']
+      pages: int = 40
+      n: int = 169
+      snaps: list(169)
+
+====================================================================================================
+FILE monitors.json 72137 bytes
+====================================================================================================
+root: dict(2) keys=['schemaVersion', 'monitors']
+  schemaVersion: int = 1
+  monitors: list(34)
+    monitors[0]: dict(23) keys=['id', 'url', 'contest', 'contestTitle', 'problemNumber', 'problem', 'problemId', 'version', 'title', 'label', 'interval', 'state', 'formula', 'createdAt']
+      id: str = '17fdd335-4619-4ba7-bf83-23d19b21453c'
+      url: str = 'https://cannjudge.cn/public/2026_electronic/det/ranking'
+      contest: str = '2026_electronic'
+      contestTitle: str = '昇腾AI行业创新大赛——2026电力行业算子专场（预赛）'
+      problemNumber: int = 4
+      problem: str = 'det'
+
+====================================================================================================
+FILE summary.json 14505 bytes
+====================================================================================================
+root: dict(16) keys=['ballquery', 'furthestpointsample', 'gridcluster', 'radius', 'cylinderquery', 'gathercoo', 'segmentmincsr', 'randomwalk', 'spmmsum', 'spspmm', 'complexabs', 'complexdiv', 'complexexp', 'fouriertransform2d']
+  ballquery: dict(12) keys=['num', 'title', 'state', 'first', 'last', 'chg', 'nd', 'gain', 'sc', 'ratio', 'disp', 'pid']
+    num: int = 1
+    title: str = '点云计算：BallQuery'
+    state: str = 'active'
+    first: list(8)
+      first[0]: float = 8.23
+    last: list(8)
+      last[0]: float = 3.816666666666667
+    chg: list(8)
+      chg[0]: int = 1794808869120
+  furthestpointsample: dict(12) keys=['num', 'title', 'state', 'first', 'last', 'chg', 'nd', 'gain', 'sc', 'ratio', 'disp', 'pid']
+    num: int = 2
+    title: str = '点云计算：FurthestPointSample'
+    state: str = 'active'
+    first: list(8)
+      first[0]: float = 7.88
+    last: list(8)
+      last[0]: float = 4.866666666666666
+    chg: list(8)
+      chg[0]: int = 1794298326512
+  gridcluster: dict(12) keys=['num', 'title', 'state', 'first', 'last', 'chg', 'nd', 'gain', 'sc', 'ratio', 'disp', 'pid']
+    num: int = 3
+    title: str = '点云计算：GridCluster'
+    state: str = 'active'
+    first: list(8)
+      first[0]: float = 6.403333333333333
+    last: list(8)
+      last[0]: float = 4.27
+    chg: list(8)
+      chg[0]: int = 1794404946326
+  radius: dict(12) keys=['num', 'title', 'state', 'first', 'last', 'chg', 'nd', 'gain', 'sc', 'ratio', 'disp', 'pid']
+    num: int = 4
+    title: str = '点云计算：Radius'
+    state: str = 'active'
+    first: list(8)
+      first[0]: float = 9.163333333333334
+    last: list(8)
+      last[0]: float = 9.163333333333334
+    chg: list(8)
+      chg[0]: int = 1794374524545
+  cylinderquery: dict(12) keys=['num', 'title', 'state', 'first', 'last', 'chg', 'nd', 'gain', 'sc', 'ratio', 'disp', 'pid']
+    num: int = 10
+    title: str = '机器人抓取：CylinderQuery'
+    state: str = 'active'
+    first: list(8)
+      first[0]: float = 7.703333333333333
+    last: list(8)
+      last[0]: float = 4.56
+    chg: list(8)
+      chg[0]: int = 1794337866009
+  gathercoo: dict(12) keys=['num', 'title', 'state', 'first', 'last', 'chg', 'nd', 'gain', 'sc', 'ratio', 'disp', 'pid']
+    num: int = 11
+    title: str = '图计算：GatherCoo'
+    state: str = 'active'
+    first: list(8)
+      first[0]: float = 9.136666666666667
+    last: list(8)
+      last[0]: float = 3.8833333333333333
+    chg: list(8)
+      chg[0]: int = 1794737161353
+
+====================================================================================================
+official_tbest.json  meta
+====================================================================================================
+keys: ['contest', 'fetchedAt', 'problems']
+contest: gcc_2026_mfg fetchedAt: 1794813997349
+n problems: 16
+  aw#1 ballquery              pid=6af1c92b6bd0f9be3798a712 snaps=14 rows=33 capturedAt=1794813425190 covered_h=4.03 labels=['TP1', 'TP2', 'TP3', 'TP4', 'TP5', 'TP6', 'TP7', 'TP8']
+  aw#2 furthestpointsample    pid=6af1c8736bd0f9be37971169 snaps=6 rows=19 capturedAt=1794813725965 covered_h=20.0 labels=['TP1', 'TP2', 'TP3', 'TP4', 'TP5', 'TP6', 'TP7', 'TP8']
+  aw#3 gridcluster            pid=6af1cab46bd0f9be379bc6c6 snaps=3 rows=25 capturedAt=1794810425966 covered_h=4.5 labels=['TP1', 'TP2', 'TP3', 'TP4', 'TP5', 'TP6', 'TP7', 'TP8']
+  aw#4 radius                 pid=6af1ca066bd0f9be379a6c84 snaps=6 rows=7 capturedAt=1794805808880 covered_h=2.37 labels=['TP1', 'TP2', 'TP3', 'TP4', 'TP5', 'TP6', 'TP7', 'TP8']
+  aw#10 cylinderquery          pid=6af1c67a6bd0f9be3792fb4a snaps=6 rows=22 capturedAt=1794810425966 covered_h=7.37 labels=['TP1', 'TP2', 'TP3', 'TP4', 'TP5', 'TP6', 'TP7', 'TP8']
+  aw#11 gathercoo              pid=6af1cbe56bd0f9be379e1c23 snaps=11 rows=29 capturedAt=1794812525155 covered_h=4.53 labels=['TP1', 'TP2', 'TP3', 'TP4', 'TP5', 'TP6', 'TP7', 'TP8']
+  aw#13 segmentmincsr          pid=6af1cdaa6bd0f9be37a1afe1 snaps=10 rows=22 capturedAt=1794813665968 covered_h=4.23 labels=['TP1', 'TP2', 'TP3', 'TP4', 'TP5', 'TP6', 'TP7', 'TP8']
+  aw#12 randomwalk             pid=6af277846bd0f9be37a6755a snaps=4 rows=14 capturedAt=1794813846527 covered_h=5.53 labels=['TP1', 'TP2', 'TP3', 'TP4', 'TP5', 'TP6', 'TP7', 'TP8']
+  aw#14 spmmsum                pid=6af275c16bd0f9be37a3bbd5 snaps=9 rows=25 capturedAt=1794813665968 covered_h=4.5 labels=['TP1', 'TP2', 'TP3', 'TP4', 'TP5', 'TP6', 'TP7', 'TP8']
+  aw#15 spspmm                 pid=6af276736bd0f9be37a4cb08 snaps=9 rows=14 capturedAt=1794812645805 covered_h=4.07 labels=['TP1', 'TP2', 'TP3', 'TP4', 'TP5', 'TP6', 'TP7', 'TP8']
+  aw#5 complexabs             pid=6af2d3706bd0f9be375466ed snaps=4 rows=35 capturedAt=1794811864177 covered_h=4.27 labels=['TP1', 'TP2', 'TP3', 'TP4', 'TP5', 'TP6', 'TP7', 'TP8']
+  aw#6 complexdiv             pid=6af2d43a6bd0f9be3756251e snaps=6 rows=26 capturedAt=1794811925772 covered_h=3.73 labels=['TP1', 'TP2', 'TP3', 'TP4', 'TP5', 'TP6', 'TP7', 'TP8']
+  aw#None complexexp             pid=6af2d4f76bd0f9be3757be81 snaps=4 rows=10 capturedAt=1794558790976 covered_h=5.5 labels=['TP1', 'TP2', 'TP3', 'TP4', 'TP5', 'TP6', 'TP7', 'TP8']
+  aw#8 fouriertransform2d     pid=6af2d6646bd0f9be375ab041 snaps=8 rows=21 capturedAt=1794813126029 covered_h=3.77 labels=['TP1', 'TP2', 'TP3', 'TP4', 'TP5', 'TP6', 'TP7', 'TP8']
+  aw#9 fusedpropstep          pid=6af2d5b76bd0f9be3759446c snaps=6 rows=16 capturedAt=1794812344698 covered_h=3.73 labels=['TP1', 'TP2', 'TP3', 'TP4', 'TP5', 'TP6', 'TP7', 'TP8']
+  aw#7 complexexp__v2         pid=6af6cbd36bd0f9be37ba0aae snaps=2 rows=15 capturedAt=1794813126030 covered_h=5.53 labels=['TP1', 'TP2', 'TP3', 'TP4', 'TP5', 'TP6', 'TP7', 'TP8']
+
+----------------------------------------------------------------------------------------------------
+radius 详细字段
+----------------------------------------------------------------------------------------------------
+  problem: radius
+  problemNumber: 4
+  problemId: 6af1ca066bd0f9be379a6c84
+  title: 点云计算：Radius
+  monitorId: b5e16059-73cf-494b-bfa6-17a87472d9ea
+  capturedAt: 1794805808880
+  labels: list(8) -> ["TP1", "TP2", "TP3", "TP4", "TP5", "TP6", "TP7", "TP8"]
+  testcaseIds: list(8) -> ["6af1ca066bd0f9be379a6c89", "6af1ca076bd0f9be379a6c8d", "6af1ca076bd0f9be379a6c91", "6af1ca076bd0f9be379a6c95", "6af1ca076bd0f9be379a6c99", "6af1ca076bd0f9be379a6c9d", "6af1ca076bd0f9be379a6ca1", "6af1ca076bd0f9be379a6ca5"]
+  tbest: list(8) -> [9.163333333333334, 6.566666666666666, 59.364333333333335, 586.7215, 284.73516666666666, 237.66416666666666, 9.166666666666666, 6.223333333333334]
+  leader: dict(5) -> {"name": "bewater114 的队伍", "rank": 1, "score": 71.45, "recomputed": 71.44592701517324, "times": [23.58, 7.416666666666667, 59.364333333333335, 614.9953333333333, 291.3255, 239.91766666666666, 23.276666666666667, 9.003333333333334]}
+  rows: 7
+  frontier: dict(3) -> {"score": 97.32302565797684, "times": [9.163333333333334, 6.613333333333333, 59.364333333333335, 614.9953333333333, 291.3255, 239.91766666666666, 9.166666666666666, 6.266666666666667], "holders": ["尼古", "南工喵喵", "bewater114 的队伍", "bewater114 的队伍", "bewater114 的队伍", "bewater114 的队伍", "尼古", "sow 的队伍"]}
+  holes: list(3) -> [{"case": "TP1", "leader_us": 23.58, "tbest_us": 9.163333333333334, "ratio": 2.5732993815933063}, {"case": "TP7", "leader_us": 23.276666666666667, "tbest_us": 9.166666666666666, "ratio": 2.5392727272727273}, {"case": "TP8", "leader_us": 9.003333333333334, "tbest_us": 6.223333333333334, "ratio": 1.446705945366899}]
+  activity24h: 3
+  window_h: 2.37
+  covered_h: 2.37
+  drops_all: 3
+  score_24h_ago: None
+  score_48h_ago: None
+  snapshots: 6

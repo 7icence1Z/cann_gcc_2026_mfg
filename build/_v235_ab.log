@@ -1,0 +1,70 @@
+================================================================================================
+[v235] A/B/C 自建对拍（v218-wrapscan vs v235-bxfallback，真 kernel，私有 IO 目录）
+================================================================================================
+[kernel] v218 = ops\radius\v218-wrapscan\op_kernel\radius.cpp  15040 B  md5=B2B1D4F8AA337BFDFD45E0F6627F824A
+[kernel] v235 = ops\radius\v235-bxfallback\op_kernel\radius.cpp  15246 B  md5=C96FA9FC7D6747CA8849C0BE1E187CEE
+[hostsim] tools/radius_hostsim.py md5=F4F99CBFB0B6487509D80886DB162AD6（私有副本逐字节同）
+[env] RADIUS_SEG=1 RADIUS_BXMODE=1 RADIUS_POLICY=suffixlocal  ⇒ a.bx/a.by 取 ptr 真实批数
+
+[build] K218  exe=build\_v235_io\K218\build\radius_io.exe  kernel md5=B2B1D4F8AA337BFDFD45E0F6627F824A
+        g++ rc=0  stdout='hostsim 模式: seg=1 policy=suffixlocal\nIO ok: D:\\cann_gcc_2026_mfg\\build\\_v235_io\\cases\\case_A1.txt -> D:\\cann_gcc_2026_mf'
+[build] K235  exe=build\_v235_io\K235\build\radius_io.exe  kernel md5=C96FA9FC7D6747CA8849C0BE1E187CEE
+        g++ rc=0  stdout='hostsim 模式: seg=1 policy=suffixlocal\nIO ok: D:\\cann_gcc_2026_mfg\\build\\_v235_io\\cases\\case_A1.txt -> D:\\cann_gcc_2026_mf'
+
+------------------------------------------------------------------------------------------------
+A 组（bx == by；改动分支按构造不执行）⇒ 要求与 v218 逐字节相同
+------------------------------------------------------------------------------------------------
+tag  shape                                  fill218 fill235 diff     cmp
+A1   n=60   m=20   d=2 bx=by=1  k=8   ign=0     160    160 0        IDENTICAL
+A2   n=60   m=20   d=3 bx=by=1  k=8   ign=1     160    160 0        IDENTICAL
+A3   n=80   m=24   d=2 bx=by=2  k=4   ign=0      96     96 0        IDENTICAL
+A4   n=80   m=24   d=2 bx=by=3  k=4   ign=1      96     96 0        IDENTICAL
+A5   n=12   m=6    d=2 bx=by=2  k=32  ign=0      72     72 0        IDENTICAL
+A6   n=40   m=80   d=2 bx=by=2  k=6   ign=0     480    480 0        IDENTICAL
+A7   n=80   m=40   d=2 bx=by=2  k=6   ign=1     240    240 0        IDENTICAL
+A8   n=3    m=5    d=2 bx=by=4  k=2   ign=0      10     10 0        IDENTICAL
+A9   n=64   m=16   d=3 bx=by=3  k=4   ign=1      64     64 0        IDENTICAL
+
+A 组：9/9 条与 v218 **逐字节 0 差**
+
+------------------------------------------------------------------------------------------------
+B 组（by > bx）⇒ 要求真分岔；b>=bx 的查询 v218 必须全 (-1,-1)、v235 必须正常填充
+------------------------------------------------------------------------------------------------
+B1   n=50   m=18   d=2 bx=2  by=3  k=4   ign=0  rc=(0,0)
+     fill: v218=48    v235=72      差异元素 = 48   (b>=bx 的查询 6 条)
+     b>=bx 核对: v218 全空池 6/6 条（应为 全部）; v235 非空 6/6 条; b<bx 段逐元素相同 = True
+B2   n=60   m=24   d=2 bx=2  by=4  k=4   ign=0  rc=(0,0)
+     fill: v218=48    v235=96      差异元素 = 96   (b>=bx 的查询 12 条)
+     b>=bx 核对: v218 全空池 12/12 条（应为 全部）; v235 非空 12/12 条; b<bx 段逐元素相同 = True
+B3   n=90   m=30   d=2 bx=3  by=5  k=5   ign=1  rc=(0,0)
+     fill: v218=90    v235=150     差异元素 = 120   (b>=bx 的查询 12 条)
+     b>=bx 核对: v218 全空池 12/12 条（应为 全部）; v235 非空 12/12 条; b<bx 段逐元素相同 = True
+B0   n=50   m=18   d=2 bx=1  by=3  k=4   ign=0  rc=(0,0)
+     fill: v218=72    v235=72      差异元素 = 0   (b>=bx 的查询 12 条)
+     b>=bx 核对: v218 全空池 0/12 条（应为 全部）; v235 非空 12/12 条; b<bx 段逐元素相同 = True
+
+  B1   ⇒ PASS（真分岔 + v218 确实空池 + v235 正常）
+  B2   ⇒ PASS（真分岔 + v218 确实空池 + v235 正常）
+  B3   ⇒ PASS（真分岔 + v218 确实空池 + v235 正常）
+  B0   ⇒ 终判: bx=1, nsplit=12, diff=0, bad218=12, bad235=0, lo_ok=True
+
+B 组：3/3 条满足"真分岔 + v218 空池 + v235 正常"（bx>1 的 3 条）
+  ⚠ 任务书举的 bx=1,by=3（B0）**构造不出分岔**：a.seg=(bx>1)=false ⇒
+     整段 `if (a.seg)` 不进 ⇒ xb=0,xe=n 两边都一样。这不是缺陷，是 §1.5 的构造性安全。
+
+------------------------------------------------------------------------------------------------
+C 组（退化）⇒ 要求两边 rc=0、不崩、E=m*k、结构自检通过
+------------------------------------------------------------------------------------------------
+C1_bx0     n=10  m=5   d=2 k=2   r=1.0  rc=(0,0)  OK  E=10 fill=10
+C2_by0     n=10  m=5   d=2 k=2   r=1.0  rc=(0,0)  OK  E=10 fill=10
+C3_n0      n=0   m=5   d=2 k=2   r=1.0  rc=(0,0)  OK  E=10 fill=0
+C4_m0      n=10  m=0   d=2 k=2   r=1.0  rc=(0,0)  OK  E=0 fill=0
+C5_k0      n=20  m=8   d=2 k=0   r=1.0  rc=(0,0)  OK  E=0 fill=0
+C6_r0      n=20  m=8   d=2 k=3   r=0.0  rc=(0,0)  OK  E=24 fill=0
+C7_k_gt_n  n=10  m=4   d=2 k=40  r=1.0  rc=(0,0)  OK  E=160 fill=38
+
+C 组：7/7 条 rc=0 且结构自检通过
+
+================================================================================================
+汇总: A 9/9 逐字节 0 差; B 真分岔 3 条（另 B0 构造性无分岔）; C 7/7 rc=0
+================================================================================================

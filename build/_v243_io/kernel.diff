@@ -1,0 +1,118 @@
+diff --git a/v218/op_kernel/radius.cpp b/v243/op_kernel/radius.cpp
+index 592b9b0..9c9fb15 100644
+--- a/v218/op_kernel/radius.cpp
++++ b/v243/op_kernel/radius.cpp
+@@ -14,2 +14,15 @@
+ //
++// ================= [v243] 本包相对 v218 的**唯一**变量 =================
++// v218 的选区 = "环绕扫一遍、**收满 k 个就停**" ⇒ 命中的**前 k 个（扫描序）**。
++// v243 的选区 = golden 的 distidx 读法（语义格 wrap-attrlocal-global-distidx）：
++//   ① 扫完**整个池**（不早退），把这一轮扫描里的**所有**命中收下来；
++//   ② 按 (d2 升序, 扫描序 tie-break) 排序，取前 k 个（= np.argsort(d2, kind='stable')[:k]）；
++//   ③ 这 k 个再按 **j 升序**写进槽位（= np.sort(abs_j)）。
++// 不做的事（保单变量）：命中集合与 v218 **逐点相同** —— d2 <= r*r 判据、r <= 0 整段 (-1,-1)、
++//   剔除 (j - xb) == (i - yb)、池 = 全部 n 个点、环绕起点 ptr_x[b]、槽位基址 i*k、
++//   row0 = i、row1 = 全局 j、空槽 (-1,-1)，一行都没改。
++// 填充槽数也不变：两边都恒 = min(命中数, k)，早退影响的是"选哪 k 个"而不是"填几个"（NOTES §4 B 组实测）。
++// k > kRadiusDistCap(128) 时退回 v218 的扫描序路径：**填充槽数不变**，只是选集不同
++//   （本地 519 条与 S6 的 12 条用例 K 最大 32 ⇒ 该分支从未执行，见 NOTES §6）。
++//
+ // 性能取舍（v01 有意为之）：
+@@ -195,2 +208,84 @@ radius_done:
+ 
++// [v243] 定长选区缓冲的上限。只作用于下面这条新路径：
++//   k <= 128 时用栈上定长数组精确做"按距离取前 k"；k > 128 退回 v218 的扫描序路径
++//   （填充槽数不变，只是选区不同；本地 519 条 / S6 的 12 条用例 K 最大 32，该分支从未执行）。
++const int64_t kRadiusDistCap = 128;
++
++// [v243] 一条查询的完整扫描 + "按距离取前 k + 按 j 升序落槽"（语义格 wrap-attrlocal-global-distidx）。
++//   与上面 RadiusScanQuery **命中集合逐点相同**（同一环绕池、同一 d2、同一 r2 判据、同一剔除），
++//   只换两件事：
++//     * 选区：扫完整个池、把**所有**命中收下来（**不早退**），再按 (d2 升序, 扫描序 tie-break)
++//       保留前 k 个 —— 等价 numpy 的 `jj[np.argsort(d2[jj], kind='stable')][:k]`；
++//     * 发射顺序：选中的这批再按 **j 升序**写进槽位 —— 等价 `np.sort(abs_j)`。
++//   填充槽数恒 = min(命中数, k)，与 RadiusScanQuery 逐查询相同（早退只影响"选哪 k 个"，不影响"填几个"）。
++template <int DD, bool FP16>
++__aicore__ inline void RadiusScanQueryDist(int64_t i, int64_t xb, int64_t xe, int64_t yb,
++                                           __gm__ uint8_t *xbase,
++                                           float y0, float y1, float y2,
++                                           float r2, int64_t k, bool ignSame,
++                                           __gm__ int64_t *o0, __gm__ int64_t *o1) {
++    const int64_t slot = i * k;
++    int64_t cnt = 0;
++    if (r2 > 0.0f) {
++        // bd[] = 已选中的 d2（升序），bj[] = 对应的 j；两者都只在 [0, got) 内有效。
++        float bd[kRadiusDistCap];
++        int64_t bj[kRadiusDistCap];
++        int64_t got = 0;
++        int64_t j = xb;
++        // 环绕扫描：先 [xb, xe)，再 [0, xb)。与 v218 同一遍历顺序，只是**收满 k 也不停**。
++        for (int64_t pass = 0; pass < 2; ++pass) {
++            const int64_t jend = (pass == 0) ? xe : xb;
++            for (; j < jend; ++j) {
++                const float d2 = RadiusDist2<DD, FP16>(xbase, j, y0, y1, y2);
++                if (!(d2 <= r2)) {
++                    continue;   // 命中判据与 v218 逐字相同
++                }
++                if (ignSame && ((j - xb) == (i - yb))) {
++                    continue;   // 剔除基准与 v218 逐字相同（批内号）
++                }
++                // 缓冲已满且不比当前第 k 名更近 ⇒ 一定进不了前 k。
++                //   相等时稳定排序会把它排到已有相等元素之后 ⇒ 名次 > k，同样被截掉。
++                if (got == k && !(d2 < bd[k - 1])) {
++                    continue;
++                }
++                // 插入位置 = 第一个 bd[pos] > d2 的位置（相等元素留在前面 = 扫描序 tie-break）
++                int64_t pos = 0;
++                while (pos < got && bd[pos] <= d2) {
++                    ++pos;
++                }
++                if (got < k) {
++                    ++got;
++                }
++                for (int64_t t = got - 1; t > pos; --t) {
++                    bd[t] = bd[t - 1];
++                    bj[t] = bj[t - 1];
++                }
++                bd[pos] = d2;
++                bj[pos] = j;
++            }
++            j = 0;   // 第二段 [0, xb) 从 0 起
++        }
++        // 选中集 = bj[0..got)（got = min(命中数, k)）。golden 的 distidx 按 j 升序发射。
++        for (int64_t a = 1; a < got; ++a) {
++            const int64_t key = bj[a];
++            int64_t t = a - 1;
++            while (t >= 0 && bj[t] > key) {
++                bj[t + 1] = bj[t];
++                --t;
++            }
++            bj[t + 1] = key;
++        }
++        for (int64_t c = 0; c < got; ++c) {
++            o0[slot + c] = i;
++            o1[slot + c] = bj[c];
++        }
++        cnt = got;
++    }
++    // C6: 未命中槽位必须是 (-1, -1)
++    for (int64_t c = cnt; c < k; ++c) {
++        o0[slot + c] = -1;
++        o1[slot + c] = -1;
++    }
++}
++
+ // 一个核负责的查询区间 [q0, q1)：批号从二分起头，之后随 i 单调前进（O(B + 查询数)）
+@@ -254,3 +349,11 @@ __aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a) {
+         }
+-        RadiusScanQuery<DD, FP16>(i, xb, xe, yb, a.x, y0, y1, y2, a.r2, a.k, a.ignSame, a.o0, a.o1);
++        // [v243] 唯一分岔点：k 在上限内走"全量收集 + 按距离取前 k + 按 j 升序"，
++        //   否则退回 v218 的"扫描序前 k"（填充槽数两边相同，只是选集不同）。
++        if (a.k > 0 && a.k <= kRadiusDistCap) {
++            RadiusScanQueryDist<DD, FP16>(i, xb, xe, yb, a.x, y0, y1, y2, a.r2, a.k, a.ignSame,
++                                          a.o0, a.o1);
++        } else {
++            RadiusScanQuery<DD, FP16>(i, xb, xe, yb, a.x, y0, y1, y2, a.r2, a.k, a.ignSame, a.o0,
++                                      a.o1);
++        }
+     }

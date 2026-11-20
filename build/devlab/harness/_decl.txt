@@ -1,0 +1,32 @@
+552:     LocalTensor<uint32_t> idx(TPosition::VECCALC, oIdx, (uint32_t)VEC_CH);
+742:     LocalTensor<uint32_t> idx (TPosition::VECCALC, oIdx,  (uint32_t)VEC_CH);
+920: #ifndef NRC_GM_PLANE
+921: #define NRC_GM_PLANE 0
+929: // 每块点数：由 UB 预算反解（0 路 DD=2 有 c0/c1/d2/tt/ixs + raw + 字节偏移表 ix，DD=3 再多一块 c2）。
+931: //   比修复前各多一张 NB×4 B 的 int32 恒等表 ixs）。1 路（A）无字节偏移表 ⇒ 173248 (88.1%) / 177024 (90.0%)。
+942:     enum { UNIT = NRC_GM_PLANE ? 1 : (DD * 4) };   // 索引表一项 = 几个 float
+964:     const uint32_t oIX  = cur; cur = ((cur + (uint32_t)(NB * 4) + 63u) & ~63u);   // 恒等表 ixs（两路都用）
+965:     const uint32_t oIXB = cur; cur = ((cur + (uint32_t)(NRC_GM_PLANE ? 0 : (NB * 4)) + 63u) & ~63u);  // 字节偏移表 ix（仅 B 路）
+966:     const uint32_t oRAW = cur; cur = ((cur + (uint32_t)(NRC_GM_PLANE ? 0 : (NB * DD * 4)) + 63u) & ~63u);
+969:     const uint32_t oRAWH = cur; cur = ((cur + (uint32_t)((FP16 && !NRC_GM_PLANE) ? (NB * DD * 2) : 0) + 63u) & ~63u);
+988:     LocalTensor<int32_t>  sel (TPosition::VECCALC, oTT,  (uint32_t)NB);   // GatherMask 落点（int32；复用 tt：不交叠 src）
+989:     LocalTensor<int32_t>  ixs (TPosition::VECCALC, oIX,  (uint32_t)NB);   // 恒等表 ixs[e]=e（GatherMask 的 src，int32）
+990: #if !NRC_GM_PLANE
+991:     LocalTensor<uint32_t> ix  (TPosition::VECCALC, oIXB, (uint32_t)NB);   // 字节偏移 e*(DD*4)（Gather 用；uint32 是第 140/144 炮证过的形态）
+993: #if !NRC_GM_PLANE
+996:     LocalTensor<half>     rawH(TPosition::VECCALC, oRAWH, (uint32_t)((FP16 && !NRC_GM_PLANE) ? (NB * DD) : 1));
+1001:     LocalTensor<uint32_t> qct (TPosition::VECCALC, oQCT, (uint32_t)QM);
+1002:     LocalTensor<uint32_t> qfl (TPosition::VECCALC, oQFL, (uint32_t)QM);
+1018: #if NRC_GM_PLANE
+1044:     // [v355] **摘掉顶层 `CreateVecIndex`**：`GatherMask` 已在 v352 里摘掉 ⇒ `ixs` 没有消费者，
+1047:     //   槽位 `oIX`（NB*4 B）保留不删：动布局会一次性改变所有槽的地址 ⇒ 多一个变数。
+1056: #if !NRC_GM_PLANE
+1064:     // 逐元素等价：`CreateVecIndex(ixs,(int32_t)0,ntab)` 写 ixs[e] = 0 + e = e，
+1065:     //   与 v373 那行标量循环（ixs.SetValue(e,(int32_t)e)）逐位相同。
+1091:     //   NB 是 8 的整数倍 ⇒ ceil(ntab/8)*8 ≤ NB ⇒ **永不越出 `oIX` 槽（NB*4 B）**。
+1096:     //   本炮只摘掉其中 ixs 那张 ⇒ 预期 c1/c7/c2 各减约 4.3 / 5.5 / 7.8 µs。
+1097:     CreateVecIndex(ixs, (int32_t)0, ntab);
+1130: #if NRC_GM_PLANE
+1207:                 //   src0 = ixs（恒等表）⇒ sel[r] = 第 r 个命中的**块内**下标（升序，掩码序 = 扫描序）。
+1211:                 GatherMask(sel, ixs, mk8.ReinterpretCast<uint32_t>(), true, nvu, {1, 1, 0, 0}, selv);
+1617:     KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_AIV_ONLY);

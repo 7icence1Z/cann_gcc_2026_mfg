@@ -1,0 +1,398 @@
+====== v111-xbatch-skip
+  EXCL radius.cpp:133 if (!(ignSame && (j + 0) == i)) {          // [v111] 全局 j==i（不是批内序号！bx!=by 时两者不等价）
+  EXCL radius.cpp:168 if (!(ignSame && j == i)) {                // [v111] 全局 j==i
+  WIN  radius.cpp:233 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:238 int64_t xb = 0;
+  WIN  radius.cpp:239 int64_t xe = a.n;
+  WIN  radius.cpp:242 xb = a.px[bp];
+  WIN  radius.cpp:243 xe = a.px[bp + 1];
+  WIN  radius.cpp:245 xb = 0;
+  WIN  radius.cpp:246 xe = 0;
+====== v114-suffixskip
+  EXCL radius.cpp:133 if (!(ignSame && (j + 0) == i)) {
+  EXCL radius.cpp:168 if (!(ignSame && j == i)) {
+  WIN  radius.cpp:213 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:218 int64_t xb = 0;
+  WIN  radius.cpp:219 int64_t xe = a.n;
+  WIN  radius.cpp:222 xb = a.px[b];
+  WIN  radius.cpp:223 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  WIN  radius.cpp:225 xb = 0;
+  WIN  radius.cpp:226 xe = 0;
+====== v116-suffixlocalj
+  EXCL radius.cpp:133 if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  EXCL radius.cpp:168 if (!(ignSame && (j - xb) == (i - yb))) {
+  WIN  radius.cpp:213 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:218 int64_t xb = 0;
+  WIN  radius.cpp:219 int64_t xe = a.n;
+  WIN  radius.cpp:222 xb = a.px[b];
+  WIN  radius.cpp:223 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  WIN  radius.cpp:225 xb = 0;
+  WIN  radius.cpp:226 xe = 0;
+====== v118-ringsweep
+  EXCL radius.cpp:133 if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  EXCL radius.cpp:168 if (!(ignSame && (j - xb) == (i - yb))) {
+  WIN  radius.cpp:208 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:213 int64_t xb = 0;
+  WIN  radius.cpp:214 int64_t xe = a.n;
+  WIN  radius.cpp:217 xb = a.px[b];
+  WIN  radius.cpp:218 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  WIN  radius.cpp:220 xb = 0;
+  WIN  radius.cpp:221 xe = 0;
+====== v120-yframej
+  EXCL radius.cpp:133 if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  EXCL radius.cpp:168 if (!(ignSame && (j - xb) == (i - yb))) {
+  WIN  radius.cpp:213 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:218 int64_t xb = 0;
+  WIN  radius.cpp:219 int64_t xe = a.n;
+  WIN  radius.cpp:222 xb = a.px[b];
+  WIN  radius.cpp:223 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  WIN  radius.cpp:225 xb = 0;
+  WIN  radius.cpp:226 xe = 0;
+====== v128-capfill
+  EXCL radius.cpp:137 if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  EXCL radius.cpp:172 if (!(ignSame && (j - xb) == (i - yb))) {
+  WIN  radius.cpp:217 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:222 int64_t xb = 0;
+  WIN  radius.cpp:223 int64_t xe = a.n;
+  WIN  radius.cpp:226 xb = a.px[b];
+  WIN  radius.cpp:227 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  WIN  radius.cpp:229 xb = 0;
+  WIN  radius.cpp:230 xe = 0;
+====== v117b-vec-suffix
+  EXCL radius.cpp:133 if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  EXCL radius.cpp:168 if (!(ignSame && (j - xb) == (i - yb))) {
+  EXCL radius.cpp:353 if (a.ignSame && j == i) { continue; }                     // 全局自身配对剔除
+  WIN  radius.cpp:302 int64_t xb = 0, xe = n;
+  WIN  radius.cpp:305 if (bb < a.bx) { xb = a.px[bb]; xe = n; } else { xb = 0; xe = 0; }   // [v84] 后缀窗
+  WIN  radius.cpp:306 if (xb > xe) { xb = xe; }
+  WIN  radius.cpp:405 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:410 int64_t xb = 0;
+  WIN  radius.cpp:411 int64_t xe = a.n;
+  WIN  radius.cpp:414 xb = a.px[b];
+  WIN  radius.cpp:415 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  WIN  radius.cpp:417 xb = 0;
+  WIN  radius.cpp:418 xe = 0;
+====== v115-suffixlocal
+  EXCL radius.cpp:133 if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  EXCL radius.cpp:168 if (!(ignSame && (j - xb) == (i - yb))) {
+  WIN  radius.cpp:213 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:218 int64_t xb = 0;
+  WIN  radius.cpp:219 int64_t xe = a.n;
+  WIN  radius.cpp:222 xb = a.px[b];
+  WIN  radius.cpp:223 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  WIN  radius.cpp:225 xb = 0;
+  WIN  radius.cpp:226 xe = 0;
+====== v133-vecsync
+  EXCL radius.cpp:133 if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  EXCL radius.cpp:168 if (!(ignSame && (j - xb) == (i - yb))) {
+  EXCL radius.cpp:356 if (a.ignSame && j == i) { continue; }                     // 全局自身配对剔除
+  WIN  radius.cpp:305 int64_t xb = 0, xe = n;
+  WIN  radius.cpp:308 if (bb < a.bx) { xb = a.px[bb]; xe = n; } else { xb = 0; xe = 0; }   // [v84] 后缀窗
+  WIN  radius.cpp:309 if (xb > xe) { xb = xe; }
+  WIN  radius.cpp:409 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:414 int64_t xb = 0;
+  WIN  radius.cpp:415 int64_t xe = a.n;
+  WIN  radius.cpp:418 xb = a.px[b];
+  WIN  radius.cpp:419 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  WIN  radius.cpp:421 xb = 0;
+  WIN  radius.cpp:422 xe = 0;
+====== v135-fillprobe10
+  WIN  radius.cpp:165 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:170 int64_t xb = 0;
+  WIN  radius.cpp:171 int64_t xe = a.n;
+  WIN  radius.cpp:174 xb = a.px[b];
+  WIN  radius.cpp:175 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  WIN  radius.cpp:177 xb = 0;
+  WIN  radius.cpp:178 xe = 0;
+====== v125-closedglobal
+  EXCL radius.cpp:133 if (!(ignSame && (j + 0) == i)) {
+  EXCL radius.cpp:168 if (!(ignSame && j == i)) {
+  WIN  radius.cpp:213 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:218 int64_t xb = 0;
+  WIN  radius.cpp:219 int64_t xe = a.n;
+  WIN  radius.cpp:222 xb = a.px[b];
+  WIN  radius.cpp:223 xe = a.px[b + 1];
+  WIN  radius.cpp:225 xb = 0;
+  WIN  radius.cpp:226 xe = 0;
+====== v142-bygatedfull
+  EXCL radius.cpp:139 if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  EXCL radius.cpp:174 if (!(ignSame && (j - xb) == (i - yb))) {
+  WIN  radius.cpp:219 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:224 int64_t xb = 0;
+  WIN  radius.cpp:225 int64_t xe = a.n;
+  WIN  radius.cpp:228 xb = a.px[b];
+  WIN  radius.cpp:229 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  WIN  radius.cpp:231 xb = 0;
+  WIN  radius.cpp:232 xe = 0;
+====== v148-pyslice
+  EXCL radius.cpp:133 if (!(ignSame && (j + 0) == i)) {
+  EXCL radius.cpp:168 if (!(ignSame && j == i)) {
+  WIN  radius.cpp:213 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:220 //   末批不截右端（xe = n）⇒ by==1 的 case 1 自动退化成全量窗，**构造上保证 case 1 仍 Pass**。
+  WIN  radius.cpp:222 int64_t xb = 0;
+  WIN  radius.cpp:223 int64_t xe = a.n;
+  WIN  radius.cpp:225 xb = a.py[b];
+  WIN  radius.cpp:226 xe = a.py[b + 1];
+====== v150-fp16arith
+  EXCL radius.cpp:171 if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  EXCL radius.cpp:206 if (!(ignSame && (j - xb) == (i - yb))) {
+  WIN  radius.cpp:251 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:256 int64_t xb = 0;
+  WIN  radius.cpp:257 int64_t xe = a.n;
+  WIN  radius.cpp:260 xb = a.px[b];
+  WIN  radius.cpp:261 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  WIN  radius.cpp:263 xb = 0;
+  WIN  radius.cpp:264 xe = 0;
+====== v151-closedby
+  EXCL radius.cpp:133 if (!(ignSame && (j + 0) == i)) {
+  EXCL radius.cpp:168 if (!(ignSame && j == i)) {
+  WIN  radius.cpp:213 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:218 int64_t xb = 0;
+  WIN  radius.cpp:219 int64_t xe = a.n;
+  WIN  radius.cpp:222 xb = a.px[b];
+  WIN  radius.cpp:223 xe = a.px[b + 1];
+  WIN  radius.cpp:225 xb = 0;
+  WIN  radius.cpp:226 xe = 0;
+====== v134-closedlocal
+  EXCL radius.cpp:133 if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  EXCL radius.cpp:168 if (!(ignSame && (j - xb) == (i - yb))) {
+  WIN  radius.cpp:213 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:218 int64_t xb = 0;
+  WIN  radius.cpp:219 int64_t xe = a.n;
+  WIN  radius.cpp:222 xb = a.px[b];
+  WIN  radius.cpp:223 xe = a.px[b + 1];
+  WIN  radius.cpp:225 xb = 0;
+  WIN  radius.cpp:226 xe = 0;
+====== v153-batch-prefilter
+  WIN  radius.cpp:186 const int64_t xb = hasBatch ? a.px[b] : 0;
+  WIN  radius.cpp:187 const int64_t xe = hasBatch ? a.px[b + 1] : 0;
+====== v163-structread
+  EXCL radius.cpp:134 if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  EXCL radius.cpp:169 if (!(ignSame && (j - xb) == (i - yb))) {
+  WIN  radius.cpp:248 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:253 int64_t xb = 0;
+  WIN  radius.cpp:254 int64_t xe = a.n;
+  WIN  radius.cpp:257 xb = a.px[b];
+  WIN  radius.cpp:258 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  WIN  radius.cpp:260 xb = 0;
+  WIN  radius.cpp:261 xe = 0;
+====== v164-ecalib
+  EXCL radius.cpp:134 if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  EXCL radius.cpp:169 if (!(ignSame && (j - xb) == (i - yb))) {
+  WIN  radius.cpp:236 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:241 int64_t xb = 0;
+  WIN  radius.cpp:242 int64_t xe = a.n;
+  WIN  radius.cpp:245 xb = a.px[b];
+  WIN  radius.cpp:246 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  WIN  radius.cpp:248 xb = 0;
+  WIN  radius.cpp:249 xe = 0;
+====== v165-fraccode
+  EXCL radius.cpp:134 if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  EXCL radius.cpp:169 if (!(ignSame && (j - xb) == (i - yb))) {
+  WIN  radius.cpp:248 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:253 int64_t xb = 0;
+  WIN  radius.cpp:254 int64_t xe = a.n;
+  WIN  radius.cpp:257 xb = a.px[b];
+  WIN  radius.cpp:258 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  WIN  radius.cpp:260 xb = 0;
+  WIN  radius.cpp:261 xe = 0;
+====== v166-oneflip
+  EXCL radius.cpp:134 if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  EXCL radius.cpp:169 if (!(ignSame && (j - xb) == (i - yb))) {
+  WIN  radius.cpp:239 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:244 int64_t xb = 0;
+  WIN  radius.cpp:245 int64_t xe = a.n;
+  WIN  radius.cpp:248 xb = a.px[b];
+  WIN  radius.cpp:249 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  WIN  radius.cpp:251 xb = 0;
+  WIN  radius.cpp:252 xe = 0;
+====== v167-code3
+  EXCL radius.cpp:134 if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  EXCL radius.cpp:169 if (!(ignSame && (j - xb) == (i - yb))) {
+  WIN  radius.cpp:243 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:248 int64_t xb = 0;
+  WIN  radius.cpp:249 int64_t xe = a.n;
+  WIN  radius.cpp:252 xb = a.px[b];
+  WIN  radius.cpp:253 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  WIN  radius.cpp:255 xb = 0;
+  WIN  radius.cpp:256 xe = 0;
+====== v168-lastxwin
+  EXCL radius.cpp:134 if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  EXCL radius.cpp:169 if (!(ignSame && (j - xb) == (i - yb))) {
+  WIN  radius.cpp:7 //   [v168] b >= bx 的窗口从 xe=0 改为沿用最后一个 x batch 的后缀窗
+  WIN  radius.cpp:214 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:219 int64_t xb = 0;
+  WIN  radius.cpp:220 int64_t xe = a.n;
+  WIN  radius.cpp:223 xb = a.px[b];
+  WIN  radius.cpp:224 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  WIN  radius.cpp:226 // [v168] 原代码 xb=0, xe=0 ⇒ b >= bx 的整段查询全部输出 (-1,-1)。
+  WIN  radius.cpp:229 xb = a.px[a.bx - 1];
+  WIN  radius.cpp:230 xe = a.n;
+====== v169-fullscan
+  EXCL radius.cpp:133 if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  EXCL radius.cpp:168 if (!(ignSame && (j - xb) == (i - yb))) {
+  WIN  radius.cpp:213 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:218 int64_t xb = 0;
+  WIN  radius.cpp:219 int64_t xe = a.n;
+  WIN  radius.cpp:222 xb = a.px[b];
+  WIN  radius.cpp:223 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  WIN  radius.cpp:225 xb = 0;
+  WIN  radius.cpp:226 xe = 0;
+====== v171-gattr
+  EXCL radius.cpp:133 if (!(ignSame && (j + 0) == i)) {
+  EXCL radius.cpp:168 if (!(ignSame && j == i)) {
+  WIN  radius.cpp:213 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:218 int64_t xb = 0;
+  WIN  radius.cpp:219 int64_t xe = a.n;
+  WIN  radius.cpp:222 xb = a.px[b];
+  WIN  radius.cpp:223 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  WIN  radius.cpp:225 xb = 0;
+  WIN  radius.cpp:226 xe = 0;
+====== v170-hostwin
+  EXCL radius.cpp:207 if (q0 <= r2 && !(ignSame && rel == ignRel)) {
+  EXCL radius.cpp:212 if (q1 <= r2 && !(ignSame && (rel + 1) == ignRel)) {
+  EXCL radius.cpp:230 if (d2 <= r2 && !(ignSame && (j - xb) == ignRel)) {
+  WIN  radius.cpp:37 // win_mode = 1 是实验档，只有把 host 里 `WIN_MODE_ORPHAN` 改成 1u 才会启用。
+====== v115
+  (no op_kernel)
+====== v175-spinprobe
+  EXCL radius.cpp:133 if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  EXCL radius.cpp:168 if (!(ignSame && (j - xb) == (i - yb))) {
+  WIN  radius.cpp:213 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:218 int64_t xb = 0;
+  WIN  radius.cpp:219 int64_t xe = a.n;
+  WIN  radius.cpp:222 xb = a.px[b];
+  WIN  radius.cpp:223 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  WIN  radius.cpp:225 xb = 0;
+  WIN  radius.cpp:226 xe = 0;
+====== v177-nullkernel
+  EXCL radius.cpp:147 if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  EXCL radius.cpp:182 if (!(ignSame && (j - xb) == (i - yb))) {
+  WIN  radius.cpp:227 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:232 int64_t xb = 0;
+  WIN  radius.cpp:233 int64_t xe = a.n;
+  WIN  radius.cpp:236 xb = a.px[b];
+  WIN  radius.cpp:237 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  WIN  radius.cpp:239 xb = 0;
+  WIN  radius.cpp:240 xe = 0;
+====== v173-closedattrg
+  EXCL radius.cpp:143 if (!(ignSame && (j + 0) == i)) {
+  EXCL radius.cpp:178 if (!(ignSame && (j) == i)) {
+  WIN  radius.cpp:223 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:233 int64_t xb = 0;
+  WIN  radius.cpp:234 int64_t xe = 0;
+  WIN  radius.cpp:236 xb = a.px[b];
+  WIN  radius.cpp:237 xe = a.px[b + 1];
+====== v180-allempty
+  EXCL radius.cpp:133 if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  EXCL radius.cpp:168 if (!(ignSame && (j - xb) == (i - yb))) {
+  WIN  radius.cpp:213 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:218 int64_t xb = 0;
+  WIN  radius.cpp:219 int64_t xe = a.n;
+  WIN  radius.cpp:222 xb = a.px[b];
+  WIN  radius.cpp:223 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  WIN  radius.cpp:225 xb = 0;
+  WIN  radius.cpp:226 xe = 0;
+====== v182-pyslice
+  EXCL radius.cpp:133 if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  EXCL radius.cpp:168 if (!(ignSame && (j - xb) == (i - yb))) {
+  WIN  radius.cpp:213 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:218 int64_t xb = 0;
+  WIN  radius.cpp:219 int64_t xe = a.n;
+  WIN  radius.cpp:223 xb = a.py[b];
+  WIN  radius.cpp:224 xe = (a.py[b + 1] < a.n) ? a.py[b + 1] : a.n;
+  WIN  radius.cpp:226 xb = 0;
+  WIN  radius.cpp:227 xe = 0;
+====== v183-fullwinlocal
+  EXCL radius.cpp:133 if (!(ignSame && ((j + 0) - xex) == (i - yb))) {
+  EXCL radius.cpp:168 if (!(ignSame && (j - xex) == (i - yb))) {
+  WIN  radius.cpp:213 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:225 int64_t xb = 0;
+  WIN  radius.cpp:226 int64_t xe = a.n;
+====== v184-orphanempty
+  EXCL radius.cpp:133 if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  EXCL radius.cpp:168 if (!(ignSame && (j - xb) == (i - yb))) {
+  WIN  radius.cpp:213 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:218 int64_t xb = 0;
+  WIN  radius.cpp:219 int64_t xe = a.n;
+  WIN  radius.cpp:223 if (b >= a.bx) { xe = 0; }
+  WIN  radius.cpp:226 xb = a.px[b];
+  WIN  radius.cpp:227 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  WIN  radius.cpp:229 xb = 0;
+  WIN  radius.cpp:230 xe = 0;
+====== v185-naivefull
+  EXCL radius.cpp:133 if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  EXCL radius.cpp:168 if (!(ignSame && (j - xb) == (i - yb))) {
+  WIN  radius.cpp:213 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:218 int64_t xb = 0;
+  WIN  radius.cpp:219 int64_t xe = a.n;
+  WIN  radius.cpp:222 xb = a.px[b];
+  WIN  radius.cpp:223 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  WIN  radius.cpp:225 xb = 0;
+  WIN  radius.cpp:226 xe = 0;
+====== v186-fillrate
+  EXCL radius.cpp:133 if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  EXCL radius.cpp:168 if (!(ignSame && (j - xb) == (i - yb))) {
+  WIN  radius.cpp:223 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:228 int64_t xb = 0;
+  WIN  radius.cpp:229 int64_t xe = a.n;
+  WIN  radius.cpp:232 xb = a.px[b];
+  WIN  radius.cpp:233 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  WIN  radius.cpp:235 xb = 0;
+  WIN  radius.cpp:236 xe = 0;
+====== v187-splitb0
+  EXCL radius.cpp:133 if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  EXCL radius.cpp:168 if (!(ignSame && (j - xb) == (i - yb))) {
+  WIN  radius.cpp:213 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:229 int64_t xb = 0;
+  WIN  radius.cpp:230 int64_t xe = a.n;
+  WIN  radius.cpp:233 xb = a.px[b];
+  WIN  radius.cpp:234 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  WIN  radius.cpp:236 xb = 0;
+  WIN  radius.cpp:237 xe = 0;
+====== v188-pystart
+  EXCL radius.cpp:133 if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  EXCL radius.cpp:168 if (!(ignSame && (j - xb) == (i - yb))) {
+  WIN  radius.cpp:213 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:222 int64_t xb = 0;
+  WIN  radius.cpp:223 int64_t xe = a.n;
+  WIN  radius.cpp:227 xb = s;
+====== v189-suffixnoign
+  EXCL radius.cpp:133 if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  EXCL radius.cpp:168 if (!(ignSame && (j - xb) == (i - yb))) {
+  WIN  radius.cpp:213 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:218 int64_t xb = 0;
+  WIN  radius.cpp:219 int64_t xe = a.n;
+  WIN  radius.cpp:222 xb = a.px[b];
+  WIN  radius.cpp:223 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  WIN  radius.cpp:225 xb = 0;
+  WIN  radius.cpp:226 xe = 0;
+====== v190-pynorm
+  EXCL radius.cpp:133 if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  EXCL radius.cpp:168 if (!(ignSame && (j - xb) == (i - yb))) {
+  WIN  radius.cpp:213 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:221 int64_t xb = 0;
+  WIN  radius.cpp:222 int64_t xe = a.n;
+  WIN  radius.cpp:226 xb = s;
+  WIN  radius.cpp:231 xb = a.px[b];
+  WIN  radius.cpp:232 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  WIN  radius.cpp:234 xb = 0;
+  WIN  radius.cpp:235 xe = 0;
+====== v191-localj
+  EXCL radius.cpp:134 if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  EXCL radius.cpp:169 if (!(ignSame && (j - xb) == (i - yb))) {
+  WIN  radius.cpp:117 int64_t xj0,
+  WIN  radius.cpp:136 o1[slot + cnt] = (j + 0) - xj0;
+  WIN  radius.cpp:144 o1[slot + cnt] = (j + 1) - xj0;
+  WIN  radius.cpp:152 o1[slot + cnt] = (j + 2) - xj0;
+  WIN  radius.cpp:160 o1[slot + cnt] = (j + 3) - xj0;
+  WIN  radius.cpp:171 o1[slot + cnt] = j - xj0;
+  WIN  radius.cpp:214 //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+  WIN  radius.cpp:219 int64_t xb = 0;
+  WIN  radius.cpp:220 int64_t xe = a.n;
+  WIN  radius.cpp:223 xb = a.px[b];
+  WIN  radius.cpp:224 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  WIN  radius.cpp:226 xb = 0;
+  WIN  radius.cpp:227 xe = 0;
+  WIN  radius.cpp:246 const int64_t xj0 = (b > 0 && b < a.bx) ? a.px[b] : 0;
+  WIN  radius.cpp:247 RadiusScanQuery<DD, FP16>(i, xb, xe, yb, xj0, a.x, y0, y1, y2, a.r2, a.k, a.ignSame, a.o0, a.o1);

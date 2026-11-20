@@ -1,0 +1,6 @@
+len r=56684 v328=56685
+first diff at char 31708
+r     ...'1, slot + c, -1, -1, a0, b0, a1, b1);\n            }\n        }\n    }\n}\n// ===== [v328] fp16 版向量门控扫描 =====\n// 与上面 fp32 版 `RadiusVecGateScan` *'
+v328  ...'1, slot + c, -1, -1, a0, b0, a1, b1);\n            }\n        }\n    }\n}\n\n// ===== [v328] fp16 版向量门控扫描 =====\n// 与上面 fp32 版 `RadiusVecGateScan` '
+r[-80:]='it(x, y, ptr_x, ptr_y, out);\n    op.SetTiling(tiling_data);\n    op.Process();\n}\n'
+v328[-80:]='it(x, y, ptr_x, ptr_y, out);\n    op.SetTiling(tiling_data);\n    op.Process();\n}\n'

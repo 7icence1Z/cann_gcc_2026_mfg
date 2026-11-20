@@ -1,0 +1,8 @@
+== 提交前门禁: ops/radius/v278-portfolio (probe 语义, 驱动 tools/radius_hostsim.py) ==
+  OK   [S1] pack_gate PASS（--strict-warn）
+  OK   [S2] 8 文件齐备，合计 28161 B
+  OK   [S3] 相对 v12 变化 2 个文件: .../NOTES.md", op_kernel/radius.cpp"
+  OK   [S4] 本地偏差 64/519（probe 语义，允许；⚠️ 不代表题面语义）
+  OK   [S5] NOTES.md 已声明预期与读法
+  OK   [S6] 实现语义 = wrap-attrlocal-global-scan、wrap-attrlocal-global-scan-lt（多格等价，语义不足以区分）
+RESULT: PASS 可以提交

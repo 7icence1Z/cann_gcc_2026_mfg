@@ -1,0 +1,6 @@
+﻿copied 9 files from v355-mkword-novec
+base already has 2 V_S(0) handshake(s)
+anchor line 1131: PipeBarrier<PIPE_ALL>();   // V(CompareScalar) 写完 → 标量读掩码（v344 L1369 同位同形态）
+kernel 93290 B  1555 lines  md5 CD29E39070DF30C207FC7BDB9BEAAF5C
+NOTES 2652 B
+OK 产出: D:\cann_gcc_2026_mfg\ops\radius\v359-vsflag

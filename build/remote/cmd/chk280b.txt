@@ -1,0 +1,30 @@
+L=/tmp/v280chk2.log
+: > $L
+check() {
+  tag=$1; K=$2; M=$3
+  f=/mnt/workspace/radius_ut/out/$tag.out.txt
+  echo "== $tag (m=$M k=$K) ==" >> $L
+  awk -v K=$K -v m=$M '
+    /^CASE/ { next }
+    $1=="SLOT" {
+      s=$2; r0=$3; r1=$4; i=int(s/K)
+      exp = (i*2 >= m) ? i : -2
+      if (r0 != exp) { b0++; if (b0<=4) printf "  BAD row0 slot=%d got=%d exp=%d\n", s, r0, exp }
+      if (r1 != -2)  { b1++; if (b1<=4) printf "  BAD row1 slot=%d got=%d exp=-2\n", s, r1 }
+      if (r0 >  -2)  { seen[exp==i ? "hit_second" : "hit_first"]++; }
+      if (r0 == -2)  { n2++ }
+      if (r0 >= 0)   { npos++ }
+      tot++
+    }
+    END {
+      printf "  slots=%d  row0=-2:%d  row0>=0:%d  写对的查询号个数(m的第二半)=%d\n", tot, n2, npos, hit_second
+      printf "  违规: row0=%d  row1=%d\n", b0+0, b1+0
+    }' "$f" >> $L
+  echo >> $L
+}
+check big_bn4 4 20
+check k8_bn4  8 20
+check m3x2_bn2 4 8
+check sb1x1_bn4 4 8
+check d3_bn2 4 8
+echo "ALL DONE" >> $L

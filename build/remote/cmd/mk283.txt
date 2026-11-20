@@ -1,0 +1,3 @@
+mkdir -p /mnt/workspace/radius_env1/code/v283-rowonly/op_kernel
+ls -d /mnt/workspace/radius_env1/code/v283-rowonly/op_kernel && echo MKDIR_OK
+ls -l /mnt/workspace/radius_env1/code/ | head -30

@@ -1,0 +1,107 @@
+{
+ "_id": "6af2d6646bd0f9be375ab041",
+ "ID": 3186,
+ "contest_id": "6aed4926a5348dcef5dd8d0c",
+ "user_id": "6a915aaf98561350244a424d",
+ "name": "fouriertransform2d",
+ "canonical_name": "fouriertransform2d",
+ "version_no": 1,
+ "version_label": "v1",
+ "title": "仿真计算：FourierTransform2D",
+ "desc": "## 算子说明\r\n\r\n### 算子功能\r\n\r\n科学计算、信号处理与频域仿真（如光波/声波传播、谱方法求解 PDE）中，二维离散傅里叶变换（2D DFT）是最核心的频域算子。该赛题要求在 NPU 上实现单算子形态的二维 C2C（复数到复数）FFT。\r\n\r\n`FourierTransform2D` 对形状为 `(B, N, M)` 的复数张量逐 batch 执行二维离散傅里叶变换；当属性 `inverse=True` 时执行逆变换，且逆变换包含 `1/(N·M)` 归一化因子，语义与 CPU `torch.fft.fft2` / `torch.fft.ifft2` 逐点一致。\r\n\r\n计算规则：\r\n\r\n```\r\n正变换:  y[b,k,l] = sum_{n=0..N-1} sum_{m=0..M-1} x[b,n,m] * exp(-2πi(kn/N + lm/M))\r\n逆变换:  x[b,n,m] = (1/(N·M)) * sum_{k,l} y[b,k,l] * exp(+2πi(kn/N + lm/M))\r\n```\r\n\r\n### 输入输出规格\r\n\r\n| 张量 | 形状 | 数据类型 | 含义 |\r\n|------|------|---------|------|\r\n| x | [B, N, M] | complex64 | 输入复数张量 |\r\n| y | [B, N, M] | complex64 | 输出复数张量，与 x 同 dtype |\r\n\r\n维度约束：B ∈ [1, 256]，N, M ∈ [2, 8192] 且均为 2 的幂。输入分量取值有限，不支持 NaN、+Inf、-Inf，取值在 [-1, 1]。\r\n\r\n### 属性参数\r\n\r\n| 参数 | 类型 | 默认值 | 含义 |\r\n|------|------|--------|------|\r\n| inverse | bool | False | True 表示逆变换（含 1/(N·M) 归一化） |\r\n\r\n### 功能示例\r\n\r\n能量守恒（Parseval）：x 为 [1, 8, 8] complex64，分量在 [-1,1] 均匀随机。`y = fft2(x)` 后 `sum(|y|^2) = N·M · sum(|x|^2) = 64 · sum(|x|^2)`；再执行 `inverse=True` 得到的结果与 x 逐点一致（误差在 float32 舍入内）。\r\n\r\n### 任务要求\r\n\r\n针对不同 B、N、M（含 2 的幂直到 8192），设计算子逻辑，保证复数精度正确（结果满足 atol = 1e-3、rtol = 1e-3）。\r\n\r\n充分发挥 NPU 带宽与多核并行能力：行/列变换分阶段复用数据于片上存储，减少 Global Memory 往返；针对 2 的幂长度使用迭代基-4/基-8 蝶形与位反转优化；batch 维并行划分。\r\n\r\n**禁止事项**：禁止调用覆盖完整语义的现成 FFT 库接口，禁止回退到 CPU，禁止改变归一化约定（逆变换必须含 1/(N·M)）。",
+ "code_template": "custom_template",
+ "cann_version": "9.0.0",
+ "create_time": "2026-11-10T08:31:32.749Z",
+ "score_mode": 1,
+ "ranking_testcase_count": 8,
+ "use_baseline": false,
+ "enable_cannlab": false,
+ "iterations": 5,
+ "difficulty": 4,
+ "soc_version": null,
+ "ddk_version": null,
+ "tags": [],
+ "judge_revision": 0,
+ "judge_baseline_verified": true,
+ "testcases": [
+  {
+   "testcase_id": {
+    "_id": "6af2d6646bd0f9be375ab046",
+    "type": "default",
+    "baseline": null,
+    "ID": 25487
+   }
+  },
+  {
+   "testcase_id": {
+    "_id": "6af2d6646bd0f9be375ab04a",
+    "type": "default",
+    "baseline": null,
+    "ID": 25488
+   }
+  },
+  {
+   "testcase_id": {
+    "_id": "6af2d6646bd0f9be375ab04e",
+    "type": "default",
+    "baseline": null,
+    "ID": 25489
+   }
+  },
+  {
+   "testcase_id": {
+    "_id": "6af2d6646bd0f9be375ab052",
+    "type": "default",
+    "baseline": null,
+    "ID": 25490
+   }
+  },
+  {
+   "testcase_id": {
+    "_id": "6af2d6646bd0f9be375ab056",
+    "type": "default",
+    "baseline": null,
+    "ID": 25491
+   }
+  },
+  {
+   "testcase_id": {
+    "_id": "6af2d6646bd0f9be375ab05a",
+    "type": "default",
+    "baseline": null,
+    "ID": 25492
+   }
+  },
+  {
+   "testcase_id": {
+    "_id": "6af2d6646bd0f9be375ab05e",
+    "type": "default",
+    "baseline": null,
+    "ID": 25493
+   }
+  },
+  {
+   "testcase_id": {
+    "_id": "6af2d6646bd0f9be375ab062",
+    "type": "default",
+    "baseline": null,
+    "ID": 25494
+   }
+  }
+ ],
+ "ranking_submission_mode": "best",
+ "theory_show_answer": false,
+ "theory_max_attempts": null,
+ "theory_quota_days": 1,
+ "theory_quota_limit": 50,
+ "theory_pass_score": 60,
+ "theory_shuffle_questions": false,
+ "theory_shuffle_options": false,
+ "theory_selection_mode": "fixed",
+ "theory_questions": [],
+ "theory_quota_reset_at": "2026-11-10T08:31:32.750Z",
+ "theory_selection_rules": [],
+ "__v": 1,
+ "version_root_id": "6af2d6646bd0f9be375ab041",
+ "total_testcase_count": 15
+}

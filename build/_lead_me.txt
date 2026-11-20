@@ -1,0 +1,9 @@
+uid=6ad62e95193e507d8e3d7dd7
+python : HTTP 400 GET /api/users/me/6ad62e95193e507d8e3d7dd7
+???? ?:1 ??: 185
++ ... v:PYTHONIOENCODING="utf-8"; python tools\cannjudge.py me 2>&1 | Out-F ...
++                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (HTTP 400 GET /a...93e507d8e3d7dd7:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+{"message":"invalid user id"}

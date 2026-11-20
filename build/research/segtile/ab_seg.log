@@ -1,0 +1,183 @@
+======================================================================================================================
+[segtile] v334-segtile 整文件编译 / 伪 UB / 伪向量 API —— 与 v325 标量输出逐字节对拍
+======================================================================================================================
+  col0  ops/radius/v325-multiplex/op_kernel/radius.cpp        45761 B  md5 494CCD4D6FDCE9ED0C344E788B1DA158  crlf 0
+  col1  ops/radius/v334-segtile/op_kernel/radius.cpp          88112 B  md5 88E894CAD4C0EB7D8939D6343659A2D0  crlf 0
+  col2  ops/radius/v328-vecgate-fp16/op_kernel/radius.cpp     72323 B  md5 A386C76D4869CD1289E0D884E90DE92A  crlf 0
+  shim2dt.h md5 B226F3E0BDD3703FB8D3ED6F56BBEAFE  crlf 0
+  drv.cpp   md5 BCFF64FA3013340C4AC5E680607B7743
+
+----------------------------------------------------------------------------------------------------------------------
+主矩阵：probe=0 / bhead=1（= 第 132 炮门控命中的那 6 格：用例 2-7）；bn=1 与 bn=3 各跑一遍
+----------------------------------------------------------------------------------------------------------------------
+case                                    n     m  D    K dtype   hits bn=1         bn=3          vec? dc(v325) dc(v334)      get      put
+bx2by2-n4097-m40-d2                  4097    40  2    8   f32    168 OK           -              YES        0    41000    14798        0
+bx3by2-n1025-m40-d2                  1025    40  2    8   f32     32 OK           -              YES        0    12312     3596        0
+bx2by3-n1025-m60-d2                  1025    60  2    8   f32     67 OK           -              YES        0    16440     6002        0
+bx4by2-n2049-m40-d2                  2049    40  2    8   f32     54 OK           -              YES        0    18456     6418        0
+bx2by1-n1025-m40-d2                  1025    40  2    8   f32     52 OK           -              YES        0    12312     3882        0
+bx2by2-n4096-m40-d3                  4096    40  3    8   f32    320 OK           -              YES        0    21504     1396        0
+bx3by3-n8192-m257-d3                 8192   257  3    8   f32   2056 OK           -              YES        0   135168     9274        0
+bx1by2-n1025-m60-d2                  1025    60  2    8   f32     78 OK           -              YES        0    16448     7976        0
+bx2by2-n1023-m33-d2                  1023    33  2    8   f32     40 OK           -              YES        0    12288     3068        0
+bx2by2-n1025-m33-d3                  1025    33  3    8   f32    260 OK           -              YES        0    18456     1176        0
+bx4by4-n16385-m40-d2                16385    40  2    8   f32    312 OK           -              YES        0   147496    28272        0
+bx3by2-n4500-m300-d3                 4500   300  3   32   f32   9536 OK           -              YES        0   352512    42404        0
+emptyXb-bx4-n2048                    2048    40  2    8   f32     57 OK           -              YES        0    16384     6268        0
+emptyXb-all-bx2-n2048                2048    40  2    8   f32     84 OK           -              YES        0    20480     7466        0
+emptyYb-by4-m40                      2048    40  2    8   f32     77 OK           -              YES        0    20480     7502        0
+emptyYb-tail-by3-m40                 2048    40  2    8   f32     75 OK           -              YES        0    20480     7508        0
+ign-on-bx2by2-n2048                  2048  2048  2   16   f32   4326 OK           -              YES        0   786432   373630        0
+ign-off-bx2by2-n2048                 2048  2048  2   16   f32   8422 OK           -              YES        0   786432   373630        0
+nohit-bx2by2-n2048                   2048    60  2    8   f32      0 OK           -              YES        0    26624    11520        0
+fullK-bx2by2-n2048                   2048  2048  2    8   f32  16384 OK           -              YES        0   262144     4096        0
+r0-bx2by2-n2048                      2048    60  2    8   f32      0 OK           -              YES        0        0        0        0
+tie-d2-bx2by2-n512                    512    40  2    8   f32    124 OK           -              YES        0     6144     1504        0
+  [序列核对] chain-d2-bx2by2-K8       查询 5  row1：v325 = 4 5 6 4 5 6 -1 -1
+  [序列核对] chain-d2-bx2by2-K8       查询 5  row1：v334 = 4 5 6 4 5 6 -1 -1
+chain-d2-bx2by2-K8                   1024    64  2    8   f32    286 OK           -              YES        0    16384     5948        0
+  [序列核对] chain-d2-bx2by2-K4       查询 5  row1：v325 = 4 5 6 4
+  [序列核对] chain-d2-bx2by2-K4       查询 5  row1：v334 = 4 5 6 4
+chain-d2-bx2by2-K4                   1024    64  2    4   f32    224 OK           -              YES        0    16384     4028        0
+  [序列核对] chain-d2-bx3by2-K12      查询 5  row1：v325 = 4 5 6 4 5 6 -1 -1 -1 -1 -1 -1
+  [序列核对] chain-d2-bx3by2-K12      查询 5  row1：v334 = 4 5 6 4 5 6 -1 -1 -1 -1 -1 -1
+chain-d2-bx3by2-K12                  1024    64  2   12   f32    286 OK           -              YES        0    16384     5050        0
+  [序列核对] chain-d2-ign-on-K8       查询 5  row1：v325 = 4 6 4 6 -1 -1 -1 -1
+  [序列核对] chain-d2-ign-on-K8       查询 5  row1：v334 = 4 6 4 6 -1 -1 -1 -1
+chain-d2-ign-on-K8                   1024    64  2    8   f32    190 OK           -              YES        0    16384     5948        0
+  [序列核对] chain-d3-bx2by2-K8       查询 5  row1：v325 = 4 5 6 4 5 6 -1 -1
+  [序列核对] chain-d3-bx2by2-K8       查询 5  row1：v334 = 4 5 6 4 5 6 -1 -1
+chain-d3-bx2by2-K8                   1024    64  3    8   f32    286 OK           -              YES        0    24576     5948        0
+fp16-d3-bx2by2-n4096-m40             4096    40  3    8   f16    320 OK           -              YES        0    21504     1230        0
+fp16-d2-bx2by2-n4096-m40             4096    40  2    8   f16    174 OK           -              YES        0    40960    14526        0
+fp16-d3-bx3by2-n1025-m33             1025    33  3    8   f16    261 OK           -              YES        0    18464     1328        0
+fp16-d2-bx2by2-n1025-m257-k32        1025   257  2   32   f16    246 OK           -              YES        0    70048    25626        0
+fp16-d2-bx4by2-n16385-m40           16385    40  2    8   f16    318 OK           -              YES        0   129040    29426        0
+fp16-subnormal-bx2by2-n1024          1024    33  2    8   f16    179 OK           -              YES        0    12288     1518        0
+fp16-bigmag-bx2by2-n1024             1024    33  2    8   f16    264 OK           -              YES        0     6144       66        0
+m5-bx2by2-n2048                      2048     5  2    8   f32     16 OK           -              YES        0     8192      922        0
+m16-bx2by2-n2048                     2048    16  2    8   f32     37 OK           -              YES        0     8192     2980        0
+m17-bx2by2-n2048                     2048    17  2    8   f32     33 OK           -              YES        0    14336     3186        0
+m33-bx2by2-n2048                     2048    33  2    8   f32     65 OK           -              YES        0    18432     6180        0
+m257-bx2by2-n2048                    2048   257  2    8   f32    537 OK           -              YES        0   104448    48050        0
+nseg-f32-n4097-m40                   4097    40  2    8   f32    106 OK           -              YES        0    24600    10392        0
+nseg-f32-n1025-m33-d3                1025    33  3    8   f32    240 OK           -              YES        0     9240     1548        0
+nseg-f16-n4096-m40-d3                4096    40  3    8   f16    320 OK           -              YES        0    21504     2144        0
+nseg-f16-n1024-m33-d2                1024    33  2    4   f16     14 OK           -              YES        0     6144     2112        0
+nseg-f32-ign-n2048                   2048  2048  2   16   f32   2754 OK           -              YES        0   524288   262144        0
+nseg-small-n128-m33                   128    33  2    8   f32      3 OK           -               NO        0        0        0        0
+
+主矩阵：45 条用例 ⇒ 反例 0 条；向量分支真跑到（set>=1024）的 44 条；命中槽数 > 0 的 43 条
+
+----------------------------------------------------------------------------------------------------------------------
+!seg 回归：col1(v334) vs col2(v328) —— 本发不该扰动既有路径
+----------------------------------------------------------------------------------------------------------------------
+  nseg-f32-n4097-m40                 相同；dc(v334)=24600 dc(v328)=24600 vec=YES
+  nseg-f32-n1025-m33-d3              相同；dc(v334)=9240 dc(v328)=9240 vec=YES
+  nseg-f16-n4096-m40-d3              相同；dc(v334)=21504 dc(v328)=21504 vec=YES
+  nseg-f16-n1024-m33-d2              相同；dc(v334)=6144 dc(v328)=6144 vec=YES
+  nseg-f32-ign-n2048                 相同；dc(v334)=528384 dc(v328)=528384 vec=YES
+  nseg-small-n128-m33                相同；dc(v334)=0 dc(v328)=0 vec=NO
+!seg 回归反例 0 条
+
+----------------------------------------------------------------------------------------------------------------------
+负控：seg 用例 × {probe=1, bhead=0} ⇒ 必须**不**进分块路径（dc=0 且 set<1024），且逐字节同
+----------------------------------------------------------------------------------------------------------------------
+case                               mode     逐字节             dc   set
+bx2by2-n4097-m40-d2                probe=1  OK               0     0
+bx2by2-n4097-m40-d2                bhead=0  OK               0     0
+bx3by2-n1025-m40-d2                probe=1  OK               0     0
+bx3by2-n1025-m40-d2                bhead=0  OK               0     0
+bx2by3-n1025-m60-d2                probe=1  OK               0     0
+bx2by3-n1025-m60-d2                bhead=0  OK               0     0
+bx4by2-n2049-m40-d2                probe=1  OK               0     0
+bx4by2-n2049-m40-d2                bhead=0  OK               0     0
+bx2by1-n1025-m40-d2                probe=1  OK               0     0
+bx2by1-n1025-m40-d2                bhead=0  OK               0     0
+bx2by2-n4096-m40-d3                probe=1  OK               0     0
+bx2by2-n4096-m40-d3                bhead=0  OK               0     0
+bx3by3-n8192-m257-d3               probe=1  OK               0     0
+bx3by3-n8192-m257-d3               bhead=0  OK               0     0
+bx1by2-n1025-m60-d2                probe=1  OK               0     0
+bx1by2-n1025-m60-d2                bhead=0  OK               0     0
+bx2by2-n1023-m33-d2                probe=1  OK               0     0
+bx2by2-n1023-m33-d2                bhead=0  OK               0     0
+bx2by2-n1025-m33-d3                probe=1  OK               0     0
+bx2by2-n1025-m33-d3                bhead=0  OK               0     0
+bx4by4-n16385-m40-d2               probe=1  OK               0     0
+bx4by4-n16385-m40-d2               bhead=0  OK               0     0
+bx3by2-n4500-m300-d3               probe=1  OK               0     0
+bx3by2-n4500-m300-d3               bhead=0  OK               0     0
+emptyXb-bx4-n2048                  probe=1  OK               0     0
+emptyXb-bx4-n2048                  bhead=0  OK               0     0
+emptyXb-all-bx2-n2048              probe=1  OK               0     0
+emptyXb-all-bx2-n2048              bhead=0  OK               0     0
+emptyYb-by4-m40                    probe=1  OK               0     0
+emptyYb-by4-m40                    bhead=0  OK               0     0
+emptyYb-tail-by3-m40               probe=1  OK               0     0
+emptyYb-tail-by3-m40               bhead=0  OK               0     0
+ign-on-bx2by2-n2048                probe=1  OK               0     0
+ign-on-bx2by2-n2048                bhead=0  OK               0     0
+ign-off-bx2by2-n2048               probe=1  OK               0     0
+ign-off-bx2by2-n2048               bhead=0  OK               0     0
+nohit-bx2by2-n2048                 probe=1  OK               0     0
+nohit-bx2by2-n2048                 bhead=0  OK               0     0
+fullK-bx2by2-n2048                 probe=1  OK               0     0
+fullK-bx2by2-n2048                 bhead=0  OK               0     0
+r0-bx2by2-n2048                    probe=1  OK               0     0
+r0-bx2by2-n2048                    bhead=0  OK               0     0
+tie-d2-bx2by2-n512                 probe=1  OK               0     0
+tie-d2-bx2by2-n512                 bhead=0  OK               0     0
+chain-d2-bx2by2-K8                 probe=1  OK               0     0
+chain-d2-bx2by2-K8                 bhead=0  OK               0     0
+chain-d2-bx2by2-K4                 probe=1  OK               0     0
+chain-d2-bx2by2-K4                 bhead=0  OK               0     0
+chain-d2-bx3by2-K12                probe=1  OK               0     0
+chain-d2-bx3by2-K12                bhead=0  OK               0     0
+chain-d2-ign-on-K8                 probe=1  OK               0     0
+chain-d2-ign-on-K8                 bhead=0  OK               0     0
+chain-d3-bx2by2-K8                 probe=1  OK               0     0
+chain-d3-bx2by2-K8                 bhead=0  OK               0     0
+fp16-d3-bx2by2-n4096-m40           probe=1  OK               0     0
+fp16-d3-bx2by2-n4096-m40           bhead=0  OK               0     0
+fp16-d2-bx2by2-n4096-m40           probe=1  OK               0     0
+fp16-d2-bx2by2-n4096-m40           bhead=0  OK               0     0
+fp16-d3-bx3by2-n1025-m33           probe=1  OK               0     0
+fp16-d3-bx3by2-n1025-m33           bhead=0  OK               0     0
+fp16-d2-bx2by2-n1025-m257-k32      probe=1  OK               0     0
+fp16-d2-bx2by2-n1025-m257-k32      bhead=0  OK               0     0
+fp16-d2-bx4by2-n16385-m40          probe=1  OK               0     0
+fp16-d2-bx4by2-n16385-m40          bhead=0  OK               0     0
+fp16-subnormal-bx2by2-n1024        probe=1  OK               0     0
+fp16-subnormal-bx2by2-n1024        bhead=0  OK               0     0
+fp16-bigmag-bx2by2-n1024           probe=1  OK               0     0
+fp16-bigmag-bx2by2-n1024           bhead=0  OK               0     0
+m5-bx2by2-n2048                    probe=1  OK               0     0
+m5-bx2by2-n2048                    bhead=0  OK               0     0
+m16-bx2by2-n2048                   probe=1  OK               0     0
+m16-bx2by2-n2048                   bhead=0  OK               0     0
+m17-bx2by2-n2048                   probe=1  OK               0     0
+m17-bx2by2-n2048                   bhead=0  OK               0     0
+m33-bx2by2-n2048                   probe=1  OK               0     0
+m33-bx2by2-n2048                   bhead=0  OK               0     0
+m257-bx2by2-n2048                  probe=1  OK               0     0
+m257-bx2by2-n2048                  bhead=0  OK               0     0
+负控失败 0 条
+
+----------------------------------------------------------------------------------------------------------------------
+门的最小裕度检验：FPGATE_FLUSH=1（Cast 把 fp16 次正规数一律冲成 0）下 fp16 用例重跑
+----------------------------------------------------------------------------------------------------------------------
+case                               逐字节             dc   set   vec?
+fp16-d3-bx2by2-n4096-m40           OK           21504  1024    YES
+fp16-d2-bx2by2-n4096-m40           OK           40960  1024    YES
+fp16-d3-bx3by2-n1025-m33           OK           18464  1024    YES
+fp16-d2-bx2by2-n1025-m257-k32      OK           70048  1024    YES
+fp16-d2-bx4by2-n16385-m40          OK           129040  1024    YES
+fp16-subnormal-bx2by2-n1024        OK           12288  1024    YES
+fp16-bigmag-bx2by2-n1024           OK            6144  1024    YES
+FPGATE_FLUSH=1 反例 0 条
+
+======================================================================================================================
+汇总：主矩阵反例 0；负控失败 0；!seg 回归反例 0；FPGATE_FLUSH=1 反例 0
+边界（老实说）：本脚本证明的是**算法与写入序与 v325 标量路径逐字节等价**；
+  它**不**证明伪 API 与真机 API 的名称/语义一致，也**不**给出 µs。

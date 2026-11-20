@@ -1,0 +1,46 @@
+============================================================================================
+[fp16gate] SBOM / 差异审计  v328-vecgate-fp16  <-  v327-vecgate3
+============================================================================================
+file                                    bytes  md5(v328)                        md5(v327)                        same
+CMakeLists.txt                            390  4B962BF68579A72538511404C5EE7EBF 4B962BF68579A72538511404C5EE7EBF same
+README.md                                 391  3C478C6942438C923034115991C73624 3C478C6942438C923034115991C73624 same
+op_host/CMakeLists.txt                    599  8FE847F485347A13C04F6FACA721C014 8FE847F485347A13C04F6FACA721C014 same
+op_host/radius.cpp                       8842  8C80F94C845FDD5418C2F08B4BF946E2 8C80F94C845FDD5418C2F08B4BF946E2 same
+op_kernel/CMakeLists.txt                  293  A24F638F4D4A7BCC75A0C6B287D9DC67 A24F638F4D4A7BCC75A0C6B287D9DC67 same
+op_kernel/radius.cpp                    72323  A386C76D4869CD1289E0D884E90DE92A FC28B275F80F2E5DD235C7ECF8AD0D19 DIFF
+op_kernel/radius_tiling.h                1562  1036A15004028CF2B3069319C56A7618 1036A15004028CF2B3069319C56A7618 same
+op_kernel/tiling_key_radius.h             322  617ECDA0A215F355F7493123EB2FEFC3 617ECDA0A215F355F7493123EB2FEFC3 same
+NOTES.md                                29505  85D2E977A1D01FB6E961059B7690141E C2452F31D387014A01D7D0791480B57F DIFF
+  合计 8 个上传文件字节数（不含 NOTES.md）: 84722 B（编译悬崖 390 KB）
+
+-- ② op_kernel/radius.cpp 相对 v327 的逐行差异 --
+   + 182 行 插在 v327 的 L690 之后  <== 首行: 
+   +   9 行 插在 v327 的 L702 之后  <== 首行: return;
+   插入 191 行 / 删除 0 行 / 替换块 0 个 ⇒ PASS（只插入）
+
+-- ⑤ fp32 向量函数 + fp32 分派条件逐字节核对 --
+   RadiusVecGateScan（fp32）md5  v328 F6E96C4F9989FF9B49C5A3434B3F21A1 / v327 F6E96C4F9989FF9B49C5A3434B3F21A1  ⇒ same
+   fp32 分派条件 `if (!FP16 && !a.seg && a.n >= 256)` 出现次数  v328 1 / v327 1  ⇒ same
+   fp32 分派 -12/+4 行窗口 md5  v328 AD32F47197585229D82C73A1C17EFF46 / v327 AD32F47197585229D82C73A1C17EFF46  ⇒ same
+   fp32 分派块之后紧跟的行: // [v328] fp16 单批（!seg）⇒ 走 fp16 版向量门控扫描（与上面 fp32 那条**同一份门控**）：
+
+-- ④ 空白与控制字符（本发改动过的两个文件必须干净；其余是复制件，按源件状态登记）--
+   CMakeLists.txt                     CRLF=0 裸CR=0 控制字符=[]  OK
+   README.md                          CRLF=0 裸CR=0 控制字符=[]  OK
+   op_host/CMakeLists.txt             CRLF=24 裸CR=0 控制字符=['0xd']  OK(与 v327 逐字节相同，源件自带)
+   op_host/radius.cpp                 CRLF=0 裸CR=0 控制字符=[]  OK
+   op_kernel/CMakeLists.txt           CRLF=0 裸CR=0 控制字符=[]  OK
+   op_kernel/radius.cpp               CRLF=0 裸CR=0 控制字符=[]  OK
+   op_kernel/radius_tiling.h          CRLF=0 裸CR=0 控制字符=[]  OK
+   op_kernel/tiling_key_radius.h      CRLF=0 裸CR=0 控制字符=[]  OK
+   NOTES.md                           CRLF=0 裸CR=0 控制字符=[]  OK
+
+-- 锚点（供 NOTES 引用行号）--
+   vec 开关         #define RADIUS_HAVE_VEC            v328 L[102]
+   core 起         [CORE-BEGIN]                       v328 L[83, 98, 99, 104]
+   fp32 向量函数      inline void RadiusVecGateScan(     v328 L[533]
+   fp16 向量函数      inline void RadiusVecGateScanHalf( v328 L[720]
+   fp16 分派        if (FP16 && !a.seg && a.n >= 256)  v328 L[892]
+   core 止         [CORE-END]                         v328 L[83, 99, 997]
+
+RESULT: PASS  SBOM/差异审计全绿

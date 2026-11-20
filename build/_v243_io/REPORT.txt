@@ -1,0 +1,77 @@
+== v243 本地对拍（wrap-attrlocal-global-distidx）==
+kernel md5 见 REPORT 末尾；三内核 exe 均由本目录自建
+
+build io_v218.exe  ok  (163734 bytes)
+build io_v222.exe  ok  (169830 bytes)
+build io_v243.exe  ok  (171054 bytes)
+build mini exe  ok（n=0 / k>128 用）
+
+---- A 组：稀疏（命中 <= k）⇒ 必须与 v218 逐位相同 ----
+A01 n=400  m=40  k=32 bx=1 by=1 ign=0 d=2 f32 r=0.05   hits_max=6   -> diff_bytes=0  (v222 vs v243 diff=0, vs_golden=0)  filled=129  OK
+A02 n=400  m=40  k=32 bx=1 by=1 ign=1 d=2 f32 r=0.05   hits_max=6   -> diff_bytes=0  (v222 vs v243 diff=0, vs_golden=0)  filled=118  OK
+A03 n=400  m=40  k=16 bx=1 by=1 ign=0 d=2 f32 r=0.05   hits_max=8   -> diff_bytes=0  (v222 vs v243 diff=0, vs_golden=0)  filled=115  OK
+A04 n=600  m=50  k=32 bx=1 by=1 ign=1 d=2 f32 r=0.04   hits_max=7   -> diff_bytes=0  (v222 vs v243 diff=0, vs_golden=0)  filled=130  OK
+A05 n=400  m=40  k=32 bx=1 by=1 ign=0 d=2 f32 r=0.03   hits_max=4   -> diff_bytes=0  (v222 vs v243 diff=0, vs_golden=0)  filled=37  OK
+A06 n=300  m=30  k=32 bx=1 by=1 ign=0 d=3 f32 r=0.05   hits_max=2   -> diff_bytes=0  (v222 vs v243 diff=0, vs_golden=0)  filled=7  OK
+A07 n=400  m=40  k=32 bx=1 by=1 ign=1 d=2 f16 r=0.05   hits_max=8   -> diff_bytes=0  (v222 vs v243 diff=0, vs_golden=0)  filled=119  OK
+A08 n=400  m=40  k=32 bx=1 by=1 ign=0 d=2 f32 r=0.02   hits_max=3   -> diff_bytes=0  (v222 vs v243 diff=0, vs_golden=0)  filled=30  OK
+A09 n=200  m=60  k=8  bx=1 by=1 ign=1 d=2 f32 r=0.04   hits_max=3   -> diff_bytes=0  (v222 vs v243 diff=0, vs_golden=0)  filled=42  OK
+A10 n=500  m=25  k=32 bx=1 by=1 ign=1 d=2 f32 r=0.03   hits_max=4   -> diff_bytes=0  (v222 vs v243 diff=0, vs_golden=0)  filled=29  OK
+A11 n=1000 m=20  k=32 bx=1 by=1 ign=0 d=2 f32 r=0.02   hits_max=4   -> diff_bytes=0  (v222 vs v243 diff=0, vs_golden=0)  filled=27  OK
+A12 n=400  m=400 k=32 bx=1 by=1 ign=1 d=2 f32 r=0.05   hits_max=9   -> diff_bytes=0  (v222 vs v243 diff=0, vs_golden=0)  filled=1140  OK
+A 组：12/12 条 diff_bytes=0
+
+---- A' 组：稀疏 + 多批（xf>0 ⇒ 扫描序 != j 升序）⇒ 与 v218 分岔是语义本身，必须 == golden ----
+A'01 n=400  m=40  k=16 bx=2 by=2 ign=0 hits_max=5   -> diff_vs_v218=24   fill_eq=40/40 vs_golden=0 v222_vs_v243=0  OK
+A'02 n=400  m=40  k=32 bx=3 by=1 ign=1 hits_max=7   -> diff_vs_v218=0    fill_eq=40/40 vs_golden=0 v222_vs_v243=0  OK
+A'03 n=400  m=40  k=32 bx=4 by=4 ign=1 hits_max=7   -> diff_vs_v218=70   fill_eq=40/40 vs_golden=0 v222_vs_v243=0  OK
+A'04 n=500  m=25  k=32 bx=2 by=4 ign=0 hits_max=3   -> diff_vs_v218=2    fill_eq=25/25 vs_golden=0 v222_vs_v243=0  OK
+A' 组：4/4 条与 golden 全等且填充率相同
+
+---- B 组：稠密（命中 >> k）⇒ 必须与 v218 分岔 + 填充数逐查询相同 + = golden ----
+B01 n=300 m=40  k=4  bx=1 by=1 ign=0 d=2 f32 hits_max=300 dense=40/40 diff_vs_v218=160   fill_eq=40/40  vs_golden=0 vs_numpy=0 numpy_vs_golden=0 v222_vs_v243=0 filled=160/160  OK
+B02 n=300 m=40  k=8  bx=1 by=1 ign=1 d=2 f32 hits_max=299 dense=40/40 diff_vs_v218=320   fill_eq=40/40  vs_golden=0 vs_numpy=0 numpy_vs_golden=0 v222_vs_v243=0 filled=320/320  OK
+B03 n=300 m=40  k=32 bx=1 by=1 ign=0 d=2 f32 hits_max=300 dense=40/40 diff_vs_v218=1276  fill_eq=40/40  vs_golden=0 vs_numpy=0 numpy_vs_golden=0 v222_vs_v243=0 filled=1280/1280  OK
+B04 n=300 m=40  k=4  bx=2 by=2 ign=0 d=2 f32 hits_max=300 dense=40/40 diff_vs_v218=160   fill_eq=40/40  vs_golden=0 vs_numpy=0 numpy_vs_golden=0 v222_vs_v243=0 filled=160/160  OK
+B05 n=300 m=40  k=8  bx=3 by=3 ign=1 d=2 f32 hits_max=299 dense=40/40 diff_vs_v218=319   fill_eq=40/40  vs_golden=0 vs_numpy=0 numpy_vs_golden=0 v222_vs_v243=0 filled=320/320  OK
+B06 n=300 m=40  k=4  bx=2 by=3 ign=0 d=2 f32 hits_max=300 dense=27/40 diff_vs_v218=108   fill_eq=40/40  vs_golden=0 vs_numpy=0 numpy_vs_golden=0 v222_vs_v243=0 filled=108/160  OK
+B07 n=300 m=40  k=16 bx=2 by=1 ign=1 d=2 f32 hits_max=299 dense=40/40 diff_vs_v218=637   fill_eq=40/40  vs_golden=0 vs_numpy=0 numpy_vs_golden=0 v222_vs_v243=0 filled=640/640  OK
+B08 n=200 m=30  k=32 bx=1 by=1 ign=0 d=3 f32 hits_max=200 dense=30/30 diff_vs_v218=948   fill_eq=30/30  vs_golden=0 vs_numpy=0 numpy_vs_golden=0 v222_vs_v243=0 filled=960/960  OK
+B09 n=300 m=40  k=8  bx=1 by=1 ign=1 d=2 f16 hits_max=299 dense=40/40 diff_vs_v218=317   fill_eq=40/40  vs_golden=0 vs_numpy=0 numpy_vs_golden=0 v222_vs_v243=0 filled=320/320  OK
+B10 n=256 m=256 k=4  bx=1 by=1 ign=1 d=2 f32 hits_max=255 dense=256/256 diff_vs_v218=1021  fill_eq=256/256  vs_golden=0 vs_numpy=0 numpy_vs_golden=0 v222_vs_v243=0 filled=1024/1024  OK
+B11 n=300 m=40  k=4  bx=1 by=1 ign=0 d=2 f32 hits_max=300 dense=40/40 diff_vs_v218=160   fill_eq=40/40  vs_golden=0 vs_numpy=0 numpy_vs_golden=0 v222_vs_v243=0 filled=160/160  OK
+B12 n=300 m=40  k=2  bx=4 by=4 ign=1 d=2 f32 hits_max=299 dense=40/40 diff_vs_v218=80    fill_eq=40/40  vs_golden=0 vs_numpy=0 numpy_vs_golden=0 v222_vs_v243=0 filled=80/80  OK
+B 组：12/12 条同时满足 分岔 + 填充逐查询相同 + 与 golden/numpy 全等
+
+---- C 组：退化 shape（rc 必须为 0，且与 v218 / golden 一致）----
+C1 n=100 m=10  k=8  bx=1 by=1 r=1      rc=0/0  diff_vs_v218=78    vs_golden(v243)=0    vs_golden(v218)=78    v222_vs_v243=0    OK
+C2 n=100 m=10  k=8  bx=1 by=3 r=1      rc=0/0  diff_vs_v218=77    vs_golden(v243)=96   vs_golden(v218)=128   v222_vs_v243=0    OK
+C3 n=7   m=5   k=32 bx=1 by=1 r=1      rc=0/0  diff_vs_v218=0     vs_golden(v243)=0    vs_golden(v218)=0     v222_vs_v243=0    OK
+C4 n=5   m=20  k=4  bx=1 by=1 r=1      rc=0/0  diff_vs_v218=22    vs_golden(v243)=0    vs_golden(v218)=22    v222_vs_v243=0    OK
+C5 n=3   m=5   k=2  bx=4 by=4 r=2      rc=0/0  diff_vs_v218=8     vs_golden(v243)=0    vs_golden(v218)=8     v222_vs_v243=0    OK
+C6 n=40  m=10  k=6  bx=2 by=2 r=0      rc=0/0  diff_vs_v218=0     vs_golden(v243)=0    vs_golden(v218)=0     v222_vs_v243=0    OK
+C7 n=12  m=6   k=32 bx=2 by=2 r=5      rc=0/0  diff_vs_v218=36    vs_golden(v243)=0    vs_golden(v218)=36    v222_vs_v243=0    OK
+C8 n=64  m=16  k=4  bx=2 by=2 r=1      rc=0/0  diff_vs_v218=64    vs_golden(v243)=0    vs_golden(v218)=64    v222_vs_v243=0    OK
+C9 n=50  m=18  k=4  bx=3 by=2 r=1      rc=0/0  diff_vs_v218=70    vs_golden(v243)=0    vs_golden(v218)=70    v222_vs_v243=0    OK
+-- 退化补充（mini 驱动，直接填 RadiusCoreArgs，D=2 fp32）：--
+   n=0            m=10  k=8   n=0    bx=1 by=1 -> canary=0/0 diff_vs_v218=0  (-1 元素 80/80)  OK
+   m=0            m=0   k=8   n=100  bx=1 by=1 -> canary=0/0 diff_vs_v218=0  (-1 元素 0/0)  OK
+   k=0            m=10  k=0   n=100  bx=1 by=1 -> canary=0/0 diff_vs_v218=0  (-1 元素 0/0)  OK
+   n=0,bx=3       m=10  k=8   n=0    bx=3 by=3 -> canary=0/0 diff_vs_v218=0  (-1 元素 80/80)  OK
+   k>128 退回       m=6   k=200 n=100  bx=1 by=1 -> canary=0/0 diff_vs_v218=0  (-1 元素 600/1200)  OK
+   k>128 退回+ign   m=6   k=129 n=100  bx=2 by=2 -> canary=0/0 diff_vs_v218=0  (-1 元素 180/774)  OK
+C 组：15/15 条 rc=0 且与 v218 相同
+
+---- D 组：用例 1 同密度（bx=by=1, k=32, 约 3.9 命中/查询）----
+D01 n=2400 m=75 k=32 r=0.0227 ign=0 命中/查询 mean=3.720 max=8 填充槽=279/2400 (golden 填 279)  diff_vs_v218=0  vs_golden=0  v222_vs_v243=0  expect=same  OK
+D02 n=2400 m=75 k=32 r=0.025 ign=0 命中/查询 mean=4.387 max=10 填充槽=329/2400 (golden 填 329)  diff_vs_v218=0  vs_golden=0  v222_vs_v243=0  expect=same  OK
+D03 n=2400 m=75 k=4 r=0.0227 ign=0 命中/查询 mean=4.067 max=10 填充槽=234/300 (golden 填 234)  diff_vs_v218=74  vs_golden=0  v222_vs_v243=0  expect=diff  OK
+D 组：3/3 条（k=32 时"按距离取前 k"与"扫描序前 k"退化成同一结果；k=4 时必然分岔 ⇒ 若 K₁ 只有 4，本包在用例 1 就会 WA）
+
+==== 汇总 ====
+A 组 diff_bytes=0：12/12
+A' 组（多批稀疏）与 golden 全等：4/4
+B 组全条件通过：12/12
+C 组：15/15
+D 组：3/3
+无 FAIL

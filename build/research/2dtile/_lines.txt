@@ -1,0 +1,36 @@
+  83  // ★ CORE 段（[CORE-BEGIN]...[CORE-END]）是**与真机无关的纯标量逻辑**，
+  99  //   而 tools/radius_hostsim.py 只抽取 [CORE-BEGIN]..[CORE-END] 之间的原文（L43-44、extract_core）
+ 356  __aicore__ inline void RadiusLoadPoint(__gm__ uint8_t *base, int64_t j,
+ 373  __aicore__ inline void RadiusScanBlock(const RadiusCoreArgs &a, int64_t i0, int64_t nq,
+ 418  RadiusLoadPoint<DD, FP16>(a.x, j + 0, x0[0], x1[0], x2[0]);
+ 419  RadiusLoadPoint<DD, FP16>(a.x, j + 1, x0[1], x1[1], x2[1]);
+ 420  RadiusLoadPoint<DD, FP16>(a.x, j + 2, x0[2], x1[2], x2[2]);
+ 421  RadiusLoadPoint<DD, FP16>(a.x, j + 3, x0[3], x1[3], x2[3]);
+ 448  RadiusLoadPoint<DD, FP16>(a.x, j, v0, v1, v2);
+ 489  RadiusScanBlock<DD, FP16, 8>(a, i0, nq, a0, b0, a1, b1);
+ 491  RadiusScanBlock<DD, FP16, 4>(a, i0, nq, a0, b0, a1, b1);
+ 493  RadiusScanBlock<DD, FP16, 2>(a, i0, nq, a0, b0, a1, b1);
+ 495  RadiusScanBlock<DD, FP16, 1>(a, i0, nq, a0, b0, a1, b1);
+ 519  // 门控读法（**与排布无关**，第 139 炮 8/8 Pass 已证）：WholeReduceMax 每次 repeat 落 2 个元素
+ 528  constexpr int64_t VEC_QT  = 256;               // 查询瓦片：cnt/full/y 常驻 UB 的查询数（决定 x 流量分母）
+ 530  constexpr float   VEC_FAR = 1.0e30f;           // 尾块未覆盖通道的填充（d2=inf ⇒ 指示=0 ⇒ 门关）
+ 533  //   ① `WholeReduceMax` 第三参是「计数形态标量」还是「位型数组」——两种都发一次（A 组 / B 组）；
+ 538  __aicore__ inline void RadiusVecGateScan(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+ 547  const uint32_t oRaw = cur; cur += (uint32_t)(VEC_CH * DD * 4);
+ 580  for (uint32_t e = 0; e < (uint32_t)VEC_CH; ++e) {
+ 590  const int64_t fullEnd = (n / VEC_CH) * VEC_CH;
+ 595  for (int64_t qt = qs0; qt < qs1; qt += VEC_QT) {
+ 610  for (int64_t it = 0; it < nIter && remain > 0; ++it) {
+ 636  for (int64_t sub = 0; sub < nq; sub += VEC_QB) {
+ 639  SetFlag<HardEvent::S_V>(0);      // 上一批的标量 gate 读结束 → 本批向量写
+ 640  WaitFlag<HardEvent::S_V>(0);
+ 666  WholeReduceMax(gg[gb], tt, uint64_t(64), (uint8_t)VEC_REP, 1, 1, 8);
+ 669  WholeReduceMax(gg[gb + 128], tt, m64, (int32_t)VEC_REP, 1, 1, 8);
+ 687  const float g00 = gg.GetValue((uint32_t)(gb + rb * 2));
+ 692  for (uint32_t e = 0; e < 64u; ++e) {
+ 701  const float dx0 = c0.GetValue((uint32_t)jj) - qy0;
+ 708  if (!(dd <= a.r2)) { continue; }
+ 709  RadiusPut(a.o0, a.o1, i * kk + cq, i, g, a0, b0, a1, b1);
+ 723  for (int64_t c = cq; c < kk; ++c) {
+ 739  if (!FP16 && !a.seg && a.n >= 256) {
+ 844  // ======== [CORE-END] ========

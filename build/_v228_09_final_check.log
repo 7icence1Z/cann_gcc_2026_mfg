@@ -1,0 +1,13 @@
+CMakeLists.txt                 4B962BF68579A72538511404C5EE7EBF    390 B  crlf=0 bare_cr=0 ctrl=[]  OK  [非上传：须与 v218 逐字节同]
+README.md                      3C478C6942438C923034115991C73624    391 B  crlf=0 bare_cr=0 ctrl=[]  OK  [非上传：须与 v218 逐字节同]
+op_host/CMakeLists.txt         8FE847F485347A13C04F6FACA721C014    599 B  crlf=24 bare_cr=0 ctrl=[13]  OK  [非上传：须与 v218 逐字节同]
+op_host/radius.cpp             F7C2757B5FD9BF91AF56F943F950F74E   6165 B  crlf=0 bare_cr=0 ctrl=[]  OK  [上传文件：须 LF-only]
+op_kernel/CMakeLists.txt       A24F638F4D4A7BCC75A0C6B287D9DC67    293 B  crlf=0 bare_cr=0 ctrl=[]  OK  [非上传：须与 v218 逐字节同]
+op_kernel/radius.cpp           2FE6E485A61BAF6400BA48109ADABD10  16320 B  crlf=0 bare_cr=0 ctrl=[]  OK  [上传文件：须 LF-only]
+op_kernel/radius_tiling.h      500DA3238C8F7E409D1BE9A6F48967DA    975 B  crlf=0 bare_cr=0 ctrl=[]  OK  [上传文件：须 LF-only]
+op_kernel/tiling_key_radius.h  617ECDA0A215F355F7493123EB2FEFC3    322 B  crlf=0 bare_cr=0 ctrl=[]  OK  [上传文件：须 LF-only]
+NOTES.md                       05C9FE428C9A18A28C4070EF59648AE7  31528 B  crlf=0 ctrl=[]  OK  （本地文档，不上传）
+
+op_kernel/radius.cpp 行数 = 348（v218 = 335）
+8 上传文件合计 = 25455 B（< 390 KB = 399360 B）
+本次终检：ALL PASS

@@ -1,0 +1,34 @@
+--- v325core
++++ v327core_vecstrip
+@@ -395,8 +395,31 @@
+ }
+ 
++// ================= [v326] 向量门控扫描（fp32 · !seg · 全长升序） =================
++// 机制：把 x 按 VEC_CH 点一块解交错成 DD 条平面驻留 UB（每块只搬一次，服务一整批查询），
++//   用向量单元一次算 VEC_CH 个点的 d2，clamp(r2s - d2, 0, 1) 得指示向量，WholeReduceMax
++//   按 64 点规约成一个 gate；只有 gate 打开的块才回落到标量，用**同一个** RadiusDist2 精确复核。
++//   ⇒ 每对 (查询, 点) 的算术从 11–54 条标量指令降到 ~10/64 条向量指令。
++// 语义为什么逐字节相同（不是"应该"相同，三个前提都可证）：
++//   ① !seg ⇒ bx<=1 && by<=1 ⇒ 门控 gate322 = (bx>1||by>1) && ... = false ⇒ a.bhead 恒 false
++//      ⇒ RadiusScanQuery 的 p0end = xe = n、p1end = xb = 0 ⇒ pass 0 = [0,n)、pass 1 = [0,0) 空
++//      ⇒ 就是一条 j 升序的全长扫描，与这里 base → rb → e 三层升序遍历的次序完全一致；
++//   ② 同理 xbe = 0、xb = 0 ⇒ v313 = probe && (xbe>xb) && n>0 = false ⇒ probe 对 !seg 是死开关；
++//   ③ 门是**超集**：r2s = r2*1.01 + 1e-30 >= r2 ⇒ 指示 >= 1 覆盖所有真命中；
++//      门内复核用 `RadiusDist2 <= a.r2`（与标量路径同一个函数、同一个阈值）⇒ 写出值逐位相同。
++//   ④ ignSame（全局号 j==i）、cnt 早退、空槽 (-1,-1)、RadiusPut 的 32 B 缓存行归属全部原样保留。
++// 门控读法（**与排布无关**）：WholeReduceMax 每次 repeat 落 2 个元素（值 + 索引位型）。
++//   一手先例 refs/others/code/op_kernel/pinv_stable.h:1146-1147 `red.GetValue(chunk*2)` /
++//   `:1130-1132` 尾块从 `red[chunks*2]` 接着写 ⇒ 值在 gg[2r]、索引在 gg[2r+1]
++//   （v133 读 gg[8r] 正是它 WA 的唯一原因）。这里两个槽都读、任一 > 0 就开块 ⇒ 即使值/索引
++//   次序与预期相反也不会漏（索引位型 0..63 当 float 读 ≈ 1.4e-44 > 0），只可能多开块，
++//   正确性由逐点复核兜住。⇒ 门控这条轴**只影响速度，不影响正确性**。
++
+ // 一个核负责的查询区间 [q0, q1)：批号从二分起头，之后随 i 单调前进（O(B + 查询数)）
+ template <int DD, bool FP16>
+ __aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+                                       int64_t a0, int64_t b0, int64_t a1, int64_t b1) {
++    // [v326] fp32 且单批（!seg）⇒ 走向量门控扫描（第 137 炮起的新主力路径）
++    //   门控条件全部是**编译期或可证**的：`!FP16` 编译期常量；`!a.seg` 与 ① ② 两条等价性前提
++    //   一一对应 ⇒ 其余所有格（fp16 的 c3/c5/c7、多批的 c2/c8）走的还是 v325 原路径，一个字节不动。
+     // [v325] 单批（!seg）且 host 下发了分块宽度 ⇒ 走倒置扫描（输出与逐查询扫描逐字节相同）
+     if (!a.seg && a.qblk > 0) {

@@ -1,0 +1,123 @@
+====== v111-xbatch-skip
+  IGN radius.cpp:290 args_.ignSame = (td.ignoreSame != 0u);   // [v111] 恢复剔除（v22 把它强制 false 了）
+  SEG radius.cpp:291 args_.seg = (td.ignoreSame != 0u);       // [v21] ign 为真才切批（批号按 px 找 = v43）
+====== v114-suffixskip
+  SEG radius.cpp:275 args_.seg = (td.bx > 1u);
+  IGN radius.cpp:276 args_.ignSame = (td.ignoreSame != 0u);   // [v114] 真机 v84 = 0.66875 且列表平移≡074% ⇒ 试「窗口对 + 剔除」这个从未同时试过
+====== v116-suffixlocalj
+  SEG radius.cpp:275 args_.seg = (td.bx > 1u);
+  IGN radius.cpp:276 args_.ignSame = false;
+====== v118-ringsweep
+  SEG radius.cpp:282 args_.seg = (td.bx > 1u);
+  IGN radius.cpp:283 args_.ignSame = false;
+====== v120-yframej
+  SEG radius.cpp:275 args_.seg = (td.bx > 1u);
+  IGN radius.cpp:276 args_.ignSame = false;
+====== v128-capfill
+  SEG radius.cpp:279 args_.seg = (td.bx > 1u);
+  IGN radius.cpp:280 args_.ignSame = false;
+====== v117b-vec-suffix
+  SEG radius.cpp:467 args_.seg = (td.bx > 1u);
+  IGN radius.cpp:468 args_.ignSame = false;
+====== v115-suffixlocal
+  SEG radius.cpp:275 args_.seg = (td.bx > 1u);
+  IGN radius.cpp:276 args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+====== v133-vecsync
+  SEG radius.cpp:471 args_.seg = (td.bx > 1u);
+  IGN radius.cpp:472 args_.ignSame = false;
+====== v135-fillprobe10
+  SEG radius.cpp:227 args_.seg = (td.bx > 1u);
+  IGN radius.cpp:228 args_.ignSame = false;
+====== v125-closedglobal
+  IGN radius.cpp:270 args_.ignSame = (td.ignoreSame != 0u);
+  SEG radius.cpp:272 args_.seg = (td.ignoreSame != 0u);
+  IGN radius.cpp:274 args_.ignSame = (td.ignoreSame != 0u);   // [v125] 契约字面：打开剔除
+====== v142-bygatedfull
+  SEG radius.cpp:282 args_.seg = (td.bx > 1u);
+  IGN radius.cpp:283 args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+====== v148-pyslice
+  IGN radius.cpp:269 args_.ignSame = (td.ignoreSame != 0u);
+  SEG radius.cpp:271 args_.seg = (td.ignoreSame != 0u);
+  IGN radius.cpp:273 args_.ignSame = (td.ignoreSame != 0u);   // [v125] 契约字面：打开剔除
+====== v150-fp16arith
+  SEG radius.cpp:313 args_.seg = (td.bx > 1u);
+  IGN radius.cpp:314 args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+====== v151-closedby
+  IGN radius.cpp:270 args_.ignSame = (td.ignoreSame != 0u);
+  SEG radius.cpp:272 args_.seg = (td.by > 1u);   // [v151] 闭合批窗：by==1 保持全量窗（用例 1 路径不变）
+  IGN radius.cpp:274 args_.ignSame = (td.ignoreSame != 0u);   // [v125] 契约字面：打开剔除
+====== v134-closedlocal
+  IGN radius.cpp:270 args_.ignSame = (td.ignoreSame != 0u);
+  SEG radius.cpp:272 args_.seg = (td.ignoreSame != 0u);
+  IGN radius.cpp:274 args_.ignSame = (td.ignoreSame != 0u);   // [v125] 契约字面：打开剔除
+====== v153-batch-prefilter
+  IGN radius.cpp:235 args_.ignSame = td.ignoreSame != 0u;
+====== v163-structread
+  SEG radius.cpp:310 args_.seg = (td.bx > 1u);
+  IGN radius.cpp:313 args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+====== v164-ecalib
+  SEG radius.cpp:298 args_.seg = (td.bx > 1u);
+  IGN radius.cpp:301 args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+====== v165-fraccode
+  SEG radius.cpp:310 args_.seg = (td.bx > 1u);
+  IGN radius.cpp:313 args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+====== v166-oneflip
+  SEG radius.cpp:301 args_.seg = (td.bx > 1u);
+  IGN radius.cpp:304 args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+====== v167-code3
+  SEG radius.cpp:305 args_.seg = (td.bx > 1u);
+  IGN radius.cpp:308 args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+====== v168-lastxwin
+  SEG radius.cpp:279 args_.seg = (td.bx > 1u);
+  IGN radius.cpp:280 args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+====== v169-fullscan
+  SEG radius.cpp:281 args_.seg = false;
+  IGN radius.cpp:282 args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+====== v171-gattr
+  SEG radius.cpp:275 args_.seg = (td.bx > 1u);
+  IGN radius.cpp:276 args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+====== v170-hostwin
+  IGN radius.cpp:350 args_.ignSame = (td.ignoreSame != 0u);
+====== v115
+====== v175-spinprobe
+  SEG radius.cpp:275 args_.seg = (td.bx > 1u);
+  IGN radius.cpp:276 args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+====== v177-nullkernel
+  SEG radius.cpp:289 args_.seg = (td.bx > 1u);
+  IGN radius.cpp:290 args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+====== v173-closedattrg
+  SEG radius.cpp:285 args_.seg = (td.bx > 1u);
+  IGN radius.cpp:286 args_.ignSame = (td.ignoreSame != 0u);   // C4: 剔除条件在此基础上判 j == i（全局号）
+====== v180-allempty
+  SEG radius.cpp:275 args_.seg = (td.bx > 1u);
+  IGN radius.cpp:276 args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+====== v182-pyslice
+  SEG radius.cpp:276 args_.seg = (td.bx > 1u);
+  IGN radius.cpp:277 args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+====== v183-fullwinlocal
+  SEG radius.cpp:273 args_.seg = (td.bx > 1u);
+  IGN radius.cpp:274 args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+====== v184-orphanempty
+  SEG radius.cpp:279 args_.seg = (td.bx > 1u);
+  IGN radius.cpp:280 args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+====== v185-naivefull
+  SEG radius.cpp:281 args_.seg = false;
+  IGN radius.cpp:282 args_.ignSame = false;   // [v185] 最素朴 golden 假设：全量扫 + 完全不剔除
+====== v186-fillrate
+  SEG radius.cpp:285 args_.seg = (td.bx > 1u);
+  IGN radius.cpp:286 args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+====== v187-splitb0
+  SEG radius.cpp:286 args_.seg = (td.bx > 1u);
+  IGN radius.cpp:287 args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+====== v188-pystart
+  SEG radius.cpp:276 args_.seg = (td.bx > 1u);
+  IGN radius.cpp:277 args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+====== v189-suffixnoign
+  SEG radius.cpp:275 args_.seg = (td.bx > 1u);
+  IGN radius.cpp:276 args_.ignSame = false;   // [v189] 剔除轴全关   // [v115] 打开 v84 已有的「批内号剔除」开关
+====== v190-pynorm
+  SEG radius.cpp:284 args_.seg = (td.bx > 1u);
+  IGN radius.cpp:285 args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+====== v191-localj
+  SEG radius.cpp:284 args_.seg = false;
+  IGN radius.cpp:285 args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关

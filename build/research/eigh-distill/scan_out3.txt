@@ -1,0 +1,22 @@
+team | 全提交行数 | 最大 eigh 源文件 | 行 | 字节
+--------------------------------------------------------------------------------------------------------------
+xdInternet                   15352  LinalgEigh/op_kernel/linalg_eigh.cpp             1627    93998
+hit_lasth0pe                  6585  eigh/op_kernel/eigh_large_stedc_c.h               468    36165
+jnu_op-zxfj                   6975  eigh/op_kernel/linalg_eigh.cpp                   2049   138500
+xju_aodebiao                  7241  eigh/op_kernel/linalg_eigh_spectral.h             481    29922
+
+==============================================================================================================
+关键词画像（整份提交，文件计次）
+==============================================================================================================
+xdInternet                 总行=15352   GetVal×27, DataCopy×21, Mask×19, dbuf×18, tile×17, MulAdd×13, TQue×12, Sturm×5, ws×2
+xju_aodebiao               总行=7241    GetVal×13, DataCopy×11, tile×10, TQue×9, resident×8, ws×7, QL×5, STEDC×3, cube×3, dbuf×1, Mask×1
+jnu_op-zxfj                总行=6975    GetVal×11, DataCopy×10, MulAdd×10, tile×8, Mask×6, cube×4, Sturm×3, resident×3, TQue×3, QL×2, dbuf×2, ws×2
+hit_lasth0pe               总行=6585    Mask×13, DataCopy×11, MulAdd×8, tile×6, STEDC×4, dbuf×3, QL×1, TQue×1
+
+==============================================================================================================
+每队 eigh 源文件清单（行数 >= 800 的）
+==============================================================================================================
+### xdInternet
+    LinalgEigh/op_kernel/linalg_eigh.cpp                         lines=1627   bytes=93998    key=18d6b1bb6b42
+### jnu_op-zxfj
+    eigh/op_kernel/linalg_eigh.cpp                               lines=2049   bytes=138500   key=ec402e9373b7

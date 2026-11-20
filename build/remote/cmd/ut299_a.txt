@@ -1,0 +1,1 @@
+ls -la /mnt/workspace/radius_ut | head -20; grep -n "argv\|argc\|Usage\|usage" /mnt/workspace/radius_ut/main.cpp | head -30; echo UTA_OK

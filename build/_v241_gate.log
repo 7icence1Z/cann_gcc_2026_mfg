@@ -1,0 +1,16 @@
+# v241-bf16 门禁日志（build/_v241_io/run_gate.py）
+
+- 入队 2026-11-18 07:21:02，拿到锁 2026-11-18 07:21:02（等锁 0 s），跑完 2026-11-18 07:21:06
+- 锁：`build/.gate.lock`（build/_v230_lock.py 的 gate_lock，串行化共享 build/radius_io.* 与 build/cell_diff/*）
+- 命令：`PYTHONIOENCODING=utf-8 python tools/pre_submit.py ops/radius/v241-bf16 --base ops/radius/v218-wrapscan`
+- 退出码：0
+
+```
+== 提交前门禁: ops/radius/v241-bf16 (contract 语义, 驱动 tools/radius_hostsim.py) ==
+  OK   [S1] pack_gate PASS（--strict-warn）
+  OK   [S2] 8 文件齐备，合计 27072 B
+  OK   [S3] 相对 v218-wrapscan 变化 5 个文件: .../NOTES.md", op_host/radius.cpp", op_kernel/radius.cpp", op_kernel/radius_tiling.h", op_kernel/tiling_key_radius.h"
+  OK   [S6] 实现语义 = wrap-attrlocal-global-scan、wrap-attrlocal-global-scan-lt（多格等价，语义不足以区分）
+  OK   [S4] 本地字面参考分歧 64/519 项，但 kernel 已逐元素精确等于语义格 wrap-attrlocal-global-scan、wrap-attrlocal-global-scan-lt（多格等价，语义不足以区分） ⇒ 分歧源自参考内置的题面字面窗假设，不阻断；语义证据以 S6 为准
+RESULT: PASS 可以提交
+```

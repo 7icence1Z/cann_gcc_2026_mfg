@@ -1,0 +1,16 @@
+﻿case   shape                                           wrap-mism sfx-identity
+case00 bx=1 by=1 D=2 k=8 n=60 m=20 r=1.0                       0          0
+case01 bx=1 by=1 D=3 k=8 n=60 m=20 r=1.0                       0          0
+case02 bx=2 by=2 D=2 k=4 n=80 m=24 r=1.0                       0           
+case03 bx=3 by=3 D=2 k=4 n=80 m=24 r=1.0                       0           
+case04 bx=2 by=3 D=2 k=4 n=50 m=18 r=1.0                       0           
+case05 bx=3 by=2 D=2 k=4 n=50 m=18 r=1.0                       0           
+case06 bx=4 by=4 D=2 k=2 n=3 m=5 r=2.0                         0           
+case07 bx=2 by=2 D=2 k=32 n=12 m=6 r=5.0                       0           
+case08 bx=2 by=2 D=2 k=6 n=40 m=10 r=0.0                       0           
+case09 bx=2 by=2 D=3 k=4 n=64 m=16 r=1.0 f16                   0           
+case10 bx=5 by=5 D=2 k=3 n=100 m=8 r=1.2                       0           
+case11 bx=1 by=1 D=2 k=1 n=7 m=1 r=10.0                        0          0
+
+合计错元素 = 0（0 ⇒ 真 kernel 逐元素 = 环绕扫描参考）
+exit=0

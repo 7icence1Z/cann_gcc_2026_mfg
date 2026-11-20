@@ -1,0 +1,7 @@
+﻿raw bytes   : b'519 \xe7\x94\xa8\xe4\xbe\x8b, 0 \xe5\xa4\x84\xe4\xb8\x8d\xe4\xb8\x80\xe8\x87\xb4\r\n'
+as utf-8    : 519 ����, 0 ����һ��
+
+
+as gbk      : FAILED -> 'gbk' codec can't decode byte 0x80 in position 22: illegal multibyte sequence
+pre_submit regex on utf-8 decode : 519 ����, 0 ����һ��
+same regex on gbk decode         : NO MATCH

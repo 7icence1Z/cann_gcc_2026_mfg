@@ -1,0 +1,10 @@
+﻿L47   def extract_core(path=KERNEL):
+L273                  while ((bp + 1) < bx && c.px[bp + 1] <= i) { ++bp; }
+L341  #ifdef RADIUS_IOMODE
+L618      while ((ch = fgetc(f)) != EOF && (ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n')) {}
+L619      while (ch != EOF && !(ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n')) {
+L730  def run(cmd, **kw):
+L735  def main():
+L785          core = extract_core(KERNEL)
+L820          core = extract_core(KERNEL)
+L852          core = extract_core(KERNEL)

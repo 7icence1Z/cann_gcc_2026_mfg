@@ -1,0 +1,7 @@
+cd /mnt/workspace/radius_ut
+./build/ut c1shape_bn1 1 1 1 2400 2400 2 1 7 5 0 > /tmp/c1shape.log 2>&1
+echo "RC=$?" >> /tmp/c1shape.log
+head -2 out/c1shape_bn1.out.txt >> /tmp/c1shape.log
+echo "== row0 值分布（门控关掉 ⇒ 应是 i 与 -1，绝无 -2）==" >> /tmp/c1shape.log
+awk '$1=="SLOT"{print $3}' out/c1shape_bn1.out.txt | sort -n | uniq -c | sort -rn | head -6 >> /tmp/c1shape.log
+awk '$1=="SLOT"{if($3==-2)m2++; if($3==-1)mn1++; if($3>=0)pos++; t++} END{printf "slots=%d row0(-2)=%d row0(-1)=%d row0(>=0)=%d\n", t+0, m2+0, mn1+0, pos+0}' out/c1shape_bn1.out.txt >> /tmp/c1shape.log

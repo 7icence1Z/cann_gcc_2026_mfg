@@ -1,0 +1,22 @@
+﻿=== fuzz202 mutation control (positive control for the harness) ===
+base kernel : ops\radius\v202-faithful\op_kernel\radius.cpp
+base md5    : 747C4F980C3046AFF3A94E1DAA0FB836
+
+[subset] 390 cases (all S_special + every 9th of A/B/C)
+[base] unmutated exe on the subset: 0/390 mismatching cases
+
+mutant                   cases  elements  per-family bad/total
+suffix_xe_n              110    11966     A_bxeqby:36/112 B_bxgtby:43/107 C_bxltby_defined:13/83 S_special:18/88
+fullscan_window          157    24315     A_bxeqby:51/112 B_bxgtby:48/107 C_bxltby_defined:31/83 S_special:27/88
+tiling_seg_off           0      0         A_bxeqby:0/112 B_bxgtby:0/107 C_bxltby_defined:0/83 S_special:0/88
+row1_local_j_minus_xb    97     5084      A_bxeqby:38/112 B_bxgtby:15/107 C_bxltby_defined:26/83 S_special:18/88
+r_strict_lt              38     1127      A_bxeqby:12/112 B_bxgtby:9/107 C_bxltby_defined:13/83 S_special:4/88
+fill_zero                304    61816     A_bxeqby:95/112 B_bxgtby:95/107 C_bxltby_defined:70/83 S_special:44/88
+beyond_clamp             4      24        A_bxeqby:0/112 B_bxgtby:0/107 C_bxltby_defined:0/83 S_special:4/88
+
+[verdict] 应当被抓到的变异：6/6 被抓到（漏检 (无)）
+[verdict] 本地 IO 通路看不见的变异（SetTiling 被绕过）：1 个，其中意外产生差异的 (无)
+=> 夹具功率已证：把窗、坐标系、填充、越界夹取、边界判据各打断一行，
+   同一批用例都能看见；因此真实 kernel 上的「零差」不是死测试。
+[json]   build\fuzz202\mutation.json
+[log]    build\fuzz202\mutation.log

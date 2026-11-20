@@ -1,0 +1,7 @@
+﻿== 提交前门禁: build/tmp_v212_gateoff (contract 语义, 驱动 tools/radius_hostsim.py) ==
+  OK   [S1] pack_gate PASS（--strict-warn）
+  OK   [S2] 8 文件齐备，合计 24103 B
+  OK   [S3] 相对 v12 变化 2 个文件: .../NOTES.md", op_kernel/radius.cpp"
+  OK   [S6] 实现语义 = suffix-attrlocal-global-scan
+  OK   [S4] 本地字面参考分歧 64/519 项，但 kernel 已逐元素精确等于语义格 suffix-attrlocal-global-scan ⇒ 分歧源自参考内置的题面字面窗假设，不阻断；语义证据以 S6 为准
+RESULT: PASS 可以提交

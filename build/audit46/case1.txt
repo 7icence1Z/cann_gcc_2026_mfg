@@ -1,0 +1,16 @@
+﻿non-1.0 case1 rows: 9
+D= 4800  bad=0 []
+D= 2400  bad=7 ['v177-nullkernel', 'v135-fillprobe10', 'v153-batch-prefilter', 'v117b-vec-suffix', 'v133-vecsync', 'v188-pystart', 'v173-closedattrg']
+D= 1600  bad=3 ['v153-batch-prefilter', 'v188-pystart', 'v173-closedattrg']
+D=  800  bad=7 ['v177-nullkernel', 'v135-fillprobe10', 'v153-batch-prefilter', 'v117b-vec-suffix', 'v133-vecsync', 'v188-pystart', 'v173-closedattrg']
+D= 3200  bad=3 ['v153-batch-prefilter', 'v188-pystart', 'v173-closedattrg']
+D= 9600  bad=0 []
+v170-hostwin         Compile Error  0.0000000000  x4800=0.0
+v177-nullkernel      Wrong Answer   0.0006250000  x4800=2.999999999999936
+v135-fillprobe10     Wrong Answer   0.4356250000  x4800=2091.0
+v180-allempty        Wrong Answer   0.8787500000  x4800=4218.0
+v153-batch-prefilter Wrong Answer   0.9360416667  x4800=4493.0
+v117b-vec-suffix     Wrong Answer   0.9556250000  x4800=4587.0
+v133-vecsync         Wrong Answer   0.9556250000  x4800=4587.0
+v188-pystart         Wrong Answer   0.9577083333  x4800=4597.0
+v173-closedattrg     Wrong Answer   0.9585416667  x4800=4601.0

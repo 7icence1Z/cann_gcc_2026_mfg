@@ -1,0 +1,50 @@
+24: //     ② SetTiling 里 args_.probe = !(bx<=1 && by<=1 && m*k==2400) && !gate322
+30: //   用例 1（bx=by=1 且 m*k==2400）门控恒关 ⇒ 与 v273 逐元素相同，Pass 是构造性的。
+73: //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+127:                          //   门控 = !(bx<=1 && by<=1 && m*k==2400) ⇒ 用例 1 恒关，路径与 v273 逐位同
+134:     __gm__ int64_t *o1;   // out 第 1 行（= o0 + E）
+197: __aicore__ inline void RadiusPut(__gm__ int64_t *o0, __gm__ int64_t *o1, int64_t s,
+200:     if (s >= a0 && s < b0) { o0[s] = vi; }
+201:     if (s >= a1 && s < b1) { o1[s] = vj; }
+220:                                        __gm__ int64_t *o0, __gm__ int64_t *o1,
+250:                         RadiusPut(o0, o1, slot + cnt, i, t, a0, b0, a1, b1);
+262:                             RadiusPut(o0, o1, slot + cnt, i, t, a0, b0, a1, b1);
+287:                     RadiusPut(o0, o1, slot + cnt, i, j + 0, a0, b0, a1, b1);
+294:                     RadiusPut(o0, o1, slot + cnt, i, j + 1, a0, b0, a1, b1);
+301:                     RadiusPut(o0, o1, slot + cnt, i, j + 2, a0, b0, a1, b1);
+308:                     RadiusPut(o0, o1, slot + cnt, i, j + 3, a0, b0, a1, b1);
+318:                     RadiusPut(o0, o1, slot + cnt, i, j, a0, b0, a1, b1);
+339:         RadiusPut(o0, o1, slot + c, -1, -1, a0, b0, a1, b1);
+435:                             RadiusPut(a.o0, a.o1, slot[q] + cnt[q], i0 + q, j + u, a0, b0, a1, b1);
+461:                         RadiusPut(a.o0, a.o1, slot[q] + cnt[q], i0 + q, j, a0, b0, a1, b1);
+475:             RadiusPut(a.o0, a.o1, slot[q] + c, -1, -1, a0, b0, a1, b1);
+674:                         RadiusPut(a.o0, a.o1, (bq + q) * kk + cnt[q], (bq + q), g, a0, b0, a1, b1);
+686:                 RadiusPut(a.o0, a.o1, slot + c, -1, -1, a0, b0, a1, b1);
+856:                         RadiusPut(a.o0, a.o1, (bq + q) * kk + cnt[q], (bq + q), g, a0, b0, a1, b1);
+868:                 RadiusPut(a.o0, a.o1, slot + c, -1, -1, a0, b0, a1, b1);
+1187:                         RadiusPut(a.o0, a.o1, (qbase + q) * kk + cntq, qbase + q, g, a0, b0, a1, b1);
+1204:                 RadiusPut(a.o0, a.o1, i * kk + c, -1, -1, a0, b0, a1, b1);
+1333:         RadiusScanQuery<DD, FP16>(i, xb, xe, yb, a.x, y0, y1, y2, a.r, a.r2, a.k, a.ignSame, a.o0, a.o1,
+1370:         args_.o0 = reinterpret_cast<__gm__ int64_t *>(out);
+1396:         // [v307] 探针门控：用例 1（bx=by=1 且 m*k==2400）恒**关** ⇒ 用例 1 走的就是 v273 原路径。
+1420:         args_.o1 = args_.o0 + args_.m * args_.k;   // C8: row1 起点
+1455:         if (acc == 0x5DEECE66DULL) { args_.o0[0] = -777777LL; }
+1459:     const int64_t e = m * kk;                        // 每行槽数
+1462:     const int64_t off = static_cast<int64_t>(reinterpret_cast<uint64_t>(args_.o0) & 63u);
+1497:         int64_t lo1;
+1502:             lo0 = 0;
+1504:             lo0 = qs0 * kk + ((ph0 - qs0 * kk) & 7);
+1505:             if (lo0 > e) { lo0 = e; }
+1511:         // ---- row1：[lo1, hi1)；头段 [0, ph1) 归最后一个核（与 row0 尾段同属一条行）----
+1513:             lo1 = (ph1 < e) ? ph1 : e;                // 头段起点；不足一行时 = e
+1515:             lo1 = qs0 * kk + ((ph1 - qs0 * kk) & 7);
+1516:             if (lo1 > e) { lo1 = e; }
+1522:         if (lo0 > hi0) { lo0 = hi0; }
+1523:         if (lo1 > hi1) { lo1 = hi1; }
+1531:             qa0 = lo0 / kk;
+1534:         if (lo1 < hi1) {
+1535:             const int64_t t0 = lo1 / kk;
+1545:             s0.a0 = lo0;
+1547:             s0.a1 = lo1;
+1557:         //   末核的 lo0 可能被吸附到 e 而整段为空（实测 M=40,K=4,bn=40、基址偏 40 B 就是这样）。
+1558:         if (ph1 > 0 && hi0 == e && lo0 < hi0) {

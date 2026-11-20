@@ -1,0 +1,1 @@
+cd /mnt/workspace/radius_ut && grep -n "in.txt\|\.out\.txt\|SLOT" main.cpp | head -25; echo ---CODE---; ls /mnt/workspace/radius_env1/code/ | grep -E "v218|v273|v296|v202" ; echo ---INFMT---; ls -l out/c2probe.in.txt; head -c 420 out/c2probe.in.txt; echo; echo INFMT_OK

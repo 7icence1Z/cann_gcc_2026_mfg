@@ -1,0 +1,1023 @@
+======== v111-xbatch-skip
+  radius.cpp:133 IGN  if (!(ignSame && (j + 0) == i)) {          // [v111] 全局 j==i（不是批内序号！bx!=by 时两者不等价）
+  radius.cpp:141 IGN  if (!(ignSame && (j + 1) == i)) {          // [v111] 全局 j==i（不是批内序号！bx!=by 时两者不等价）
+  radius.cpp:149 IGN  if (!(ignSame && (j + 2) == i)) {          // [v111] 全局 j==i（不是批内序号！bx!=by 时两者不等价）
+  radius.cpp:157 IGN  if (!(ignSame && (j + 3) == i)) {          // [v111] 全局 j==i（不是批内序号！bx!=by 时两者不等价）
+  radius.cpp:168 IGN  if (!(ignSame && j == i)) {                // [v111] 全局 j==i
+  radius.cpp:290 IGN  args_.ignSame = (td.ignoreSame != 0u);   // [v111] 恢复剔除（v22 把它强制 false 了）
+  radius.cpp:291 SEG  args_.seg = (td.ignoreSame != 0u);       // [v21] ign 为真才切批（批号按 px 找 = v43）
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:135 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:143 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:151 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:159 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:170 O1   o1[slot + cnt] = j;
+  radius.cpp:181 O1   o1[slot + c] = -1;
+  radius.cpp:197 WIN  if (a.px[mid] <= a.q0) {
+  radius.cpp:211 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:221 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:225 WIN  while ((bp + 1) < a.bx && a.px[bp + 1] <= i) {
+  radius.cpp:237 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:238 WIN  int64_t xb = 0;
+  radius.cpp:239 WIN  int64_t xe = a.n;
+  radius.cpp:242 WIN  xb = a.px[bp];
+  radius.cpp:243 WIN  xe = a.px[bp + 1];
+  radius.cpp:245 WIN  xb = 0;
+  radius.cpp:246 WIN  xe = 0;
+======== v114-suffixskip
+  radius.cpp:133 IGN  if (!(ignSame && (j + 0) == i)) {
+  radius.cpp:141 IGN  if (!(ignSame && (j + 1) == i)) {
+  radius.cpp:149 IGN  if (!(ignSame && (j + 2) == i)) {
+  radius.cpp:157 IGN  if (!(ignSame && (j + 3) == i)) {
+  radius.cpp:168 IGN  if (!(ignSame && j == i)) {
+  radius.cpp:275 SEG  args_.seg = (td.bx > 1u);
+  radius.cpp:276 IGN  args_.ignSame = (td.ignoreSame != 0u);   // [v114] 真机 v84 = 0.66875 且列表平移≡074% ⇒ 试「窗口对 + 剔除」这个从未同时试过的组合
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:135 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:143 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:151 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:159 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:170 O1   o1[slot + cnt] = j;
+  radius.cpp:181 O1   o1[slot + c] = -1;
+  radius.cpp:195 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:205 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:217 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:218 WIN  int64_t xb = 0;
+  radius.cpp:219 WIN  int64_t xe = a.n;
+  radius.cpp:222 WIN  xb = a.px[b];
+  radius.cpp:223 WIN  xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  radius.cpp:225 WIN  xb = 0;
+  radius.cpp:226 WIN  xe = 0;
+  radius.cpp:274 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+======== v116-suffixlocalj
+  radius.cpp:133 IGN  if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  radius.cpp:141 IGN  if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+  radius.cpp:149 IGN  if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+  radius.cpp:157 IGN  if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+  radius.cpp:168 IGN  if (!(ignSame && (j - xb) == (i - yb))) {
+  radius.cpp:275 SEG  args_.seg = (td.bx > 1u);
+  radius.cpp:276 IGN  args_.ignSame = false;
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:135 O1   o1[slot + cnt] = (j + 0) - xb;   // [v116] 批内号
+  radius.cpp:143 O1   o1[slot + cnt] = (j + 1) - xb;   // [v116] 批内号
+  radius.cpp:151 O1   o1[slot + cnt] = (j + 2) - xb;   // [v116] 批内号
+  radius.cpp:159 O1   o1[slot + cnt] = (j + 3) - xb;   // [v116] 批内号
+  radius.cpp:170 O1   o1[slot + cnt] = j - xb;   // [v116] 批内号
+  radius.cpp:181 O1   o1[slot + c] = -1;
+  radius.cpp:195 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:205 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:217 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:218 WIN  int64_t xb = 0;
+  radius.cpp:219 WIN  int64_t xe = a.n;
+  radius.cpp:222 WIN  xb = a.px[b];
+  radius.cpp:223 WIN  xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  radius.cpp:225 WIN  xb = 0;
+  radius.cpp:226 WIN  xe = 0;
+  radius.cpp:274 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+======== v118-ringsweep
+  radius.cpp:133 IGN  if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  radius.cpp:141 IGN  if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+  radius.cpp:149 IGN  if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+  radius.cpp:157 IGN  if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+  radius.cpp:168 IGN  if (!(ignSame && (j - xb) == (i - yb))) {
+  radius.cpp:282 SEG  args_.seg = (td.bx > 1u);
+  radius.cpp:283 IGN  args_.ignSame = false;
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:135 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:143 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:151 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:159 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:170 O1   o1[slot + cnt] = j;
+  radius.cpp:190 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:200 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:212 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:213 WIN  int64_t xb = 0;
+  radius.cpp:214 WIN  int64_t xe = a.n;
+  radius.cpp:217 WIN  xb = a.px[b];
+  radius.cpp:218 WIN  xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  radius.cpp:220 WIN  xb = 0;
+  radius.cpp:221 WIN  xe = 0;
+  radius.cpp:249 O1   a.o1[slot_ + c] = -1;
+  radius.cpp:281 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+======== v120-yframej
+  radius.cpp:133 IGN  if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  radius.cpp:141 IGN  if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+  radius.cpp:149 IGN  if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+  radius.cpp:157 IGN  if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+  radius.cpp:168 IGN  if (!(ignSame && (j - xb) == (i - yb))) {
+  radius.cpp:275 SEG  args_.seg = (td.bx > 1u);
+  radius.cpp:276 IGN  args_.ignSame = false;
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:135 O1   o1[slot + cnt] = (j + 0) - xb + yb;   // [v120] 搬进 y 批坐标系
+  radius.cpp:143 O1   o1[slot + cnt] = (j + 1) - xb + yb;   // [v120] 搬进 y 批坐标系
+  radius.cpp:151 O1   o1[slot + cnt] = (j + 2) - xb + yb;   // [v120] 搬进 y 批坐标系
+  radius.cpp:159 O1   o1[slot + cnt] = (j + 3) - xb + yb;   // [v120] 搬进 y 批坐标系
+  radius.cpp:170 O1   o1[slot + cnt] = j - xb + yb;   // [v120]
+  radius.cpp:181 O1   o1[slot + c] = -1;
+  radius.cpp:195 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:205 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:217 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:218 WIN  int64_t xb = 0;
+  radius.cpp:219 WIN  int64_t xe = a.n;
+  radius.cpp:222 WIN  xb = a.px[b];
+  radius.cpp:223 WIN  xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  radius.cpp:225 WIN  xb = 0;
+  radius.cpp:226 WIN  xe = 0;
+  radius.cpp:274 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+======== v128-capfill
+  radius.cpp:137 IGN  if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  radius.cpp:145 IGN  if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+  radius.cpp:153 IGN  if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+  radius.cpp:161 IGN  if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+  radius.cpp:172 IGN  if (!(ignSame && (j - xb) == (i - yb))) {
+  radius.cpp:279 SEG  args_.seg = (td.bx > 1u);
+  radius.cpp:280 IGN  args_.ignSame = false;
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:139 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:147 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:155 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:163 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:174 O1   o1[slot + cnt] = j;
+  radius.cpp:185 O1   o1[slot + c] = -1;
+  radius.cpp:199 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:209 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:221 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:222 WIN  int64_t xb = 0;
+  radius.cpp:223 WIN  int64_t xe = a.n;
+  radius.cpp:226 WIN  xb = a.px[b];
+  radius.cpp:227 WIN  xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  radius.cpp:229 WIN  xb = 0;
+  radius.cpp:230 WIN  xe = 0;
+  radius.cpp:278 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+======== v117b-vec-suffix
+  radius.cpp:133 IGN  if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  radius.cpp:141 IGN  if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+  radius.cpp:149 IGN  if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+  radius.cpp:157 IGN  if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+  radius.cpp:168 IGN  if (!(ignSame && (j - xb) == (i - yb))) {
+  radius.cpp:353 IGN  if (a.ignSame && j == i) { continue; }                     // 全局自身配对剔除
+  radius.cpp:467 SEG  args_.seg = (td.bx > 1u);
+  radius.cpp:468 IGN  args_.ignSame = false;
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:135 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:143 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:151 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:159 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:170 O1   o1[slot + cnt] = j;
+  radius.cpp:181 O1   o1[slot + c] = -1;
+  radius.cpp:296 WIN  if (a.py[mid] <= a.q0) { lo = mid; } else { hi = mid - 1; }
+  radius.cpp:302 WIN  int64_t xb = 0, xe = n;
+  radius.cpp:304 WIN  while ((bb + 1) < a.by && a.py[bb + 1] <= i) { ++bb; }   // [v117] y 批游标
+  radius.cpp:305 WIN  if (bb < a.bx) { xb = a.px[bb]; xe = n; } else { xb = 0; xe = 0; }   // [v84] 后缀窗
+  radius.cpp:306 WIN  if (xb > xe) { xb = xe; }
+  radius.cpp:355 O1   a.o1[slot + cnt] = j;
+  radius.cpp:387 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:397 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:409 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:410 WIN  int64_t xb = 0;
+  radius.cpp:411 WIN  int64_t xe = a.n;
+  radius.cpp:414 WIN  xb = a.px[b];
+  radius.cpp:415 WIN  xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  radius.cpp:417 WIN  xb = 0;
+  radius.cpp:418 WIN  xe = 0;
+  radius.cpp:466 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+======== v115-suffixlocal
+  radius.cpp:133 IGN  if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  radius.cpp:141 IGN  if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+  radius.cpp:149 IGN  if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+  radius.cpp:157 IGN  if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+  radius.cpp:168 IGN  if (!(ignSame && (j - xb) == (i - yb))) {
+  radius.cpp:275 SEG  args_.seg = (td.bx > 1u);
+  radius.cpp:276 IGN  args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:135 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:143 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:151 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:159 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:170 O1   o1[slot + cnt] = j;
+  radius.cpp:181 O1   o1[slot + c] = -1;
+  radius.cpp:195 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:205 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:217 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:218 WIN  int64_t xb = 0;
+  radius.cpp:219 WIN  int64_t xe = a.n;
+  radius.cpp:222 WIN  xb = a.px[b];
+  radius.cpp:223 WIN  xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  radius.cpp:225 WIN  xb = 0;
+  radius.cpp:226 WIN  xe = 0;
+  radius.cpp:274 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+======== v133-vecsync
+  radius.cpp:133 IGN  if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  radius.cpp:141 IGN  if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+  radius.cpp:149 IGN  if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+  radius.cpp:157 IGN  if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+  radius.cpp:168 IGN  if (!(ignSame && (j - xb) == (i - yb))) {
+  radius.cpp:356 IGN  if (a.ignSame && j == i) { continue; }                     // 全局自身配对剔除
+  radius.cpp:471 SEG  args_.seg = (td.bx > 1u);
+  radius.cpp:472 IGN  args_.ignSame = false;
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:135 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:143 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:151 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:159 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:170 O1   o1[slot + cnt] = j;
+  radius.cpp:181 O1   o1[slot + c] = -1;
+  radius.cpp:299 WIN  if (a.py[mid] <= a.q0) { lo = mid; } else { hi = mid - 1; }
+  radius.cpp:305 WIN  int64_t xb = 0, xe = n;
+  radius.cpp:307 WIN  while ((bb + 1) < a.by && a.py[bb + 1] <= i) { ++bb; }   // [v117] y 批游标
+  radius.cpp:308 WIN  if (bb < a.bx) { xb = a.px[bb]; xe = n; } else { xb = 0; xe = 0; }   // [v84] 后缀窗
+  radius.cpp:309 WIN  if (xb > xe) { xb = xe; }
+  radius.cpp:359 O1   a.o1[slot + cnt] = j;
+  radius.cpp:391 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:401 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:413 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:414 WIN  int64_t xb = 0;
+  radius.cpp:415 WIN  int64_t xe = a.n;
+  radius.cpp:418 WIN  xb = a.px[b];
+  radius.cpp:419 WIN  xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  radius.cpp:421 WIN  xb = 0;
+  radius.cpp:422 WIN  xe = 0;
+  radius.cpp:470 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+======== v135-fillprobe10
+  radius.cpp:227 SEG  args_.seg = (td.bx > 1u);
+  radius.cpp:228 IGN  args_.ignSame = false;
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:128 O1   o1[slot + t] = -2;
+  radius.cpp:133 O1   o1[slot + t] = -1;
+  radius.cpp:147 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:157 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:169 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:170 WIN  int64_t xb = 0;
+  radius.cpp:171 WIN  int64_t xe = a.n;
+  radius.cpp:174 WIN  xb = a.px[b];
+  radius.cpp:175 WIN  xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  radius.cpp:177 WIN  xb = 0;
+  radius.cpp:178 WIN  xe = 0;
+  radius.cpp:226 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+======== v125-closedglobal
+  radius.cpp:133 IGN  if (!(ignSame && (j + 0) == i)) {
+  radius.cpp:141 IGN  if (!(ignSame && (j + 1) == i)) {
+  radius.cpp:149 IGN  if (!(ignSame && (j + 2) == i)) {
+  radius.cpp:157 IGN  if (!(ignSame && (j + 3) == i)) {
+  radius.cpp:168 IGN  if (!(ignSame && j == i)) {
+  radius.cpp:270 IGN  args_.ignSame = (td.ignoreSame != 0u);
+  radius.cpp:272 SEG  args_.seg = (td.ignoreSame != 0u);
+  radius.cpp:274 IGN  args_.ignSame = (td.ignoreSame != 0u);   // [v125] 契约字面：打开剔除
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:135 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:143 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:151 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:159 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:170 O1   o1[slot + cnt] = j;
+  radius.cpp:181 O1   o1[slot + c] = -1;
+  radius.cpp:195 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:205 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:217 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:218 WIN  int64_t xb = 0;
+  radius.cpp:219 WIN  int64_t xe = a.n;
+  radius.cpp:222 WIN  xb = a.px[b];
+  radius.cpp:223 WIN  xe = a.px[b + 1];
+  radius.cpp:225 WIN  xb = 0;
+  radius.cpp:226 WIN  xe = 0;
+======== v142-bygatedfull
+  radius.cpp:139 IGN  if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  radius.cpp:147 IGN  if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+  radius.cpp:155 IGN  if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+  radius.cpp:163 IGN  if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+  radius.cpp:174 IGN  if (!(ignSame && (j - xb) == (i - yb))) {
+  radius.cpp:282 SEG  args_.seg = (td.bx > 1u);
+  radius.cpp:283 IGN  args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:124 O1   for (int64_t t = 0; t < k; ++t) { o0[slot_p + t] = i; o1[slot_p + t] = -2; }
+  radius.cpp:141 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:149 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:157 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:165 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:176 O1   o1[slot + cnt] = j;
+  radius.cpp:187 O1   o1[slot + c] = -1;
+  radius.cpp:201 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:211 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:223 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:224 WIN  int64_t xb = 0;
+  radius.cpp:225 WIN  int64_t xe = a.n;
+  radius.cpp:228 WIN  xb = a.px[b];
+  radius.cpp:229 WIN  xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  radius.cpp:231 WIN  xb = 0;
+  radius.cpp:232 WIN  xe = 0;
+  radius.cpp:281 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+======== v148-pyslice
+  radius.cpp:133 IGN  if (!(ignSame && (j + 0) == i)) {
+  radius.cpp:141 IGN  if (!(ignSame && (j + 1) == i)) {
+  radius.cpp:149 IGN  if (!(ignSame && (j + 2) == i)) {
+  radius.cpp:157 IGN  if (!(ignSame && (j + 3) == i)) {
+  radius.cpp:168 IGN  if (!(ignSame && j == i)) {
+  radius.cpp:269 IGN  args_.ignSame = (td.ignoreSame != 0u);
+  radius.cpp:271 SEG  args_.seg = (td.ignoreSame != 0u);
+  radius.cpp:273 IGN  args_.ignSame = (td.ignoreSame != 0u);   // [v125] 契约字面：打开剔除
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:135 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:143 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:151 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:159 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:170 O1   o1[slot + cnt] = j;
+  radius.cpp:181 O1   o1[slot + c] = -1;
+  radius.cpp:195 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:205 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:220 WIN  //   末批不截右端（xe = n）⇒ by==1 的 case 1 自动退化成全量窗，**构造上保证 case 1 仍 Pass**。
+  radius.cpp:221 WIN  const int64_t yb = a.py[b];
+  radius.cpp:222 WIN  int64_t xb = 0;
+  radius.cpp:223 WIN  int64_t xe = a.n;
+  radius.cpp:225 WIN  xb = a.py[b];
+  radius.cpp:226 WIN  xe = a.py[b + 1];
+======== v150-fp16arith
+  radius.cpp:171 IGN  if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  radius.cpp:179 IGN  if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+  radius.cpp:187 IGN  if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+  radius.cpp:195 IGN  if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+  radius.cpp:206 IGN  if (!(ignSame && (j - xb) == (i - yb))) {
+  radius.cpp:313 SEG  args_.seg = (td.bx > 1u);
+  radius.cpp:314 IGN  args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:173 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:181 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:189 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:197 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:208 O1   o1[slot + cnt] = j;
+  radius.cpp:219 O1   o1[slot + c] = -1;
+  radius.cpp:233 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:243 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:255 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:256 WIN  int64_t xb = 0;
+  radius.cpp:257 WIN  int64_t xe = a.n;
+  radius.cpp:260 WIN  xb = a.px[b];
+  radius.cpp:261 WIN  xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  radius.cpp:263 WIN  xb = 0;
+  radius.cpp:264 WIN  xe = 0;
+  radius.cpp:312 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+======== v151-closedby
+  radius.cpp:133 IGN  if (!(ignSame && (j + 0) == i)) {
+  radius.cpp:141 IGN  if (!(ignSame && (j + 1) == i)) {
+  radius.cpp:149 IGN  if (!(ignSame && (j + 2) == i)) {
+  radius.cpp:157 IGN  if (!(ignSame && (j + 3) == i)) {
+  radius.cpp:168 IGN  if (!(ignSame && j == i)) {
+  radius.cpp:270 IGN  args_.ignSame = (td.ignoreSame != 0u);
+  radius.cpp:272 SEG  args_.seg = (td.by > 1u);   // [v151] 闭合批窗：by==1 保持全量窗（用例 1 路径不变）
+  radius.cpp:274 IGN  args_.ignSame = (td.ignoreSame != 0u);   // [v125] 契约字面：打开剔除
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:135 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:143 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:151 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:159 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:170 O1   o1[slot + cnt] = j;
+  radius.cpp:181 O1   o1[slot + c] = -1;
+  radius.cpp:195 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:205 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:217 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:218 WIN  int64_t xb = 0;
+  radius.cpp:219 WIN  int64_t xe = a.n;
+  radius.cpp:222 WIN  xb = a.px[b];
+  radius.cpp:223 WIN  xe = a.px[b + 1];
+  radius.cpp:225 WIN  xb = 0;
+  radius.cpp:226 WIN  xe = 0;
+======== v134-closedlocal
+  radius.cpp:133 IGN  if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  radius.cpp:141 IGN  if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+  radius.cpp:149 IGN  if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+  radius.cpp:157 IGN  if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+  radius.cpp:168 IGN  if (!(ignSame && (j - xb) == (i - yb))) {
+  radius.cpp:270 IGN  args_.ignSame = (td.ignoreSame != 0u);
+  radius.cpp:272 SEG  args_.seg = (td.ignoreSame != 0u);
+  radius.cpp:274 IGN  args_.ignSame = (td.ignoreSame != 0u);   // [v125] 契约字面：打开剔除
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:135 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:143 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:151 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:159 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:170 O1   o1[slot + cnt] = j;
+  radius.cpp:181 O1   o1[slot + c] = -1;
+  radius.cpp:195 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:205 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:217 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:218 WIN  int64_t xb = 0;
+  radius.cpp:219 WIN  int64_t xe = a.n;
+  radius.cpp:222 WIN  xb = a.px[b];
+  radius.cpp:223 WIN  xe = a.px[b + 1];
+  radius.cpp:225 WIN  xb = 0;
+  radius.cpp:226 WIN  xe = 0;
+======== v153-batch-prefilter
+  radius.cpp:235 IGN  args_.ignSame = td.ignoreSame != 0u;
+  radius.cpp:112 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:120 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:128 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:136 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:147 O1   o1[slot + cnt] = j;
+  radius.cpp:158 O1   o1[slot + c] = -1;
+  radius.cpp:172 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:183 WIN  while (b < a.by && a.py[b + 1] <= q) { ++b; }
+  radius.cpp:184 WIN  const int64_t end = b < a.by && a.py[b + 1] < a.q1 ? a.py[b + 1] : a.q1;
+  radius.cpp:186 WIN  const int64_t xb = hasBatch ? a.px[b] : 0;
+  radius.cpp:187 WIN  const int64_t xe = hasBatch ? a.px[b + 1] : 0;
+======== v163-structread
+  radius.cpp:134 IGN  if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  radius.cpp:142 IGN  if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+  radius.cpp:150 IGN  if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+  radius.cpp:158 IGN  if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+  radius.cpp:169 IGN  if (!(ignSame && (j - xb) == (i - yb))) {
+  radius.cpp:310 SEG  args_.seg = (td.bx > 1u);
+  radius.cpp:313 IGN  args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:136 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:144 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:152 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:160 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:171 O1   o1[slot + cnt] = j;
+  radius.cpp:182 O1   o1[slot + c] = -1;
+  radius.cpp:214 O1   a.o1[t] = -2;
+  radius.cpp:217 O1   a.o1[t] = -1;
+  radius.cpp:230 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:240 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:252 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:253 WIN  int64_t xb = 0;
+  radius.cpp:254 WIN  int64_t xe = a.n;
+  radius.cpp:257 WIN  xb = a.px[b];
+  radius.cpp:258 WIN  xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  radius.cpp:260 WIN  xb = 0;
+  radius.cpp:261 WIN  xe = 0;
+  radius.cpp:309 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+======== v164-ecalib
+  radius.cpp:134 IGN  if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  radius.cpp:142 IGN  if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+  radius.cpp:150 IGN  if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+  radius.cpp:158 IGN  if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+  radius.cpp:169 IGN  if (!(ignSame && (j - xb) == (i - yb))) {
+  radius.cpp:298 SEG  args_.seg = (td.bx > 1u);
+  radius.cpp:301 IGN  args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:136 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:144 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:152 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:160 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:171 O1   o1[slot + cnt] = j;
+  radius.cpp:182 O1   o1[slot + c] = -1;
+  radius.cpp:202 O1   a.o1[t] = -2;
+  radius.cpp:205 O1   a.o1[t] = -1;
+  radius.cpp:218 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:228 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:240 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:241 WIN  int64_t xb = 0;
+  radius.cpp:242 WIN  int64_t xe = a.n;
+  radius.cpp:245 WIN  xb = a.px[b];
+  radius.cpp:246 WIN  xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  radius.cpp:248 WIN  xb = 0;
+  radius.cpp:249 WIN  xe = 0;
+  radius.cpp:297 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+======== v165-fraccode
+  radius.cpp:134 IGN  if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  radius.cpp:142 IGN  if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+  radius.cpp:150 IGN  if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+  radius.cpp:158 IGN  if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+  radius.cpp:169 IGN  if (!(ignSame && (j - xb) == (i - yb))) {
+  radius.cpp:310 SEG  args_.seg = (td.bx > 1u);
+  radius.cpp:313 IGN  args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:136 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:144 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:152 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:160 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:171 O1   o1[slot + cnt] = j;
+  radius.cpp:182 O1   o1[slot + c] = -1;
+  radius.cpp:214 O1   a.o1[t] = -2;
+  radius.cpp:217 O1   a.o1[t] = -1;
+  radius.cpp:230 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:240 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:252 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:253 WIN  int64_t xb = 0;
+  radius.cpp:254 WIN  int64_t xe = a.n;
+  radius.cpp:257 WIN  xb = a.px[b];
+  radius.cpp:258 WIN  xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  radius.cpp:260 WIN  xb = 0;
+  radius.cpp:261 WIN  xe = 0;
+  radius.cpp:309 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+======== v166-oneflip
+  radius.cpp:134 IGN  if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  radius.cpp:142 IGN  if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+  radius.cpp:150 IGN  if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+  radius.cpp:158 IGN  if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+  radius.cpp:169 IGN  if (!(ignSame && (j - xb) == (i - yb))) {
+  radius.cpp:301 SEG  args_.seg = (td.bx > 1u);
+  radius.cpp:304 IGN  args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:136 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:144 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:152 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:160 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:171 O1   o1[slot + cnt] = j;
+  radius.cpp:182 O1   o1[slot + c] = -1;
+  radius.cpp:205 O1   a.o1[t] = -2;
+  radius.cpp:208 O1   a.o1[t] = -1;
+  radius.cpp:221 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:231 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:243 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:244 WIN  int64_t xb = 0;
+  radius.cpp:245 WIN  int64_t xe = a.n;
+  radius.cpp:248 WIN  xb = a.px[b];
+  radius.cpp:249 WIN  xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  radius.cpp:251 WIN  xb = 0;
+  radius.cpp:252 WIN  xe = 0;
+  radius.cpp:300 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+======== v167-code3
+  radius.cpp:134 IGN  if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  radius.cpp:142 IGN  if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+  radius.cpp:150 IGN  if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+  radius.cpp:158 IGN  if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+  radius.cpp:169 IGN  if (!(ignSame && (j - xb) == (i - yb))) {
+  radius.cpp:305 SEG  args_.seg = (td.bx > 1u);
+  radius.cpp:308 IGN  args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:136 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:144 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:152 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:160 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:171 O1   o1[slot + cnt] = j;
+  radius.cpp:182 O1   o1[slot + c] = -1;
+  radius.cpp:209 O1   a.o1[t] = -2;
+  radius.cpp:212 O1   a.o1[t] = -1;
+  radius.cpp:225 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:235 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:247 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:248 WIN  int64_t xb = 0;
+  radius.cpp:249 WIN  int64_t xe = a.n;
+  radius.cpp:252 WIN  xb = a.px[b];
+  radius.cpp:253 WIN  xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  radius.cpp:255 WIN  xb = 0;
+  radius.cpp:256 WIN  xe = 0;
+  radius.cpp:304 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+======== v168-lastxwin
+  radius.cpp:134 IGN  if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  radius.cpp:142 IGN  if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+  radius.cpp:150 IGN  if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+  radius.cpp:158 IGN  if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+  radius.cpp:169 IGN  if (!(ignSame && (j - xb) == (i - yb))) {
+  radius.cpp:279 SEG  args_.seg = (td.bx > 1u);
+  radius.cpp:280 IGN  args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+  radius.cpp:7 WIN  //   [v168] b >= bx 的窗口从 xe=0 改为沿用最后一个 x batch 的后缀窗
+  radius.cpp:12 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:136 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:144 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:152 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:160 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:171 O1   o1[slot + cnt] = j;
+  radius.cpp:182 O1   o1[slot + c] = -1;
+  radius.cpp:196 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:206 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:218 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:219 WIN  int64_t xb = 0;
+  radius.cpp:220 WIN  int64_t xe = a.n;
+  radius.cpp:223 WIN  xb = a.px[b];
+  radius.cpp:224 WIN  xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  radius.cpp:226 WIN  // [v168] 原代码 xb=0, xe=0 ⇒ b >= bx 的整段查询全部输出 (-1,-1)。
+  radius.cpp:229 WIN  xb = a.px[a.bx - 1];
+  radius.cpp:230 WIN  xe = a.n;
+  radius.cpp:278 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+======== v169-fullscan
+  radius.cpp:133 IGN  if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  radius.cpp:141 IGN  if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+  radius.cpp:149 IGN  if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+  radius.cpp:157 IGN  if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+  radius.cpp:168 IGN  if (!(ignSame && (j - xb) == (i - yb))) {
+  radius.cpp:281 SEG  args_.seg = false;
+  radius.cpp:282 IGN  args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:135 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:143 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:151 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:159 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:170 O1   o1[slot + cnt] = j;
+  radius.cpp:181 O1   o1[slot + c] = -1;
+  radius.cpp:195 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:205 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:217 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:218 WIN  int64_t xb = 0;
+  radius.cpp:219 WIN  int64_t xe = a.n;
+  radius.cpp:222 WIN  xb = a.px[b];
+  radius.cpp:223 WIN  xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  radius.cpp:225 WIN  xb = 0;
+  radius.cpp:226 WIN  xe = 0;
+  radius.cpp:274 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+  radius.cpp:275 WIN  // [v169] 强制关掉分批窗口：全局扫描 [0,n) + 剔除基准 yb=0
+======== v171-gattr
+  radius.cpp:133 IGN  if (!(ignSame && (j + 0) == i)) {
+  radius.cpp:141 IGN  if (!(ignSame && (j + 1) == i)) {
+  radius.cpp:149 IGN  if (!(ignSame && (j + 2) == i)) {
+  radius.cpp:157 IGN  if (!(ignSame && (j + 3) == i)) {
+  radius.cpp:168 IGN  if (!(ignSame && j == i)) {
+  radius.cpp:275 SEG  args_.seg = (td.bx > 1u);
+  radius.cpp:276 IGN  args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:135 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:143 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:151 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:159 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:170 O1   o1[slot + cnt] = j;
+  radius.cpp:181 O1   o1[slot + c] = -1;
+  radius.cpp:195 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:205 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:217 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:218 WIN  int64_t xb = 0;
+  radius.cpp:219 WIN  int64_t xe = a.n;
+  radius.cpp:222 WIN  xb = a.px[b];
+  radius.cpp:223 WIN  xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  radius.cpp:225 WIN  xb = 0;
+  radius.cpp:226 WIN  xe = 0;
+  radius.cpp:274 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+======== v170-hostwin
+  radius.cpp:52 WIN  //         bx > 1：b < bx ⇒ [px[b], n)；b >= bx ⇒ 空窗
+  radius.cpp:54 WIN  //   1 = 只把"无主批"改成沿用最后一个 x 批的后缀窗 [px[bx-1], n)（实验档，默认关）
+  radius.cpp:200 O1   o1[slot + cnt] = j;    // C7：全局参考点号
+  radius.cpp:208 O1   o1[slot + c] = -1;
+  radius.cpp:222 WIN  int64_t xb = 0;
+  radius.cpp:223 WIN  int64_t xe = n;
+  radius.cpp:224 WIN  int64_t yb = 0;
+  radius.cpp:226 WIN  while ((b + 1 < by) && (py[b + 1] <= i)) {
+  radius.cpp:229 WIN  yb = py[b];
+  radius.cpp:231 WIN  xb = px[b];
+  radius.cpp:232 WIN  xe = n;
+  radius.cpp:234 WIN  xb = (bx > 0) ? px[bx - 1] : 0;
+  radius.cpp:235 WIN  xe = n;
+  radius.cpp:237 WIN  xb = 0;
+  radius.cpp:238 WIN  xe = 0;               // 空窗：什么都不扫，全填 (-1,-1)
+  radius.cpp:273 SEG  const bool useBatches = (a.bx > 1);                      // = 基线 host 侧 args_.seg 的判据
+  radius.cpp:350 IGN  args_.ignSame = (td.ignoreSame != 0u);
+  radius.cpp:28 WIN  //                b >= bx ⇒ 沿用最后一个 x 批的后缀窗 [px[bx-1], n)
+  radius.cpp:31 WIN  //       等价于 mode 0 在 bx <= 1 时的语义（同一窗口 [0, n)、同一个 yb = 0、同一份输出），
+  radius.cpp:166 O1   o1[slot + cnt] = j;
+  radius.cpp:174 O1   o1[slot + c] = -1;
+  radius.cpp:275 WIN  const int64_t suffixXb = orphanSuffix ? a.px[a.bx - 1] : 0;
+  radius.cpp:293 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:301 WIN  // 批的三样东西都缓存在寄存器里：nextY = py[b+1]（用"永不满足"代替越界判断）、
+  radius.cpp:302 WIN  // curYb = py[b]（C4 里的 yb）、curXb = px[b]（无主批时按策略取后缀窗起点）。
+  radius.cpp:304 WIN  int64_t nextY = (b + 1 < a.by) ? a.py[b + 1] : kNever;
+  radius.cpp:305 WIN  int64_t curYb = (a.by > 0) ? a.py[b] : 0;
+  radius.cpp:306 WIN  int64_t curXb = (b < a.bx) ? a.px[b] : (orphanSuffix ? suffixXb : 0);
+  radius.cpp:313 WIN  curYb = nextY;                                     // 旧的 nextY 正是 py[b]
+  radius.cpp:314 WIN  nextY = (b + 1 < a.by) ? a.py[b + 1] : kNever;
+  radius.cpp:315 WIN  curXb = (b < a.bx) ? a.px[b] : (orphanSuffix ? suffixXb : 0);
+======== v115
+  (no sources)
+======== v175-spinprobe
+  radius.cpp:133 IGN  if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  radius.cpp:141 IGN  if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+  radius.cpp:149 IGN  if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+  radius.cpp:157 IGN  if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+  radius.cpp:168 IGN  if (!(ignSame && (j - xb) == (i - yb))) {
+  radius.cpp:275 SEG  args_.seg = (td.bx > 1u);
+  radius.cpp:276 IGN  args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:135 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:143 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:151 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:159 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:170 O1   o1[slot + cnt] = j;
+  radius.cpp:181 O1   o1[slot + c] = -1;
+  radius.cpp:195 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:205 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:217 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:218 WIN  int64_t xb = 0;
+  radius.cpp:219 WIN  int64_t xe = a.n;
+  radius.cpp:222 WIN  xb = a.px[b];
+  radius.cpp:223 WIN  xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  radius.cpp:225 WIN  xb = 0;
+  radius.cpp:226 WIN  xe = 0;
+  radius.cpp:274 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+======== v177-nullkernel
+  radius.cpp:147 IGN  if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  radius.cpp:155 IGN  if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+  radius.cpp:163 IGN  if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+  radius.cpp:171 IGN  if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+  radius.cpp:182 IGN  if (!(ignSame && (j - xb) == (i - yb))) {
+  radius.cpp:289 SEG  args_.seg = (td.bx > 1u);
+  radius.cpp:290 IGN  args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:149 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:157 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:165 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:173 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:184 O1   o1[slot + cnt] = j;
+  radius.cpp:195 O1   o1[slot + c] = -1;
+  radius.cpp:209 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:219 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:231 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:232 WIN  int64_t xb = 0;
+  radius.cpp:233 WIN  int64_t xe = a.n;
+  radius.cpp:236 WIN  xb = a.px[b];
+  radius.cpp:237 WIN  xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  radius.cpp:239 WIN  xb = 0;
+  radius.cpp:240 WIN  xe = 0;
+  radius.cpp:288 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+======== v173-closedattrg
+  radius.cpp:143 IGN  if (!(ignSame && (j + 0) == i)) {
+  radius.cpp:151 IGN  if (!(ignSame && (j + 1) == i)) {
+  radius.cpp:159 IGN  if (!(ignSame && (j + 2) == i)) {
+  radius.cpp:167 IGN  if (!(ignSame && (j + 3) == i)) {
+  radius.cpp:178 IGN  if (!(ignSame && (j) == i)) {
+  radius.cpp:285 SEG  args_.seg = (td.bx > 1u);
+  radius.cpp:286 IGN  args_.ignSame = (td.ignoreSame != 0u);   // C4: 剔除条件在此基础上判 j == i（全局号）
+  radius.cpp:19 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:145 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:153 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:161 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:169 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:180 O1   o1[slot + cnt] = j;
+  radius.cpp:191 O1   o1[slot + c] = -1;
+  radius.cpp:205 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:215 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:231 WIN  //   * bx == 1（用例 1，单批）时 [px[0], px[1]) == [0, N)，与已 Pass 的路径逐位相同；
+  radius.cpp:233 WIN  int64_t xb = 0;
+  radius.cpp:234 WIN  int64_t xe = 0;
+  radius.cpp:236 WIN  xb = a.px[b];
+  radius.cpp:237 WIN  xe = a.px[b + 1];
+  radius.cpp:282 WIN  //   本题 bx == 1 就是单批，[px[0], px[1]) 本来就等于 [0, N)，所以不需要这条门控；
+======== v180-allempty
+  radius.cpp:133 IGN  if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  radius.cpp:141 IGN  if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+  radius.cpp:149 IGN  if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+  radius.cpp:157 IGN  if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+  radius.cpp:168 IGN  if (!(ignSame && (j - xb) == (i - yb))) {
+  radius.cpp:275 SEG  args_.seg = (td.bx > 1u);
+  radius.cpp:276 IGN  args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:135 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:143 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:151 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:159 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:170 O1   o1[slot + cnt] = j;
+  radius.cpp:181 O1   o1[slot + c] = -1;
+  radius.cpp:195 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:205 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:217 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:218 WIN  int64_t xb = 0;
+  radius.cpp:219 WIN  int64_t xe = a.n;
+  radius.cpp:222 WIN  xb = a.px[b];
+  radius.cpp:223 WIN  xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  radius.cpp:225 WIN  xb = 0;
+  radius.cpp:226 WIN  xe = 0;
+  radius.cpp:274 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+======== v182-pyslice
+  radius.cpp:133 IGN  if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  radius.cpp:141 IGN  if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+  radius.cpp:149 IGN  if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+  radius.cpp:157 IGN  if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+  radius.cpp:168 IGN  if (!(ignSame && (j - xb) == (i - yb))) {
+  radius.cpp:276 SEG  args_.seg = (td.bx > 1u);
+  radius.cpp:277 IGN  args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:135 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:143 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:151 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:159 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:170 O1   o1[slot + cnt] = j;
+  radius.cpp:181 O1   o1[slot + c] = -1;
+  radius.cpp:195 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:205 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:217 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:218 WIN  int64_t xb = 0;
+  radius.cpp:219 WIN  int64_t xe = a.n;
+  radius.cpp:223 WIN  xb = a.py[b];
+  radius.cpp:224 WIN  xe = (a.py[b + 1] < a.n) ? a.py[b + 1] : a.n;
+  radius.cpp:226 WIN  xb = 0;
+  radius.cpp:227 WIN  xe = 0;
+  radius.cpp:275 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+======== v183-fullwinlocal
+  radius.cpp:133 IGN  if (!(ignSame && ((j + 0) - xex) == (i - yb))) {
+  radius.cpp:141 IGN  if (!(ignSame && ((j + 1) - xex) == (i - yb))) {
+  radius.cpp:149 IGN  if (!(ignSame && ((j + 2) - xex) == (i - yb))) {
+  radius.cpp:157 IGN  if (!(ignSame && ((j + 3) - xex) == (i - yb))) {
+  radius.cpp:168 IGN  if (!(ignSame && (j - xex) == (i - yb))) {
+  radius.cpp:273 SEG  args_.seg = (td.bx > 1u);
+  radius.cpp:274 IGN  args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:135 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:143 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:151 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:159 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:170 O1   o1[slot + cnt] = j;
+  radius.cpp:181 O1   o1[slot + c] = -1;
+  radius.cpp:195 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:205 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:220 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:223 WIN  if (b < a.bx) { xex = a.px[b]; }
+  radius.cpp:225 WIN  int64_t xb = 0;
+  radius.cpp:226 WIN  int64_t xe = a.n;
+  radius.cpp:272 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+======== v184-orphanempty
+  radius.cpp:133 IGN  if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  radius.cpp:141 IGN  if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+  radius.cpp:149 IGN  if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+  radius.cpp:157 IGN  if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+  radius.cpp:168 IGN  if (!(ignSame && (j - xb) == (i - yb))) {
+  radius.cpp:279 SEG  args_.seg = (td.bx > 1u);
+  radius.cpp:280 IGN  args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:135 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:143 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:151 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:159 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:170 O1   o1[slot + cnt] = j;
+  radius.cpp:181 O1   o1[slot + c] = -1;
+  radius.cpp:195 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:205 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:217 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:218 WIN  int64_t xb = 0;
+  radius.cpp:219 WIN  int64_t xe = a.n;
+  radius.cpp:223 WIN  if (b >= a.bx) { xe = 0; }
+  radius.cpp:226 WIN  xb = a.px[b];
+  radius.cpp:227 WIN  xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  radius.cpp:229 WIN  xb = 0;
+  radius.cpp:230 WIN  xe = 0;
+  radius.cpp:278 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+======== v185-naivefull
+  radius.cpp:133 IGN  if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  radius.cpp:141 IGN  if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+  radius.cpp:149 IGN  if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+  radius.cpp:157 IGN  if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+  radius.cpp:168 IGN  if (!(ignSame && (j - xb) == (i - yb))) {
+  radius.cpp:281 SEG  args_.seg = false;
+  radius.cpp:282 IGN  args_.ignSame = false;   // [v185] 最素朴 golden 假设：全量扫 + 完全不剔除
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:135 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:143 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:151 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:159 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:170 O1   o1[slot + cnt] = j;
+  radius.cpp:181 O1   o1[slot + c] = -1;
+  radius.cpp:195 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:205 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:217 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:218 WIN  int64_t xb = 0;
+  radius.cpp:219 WIN  int64_t xe = a.n;
+  radius.cpp:222 WIN  xb = a.px[b];
+  radius.cpp:223 WIN  xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  radius.cpp:225 WIN  xb = 0;
+  radius.cpp:226 WIN  xe = 0;
+  radius.cpp:274 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+  radius.cpp:275 WIN  // [v169] 强制关掉分批窗口：全局扫描 [0,n) + 剔除基准 yb=0
+======== v186-fillrate
+  radius.cpp:133 IGN  if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  radius.cpp:141 IGN  if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+  radius.cpp:149 IGN  if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+  radius.cpp:157 IGN  if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+  radius.cpp:168 IGN  if (!(ignSame && (j - xb) == (i - yb))) {
+  radius.cpp:285 SEG  args_.seg = (td.bx > 1u);
+  radius.cpp:286 IGN  args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:135 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:143 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:151 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:159 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:170 O1   o1[slot + cnt] = j;
+  radius.cpp:181 O1   o1[slot + c] = -1;
+  radius.cpp:195 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:210 O1   a.o1[i * a.k + c] = -1;
+  radius.cpp:215 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:227 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:228 WIN  int64_t xb = 0;
+  radius.cpp:229 WIN  int64_t xe = a.n;
+  radius.cpp:232 WIN  xb = a.px[b];
+  radius.cpp:233 WIN  xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  radius.cpp:235 WIN  xb = 0;
+  radius.cpp:236 WIN  xe = 0;
+  radius.cpp:284 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+======== v187-splitb0
+  radius.cpp:133 IGN  if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  radius.cpp:141 IGN  if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+  radius.cpp:149 IGN  if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+  radius.cpp:157 IGN  if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+  radius.cpp:168 IGN  if (!(ignSame && (j - xb) == (i - yb))) {
+  radius.cpp:286 SEG  args_.seg = (td.bx > 1u);
+  radius.cpp:287 IGN  args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:135 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:143 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:151 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:159 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:170 O1   o1[slot + cnt] = j;
+  radius.cpp:181 O1   o1[slot + c] = -1;
+  radius.cpp:195 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:205 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:224 O1   a.o1[i * a.k + c] = -1;
+  radius.cpp:228 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:229 WIN  int64_t xb = 0;
+  radius.cpp:230 WIN  int64_t xe = a.n;
+  radius.cpp:233 WIN  xb = a.px[b];
+  radius.cpp:234 WIN  xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  radius.cpp:236 WIN  xb = 0;
+  radius.cpp:237 WIN  xe = 0;
+  radius.cpp:285 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+======== v188-pystart
+  radius.cpp:133 IGN  if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  radius.cpp:141 IGN  if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+  radius.cpp:149 IGN  if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+  radius.cpp:157 IGN  if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+  radius.cpp:168 IGN  if (!(ignSame && (j - xb) == (i - yb))) {
+  radius.cpp:276 SEG  args_.seg = (td.bx > 1u);
+  radius.cpp:277 IGN  args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:135 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:143 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:151 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:159 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:170 O1   o1[slot + cnt] = j;
+  radius.cpp:181 O1   o1[slot + c] = -1;
+  radius.cpp:195 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:205 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:220 WIN  //   用例 1 的 by==1 => py[0]==0 => 与 [0,n) 逐位相同。
+  radius.cpp:221 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:222 WIN  int64_t xb = 0;
+  radius.cpp:223 WIN  int64_t xe = a.n;
+  radius.cpp:225 WIN  const int64_t s = a.py[b];
+  radius.cpp:227 WIN  xb = s;
+  radius.cpp:275 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+======== v189-suffixnoign
+  radius.cpp:133 IGN  if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  radius.cpp:141 IGN  if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+  radius.cpp:149 IGN  if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+  radius.cpp:157 IGN  if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+  radius.cpp:168 IGN  if (!(ignSame && (j - xb) == (i - yb))) {
+  radius.cpp:275 SEG  args_.seg = (td.bx > 1u);
+  radius.cpp:276 IGN  args_.ignSame = false;   // [v189] 剔除轴全关   // [v115] 打开 v84 已有的「批内号剔除」开关
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:135 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:143 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:151 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:159 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:170 O1   o1[slot + cnt] = j;
+  radius.cpp:181 O1   o1[slot + c] = -1;
+  radius.cpp:195 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:205 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:217 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:218 WIN  int64_t xb = 0;
+  radius.cpp:219 WIN  int64_t xe = a.n;
+  radius.cpp:222 WIN  xb = a.px[b];
+  radius.cpp:223 WIN  xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  radius.cpp:225 WIN  xb = 0;
+  radius.cpp:226 WIN  xe = 0;
+  radius.cpp:274 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+======== v190-pynorm
+  radius.cpp:133 IGN  if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  radius.cpp:141 IGN  if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+  radius.cpp:149 IGN  if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+  radius.cpp:157 IGN  if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+  radius.cpp:168 IGN  if (!(ignSame && (j - xb) == (i - yb))) {
+  radius.cpp:284 SEG  args_.seg = (td.bx > 1u);
+  radius.cpp:285 IGN  args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:135 O1   o1[slot + cnt] = j + 0;
+  radius.cpp:143 O1   o1[slot + cnt] = j + 1;
+  radius.cpp:151 O1   o1[slot + cnt] = j + 2;
+  radius.cpp:159 O1   o1[slot + cnt] = j + 3;
+  radius.cpp:170 O1   o1[slot + cnt] = j;
+  radius.cpp:181 O1   o1[slot + c] = -1;
+  radius.cpp:195 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:205 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:217 WIN  // [v190] 归一化的 ptr_y 作为 x 窗起点：start = py[b] - py[0]。
+  radius.cpp:218 WIN  //   v188 实测得 py[0] > 0（用例 1 从 4800 掉到 4597）而 px[0] == 0。
+  radius.cpp:220 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:221 WIN  int64_t xb = 0;
+  radius.cpp:222 WIN  int64_t xe = a.n;
+  radius.cpp:224 WIN  const int64_t s = a.py[b] - a.py[0];
+  radius.cpp:226 WIN  xb = s;
+  radius.cpp:231 WIN  xb = a.px[b];
+  radius.cpp:232 WIN  xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  radius.cpp:234 WIN  xb = 0;
+  radius.cpp:235 WIN  xe = 0;
+  radius.cpp:283 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+======== v191-localj
+  radius.cpp:134 IGN  if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  radius.cpp:142 IGN  if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+  radius.cpp:150 IGN  if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+  radius.cpp:158 IGN  if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+  radius.cpp:169 IGN  if (!(ignSame && (j - xb) == (i - yb))) {
+  radius.cpp:284 SEG  args_.seg = false;
+  radius.cpp:285 IGN  args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+  radius.cpp:11 O1   //   C6 输出定槽位：查询 i 独占 [i*K, (i+1)*K)，out[0,s]=i、out[1,s]=j，未命中 = (-1,-1)
+  radius.cpp:117 O1   int64_t xj0,
+  radius.cpp:136 O1   o1[slot + cnt] = (j + 0) - xj0;
+  radius.cpp:144 O1   o1[slot + cnt] = (j + 1) - xj0;
+  radius.cpp:152 O1   o1[slot + cnt] = (j + 2) - xj0;
+  radius.cpp:160 O1   o1[slot + cnt] = (j + 3) - xj0;
+  radius.cpp:171 O1   o1[slot + cnt] = j - xj0;
+  radius.cpp:182 O1   o1[slot + c] = -1;
+  radius.cpp:196 WIN  if (a.py[mid] <= a.q0) {
+  radius.cpp:206 WIN  while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  radius.cpp:218 WIN  const int64_t yb = a.seg ? a.py[b] : 0;
+  radius.cpp:219 WIN  int64_t xb = 0;
+  radius.cpp:220 WIN  int64_t xe = a.n;
+  radius.cpp:223 WIN  xb = a.px[b];
+  radius.cpp:224 WIN  xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  radius.cpp:226 WIN  xb = 0;
+  radius.cpp:227 WIN  xe = 0;
+  radius.cpp:246 WIN  const int64_t xj0 = (b > 0 && b < a.bx) ? a.px[b] : 0;
+  radius.cpp:246 O1   const int64_t xj0 = (b > 0 && b < a.bx) ? a.px[b] : 0;
+  radius.cpp:247 O1   RadiusScanQuery<DD, FP16>(i, xb, xe, yb, xj0, a.x, y0, y1, y2, a.r2, a.k, a.ignSame, a.o0, a.o1);
+  radius.cpp:277 WIN  //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+  radius.cpp:278 WIN  // [v169] 强制关掉分批窗口：全局扫描 [0,n) + 剔除基准 yb=0

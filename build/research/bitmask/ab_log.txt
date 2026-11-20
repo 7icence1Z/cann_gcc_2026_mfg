@@ -1,0 +1,10 @@
+== [v328] A/B: 旧 CORE（v325）vs 新 CORE（v328）==
+CORE 段字节数: 旧 20690 / 新 23326（差 +2636 = +12.7%）
+4 个 exe 编好（-O1 -std=c++17；IO 通道带 -DRADIUS_IOMODE，与 hostsim 同口径）
+  [SUITE q0-p0-b0] 1924 条 (case,bn) 记录，字节相同 = YES
+  [SUITE q0-p1-b1] 1924 条 (case,bn) 记录，字节相同 = YES
+  [SUITE q8-p0-b0] 1924 条 (case,bn) 记录，字节相同 = YES
+  [SUITE q8-p1-b1] 1924 条 (case,bn) 记录，字节相同 = YES
+  [IO] 289 条用例 × 4 个配置 = 1156 组比对，失败 0
+
+== 汇总: 8852 组比对（SUITE 7696 + IO 1156），失败 0 ==

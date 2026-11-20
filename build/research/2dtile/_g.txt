@@ -1,0 +1,11 @@
+﻿13: // stderr:  GATE ... / STAT ...（本目录桩的计数器，证明分块生效；真机读不到）
+30: static std::string io_tok(FILE *f) {
+41: static std::vector<uint8_t> io_unhex(const std::string &h) {
+51: static int g_fail = 0;
+57: static void run_one(CaseIn &c, std::vector<int64_t> &out, int64_t bn, int64_t qblk,
+155:     AscendC::g_wrm_calls[0] = AscendC::g_wrm_calls[1] = 0;
+156:     AscendC::g_wrm_pos[0] = AscendC::g_wrm_pos[1] = 0;
+175:     fprintf(stderr, "GATE A_calls=%ld A_pos=%ld A_nan=%ld B_calls=%ld B_pos=%ld B_nan=%ld\n",
+176:             AscendC::g_wrm_calls[0], AscendC::g_wrm_pos[0], AscendC::g_wrm_nan[0],
+177:             AscendC::g_wrm_calls[1], AscendC::g_wrm_pos[1], AscendC::g_wrm_nan[1]);
+179:     fprintf(stderr, "STAT dc=%lld get=%lld set=%lld vec=%lld\n",

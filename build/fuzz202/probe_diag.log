@@ -1,0 +1,18 @@
+=== probe families: which reading does the kernel follow? ===
+family               bx      hasBeyond    n   =empty   =clamp  neither
+D_bxltby_beyond      bx==1   True       150       97      150        0
+D_bxltby_beyond      bx>1    True       150      150      102        0
+E_bx1_bygt1          bx==1   False       10       10       10        0
+E_bx1_bygt1          bx==1   True       310      136      310        0
+F_ptr0_offspec       bx==1   False       15       12       12       23
+F_ptr0_offspec       bx==1   True        15        6       12        8
+F_ptr0_offspec       bx>1    False       59       59       59        0
+F_ptr0_offspec       bx>1    True        11       11        9        0
+
+cases matching NEITHER reading: 6
+  F_ptr0_offspec       F015           bx=1 by=1 beyond=0  d_vs_empty=8 d_vs_clamp=8  px[0]=1 off-contract
+  F_ptr0_offspec       F026           bx=1 by=3 beyond=9  d_vs_empty=4 d_vs_clamp=2  px[0]=1 off-contract
+  F_ptr0_offspec       F073           bx=1 by=1 beyond=0  d_vs_empty=2 d_vs_clamp=2  px[0]=3 off-contract
+  F_ptr0_offspec       F074           bx=1 by=3 beyond=14  d_vs_empty=10 d_vs_clamp=2  px[0]=1 off-contract
+  F_ptr0_offspec       F079           bx=1 by=2 beyond=0  d_vs_empty=13 d_vs_clamp=13  px[0]=2 off-contract
+  F_ptr0_offspec       F093           bx=1 by=3 beyond=10  d_vs_empty=8 d_vs_clamp=4  px[0]=3 off-contract

@@ -1,0 +1,77 @@
+// [v243] 迷你驱动：绕开用例文件格式的两处限制，直接填 RadiusCoreArgs。
+//   用途 1：n = 0（用例文件的 x 十六进制串为空 ⇒ IO 驱动的 token 器认定为"截断"，表达不了）
+//   用途 2：k > 128（走 v243 的退回分支，验证它与 v218 逐元素相同）
+// 用法： mini.exe <out.txt> <m> <k> <n> <bx> <by> <r2> <ign>
+//   D 固定为 2，fp32；x/y 坐标用固定整数式生成（同一参数下逐位可复现）。
+#include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <cmath>
+#include <cstdlib>
+#include <vector>
+#define __aicore__
+#define __gm__
+
+/*__CORE__*/
+
+int main(int argc, char **argv) {
+    if (argc < 9) {
+        fprintf(stderr, "usage: %s out.txt m k n bx by r2 ign\n", argv[0]);
+        return 2;
+    }
+    const int64_t m = atoll(argv[2]), k = atoll(argv[3]), n = atoll(argv[4]);
+    const int64_t bx = atoll(argv[5]), by = atoll(argv[6]);
+    const float r2 = (float)strtod(argv[7], nullptr);
+    const bool ign = (atoll(argv[8]) != 0);
+
+    std::vector<float> xb((size_t)(n > 0 ? 2 * n : 2), 0.0f);
+    std::vector<float> yb((size_t)(m > 0 ? 2 * m : 2), 0.0f);
+    for (int64_t j = 0; j < n; ++j) {
+        xb[(size_t)(2 * j)] = (float)(double)(((j * 37) % 101) * (1.0 / 101.0));
+        xb[(size_t)(2 * j + 1)] = (float)(double)(((j * 61) % 103) * (1.0 / 103.0));
+    }
+    for (int64_t i = 0; i < m; ++i) {
+        yb[(size_t)(2 * i)] = (float)(double)(((i * 53) % 97) * (1.0 / 97.0));
+        yb[(size_t)(2 * i + 1)] = (float)(double)(((i * 29) % 89) * (1.0 / 89.0));
+    }
+    std::vector<int64_t> px((size_t)bx + 1), py((size_t)by + 1);
+    for (int64_t b = 0; b <= bx; ++b) px[(size_t)b] = n * b / bx;
+    for (int64_t b = 0; b <= by; ++b) py[(size_t)b] = m * b / by;
+
+    const int64_t E = m * k;
+    std::vector<int64_t> big((size_t)(2 * E + 128), 424242), out((size_t)(2 * E), 777);
+    RadiusCoreArgs a;
+    a.m = m;
+    a.k = k;
+    a.by = by;
+    a.bx = bx;
+    a.n = n;
+    a.q0 = 0;
+    a.q1 = m;
+    a.r2 = r2;
+    a.ignSame = ign;
+    a.seg = (bx > 1);
+    a.x = (__gm__ uint8_t *)xb.data();
+    a.y = (__gm__ uint8_t *)yb.data();
+    a.px = px.data();
+    a.py = py.data();
+    a.o0 = big.data() + 64;
+    a.o1 = big.data() + 64 + E;
+    if (m > 0 && k > 0) {
+        RadiusRunRange<2, false>(a);
+    }
+    int canary = 0;
+    for (int64_t t = 0; t < 64; ++t) {
+        if (big[(size_t)t] != 424242 || big[(size_t)(2 * E + 64 + t)] != 424242) canary = 1;
+    }
+    for (int64_t t = 0; t < 2 * E; ++t) out[(size_t)t] = big[(size_t)(t + 64)];
+    FILE *f = fopen(argv[1], "wb");
+    if (!f) {
+        fprintf(stderr, "打不开输出文件 %s\n", argv[1]);
+        return 2;
+    }
+    fprintf(f, "%lld %d\n", (long long)E, canary);
+    for (int64_t t = 0; t < 2 * E; ++t) fprintf(f, "%lld\n", (long long)out[(size_t)t]);
+    fclose(f);
+    return 0;
+}

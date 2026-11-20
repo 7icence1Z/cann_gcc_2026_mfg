@@ -1,0 +1,26 @@
+0a5ee3c456bb:153| 小 case 的时间本来就只有 1.2~1.4μs，系统 workspace 的初始化是固定开销。这一刀直接砍掉一个固定开销项。
+0a5ee3c456bb:500| | `SetSysWorkspaceForce` 空实现 | T1/T6 | 固定开销项 | 小 case 只有 1.2μs 量级 |
+3f00481dce70:125| | 框架 floor | T6 榜首 1.89μs vs 我方 7.14μs ⇒ **框架固定开销 ~5μs** | v136 |
+ec808d0ab1dc:140| 我方记录的"Gather 固定开销 18μs"比这个数大 **25 倍**——说明我方的 18μs 不是 Gather 本身，
+d16ca523b93f:162| 7. **[v131] tiling 引用绑定（2864、5063）**：450 B 的 tiling 结构（12 标量 + 两个 TCubeTiling）不再二次拷贝；"15²/16² 点整核 ~8us、拟合 t=8us+b·n³ 说明 ~95% 是固定开销"——小形状上拷贝就是大头。
+d16ca523b93f:210| 7. **进化方法论结论**：v124→v189 下半部分只动了 4 处（1 处删码、1 处改绑定、2 处加守卫），却覆盖了"死码切除要靠测量定罪（v172）""固定开销在 8us 级点上占 95% 就先砍拷贝（v131）""守卫只加在审计点"三种打法。大结构（三档分派、五条 Try 路线、MultiCoreSweep、TwoSum 瓦片）在两版之间零改动——说明这套骨架在 v124 已定型，v189 的分数增量来自外科手术而非重构。
+5c0fe92902a7:47| **pack 重排表的 magic multiply（L229-255）**：`tab[k]=(k%5)*PLANE+k/5` 用 `q=k*3277>>14`（3277/2^14 在 k<2560 时逐值验证无误差）+ 恒等式 `512k-2559q` 实现，整表 **7 条向量指令取代 2560 次标量 SetValue（实测约 20μs，gate shape 上最大的一笔固定开销）**。标量写表之后由向量 Gather 读，必须 `PipeBarrier<PIPE_ALL>`（L254）；而 raw/prior 表由向量 ArithProgression 写，不需要。
+5c0fe92902a7:151| 2. **"合并 item 降固定开销"——ceprei v13 证伪**（L128-136）：一个 item 覆盖 bp_ 个 batch，模型预测 17.7→7.7μs，实测 17.25μs（中档反而 +33%）——"每 item 1.23μs 固定开销"是过拟合模型，减 item 数的同时把每 item 的元素量乘了 3 倍。
+3b9624c3aa9e:131| - launch_broadcast（L28-215）通用 stride 引擎：L36-37/54-62 parse_shape/calc_stride；L83-86 `bcast_stride = (shape==1 && z>1) ? 0 : stride`——**0 stride 表示广播维**；L89-98 is_elementwise 快判；L100-101 元素级快路整段直算；L104-145 找 mismatch 维、1 vs N 特化块（L131-145 use_special_1N_block：最内效率维上 1:N 时块长直接取 N）；L147-180 溢出防护的乘法（INT
+a50d426c5f3b:133| - **launch_broadcast L28-213（kernel 内广播引擎）**：tiling 直接传三个 shape 数组，kernel 里 parse_shape/calc_stride（L6-22）现算 stride；L82-84 广播维 stride 置 0（`bcast_x_stride[i]=(aligned_x_shape[i]==1 && z_shape[i]>1)?0:x_stride[i]`）；L87-96 判 elementwise 快路；L111-143 找 d_mismatch 定 1_vs_N 特例块（L130-138 use_special_1N_bloc
+aa0c4809b497:103| - **tiling_ 指针化**(L4314-4333,route_J 已做):"Both former by-value copies are gone … removes two full struct copies from every launch, which is pure scalar-pipe work and matters most on the small shapes where the whole kernel is ~14 us"。v124 尚未做(L4787 NOTE)。
+4ea004502a59:49| - **kernel 注释**（op_kernel/…cpp:23-49）给出**冷启动结论**：`msOpProf 实测首 launch aiv_scalar_wait_ib 高达 1.8us / 总 1.85us——判题环境每 dtype 组前 1~2 个用例为冷启动，耗时几乎全由 kernel 指令足迹决定`。对策（v7）：
+4ea004502a59:206| 5. **【DMA 描述符 O(1)】** sb/GDUT 坑 2 的量化结论："blockLen=4/blockCount=count 时每块 34~60ns 固定开销，258 块=15.8µs"——**逐元素多块 DataCopyPad 是反模式，列变换必须 UB 内向量做**。
+4ea004502a59:266| 5. **【bd 小核数慢路径】**（sb/GDUT ①~④）——MIN_ROWS_PER_CORE=1 → 32 块放大固定开销 43 块 5.12µs；甜区策略线上 46.52µs；bd<=4 钳 8 后 41.30µs（-11.2%）。
+4ea004502a59:324| 2. **【直接抄】手工 DMA 取 TilingData**（sb/GDUT ReadTiling :199-228）——省 ~3µs/launch，通用。
+cd4aaab1f010:12| | tiling 结构整包值拷贝进 Kernel 成员（450 B） | 被证伪：GET_TILING_DATA_WITH_STRUCT 已拷一次，成员再拷是纯 scalar 管道工作；15²/16² 点整核 ~8us、~95% 固定开销，改 `tp_ = &tiling` 引用绑定 | linalg_pinv.cpp:2857-2864（v131）、5063；v124:2579/4777 对照 |
+cd4aaab1f010:48| - 看到 8us 级小形状上的固定开销 → 优先排查 tiling/结构体值拷贝（450 B 级即显著），改引用绑定（linalg_pinv.cpp:2857-2864）。
+cd4aaab1f010:60| | 小形状（≤64²）耗时不随 batch 缩 | 查 tiling 值拷贝与固定开销占比（t=8us+b·n³ 拟合） | linalg_pinv.cpp:2857-2863 |
+1adab3d85d92:17| - K154【"合并 item 降固定开销"证伪】ceprei L128-136：v13 让一个 item 覆盖 bp_ 个 batch，模型预测 17.7→7.7μs，实测 17.25μs（中档 +33%）——"每 item 1.23μs 固定开销"是过拟合模型，减 item 数同时把每 item 元素量乘了 3 倍。
+ebc1285b3f2f:9| - [R2-k49-5] 小档核数 8→40 反向 +41%：每核固定开销 O(核数)（空跑探针实测 +0.065µs/核）；小档 4/8/40 三档 → 8 最优（交接死路 #9）。
+ebc1285b3f2f:14| - [R2-k49-10] 小档强制走 Gather 向量路径 +39%（S5）：SMALL_CASE_CAND=1024 的标量直通是对的，Gather ~18µs 固定开销压死小 shape（测绘 §三）。
+ebc1285b3f2f:40| - "想知道固定开销/某段成本多少" → 命令：插入空跑探针（<=N 提前返回）与幂等扰动段 → 判读：边际=实测−硬底（硬底 2.0µs@8核/4.1µs@40核）；建表≈0、向量~10% ⇒ 非瓶颈 → 动作：只优化边际大头（实测缺口小档 50%/中档 38%/大档 11%），硬底是赛道共同成本不碰。
+ebc1285b3f2f:43| - "小档/小 shape 慢且在向量路径上" → 命令：规模探针核该点是否真走向量路径 → 判读：Gather ~18µs 固定开销 + 每核 O(核数) 固定成本，小 shape 向量路必输 → 动作：小档保持标量直通 + 核数封顶（实测 8 核最优），别加缓冲别上 Gather。
+95bd6749c860:20| - K467 | sb/GDUT op_kernel:51-55 | 【DMA 描述符数量是致命变量】DataCopyPad 每块 34~60ns 固定开销，B=4096 每核 86 行×3 列=258 块 → aiv_mte2 15.8µs（总 21.4µs）——逐元素多块拷贝是反模式，列变换只能在 UB 内用向量指令（Gather/vcpadd/vreducev2）做，描述符必须 O(1)。
+33046e0ac9e2:604| **固定开销**：drain 0.11μs｜小 DMA 150ns｜InitBuffer 30ns｜SetValue 9.6ns｜floor 5μs｜
+TOTAL hits=25

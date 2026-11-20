@@ -1,0 +1,487 @@
+code_cann.jsonl 总行 16690，radius/近邻 命中 27
+
+===== L3963 field=content =====
+{"id": "ce9b5f576971", "category": "source_code", "season": "官方公开", "team": "", "operator": "究", "path": "官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/docs/202608/radius_task_doc.md", "file": "radius_task_doc.md", "lang": "md", "lines": 177, "bytes": 7708}
+--- head 400 ---
+# 8月社区任务 - radius 算子开发任务书
+
+## 任务概述
+
+实现与 `torch_cluster.radius`、`radius_graph`（https://github.com/rusty1s/pytorch_cluster ，版本建议≥ 1.6.0） **接口完全一致** 的 NPU 版本：对 `y` 中每点，找 `x` 中距离 **< r** 的所有邻居（上限 `max_num_neighbors`）。
+
+**验收口径**：PyTorch 层为准；须覆盖 `radius` + `radius_graph`。
+
+### 功能定义
+
+- 距离：**欧氏距离**（`‖x-y‖ < r`）
+- 超出 `max_num_neighbors` 时 **随机** 采样邻居（与 GPU 一致，非确定性）
+- 输出：`edge_index [2, E]`
+
+---
+
+## 核心开发要求及
+
+===== L3968 field=content =====
+{"id": "db76e783c786", "category": "source_code", "season": "官方公开", "team": "", "operator": "究", "path": "官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/docs/README.md", "file": "README.md", "lang": "md", "lines": 322, "bytes": 17940}
+--- head 400 ---
+# 社区任务书
+
+本目录包含 CANN 社区任务 2026 的所有任务书文档。
+
+## 任务分类
+
+### 2月份发放的任务
+| 任务编号 | 算子名称 |
+|----------|----------|
+| 02-1 | ReduceStdWithMean |
+| 02-1 | ReduceAll |
+| 02-1 | ReduceAny |
+| 02-1 | ReduceLogSumExp |
+| 02-2 | SoftmaxGrad |
+| 02-3 | Tile |
+| 02-4 | AccumulateNv2 |
+| 02-5 | NanToNum |
+| 02-6 | Real |
+| 02-7 | ReduceLogSum |
+| 02-8 | ReduceMeanWithCount |
+| 02-9 | ReduceNansum |
+| 02-10 | ReduceSum 
+
+===== L4188 field=content =====
+{"id": "2def7c3fe677", "category": "source_code", "season": "官方公开", "team": "", "operator": "究", "path": "官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/04-1-SlidingTileAttention/我是谁/docs/design.md", "file": "design.md", "lang": "md", "lines": 384, "bytes": 17196}
+--- head 400 ---
+# SlidingTileAttention 算子设计文档
+
+# 需求背景
+
+## 需求来源
+
+社区任务：参考 FastVideo 中 `sliding_tile_attention` 的 GPU/Triton 实现，在
+Atlas A2 训练系列产品上使用 Ascend C 实现功能一致的 SlidingTileAttention
+自定义算子。
+
+## 背景介绍
+
+### SlidingTileAttention 算子实现优化
+
+SlidingTileAttention 是面向长视频序列的局部窗口注意力算子。视频生成模型中
+的视频 token 序列通常很长，若直接做全量 self-attention，计算量与显存访问量
+都会随序列长度平方增长。FastVideo 的 SlidingTileAttention 将视频 token 按
+固定 3D tile 划分，每个视频 query 只关注
+
+===== L4213 field=content =====
+{"id": "9655a1331f4a", "category": "source_code", "season": "官方公开", "team": "", "operator": "究", "path": "官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/04-5-Polar/All in AI/docs/design.md", "file": "design.md", "lang": "md", "lines": 379, "bytes": 16253}
+--- head 400 ---
+# 需求背景（required）
+
+## 需求来源
+
+本任务来源于昇腾CANN训练营第二季社区任务（任务序号04-5），要求基于Ascend C编程语言实现aclnnPolar算子，替代现有的TBE小算子拼接实现方案，并新增广播功能支持。
+
+## 背景介绍
+
+### Polar算子实现优化
+
+基于Polar算子历史TBE版本，使用Ascend C编程语言进行重构和优化。
+
+Polar算子（TBE）实现路径和相关API路径：
+
+- Polar算子TBE实现路径：`/usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe/impl`
+- Polar算子TBE实现所在仓：https://gitcode.com/cann/ops-math/blob/master/math/complex/op_host/op_
+
+===== L4287 field=content =====
+{"id": "f088a2dc1627", "category": "source_code", "season": "官方公开", "team": "", "operator": "究", "path": "官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/07-04-MatmulLayerNormMatmul/xfx321/docs/design.md", "file": "design.md", "lang": "md", "lines": 513, "bytes": 33019}
+--- head 400 ---
+# 【社区任务】MatmulLayerNormMatmul 算子设计文档
+
+> 任务：2026 年 9 月社区任务 MatmulLayerNormMatmul。
+> 目标代码仓：`cann/catlass`；开发语言：Ascend C；目标硬件：Ascend 950，性能验收使用 Ascend 950PR。
+> 本文为实现前的设计方案，精度、性能和目标设备编译结果将在实现后提供，不将估算视为实测结果。
+
+# 一、需求背景
+
+## 1.1 需求来源
+
+依据 9 月任务书压缩包中的 `MatmulLayerNormMatmul_task_doc.md` 和 `MatmulLayerNormMatmul_测试集.csv`，
+实现单次 kernel launch 的 `Matmul -> LayerNorm -> Matmul` 融合算子。设计文档按社区模板组织，并参考
+`20260801-rad
+
+===== L4298 field=content =====
+{"id": "92dab242cc8e", "category": "source_code", "season": "官方公开", "team": "", "operator": "究", "path": "官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/07-12-GaussianBlur/2-16勇闯CANN/docs/design.md", "file": "design.md", "lang": "md", "lines": 941, "bytes": 35485}
+--- head 400 ---
+# 【社区任务】GaussianBlur算子设计文档
+
+# 1. 需求背景（required）
+
+## 1.1 需求来源
+
+参考 OpenCV `cv::GaussianBlur`，在 Ascend 950PR 上基于 Ascend C Kernel、aclnn 接口和 OpenCV C++ 适配层实现高斯滤波算子。算子完成设计、开发、测试和性能验证后，提交至昇腾 CV 算子开源仓。
+
+任务书明确要求：功能、精度、性能验收以 OpenCV C++ 层 `cv::GaussianBlur()` 为唯一基准；aclnn C++ 接口为必选交付项；`cv_hal_gaussianBlur` 为可选集成入口。
+
+本设计文档以 OpenCV `cv::GaussianBlur` 的公开接口和参考实现作为分析对象，不引入其他实现作为验收基线。
+
+## 1.2 背景介绍
+
+### 1.2.1 Gauss
+
+===== L4585 field=content =====
+{"id": "9b502684d301", "category": "source_code", "season": "官方公开", "team": "", "operator": "究", "path": "官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/KuaaMU/docs/design.md", "file": "design.md", "lang": "md", "lines": 321, "bytes": 21753}
+--- head 400 ---
+# radius / radius_graph 算子设计文档
+
+> 8月社区任务 · radius 算子开发 · 适配硬件：Ascend 950PR
+> 对齐目标：`torch_cluster.radius`、`torch_cluster.radius_graph`（https://github.com/rusty1s/pytorch_cluster ，版本 ≥ 1.6.0）
+
+---
+
+# 需求背景（required）
+
+## 需求来源
+
+2026年8月CANN社区任务《8月社区任务 - radius 算子开发》，任务书要求以 Ascend C 编程语言在 `ops-gnn` 开源仓（https://gitcode.com/cann/ops-gnn ）中实现与 `torch_cluster.radius` / `torch_cluster.radius_graph`（版本建议 ≥ 1.6
+
+===== L4586 field=content =====
+{"id": "f50b26256f34", "category": "source_code", "season": "官方公开", "team": "", "operator": "究", "path": "官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/gcw_HFxe2py0/docs/design.md", "file": "design.md", "lang": "md", "lines": 548, "bytes": 31048}
+--- head 400 ---
+# radius / radius_graph 算子设计文档（昇腾 NPU）
+
+> 8月社区任务 · radius 算子开发 · 适配硬件：Ascend 950PR
+> 对齐目标：`torch_cluster.radius`、`torch_cluster.radius_graph`（https://github.com/rusty1s/pytorch_cluster ，版本 ≥ 1.6.0）
+
+---
+
+# 需求背景（required）
+
+## 需求来源
+
+本任务来源于昇腾 CANN 生态社区任务《8月社区任务 - radius 算子开发任务书》，要求在 `ops-gnn` 开源仓（https://gitcode.com/cann/ops-gnn ）中以 Ascend C 编程语言实现与 `torch_cluster.radius` / `torch_cluster.radius_grap
+
+===== L4587 field=content =====
+{"id": "6458186e7c51", "category": "source_code", "season": "官方公开", "team": "", "operator": "究", "path": "官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/ty1202/docs/design.md", "file": "design.md", "lang": "md", "lines": 479, "bytes": 24555}
+--- head 400 ---
+# Radius 算子设计文档
+
+> 目标仓库：`ops-gnn/radius`  
+> 适配硬件：Ascend 950PR  
+> 开发语言：Ascend C（SIMT 为主）+ PyTorch C++ 扩展  
+
+# 需求背景（required）
+
+## 需求来源
+
+本需求来源于 CANN 2026 年 8 月社区任务“radius 算子开发”。任务要求在 Ascend 950PR 上实现与 `torch_cluster.radius`、`torch_cluster.radius_graph` PyTorch 接口一致的 NPU 版本，仅验收前向计算；L1 支持 `float16`、`bfloat16`、`float32`，L2 的 `float64` 允许采用 CPU 回退；性能需达到任务书给定 A100 标杆性能的 0.6 倍及以上。
+
+任务书链接：[8 月社区任务 - radiu
+
+===== L4588 field=content =====
+{"id": "00b4c587b848", "category": "source_code", "season": "官方公开", "team": "", "operator": "究", "path": "官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/zhouzirui/docs/design.md", "file": "design.md", "lang": "md", "lines": 748, "bytes": 40899}
+--- head 400 ---
+# 【社区任务】radius算子设计文档
+
+> 任务：2026年8月社区任务 radius
+> 目标仓：`cann/ops-gnn`；实现沿用仓内 Python、Host 与 Ascend C Kernel 分层
+> 目标环境：Ascend 950PR（`dav-3510`）、CANN 9.1.0-beta.1+；PyTorch/torch_npu 使用目标环境配套版本
+
+# 一、需求背景
+
+## 1.1 需求来源
+
+实现与 `torch_cluster.radius`、`radius_graph` 公共接口一致的 NPU 版本：对每个 y 点找出同 batch 中
+欧氏距离严格小于 r 的 x 点，每点最多返回 `max_num_neighbors` 个邻居。须同时验收 radius 与
+radius_graph，并覆盖 float16/bfloat16/float32 NPU、floa
+
+===== L5109 field=content =====
+{"id": "5222125091dc", "category": "source_code", "season": "官方公开", "team": "", "operator": "究", "path": "官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-static_multimap-950/Helloyouth_git/docs/design.md", "file": "design.md", "lang": "md", "lines": 523, "bytes": 33947}
+--- head 400 ---
+# static_multimap 容器设计文档
+
+> 任务：9 月社区任务 static_multimap 容器开发（950）
+>
+> 贡献者：Helloyouth_git
+>
+> 代码仓：[ops-collections](https://gitcode.com/cann/ops-collections)，[个人 fork](https://gitcode.com/Helloyouth_git/ops-collections)
+>
+> 目标环境：Atlas 950 系列及后续支持 SIMT 的昇腾产品；CANN 9.0.0-beta.2 及以上
+>
+> 文档状态：实现前设计评审；下述性能均为任务书基线和验收上限，不是 NPU 实测结果。
+
+# 一、需求背景
+
+## 1.1 需求来源
+
+依据随任务提供的 `static_multimap_task_doc.md` 及 `test-case
+
+===== L6914 field=content =====
+{"id": "6d3da01e6198", "category": "source_code", "season": "官方公开", "team": "", "operator": "究", "path": "官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/docs/202608/radius_task_doc.md", "file": "radius_task_doc.md", "lang": "md", "lines": 177, "bytes": 7708}
+--- head 400 ---
+# 8月社区任务 - radius 算子开发任务书
+
+## 任务概述
+
+实现与 `torch_cluster.radius`、`radius_graph`（https://github.com/rusty1s/pytorch_cluster ，版本建议≥ 1.6.0） **接口完全一致** 的 NPU 版本：对 `y` 中每点，找 `x` 中距离 **< r** 的所有邻居（上限 `max_num_neighbors`）。
+
+**验收口径**：PyTorch 层为准；须覆盖 `radius` + `radius_graph`。
+
+### 功能定义
+
+- 距离：**欧氏距离**（`‖x-y‖ < r`）
+- 超出 `max_num_neighbors` 时 **随机** 采样邻居（与 GPU 一致，非确定性）
+- 输出：`edge_index [2, E]`
+
+---
+
+## 核心开发要求及
+
+===== L6919 field=content =====
+{"id": "963bf8d02c04", "category": "source_code", "season": "官方公开", "team": "", "operator": "究", "path": "官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/docs/README.md", "file": "README.md", "lang": "md", "lines": 322, "bytes": 17940}
+--- head 400 ---
+# 社区任务书
+
+本目录包含 CANN 社区任务 2026 的所有任务书文档。
+
+## 任务分类
+
+### 2月份发放的任务
+| 任务编号 | 算子名称 |
+|----------|----------|
+| 02-1 | ReduceStdWithMean |
+| 02-1 | ReduceAll |
+| 02-1 | ReduceAny |
+| 02-1 | ReduceLogSumExp |
+| 02-2 | SoftmaxGrad |
+| 02-3 | Tile |
+| 02-4 | AccumulateNv2 |
+| 02-5 | NanToNum |
+| 02-6 | Real |
+| 02-7 | ReduceLogSum |
+| 02-8 | ReduceMeanWithCount |
+| 02-9 | ReduceNansum |
+| 02-10 | ReduceSum 
+
+===== L7139 field=content =====
+{"id": "f52e6ffeb357", "category": "source_code", "season": "官方公开", "team": "", "operator": "究", "path": "官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/04-1-SlidingTileAttention/我是谁/docs/design.md", "file": "design.md", "lang": "md", "lines": 384, "bytes": 17196}
+--- head 400 ---
+# SlidingTileAttention 算子设计文档
+
+# 需求背景
+
+## 需求来源
+
+社区任务：参考 FastVideo 中 `sliding_tile_attention` 的 GPU/Triton 实现，在
+Atlas A2 训练系列产品上使用 Ascend C 实现功能一致的 SlidingTileAttention
+自定义算子。
+
+## 背景介绍
+
+### SlidingTileAttention 算子实现优化
+
+SlidingTileAttention 是面向长视频序列的局部窗口注意力算子。视频生成模型中
+的视频 token 序列通常很长，若直接做全量 self-attention，计算量与显存访问量
+都会随序列长度平方增长。FastVideo 的 SlidingTileAttention 将视频 token 按
+固定 3D tile 划分，每个视频 query 只关注
+
+===== L7164 field=content =====
+{"id": "87be4f48a9cf", "category": "source_code", "season": "官方公开", "team": "", "operator": "究", "path": "官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/04-5-Polar/All in AI/docs/design.md", "file": "design.md", "lang": "md", "lines": 379, "bytes": 16253}
+--- head 400 ---
+# 需求背景（required）
+
+## 需求来源
+
+本任务来源于昇腾CANN训练营第二季社区任务（任务序号04-5），要求基于Ascend C编程语言实现aclnnPolar算子，替代现有的TBE小算子拼接实现方案，并新增广播功能支持。
+
+## 背景介绍
+
+### Polar算子实现优化
+
+基于Polar算子历史TBE版本，使用Ascend C编程语言进行重构和优化。
+
+Polar算子（TBE）实现路径和相关API路径：
+
+- Polar算子TBE实现路径：`/usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe/impl`
+- Polar算子TBE实现所在仓：https://gitcode.com/cann/ops-math/blob/master/math/complex/op_host/op_
+
+===== L7238 field=content =====
+{"id": "8fe2388db62d", "category": "source_code", "season": "官方公开", "team": "", "operator": "究", "path": "官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/07-04-MatmulLayerNormMatmul/xfx321/docs/design.md", "file": "design.md", "lang": "md", "lines": 513, "bytes": 33019}
+--- head 400 ---
+# 【社区任务】MatmulLayerNormMatmul 算子设计文档
+
+> 任务：2026 年 9 月社区任务 MatmulLayerNormMatmul。
+> 目标代码仓：`cann/catlass`；开发语言：Ascend C；目标硬件：Ascend 950，性能验收使用 Ascend 950PR。
+> 本文为实现前的设计方案，精度、性能和目标设备编译结果将在实现后提供，不将估算视为实测结果。
+
+# 一、需求背景
+
+## 1.1 需求来源
+
+依据 9 月任务书压缩包中的 `MatmulLayerNormMatmul_task_doc.md` 和 `MatmulLayerNormMatmul_测试集.csv`，
+实现单次 kernel launch 的 `Matmul -> LayerNorm -> Matmul` 融合算子。设计文档按社区模板组织，并参考
+`20260801-rad
+
+===== L7249 field=content =====
+{"id": "1837818dcb9e", "category": "source_code", "season": "官方公开", "team": "", "operator": "究", "path": "官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/07-12-GaussianBlur/2-16勇闯CANN/docs/design.md", "file": "design.md", "lang": "md", "lines": 941, "bytes": 35485}
+--- head 400 ---
+# 【社区任务】GaussianBlur算子设计文档
+
+# 1. 需求背景（required）
+
+## 1.1 需求来源
+
+参考 OpenCV `cv::GaussianBlur`，在 Ascend 950PR 上基于 Ascend C Kernel、aclnn 接口和 OpenCV C++ 适配层实现高斯滤波算子。算子完成设计、开发、测试和性能验证后，提交至昇腾 CV 算子开源仓。
+
+任务书明确要求：功能、精度、性能验收以 OpenCV C++ 层 `cv::GaussianBlur()` 为唯一基准；aclnn C++ 接口为必选交付项；`cv_hal_gaussianBlur` 为可选集成入口。
+
+本设计文档以 OpenCV `cv::GaussianBlur` 的公开接口和参考实现作为分析对象，不引入其他实现作为验收基线。
+
+## 1.2 背景介绍
+
+### 1.2.1 Gauss
+
+===== L7536 field=content =====
+{"id": "5cea26955c7e", "category": "source_code", "season": "官方公开", "team": "", "operator": "究", "path": "官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/KuaaMU/docs/design.md", "file": "design.md", "lang": "md", "lines": 321, "bytes": 21753}
+--- head 400 ---
+# radius / radius_graph 算子设计文档
+
+> 8月社区任务 · radius 算子开发 · 适配硬件：Ascend 950PR
+> 对齐目标：`torch_cluster.radius`、`torch_cluster.radius_graph`（https://github.com/rusty1s/pytorch_cluster ，版本 ≥ 1.6.0）
+
+---
+
+# 需求背景（required）
+
+## 需求来源
+
+2026年8月CANN社区任务《8月社区任务 - radius 算子开发》，任务书要求以 Ascend C 编程语言在 `ops-gnn` 开源仓（https://gitcode.com/cann/ops-gnn ）中实现与 `torch_cluster.radius` / `torch_cluster.radius_graph`（版本建议 ≥ 1.6
+
+===== L7537 field=content =====
+{"id": "d06fd1914165", "category": "source_code", "season": "官方公开", "team": "", "operator": "究", "path": "官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/gcw_HFxe2py0/docs/design.md", "file": "design.md", "lang": "md", "lines": 548, "bytes": 31048}
+--- head 400 ---
+# radius / radius_graph 算子设计文档（昇腾 NPU）
+
+> 8月社区任务 · radius 算子开发 · 适配硬件：Ascend 950PR
+> 对齐目标：`torch_cluster.radius`、`torch_cluster.radius_graph`（https://github.com/rusty1s/pytorch_cluster ，版本 ≥ 1.6.0）
+
+---
+
+# 需求背景（required）
+
+## 需求来源
+
+本任务来源于昇腾 CANN 生态社区任务《8月社区任务 - radius 算子开发任务书》，要求在 `ops-gnn` 开源仓（https://gitcode.com/cann/ops-gnn ）中以 Ascend C 编程语言实现与 `torch_cluster.radius` / `torch_cluster.radius_grap
+
+===== L7538 field=content =====
+{"id": "08588fc4df49", "category": "source_code", "season": "官方公开", "team": "", "operator": "究", "path": "官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/ty1202/docs/design.md", "file": "design.md", "lang": "md", "lines": 479, "bytes": 24555}
+--- head 400 ---
+# Radius 算子设计文档
+
+> 目标仓库：`ops-gnn/radius`  
+> 适配硬件：Ascend 950PR  
+> 开发语言：Ascend C（SIMT 为主）+ PyTorch C++ 扩展  
+
+# 需求背景（required）
+
+## 需求来源
+
+本需求来源于 CANN 2026 年 8 月社区任务“radius 算子开发”。任务要求在 Ascend 950PR 上实现与 `torch_cluster.radius`、`torch_cluster.radius_graph` PyTorch 接口一致的 NPU 版本，仅验收前向计算；L1 支持 `float16`、`bfloat16`、`float32`，L2 的 `float64` 允许采用 CPU 回退；性能需达到任务书给定 A100 标杆性能的 0.6 倍及以上。
+
+任务书链接：[8 月社区任务 - radiu
+
+===== L7539 field=content =====
+{"id": "29ec75fd005d", "category": "source_code", "season": "官方公开", "team": "", "operator": "究", "path": "官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/zhouzirui/docs/design.md", "file": "design.md", "lang": "md", "lines": 748, "bytes": 40899}
+--- head 400 ---
+# 【社区任务】radius算子设计文档
+
+> 任务：2026年8月社区任务 radius
+> 目标仓：`cann/ops-gnn`；实现沿用仓内 Python、Host 与 Ascend C Kernel 分层
+> 目标环境：Ascend 950PR（`dav-3510`）、CANN 9.1.0-beta.1+；PyTorch/torch_npu 使用目标环境配套版本
+
+# 一、需求背景
+
+## 1.1 需求来源
+
+实现与 `torch_cluster.radius`、`radius_graph` 公共接口一致的 NPU 版本：对每个 y 点找出同 batch 中
+欧氏距离严格小于 r 的 x 点，每点最多返回 `max_num_neighbors` 个邻居。须同时验收 radius 与
+radius_graph，并覆盖 float16/bfloat16/float32 NPU、floa
+
+===== L8060 field=content =====
+{"id": "836e29f0665d", "category": "source_code", "season": "官方公开", "team": "", "operator": "究", "path": "官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-static_multimap-950/Helloyouth_git/docs/design.md", "file": "design.md", "lang": "md", "lines": 523, "bytes": 33947}
+--- head 400 ---
+# static_multimap 容器设计文档
+
+> 任务：9 月社区任务 static_multimap 容器开发（950）
+>
+> 贡献者：Helloyouth_git
+>
+> 代码仓：[ops-collections](https://gitcode.com/cann/ops-collections)，[个人 fork](https://gitcode.com/Helloyouth_git/ops-collections)
+>
+> 目标环境：Atlas 950 系列及后续支持 SIMT 的昇腾产品；CANN 9.0.0-beta.2 及以上
+>
+> 文档状态：实现前设计评审；下述性能均为任务书基线和验收上限，不是 NPU 实测结果。
+
+# 一、需求背景
+
+## 1.1 需求来源
+
+依据随任务提供的 `static_multimap_task_doc.md` 及 `test-case
+
+===== L12392 field=content =====
+{"id": "0f5fb6549b25", "category": "source_code", "season": "官方公开", "team": "", "operator": "究", "path": "官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/guide/getting_started/ascend_c_overview_and_learning_path.md", "file": "ascend_c_overview_and_learning_path.md", "lang": "md", "lines": 160, "bytes": 15878}
+--- head 400 ---
+# Ascend C概述
+
+## CANN概述
+
+AI（Artificial Intelligence，人工智能）芯片是专为加速人工智能计算任务设计的专用处理器，凭借高度并行化的硬件架构，可高效应对深度学习场景中的大规模张量运算。NPU（Neural-Network Processing Unit，神经网络处理器）作为AI芯片的典型代表，其核心优势在于适配神经网络任务的高效执行；昇腾AI处理器作为专用NPU，内部集成大量高性能计算核心，进一步强化了这一硬件优势，为AI任务的高效运行提供坚实支撑。
+
+在神经网络模型中，算子是构成模型的基础计算单元，封装了针对张量数据的特定数学操作逻辑，如卷积、矩阵乘、激活函数等。神经网络模型的推理与训练过程，本质上是一系列算子按照预设逻辑有序执行、协同完成计算任务的过程。为充分释放昇腾NPU的硬件算力，需构建一套能够高效衔接上层AI框架与底层硬件的软件平台，
+
+===== L14585 field=content =====
+{"id": "9fe82c95410d", "category": "source_code", "season": "官方公开", "team": "", "operator": "究", "path": "官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/catlass/.agents/skills/catlass-ascend950-migration/README.md", "file": "README.md", "lang": "md", "lines": 472, "bytes": 22647}
+--- head 400 ---
+# CATLASS A2/A3 → Ascend950 migration
+
+This is the technical user guide for an attended CATLASS operator-migration campaign from
+`CATLASS_ARCH=2201` (AtlasA2/A3, `Arch::AtlasA2`) to `CATLASS_ARCH=3510` (Ascend950/A5,
+`Arch::Ascend950`). The workflow preserves the operator contract, records a successful target
+compile separately from device accuracy, and can then screen and apply one specific non-T
+
+===== L14587 field=content =====
+{"id": "73aa6f2d4a88", "category": "source_code", "season": "官方公开", "team": "", "operator": "究", "path": "官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/catlass/.agents/skills/catlass-ascend950-migration/SKILL.md", "file": "SKILL.md", "lang": "md", "lines": 380, "bytes": 24613}
+--- head 400 ---
+---
+name: catlass-ascend950-migration
+description: "Migrates CATLASS operators from AtlasA2/A3 (CATLASS_ARCH=2201) to Ascend950/A5 (CATLASS_ARCH=3510) in a gated, evidence-led campaign. Use when asked to migrate, port, or retarget CATLASS operators to Ascend950/A5/3510."
+---
+
+# CATLASS A2/A3 → Ascend950 migration
+
+Migrate one or more operators as one campaign, **one unit at a time**. A unit is one
+
+===== L15616 field=content =====
+{"id": "a2873a770c80", "category": "source_code", "season": "官方公开", "team": "", "operator": "究", "path": "官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/ops-math/conversion/ball_query/README.md", "file": "README.md", "lang": "md", "lines": 120, "bytes": 4609}
+--- head 400 ---
+# BallQuery
+
+## 产品支持情况
+
+| 产品                                                         | 是否支持 |
+| :----------------------------------------------------------- | :------: |
+| <term>Ascend 950PR&950DT系列产品</term>                     |     √    |
+| <term>Atlas A3系列产品</term>    |    √     |
+| <term>Atlas A2系列产品</term>    |    √     |
+| <term>Atlas 200I/500 A2推理产品</term>                      |    ×     |
+
+
+===== L15955 field=content =====
+{"id": "85ad394de516", "category": "source_code", "season": "官方公开", "team": "", "operator": "究", "path": "官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/ops-math/conversion/stack_ball_query/README.md", "file": "README.md", "lang": "md", "lines": 59, "bytes": 4203}
+--- head 400 ---
+# StackBallQuery
+
+## 产品支持情况
+
+| 产品                                                         | 是否支持 |
+| :----------------------------------------------------------- | :-------: |
+| <term>Ascend 950PR&950DT系列产品</term>                             | √        |
+| <term>Atlas A3系列产品</term>     | √        |
+| <term>Atlas A2系列产品</term> | √        |
+| <term>Atlas 200I/500 A2推理产品</term>                      |

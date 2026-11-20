@@ -1,0 +1,40 @@
+== enum == 语义格枚举
+九维取值：window∈{full,suffix,closed,pystart,clamped} / batch∈{ptr_y,equal,left,ptr_x} / excl∈{none,global,batchlocal} / ign∈{off,on} / frame∈{global,row1local,bothlocal,yframe} / order∈{scan,distk,distorder} / crit∈{le,lt} / zero∈{r,r2} / fill∈{neg1,zero,none}
+全空间 17280 格；事实钉死（crit=le, zero=r, fill=neg1）后的活空间 1440 格；12 格=12 格
+本次列出 12 格（SPEC=reg12）
+
+c00000 full-py-none-i0-fg-sc-le-zr-n1           活 曾发过:v185-naivefull
+        window=全量 [0,n) | batch=ptr_y 右查 −1（题面口径） | excl=不剔除 | ign=剔除无条件生效（不看 ignore_same_index） | frame=row0=i, row1=j | order=扫描序前 K（题面字面） | crit=d2<=r2 | zero=r>0 才扫 | fill=空槽 (-1,-1)
+c00036 full-py-none-i0-f1-sc-le-zr-n1           活
+        window=全量 [0,n) | batch=ptr_y 右查 −1（题面口径） | excl=不剔除 | ign=剔除无条件生效（不看 ignore_same_index） | frame=row1=j−xf | order=扫描序前 K（题面字面） | crit=d2<=r2 | zero=r>0 才扫 | fill=空槽 (-1,-1)
+c00432 full-py-glob-i1-fg-sc-le-zr-n1           活 曾发过:v169-fullscan
+        window=全量 [0,n) | batch=ptr_y 右查 −1（题面口径） | excl=全局 j==i | ign=剔除只在 ignore_same_index 为真时生效（门控） | frame=row0=i, row1=j | order=扫描序前 K（题面字面） | crit=d2<=r2 | zero=r>0 才扫 | fill=空槽 (-1,-1)
+c00468 full-py-glob-i1-f1-sc-le-zr-n1           活
+        window=全量 [0,n) | batch=ptr_y 右查 −1（题面口径） | excl=全局 j==i | ign=剔除只在 ignore_same_index 为真时生效（门控） | frame=row1=j−xf | order=扫描序前 K（题面字面） | crit=d2<=r2 | zero=r>0 才扫 | fill=空槽 (-1,-1)
+c00720 full-py-bloc-i1-fg-sc-le-zr-n1           活
+        window=全量 [0,n) | batch=ptr_y 右查 −1（题面口径） | excl=批内 (j−xf)==(i−py[b]) | ign=剔除只在 ignore_same_index 为真时生效（门控） | frame=row0=i, row1=j | order=扫描序前 K（题面字面） | crit=d2<=r2 | zero=r>0 才扫 | fill=空槽 (-1,-1)
+c00756 full-py-bloc-i1-f1-sc-le-zr-n1           活 曾发过:v183-fullwinlocal,v191-localj
+        window=全量 [0,n) | batch=ptr_y 右查 −1（题面口径） | excl=批内 (j−xf)==(i−py[b]) | ign=剔除只在 ignore_same_index 为真时生效（门控） | frame=row1=j−xf | order=扫描序前 K（题面字面） | crit=d2<=r2 | zero=r>0 才扫 | fill=空槽 (-1,-1)
+c03456 suf-py-none-i0-fg-sc-le-zr-n1            活 曾发过:v189-suffixnoign
+        window=后缀 [px[b],n) | batch=ptr_y 右查 −1（题面口径） | excl=不剔除 | ign=剔除无条件生效（不看 ignore_same_index） | frame=row0=i, row1=j | order=扫描序前 K（题面字面） | crit=d2<=r2 | zero=r>0 才扫 | fill=空槽 (-1,-1)
+c03492 suf-py-none-i0-f1-sc-le-zr-n1            活 曾发过:v116-suffixlocalj
+        window=后缀 [px[b],n) | batch=ptr_y 右查 −1（题面口径） | excl=不剔除 | ign=剔除无条件生效（不看 ignore_same_index） | frame=row1=j−xf | order=扫描序前 K（题面字面） | crit=d2<=r2 | zero=r>0 才扫 | fill=空槽 (-1,-1)
+c03888 suf-py-glob-i1-fg-sc-le-zr-n1            活 曾发过:v114-suffixskip,v171-gattr
+        window=后缀 [px[b],n) | batch=ptr_y 右查 −1（题面口径） | excl=全局 j==i | ign=剔除只在 ignore_same_index 为真时生效（门控） | frame=row0=i, row1=j | order=扫描序前 K（题面字面） | crit=d2<=r2 | zero=r>0 才扫 | fill=空槽 (-1,-1)
+c03924 suf-py-glob-i1-f1-sc-le-zr-n1            活
+        window=后缀 [px[b],n) | batch=ptr_y 右查 −1（题面口径） | excl=全局 j==i | ign=剔除只在 ignore_same_index 为真时生效（门控） | frame=row1=j−xf | order=扫描序前 K（题面字面） | crit=d2<=r2 | zero=r>0 才扫 | fill=空槽 (-1,-1)
+c04176 suf-py-bloc-i1-fg-sc-le-zr-n1            活 曾发过:v115-suffixlocal,v115,v168-lastxwin,v170-hostwin
+        window=后缀 [px[b],n) | batch=ptr_y 右查 −1（题面口径） | excl=批内 (j−xf)==(i−py[b]) | ign=剔除只在 ignore_same_index 为真时生效（门控） | frame=row0=i, row1=j | order=扫描序前 K（题面字面） | crit=d2<=r2 | zero=r>0 才扫 | fill=空槽 (-1,-1)
+c04212 suf-py-bloc-i1-f1-sc-le-zr-n1            活
+        window=后缀 [px[b],n) | batch=ptr_y 右查 −1（题面口径） | excl=批内 (j−xf)==(i−py[b]) | ign=剔除只在 ignore_same_index 为真时生效（门控） | frame=row1=j−xf | order=扫描序前 K（题面字面） | crit=d2<=r2 | zero=r>0 才扫 | fill=空槽 (-1,-1)
+
+维度口径：
+  window  full=全量 [0,n) | suffix=后缀 [px[b],n) | closed=闭合 [px[b],px[b+1]) | pystart=py 起 [py[b],n) | clamped=py 起、x 批边界止 [py[b],px[b+1])
+  batch   ptr_y=ptr_y 右查 −1（题面口径） | equal=i*By//M（查询区间均分） | left=ptr_y 左查（空批归下一个） | ptr_x=ptr_x 右查 −1（按 x 批区间落查询）
+  excl    none=不剔除 | global=全局 j==i | batchlocal=批内 (j−xf)==(i−py[b])
+  ign     off=剔除无条件生效（不看 ignore_same_index） | on=剔除只在 ignore_same_index 为真时生效（门控）
+  frame   global=row0=i, row1=j | row1local=row1=j−xf | bothlocal=row0=i−py[b], row1=j−xf | yframe=row1=(j−xf)+py[b]
+  order   scan=扫描序前 K（题面字面） | distk=按 d2 升序取前 K，再按 j 升序输出 | distorder=按 d2 升序取前 K，按距离序输出
+  crit    le=d2<=r2 | lt=d2<r2
+  zero    r=r>0 才扫 | r2=r2>0 才扫
+  fill    neg1=空槽 (-1,-1) | zero=空槽写 0 | none=不写（缓冲本就 0 ⇒ 与 zero 逐位同）

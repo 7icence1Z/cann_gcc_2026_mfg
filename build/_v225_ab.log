@@ -1,0 +1,118 @@
+== v225-wraplt 本地亲测（A 无边界点逐位相同 / B 有边界点真分岔）==
+hostsim = radius_hostsim.py  md5=F4F99CBFB0B6487509D80886DB162AD6
+ref     = radius_ref.py  md5=3D64739D32615330FDAAF7FDB05D4D3A
+          !! md5 已漂移：任务书给定 fc354eeaf1446c8de5f66d6d7246895a，实测 3d64739d32615330fdaaf7fdb05d4d3a
+             tools/radius_ref.py 是只读件，本包没动过它；并发 agent 改的。
+             本脚本不依赖它的字节 md5，只校验下面两格的**定义**。
+   格 wrap-attrlocal-global-scan         band=le
+   格 wrap-attrlocal-global-scan-lt      band=lt
+   ⇒ 两格只有 band 不同（le 用 <=，lt 用 <），其余 8 个字段逐项相同 ⇒ 单变量对成立
+v218 kernel md5 = B2B1D4F8AA337BFDFD45E0F6627F824A  15040 B
+v225 kernel md5 = 3E16C9FFAB891F942B1129391828A068  15096 B
+
+[build] v218  exe = build\_v225_io\v218\build\radius_io.exe    md5(kernel)=B2B1D4F8AA337BFDFD45E0F6627F824A
+[build] v225  exe = build\_v225_io\v225\build\radius_io.exe    md5(kernel)=3E16C9FFAB891F942B1129391828A068
+私有 exe：build\_v225_io\v218\build\radius_io.exe / build\_v225_io\v225\build\radius_io.exe
+（共享 build/radius_io.exe 未被本脚本读写）
+
+---- A：用例中 `d2 == r*r` 的元素数 == 0 ⇒ v218 与 v225 必须逐字节相同 ----
+case                 bx   by  D   k  n   m      r    | #d2==r2  same(bytes) | eq_le eq_lt | md5(out)
+A1_n60m20d2k8        1    1   2   8  60  20     1    | 0        True       | True  True  | 3B3AF9FD9467E179923578303C2B335B
+A2_n60m20d3k8ign     1    1   3   8  60  20     1    | 0        True       | True  True  | 64A7A1E5229C23408C84A6411709F695
+A3_n80m24d2k4ign     2    2   2   4  80  24     1    | 0        True       | True  True  | 3DF87FDDF413FF0DA19BAA32873AEB5B
+A4_n100m8d2k32       5    5   2   32 100 8      1.2  | 0        True       | True  True  | 96B6DD5C1767CCEFAF50273052D0AE55
+A5_n64m16d3f16       2    2   3   4  64  16     1    | 0        True       | True  True  | DB2C96586343B646A0F7DE803ED72C1B
+A6_n50m18bx2by3      2    3   2   4  50  18     0.8  | 0        True       | True  True  | 23929CD69DAF24B932FB8C53A20026BC
+A7_r0                2    2   2   6  40  10     0    | 0        True       | True  True  | 9A95FBD33132429776564C3538D4A036
+A8_rhuge             1    1   2   4  30  8      1e+09 | 0        True       | True  True  | 3F1BC1286C2DDC991F4505DD4510A089
+A9_KgtN              2    2   2   32 12  6      5    | 0        True       | True  True  | CDC3B326DE1990E6CACF123D8B64782A
+A10_n90m30d3         3    3   3   2  90  30     0.5  | 0        True       | True  True  | C2810F0DA4843C80E42D89F864FE6537
+[A] 断言 `d2 == r*r` 元素数为 0 的用例 10/10；输出逐字节相同 10/10；且两边各自等于本格语义（le/lt 在这一类输入上恒等价）
+[A] 结论：same=True —— 无边界点时两包逐字节相同（判据在整个输入上恒等价）
+
+---- B：整数/半整数值坐标，存在 `d2 == r*r` ⇒ 两包必须真分岔 ----
+
+[B1_literal] 任务书原例：d2=0,1,1,4，le 命中 3 > K=2
+  shape: bx=1 by=1 D=3 k=2 n=4 m=1 r=1 (r2=1) ign=0 f32
+  `d2 == r*r` 的 (i,j) 元素数 = 2  ⇒ 两个判据在这一格上确实不同
+  same(bytes) = False   |  v218 vs le 格 mism=0，v225 vs lt 格 mism=0
+  反向：v225 vs le 格 mism=2，v218 vs lt 格 mism=2（都应为 >0 ⇒ 边界真的改变输出）
+  查询 i=0（批 b=0, px[b]=0）：le 命中 3 个 [0, 1, 2]，lt 命中 1 个 [0]
+    slot   v218 (row0,row1)   v225 (row0,row1)   说明
+    1      (0,1)        (-1,-1)      v218 多收 j=1（d2=1，== r2 ⇒ <= 收、< 不收）
+    ⇒ v218 独有 {1}；其中 d2==r2 的 {1} ⇒ 这正是 `<=` 多收的边界点
+    ⇒ 命中数 le=3 > K=2 ⇒ v218 在槽位上"截断"；lt=1 ⇒ v225 少收 2 个，且因边界点排在前面，后续每个槽都整体前/后移。
+
+[B2_hit_eq_k] d2=0.25,0.5,1.0：le 命中 3 == K=3，lt 命中 2 ⇒ 恰好第 K 个被边界改变
+  shape: bx=1 by=1 D=2 k=3 n=3 m=1 r=1 (r2=1) ign=0 f32
+  `d2 == r*r` 的 (i,j) 元素数 = 1  ⇒ 两个判据在这一格上确实不同
+  same(bytes) = False   |  v218 vs le 格 mism=0，v225 vs lt 格 mism=0
+  反向：v225 vs le 格 mism=2，v218 vs lt 格 mism=2（都应为 >0 ⇒ 边界真的改变输出）
+  查询 i=0（批 b=0, px[b]=0）：le 命中 3 个 [0, 1, 2]，lt 命中 2 个 [0, 1]
+    slot   v218 (row0,row1)   v225 (row0,row1)   说明
+    2      (0,2)        (-1,-1)      v218 多收 j=2（d2=1，== r2 ⇒ <= 收、< 不收）
+    ⇒ v218 独有 {2}；其中 d2==r2 的 {2} ⇒ 这正是 `<=` 多收的边界点
+    ⇒ **命中数 le == K == 3**：`<=` 恰好填满全部槽（无 (-1,-1)），`<` 只填 2 个 ⇒ 第 2 槽起变 (-1,-1)。
+
+[B3_shift] d2=0,1,0.25,0.5：le 命中 4 > K=3，边界 j1 占掉 slot1 ⇒ 后续整体后移
+  shape: bx=1 by=1 D=2 k=3 n=4 m=1 r=1 (r2=1) ign=0 f32
+  `d2 == r*r` 的 (i,j) 元素数 = 1  ⇒ 两个判据在这一格上确实不同
+  same(bytes) = False   |  v218 vs le 格 mism=0，v225 vs lt 格 mism=0
+  反向：v225 vs le 格 mism=2，v218 vs lt 格 mism=2（都应为 >0 ⇒ 边界真的改变输出）
+  查询 i=0（批 b=0, px[b]=0）：le 命中 4 个 [0, 1, 2, 3]，lt 命中 3 个 [0, 2, 3]
+    slot   v218 (row0,row1)   v225 (row0,row1)   说明
+    1      (0,1)        (0,2)        v218 多收 j=1（d2=1，== r2 ⇒ <= 收、< 不收）
+    2      (0,2)        (0,3)        
+    ⇒ v218 独有 {1}；其中 d2==r2 的 {1} ⇒ 这正是 `<=` 多收的边界点
+    ⇒ v225 独有的 {3} 是"边界点让位后补进来/整体后移"的点（d2 = 0.5，均 < r2）
+    ⇒ 命中数 le=4 > K=3 ⇒ v218 在槽位上"截断"；lt=3 ⇒ v225 少收 1 个，且因边界点排在前面，后续每个槽都整体前/后移。
+
+[B4_f16] fp16 输入：整数坐标在 f16 里精确 ⇒ d2=0,1,1,4 仍然精确
+  shape: bx=1 by=1 D=2 k=2 n=4 m=1 r=1 (r2=1) ign=0 f16
+  `d2 == r*r` 的 (i,j) 元素数 = 2  ⇒ 两个判据在这一格上确实不同
+  same(bytes) = False   |  v218 vs le 格 mism=0，v225 vs lt 格 mism=0
+  反向：v225 vs le 格 mism=2，v218 vs lt 格 mism=2（都应为 >0 ⇒ 边界真的改变输出）
+  查询 i=0（批 b=0, px[b]=0）：le 命中 3 个 [0, 1, 2]，lt 命中 1 个 [0]
+    slot   v218 (row0,row1)   v225 (row0,row1)   说明
+    1      (0,1)        (-1,-1)      v218 多收 j=1（d2=1，== r2 ⇒ <= 收、< 不收）
+    ⇒ v218 独有 {1}；其中 d2==r2 的 {1} ⇒ 这正是 `<=` 多收的边界点
+    ⇒ 命中数 le=3 > K=2 ⇒ v218 在槽位上"截断"；lt=1 ⇒ v225 少收 2 个，且因边界点排在前面，后续每个槽都整体前/后移。
+
+[B5_multibatch] bx=by=2：查询 1 从 px[1]=3 起环绕 [3,4,5,0,1,2]，两个查询都分岔
+  shape: bx=2 by=2 D=2 k=3 n=6 m=2 r=1 (r2=1) ign=0 f32
+  `d2 == r*r` 的 (i,j) 元素数 = 4  ⇒ 两个判据在这一格上确实不同
+  same(bytes) = False   |  v218 vs le 格 mism=0，v225 vs lt 格 mism=0
+  反向：v225 vs le 格 mism=6，v218 vs lt 格 mism=6（都应为 >0 ⇒ 边界真的改变输出）
+  查询 i=0（批 b=0, px[b]=0）：le 命中 4 个 [0, 1, 3, 4]，lt 命中 2 个 [0, 3]
+    slot   v218 (row0,row1)   v225 (row0,row1)   说明
+    1      (0,1)        (0,3)        v218 多收 j=1（d2=1，== r2 ⇒ <= 收、< 不收）
+    2      (0,3)        (-1,-1)      
+    ⇒ v218 独有 {1}；其中 d2==r2 的 {1} ⇒ 这正是 `<=` 多收的边界点
+    ⇒ 命中数 le=4 > K=3 ⇒ v218 在槽位上"截断"；lt=2 ⇒ v225 少收 2 个，且因边界点排在前面，后续每个槽都整体前/后移。
+  查询 i=1（批 b=1, px[b]=3）：le 命中 4 个 [3, 4, 0, 1]，lt 命中 2 个 [3, 0]
+    slot   v218 (row0,row1)   v225 (row0,row1)   说明
+    1      (1,4)        (1,0)        v218 多收 j=4（d2=1，== r2 ⇒ <= 收、< 不收）
+    2      (1,0)        (-1,-1)      
+    ⇒ v218 独有 {4}；其中 d2==r2 的 {4} ⇒ 这正是 `<=` 多收的边界点
+    ⇒ 命中数 le=4 > K=3 ⇒ v218 在槽位上"截断"；lt=2 ⇒ v225 少收 2 个，且因边界点排在前面，后续每个槽都整体前/后移。
+
+[B] 真分岔的用例 5/5；其中"命中数 == K 被边界改变"的 1 条（B2_hit_eq_k）
+[B] 结论：分岔成立 —— 每条都用逐槽差异定位到"v218 多收的边界点"
+
+---- 附：cell_diff 默认 12 条 PLAN 用例的边界带计数（解释 S6"多格等价"）----
+  case00 bx=1 by=1 D=2 k=8  n=60  m=20 r=1    | #d2==r2 = 0
+  case01 bx=1 by=1 D=3 k=8  n=60  m=20 r=1    | #d2==r2 = 0
+  case02 bx=2 by=2 D=2 k=4  n=80  m=24 r=1    | #d2==r2 = 0
+  case03 bx=3 by=3 D=2 k=4  n=80  m=24 r=1    | #d2==r2 = 0
+  case04 bx=2 by=3 D=2 k=4  n=50  m=18 r=1    | #d2==r2 = 0
+  case05 bx=3 by=2 D=2 k=4  n=50  m=18 r=1    | #d2==r2 = 0
+  case06 bx=4 by=4 D=2 k=2  n=3   m=5  r=2    | #d2==r2 = 0
+  case07 bx=2 by=2 D=2 k=32 n=12  m=6  r=5    | #d2==r2 = 0
+  case08 bx=2 by=2 D=2 k=6  n=40  m=10 r=0    | #d2==r2 = 0
+  case09 bx=2 by=2 D=3 k=4  n=64  m=16 r=1    | #d2==r2 = 0
+  case10 bx=5 by=5 D=2 k=3  n=100 m=8  r=1.2  | #d2==r2 = 0
+  case11 bx=1 by=1 D=2 k=1  n=7   m=1  r=10   | #d2==r2 = 0
+  ⇒ 12 条合计 #d2==r2 = 0。坐标是连续随机值 ⇒ 边界带**从未被采样**，两个判据在这 12 条上恒等价，所以 cell_diff 只能报"多格等价（语义不足以区分）"。把这一格单独钉死靠：① `cell_diff --cell wrap-attrlocal-global-scan-lt` 严格 PASS；② 本脚本 B 段的整数坐标用例（有 d2==r2）上 v218 只等于 le 格、v225 只等于 lt 格。
+
+汇总：A 10 条（全部 same=True，#d2==r2 全 0）；B 5 条（全部 same=False，v218≡le 格 / v225≡lt 格，交叉不等）
+RESULT: ALL PASS

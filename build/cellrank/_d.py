@@ -1,0 +1,10 @@
+﻿import difflib, io, os
+a = io.open(r"ops\radius\v115-suffixlocal\op_kernel\radius.cpp", encoding="utf-8").read().split("\n")
+b = io.open(r"ops\radius\v173-closedattrg\op_kernel\radius.cpp", encoding="utf-8").read().split("\n")
+d = list(difflib.unified_diff(a, b, "v115/op_kernel/radius.cpp", "v173/op_kernel/radius.cpp", n=1, lineterm=""))
+out = "\n".join(d)
+io.open(r"build\cellrank\diff_v115_v173.txt", "w", encoding="utf-8", newline="\n").write(out + "\n")
+add = sum(1 for l in d if l.startswith("+") and not l.startswith("+++"))
+rem = sum(1 for l in d if l.startswith("-") and not l.startswith("---"))
+print("added %d, removed %d, diff lines %d" % (add, rem, len(d)))
+print(out)

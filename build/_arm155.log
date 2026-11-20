@@ -1,0 +1,37 @@
+﻿package v361-fp16grid -> 9 files
+kernel 96691 B  md5=FBABC6FFA3A40F58EB825034BB65D363 want=FBABC6FFA3A40F58EB825034BB65D363
+last shot: 2026-11-20 08:27:32  v360-lown
+now=08:31:11 target=08:57:40
+wake=08:57:40
+�ѵǼ� 6aff9b0585ad43bbe07521f7 -> v361-fp16grid���������� shots.py sync��
+[submit] problem=6af1ca066bd0f9be379a6c84 dir=ops/radius/v361-fp16grid dryRun=False
+   tiling_h         1562 B
+   tiling_key_h      322 B
+   host_cpp         8842 B
+   kernel_cpp      96691 B
+[submit] -> sid=6aff9b0585ad43bbe07521f7 status=None
+{"code": 0, "msg": "success", "data": {"submissionId": "6aff9b0585ad43bbe07521f7"}}
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  id=6aff9b0585ad43bbe07521f7  status=Pass  number=#None  score=None  verdict=None
+  case      time_us      tbest           status     prec
+  None       41.447          -             Pass        1
+  None       20.353          -             Pass        1
+  None       94.685          -             Pass        1
+  None     1571.234          -             Pass        1
+  None     1026.263          -             Pass        1
+  None      595.412          -             Pass        1
+  None       34.871          -             Pass        1
+  None       14.017          -             Pass        1
+
+exit=0

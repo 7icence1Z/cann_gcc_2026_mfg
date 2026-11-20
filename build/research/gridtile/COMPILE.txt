@@ -1,0 +1,27 @@
+============================================================================================
+[gridtile] 编译证据（整份 [CORE-BEGIN..CORE-END] 拼 TU + 伪 UB + 伪向量 API）
+============================================================================================
+编译器: g++.exe (MinGW-W64 x86_64-msvcrt-posix-seh, built by Brecht Sanders, r5) 15.2.0
+完整版本串: g++.exe (MinGW-W64 x86_64-msvcrt-posix-seh, built by Brecht Sanders, r5) 15.2.0 | Copyright (C) 2025 Free Software Foundation, Inc. | This is free software; see the source for copying conditions.  There is NO | warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+--- v328 ---
+  源: ops/radius/v328-vecgate-fp16/op_kernel/radius.cpp
+  core 段: 894 行 / 50953 B（RADIUS_HAVE_VEC=1）
+  TU: 72009 B
+  cmd: C:\mingw64\bin\g++.exe -O2 -std=c++17 -w -o D:\cann_gcc_2026_mfg\build\research\gridtile\_ccheck_v328.exe D:\cann_gcc_2026_mfg\build\research\gridtile\_tu_ccheck_v328.cpp
+  exit=0  exe=239341 B
+
+--- v332 ---
+  源: ops/radius/v332-gridtile-fp32/op_kernel/radius.cpp
+  core 段: 1314 行 / 73901 B（RADIUS_HAVE_VEC=1）
+  TU: 94957 B
+  cmd: C:\mingw64\bin\g++.exe -O2 -std=c++17 -w -o D:\cann_gcc_2026_mfg\build\research\gridtile\_ccheck_v332.exe D:\cann_gcc_2026_mfg\build\research\gridtile\_tu_ccheck_v332.cpp
+  exit=0  exe=252357 B
+
+--- base ---
+  源: ops/radius/v325-multiplex/op_kernel/radius.cpp
+  core 段: 501 行 / 24877 B（RADIUS_HAVE_VEC=0）
+  TU: 45942 B
+  cmd: C:\mingw64\bin\g++.exe -O2 -std=c++17 -w -o D:\cann_gcc_2026_mfg\build\research\gridtile\_ccheck_base.exe D:\cann_gcc_2026_mfg\build\research\gridtile\_tu_ccheck_base.cpp
+  exit=0  exe=220999 B
+

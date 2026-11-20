@@ -1,0 +1,16 @@
+built v169 -> radius_io_v169.exe
+built v220 -> radius_io_v220.exe
+case00  same=True   md5 v169=27063064 v220=27063064   first-line=60 20 2 8 0 f32
+case01  same=True   md5 v169=f0dfaefb v220=f0dfaefb   first-line=60 20 3 8 1 f32
+case02  same=False  md5 v169=1e6bfede v220=29d3b6ad   first-line=80 24 2 4 0 f32
+case03  same=False  md5 v169=03121b46 v220=3d0dd096   first-line=80 24 2 4 1 f32
+case04  same=False  md5 v169=751fc0ee v220=81846264   first-line=50 18 2 4 0 f32
+case05  same=False  md5 v169=bbfb277f v220=6992cd57   first-line=50 18 2 4 0 f32
+case06  same=False  md5 v169=48fe5c06 v220=ec3c84ab   first-line=3 5 2 2 0 f32
+case07  same=False  md5 v169=fd830107 v220=c4ac7d1b   first-line=12 6 2 32 0 f32
+case08  same=True   md5 v169=9a95fbd3 v220=9a95fbd3   first-line=40 10 2 6 0 f32
+case09  same=False  md5 v169=07c49ddf v220=352e90a0   first-line=64 16 3 4 1 f16
+case10  same=False  md5 v169=1fabc865 v220=d09e178e   first-line=100 8 2 3 0 f32
+case11  same=True   md5 v169=1058a187 v220=1058a187   first-line=7 1 2 1 0 f32
+
+合计: 12 用例中 v169 != v220 的有 8 条

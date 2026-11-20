@@ -1,0 +1,26 @@
+﻿variant                  sid                        overall        case1                  case2
+----------------------------------------------------------------------------------------------------------------------
+v111-xbatch-skip         6afb2faf6bd0f9be37d4cffd   Wrong Answer   Pass 56.324us          Wrong Answer 14.527us
+v114-suffixskip          6afb36cb6bd0f9be37e1272b   Wrong Answer   Pass 52.798us          Wrong Answer 13.020us
+v115-suffixlocal         6afb616d6bd0f9be371fb5f9   Wrong Answer   Pass 36.637us          Wrong Answer 11.437us
+v116-suffixlocalj        6afb3de56bd0f9be37ed3663   Wrong Answer   Pass 49.473us          Wrong Answer 10.053us
+v117b-vec-suffix         6afb5a526bd0f9be37169ba3   Wrong Answer   Wrong Answer 27.860us  Skipped
+v118-ringsweep           6afb45016bd0f9be37f7fc76   Wrong Answer   Pass 52.501us          Wrong Answer 12.110us
+v120-yframej             6afb4c1c6bd0f9be370264e0   Wrong Answer   Pass 42.641us          Wrong Answer 10.840us
+v125-closedglobal        6afb76be6bd0f9be373938f2   Wrong Answer   Pass 50.692us          Wrong Answer 9.855us
+v128-capfill             6afb53376bd0f9be370ccb3f   Wrong Answer   Pass 50.192us          Wrong Answer 12.127us
+v133-vecsync             6afb68886bd0f9be37284270   Wrong Answer   Wrong Answer 36.698us  Skipped
+v134-closedlocal         6afb9a7c6bd0f9be376398c1   Wrong Answer   Pass 53.938us          Wrong Answer 16.197us
+v135-fillprobe10         6afb6fa36bd0f9be3730ceb6   Wrong Answer   Wrong Answer 11.300us  Skipped
+v142-bygatedfull         6afb7dd96bd0f9be37419a14   Wrong Answer   Pass 43.681us          Wrong Answer 9.743us
+v148-pyslice             6afb852a6bd0f9be374a0be7   Wrong Answer   Pass 57.254us          Wrong Answer 16.693us
+v150-fp16arith           6afb8c466bd0f9be37524ca8   Wrong Answer   Pass 44.288us          Wrong Answer 17.380us
+v151-closedby            6afb93616bd0f9be375ac43a   Wrong Answer   Pass 43.890us          Wrong Answer 11.583us
+v153-batch-prefilter     6afbb7796bd0f9be378ec8f2   Wrong Answer   Wrong Answer 36.661us  Skipped
+v163-structread          6afbca8c6bd0f9be37b0b4de   Wrong Answer   Pass 49.559us          Wrong Answer 16.033us
+v164-ecalib              6afbcc616bd0f9be37b438cc   Wrong Answer   Pass 68.608us          Wrong Answer 15.400us
+v165-fraccode            6afbcf116bd0f9be37b8f100   Wrong Answer   Pass 56.964us          Wrong Answer 14.357us
+v166-oneflip             6afbcfd36bd0f9be37ba3408   Wrong Answer   Pass 54.781us          Wrong Answer 16.087us
+v167-code3               6afbd0936bd0f9be37bb897c   Wrong Answer   Pass 55.293us          Wrong Answer 12.777us
+v168-lastxwin            6afbd19c6bd0f9be37bd5e29   Wrong Answer   Pass 38.387us          Wrong Answer 10.803us
+v169-fullscan            6afbd25a6bd0f9be37bea969   Wrong Answer   Pass 49.904us          Wrong Answer 10.677us

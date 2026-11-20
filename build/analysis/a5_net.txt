@@ -1,0 +1,81 @@
+== 探测 ==
+GET https://cann.aw4w.com/api/monitors -> 200, 67812B
+monitors n = 34
+gcc_2026_mfg n = 16
+RADIUS monitor:
+{
+ "id": "b5e16059-73cf-494b-bfa6-17a87472d9ea",
+ "url": "https://cannjudge.cn/public/gcc_2026_mfg/radius/ranking",
+ "contest": "gcc_2026_mfg",
+ "contestTitle": "昇腾AI行业创新大赛——2026制造行业算子专场（预赛）",
+ "problemNumber": 4,
+ "problem": "radius",
+ "problemId": "6af1ca066bd0f9be379a6c84",
+ "version": "1",
+ "title": "点云计算：Radius",
+ "label": "",
+ "interval": 2,
+ "state": "active",
+ "formula": null,
+ "createdAt": 1794238730195,
+ "nextAt": 1794831240000,
+ "lastSuccess": 1794831125671,
+ "lastError": null,
+ "failureCount": 0,
+ "latestSnapshot": "b5e16059-73cf-494b-bfa6-17a87472d9ea:6eeacf41bc6b01a7667ad12f0d2c24c96055ffcae274be6bdb7f900fc4207325",
+ "leader": {
+  "testcaseStatuses": {
+   "6af1ca066bd0f9be379a6c89": "Pass",
+   "6af1ca076bd0f9be379a6c8d": "Pass",
+   "6af1ca076bd0f9be379a6c91": "Pass",
+   "6af1ca076bd0f9be379a6c95": "Pass",
+   "6af1ca076bd0f9be379a6c99": "Pass",
+   "6af1ca076bd0f9be379a6c9d": "Pass",
+   "6af1ca076bd0f9be379a6ca1": "Pass",
+   "6af1ca076bd0f9be379a6ca5": "Pass"
+  },
+  "id": "team:6af16d7b6bd0f9be37e7180b",
+  "userId": "6ac9102f694b590c3ccf2515",
+  "name": "bewater114 的队伍",
+  "submitter": "bewater",
+  "rank": 1,
+  "score": 71.44,
+  "status": "Pass",
+  "submissionId": "6afa8f716bd0f9be37a6b455",
+  "submissionNumber": 1357887,
+  "submittedAt": "2026-11-16T05:06:57.158Z",
+  "times": {
+   "6af1ca066bd0f9be379a6c89": 23.58,
+   "6af1ca076bd0f9be379a6c8d": 7.416666666666667,
+   "6af1ca076bd0f9be379a6c91": 59.364333333333335,
+   "6af1ca076bd0f9be379a6c95": 614.9953333333333,
+   "6af1ca076bd0f9be379a6c99": 291.3255,
+   "6af1ca076bd0f9be379a6c9d": 239.91766666666666,
+   "6af1ca076bd0f9be379a6ca1": 23.276666666666667,
+   "6af1ca076bd0f9be379a6ca5": 9.003333333333334
+  }
+ },
+ "teamCount": 34,
+ "catalogStatus": {
+  "checkedAt": 1794831085789,
+  "listed": true,
+  "replacementProblemId": null,
+  "replacementURL": null,
+  "replacementVersion": null,
+  "replacementMonitorId": null
+ },
+ "rankingStatus": {
+  "kind": "normal",
+  "currentTeams": 34,
+  "referenceTeams": 34,
+  "windowHours": 24
+ }
+}
+
+GET https://cann.aw4w.com/api/monitors/b5e16059-73cf-494b-bfa6-17a87472d9ea/history -> 200, 414690B
+keys: ['schemaVersion', 'runs', 'snapshots', 'historicalBest', 'nextCursor']
+snapshots n: 12
+nextCursor: 1794816848129
+snapshot[0] keys: ['capturedAt', 'hash', 'id', 'monitorId', 'rows', 'testcases', 'total']
+snapshot[0] raw (3000):
+{"id": "b5e16059-73cf-494b-bfa6-17a87472d9ea:00ea2ebfe617111304f7afa41ca78e2a4efd227b6f12c7bfa3348ad2c801f7ff", "monitorId": "b5e16059-73cf-494b-bfa6-17a87472d9ea", "hash": "00ea2ebfe617111304f7afa41ca78e2a4efd227b6f12c7bfa3348ad2c801f7ff", "capturedAt": 1794829084836, "testcases": [{"id": "6af1ca066bd0f9be379a6c89", "label": "TP1", "tbest": 9.163333333333334, "type": "default", "hidden": false}, {"id": "6af1ca076bd0f9be379a6c8d", "label": "TP2", "tbest": 6.566666666666666, "type": "default", "hidden": false}, {"id": "6af1ca076bd0f9be379a6c91", "label": "TP3", "tbest": 59.345333333333336, "type": "default", "hidden": false}, {"id": "6af1ca076bd0f9be379a6c95", "label": "TP4", "tbest": 586.7215, "type": "default", "hidden": false}, {"id": "6af1ca076bd0f9be379a6c99", "label": "TP5", "tbest": 284.73516666666666, "type": "default", "hidden": false}, {"id": "6af1ca076bd0f9be379a6c9d", "label": "TP6", "tbest": 237.66416666666666, "type": "default", "hidden": false}, {"id": "6af1ca076bd0f9be379a6ca1", "label": "TP7", "tbest": 9.166666666666666, "type": "default", "hidden": false}, {"id": "6af1ca076bd0f9be379a6ca5", "label": "TP8", "tbest": 6.223333333333334, "type": "default", "hidden": false}], "total": 34, "rows": [{"testcaseStatuses": {"6af1ca066bd0f9be379a6c89": "Pass", "6af1ca076bd0f9be379a6c8d": "Pass", "6af1ca076bd0f9be379a6c91": "Pass", "6af1ca076bd0f9be379a6c95": "Pass", "6af1ca076bd0f9be379a6c99": "Pass", "6af1ca076bd0f9be379a6c9d": "Pass", "6af1ca076bd0f9be379a6ca1": "Pass", "6af1ca076bd0f9be379a6ca5": "Pass"}, "id": "team:6af16d7b6bd0f9be37e7180b", "userId": "6ac9102f694b590c3ccf2515", "name": "bewater114 的队伍", "submitter": "bewater", "rank": 1, "score": 71.44, "status": "Pass", "submissionId": "6afa8f716bd0f9be37a6b455", "submissionNumber": 1357887, "submittedAt": "2026-11-16T05:06:57.158Z", "times": {"6af1ca066bd0f9be379a6c89": 23.58, "6af1ca076bd0f9be379a6c8d": 7.416666666666667, "6af1ca076bd0f9be379a6c91": 59.364333333333335, "6af1ca076bd0f9be379a6c95": 614.9953333333333, "6af1ca076bd0f9be379a6c99": 291.3255, "6af1ca076bd0f9be379a6c9d": 239.91766666666666, "6af1ca076bd0f9be379a6ca1": 23.276666666666667, "6af1ca076bd0f9be379a6ca5": 9.003333333333334}}, {"testcaseStatuses": {"6af1ca066bd0f9be379a6c89": "Pass", "6af1ca076bd0f9be379a6c8d": "Pass", "6af1ca076bd0f9be379a6c91": "Pass", "6af1ca076bd0f9be379a6c95": "Pass", "6af1ca076bd0f9be379a6c99": "Pass", "6af1ca076bd0f9be379a6c9d": "Pass", "6af1ca076bd0f9be379a6ca1": "Pass", "6af1ca076bd0f9be379a6ca5": "Pass"}, "id": "team:6af535bb6bd0f9be379eef97", "userId": "6a899d1d82cffa8f168e4358", "name": "sow 的队伍", "submitter": "sownelayt", "rank": 2, "score": 58.49, "status": "Pass", "submissionId": "6af89b326bd0f9be378b9d68", "submissionNumber": 1340334, "submittedAt": "2026-11-14T17:32:34.578Z", "times": {"6af1ca066bd0f9be379a6c89": 13.816666666666666, "6af1ca076bd0f9be379a6c8d": 6.616666666666666, "6af1ca076bd0f9be379a6c91": 102.50533333333334, "6af1ca076bd0f9be379a6c95": 1856.9733333333334, "6af1ca

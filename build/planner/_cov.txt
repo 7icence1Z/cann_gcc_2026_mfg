@@ -1,0 +1,27 @@
+== coverage == 本地可分性（哪些格在本地永远分不开）
+本地用例集：8 例（覆盖 bx>1 / by>1 / ign / 稠密 / 稀疏）
+参与比较：1440 格
+本地等价类 478 个（平均 3.0 格/类）
+
+【最大的等价类（本地逐位相同 ⇒ 本地读数无法区分，别用本地读数给它们排序）】
+  24 格: full-px-glob-i0-fg-dk-le-zr-n1, full-px-glob-i0-f1-dk-le-zr-n1, full-px-glob-i0-fb-dk-le-zr-n1, full-px-glob-i0-fy-dk-le-zr-n1, full-px-bloc-i0-fg-dk-le-zr-n1, full-px-bloc-i0-f1-dk-le-zr-n1, full-px-bloc-i0-fb-dk-le-zr-n1, full-px-bloc-i0-fy-dk-le-zr-n1, suf-px-glob-i0-fg-dk-le-zr-n1, suf-px-glob-i0-f1-dk-le-zr-n1, suf-px-glob-i0-fb-dk-le-zr-n1, suf-px-glob-i0-fy-dk-le-zr-n1, suf-px-bloc-i0-fg-dk-le-zr-n1, suf-px-bloc-i0-f1-dk-le-zr-n1, suf-px-bloc-i0-fb-dk-le-zr-n1, suf-px-bloc-i0-fy-dk-le-zr-n1, pys-px-glob-i0-fg-dk-le-zr-n1, pys-px-glob-i0-f1-dk-le-zr-n1, pys-px-glob-i0-fb-dk-le-zr-n1, pys-px-glob-i0-fy-dk-le-zr-n1, pys-px-bloc-i0-fg-dk-le-zr-n1, pys-px-bloc-i0-f1-dk-le-zr-n1, pys-px-bloc-i0-fb-dk-le-zr-n1, pys-px-bloc-i0-fy-dk-le-zr-n1
+       类内只在 window,excl,frame 上不同 ⇒ 这些维度在本地用例上是隐形的
+  24 格: full-px-glob-i0-fg-do-le-zr-n1, full-px-glob-i0-f1-do-le-zr-n1, full-px-glob-i0-fb-do-le-zr-n1, full-px-glob-i0-fy-do-le-zr-n1, full-px-bloc-i0-fg-do-le-zr-n1, full-px-bloc-i0-f1-do-le-zr-n1, full-px-bloc-i0-fb-do-le-zr-n1, full-px-bloc-i0-fy-do-le-zr-n1, suf-px-glob-i0-fg-do-le-zr-n1, suf-px-glob-i0-f1-do-le-zr-n1, suf-px-glob-i0-fb-do-le-zr-n1, suf-px-glob-i0-fy-do-le-zr-n1, suf-px-bloc-i0-fg-do-le-zr-n1, suf-px-bloc-i0-f1-do-le-zr-n1, suf-px-bloc-i0-fb-do-le-zr-n1, suf-px-bloc-i0-fy-do-le-zr-n1, pys-px-glob-i0-fg-do-le-zr-n1, pys-px-glob-i0-f1-do-le-zr-n1, pys-px-glob-i0-fb-do-le-zr-n1, pys-px-glob-i0-fy-do-le-zr-n1, pys-px-bloc-i0-fg-do-le-zr-n1, pys-px-bloc-i0-f1-do-le-zr-n1, pys-px-bloc-i0-fb-do-le-zr-n1, pys-px-bloc-i0-fy-do-le-zr-n1
+       类内只在 window,excl,frame 上不同 ⇒ 这些维度在本地用例上是隐形的
+  24 格: full-px-glob-i0-fg-sc-le-zr-n1, full-px-glob-i0-f1-sc-le-zr-n1, full-px-glob-i0-fb-sc-le-zr-n1, full-px-glob-i0-fy-sc-le-zr-n1, full-px-bloc-i0-fg-sc-le-zr-n1, full-px-bloc-i0-f1-sc-le-zr-n1, full-px-bloc-i0-fb-sc-le-zr-n1, full-px-bloc-i0-fy-sc-le-zr-n1, suf-px-glob-i0-fg-sc-le-zr-n1, suf-px-glob-i0-f1-sc-le-zr-n1, suf-px-glob-i0-fb-sc-le-zr-n1, suf-px-glob-i0-fy-sc-le-zr-n1, suf-px-bloc-i0-fg-sc-le-zr-n1, suf-px-bloc-i0-f1-sc-le-zr-n1, suf-px-bloc-i0-fb-sc-le-zr-n1, suf-px-bloc-i0-fy-sc-le-zr-n1, pys-px-glob-i0-fg-sc-le-zr-n1, pys-px-glob-i0-f1-sc-le-zr-n1, pys-px-glob-i0-fb-sc-le-zr-n1, pys-px-glob-i0-fy-sc-le-zr-n1, pys-px-bloc-i0-fg-sc-le-zr-n1, pys-px-bloc-i0-f1-sc-le-zr-n1, pys-px-bloc-i0-fb-sc-le-zr-n1, pys-px-bloc-i0-fy-sc-le-zr-n1
+       类内只在 window,excl,frame 上不同 ⇒ 这些维度在本地用例上是隐形的
+  24 格: full-px-glob-i1-fg-dk-le-zr-n1, full-px-glob-i1-f1-dk-le-zr-n1, full-px-glob-i1-fb-dk-le-zr-n1, full-px-glob-i1-fy-dk-le-zr-n1, full-px-bloc-i1-fg-dk-le-zr-n1, full-px-bloc-i1-f1-dk-le-zr-n1, full-px-bloc-i1-fb-dk-le-zr-n1, full-px-bloc-i1-fy-dk-le-zr-n1, suf-px-glob-i1-fg-dk-le-zr-n1, suf-px-glob-i1-f1-dk-le-zr-n1, suf-px-glob-i1-fb-dk-le-zr-n1, suf-px-glob-i1-fy-dk-le-zr-n1, suf-px-bloc-i1-fg-dk-le-zr-n1, suf-px-bloc-i1-f1-dk-le-zr-n1, suf-px-bloc-i1-fb-dk-le-zr-n1, suf-px-bloc-i1-fy-dk-le-zr-n1, pys-px-glob-i1-fg-dk-le-zr-n1, pys-px-glob-i1-f1-dk-le-zr-n1, pys-px-glob-i1-fb-dk-le-zr-n1, pys-px-glob-i1-fy-dk-le-zr-n1, pys-px-bloc-i1-fg-dk-le-zr-n1, pys-px-bloc-i1-f1-dk-le-zr-n1, pys-px-bloc-i1-fb-dk-le-zr-n1, pys-px-bloc-i1-fy-dk-le-zr-n1
+       类内只在 window,excl,frame 上不同 ⇒ 这些维度在本地用例上是隐形的
+
+【逐维度可分性：把该维换掉后，本地能不能看出差别】
+  window  可分辨  5184/ 5760 =  90.0%
+  batch   可分辨  3600/ 4320 =  83.3%
+  excl    可分辨  2336/ 2880 =  81.1%
+  ign     可分辨   960/ 1440 =  66.7%
+  frame   可分辨  3024/ 4320 =  70.0%
+  order   可分辨  2880/ 2880 = 100.0%
+  crit    可分辨     0/ 1440 =   0.0%
+  zero    可分辨     0/ 1440 =   0.0%
+  fill    可分辨  2448/ 2880 =  85.0%
+
+读法：百分比低的维度是"本地门禁抓不到的维度"——它们是只能靠真机读数打的那几维。

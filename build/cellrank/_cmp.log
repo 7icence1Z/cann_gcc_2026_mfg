@@ -1,0 +1,63 @@
+﻿==================== v114-suffixskip
+  L133  if (!(ignSame && (j + 0) == i)) {
+  L141  if (!(ignSame && (j + 1) == i)) {
+  L149  if (!(ignSame && (j + 2) == i)) {
+  L157  if (!(ignSame && (j + 3) == i)) {
+  L168  if (!(ignSame && j == i)) {
+  L217  const int64_t yb = a.seg ? a.py[b] : 0;
+  L219  int64_t xe = a.n;
+  L221  if (b < a.bx) {
+  L222  xb = a.px[b];
+  L223  xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  L226  xe = 0;
+  L275  args_.seg = (td.bx > 1u);
+==================== v125-closedglobal
+  L133  if (!(ignSame && (j + 0) == i)) {
+  L141  if (!(ignSame && (j + 1) == i)) {
+  L149  if (!(ignSame && (j + 2) == i)) {
+  L157  if (!(ignSame && (j + 3) == i)) {
+  L168  if (!(ignSame && j == i)) {
+  L217  const int64_t yb = a.seg ? a.py[b] : 0;
+  L219  int64_t xe = a.n;
+  L221  if (b < a.bx) {
+  L222  xb = a.px[b];
+  L223  xe = a.px[b + 1];
+  L226  xe = 0;
+  L272  args_.seg = (td.ignoreSame != 0u);
+==================== v151-closedby
+  L133  if (!(ignSame && (j + 0) == i)) {
+  L141  if (!(ignSame && (j + 1) == i)) {
+  L149  if (!(ignSame && (j + 2) == i)) {
+  L157  if (!(ignSame && (j + 3) == i)) {
+  L168  if (!(ignSame && j == i)) {
+  L217  const int64_t yb = a.seg ? a.py[b] : 0;
+  L219  int64_t xe = a.n;
+  L221  if (b < a.bx) {
+  L222  xb = a.px[b];
+  L223  xe = a.px[b + 1];
+  L226  xe = 0;
+  L272  args_.seg = (td.by > 1u);   // [v151] 闭合批窗：by==1 保持全量窗（用例 1 路径不变）
+==================== v173-closedattrg
+  L143  if (!(ignSame && (j + 0) == i)) {
+  L151  if (!(ignSame && (j + 1) == i)) {
+  L159  if (!(ignSame && (j + 2) == i)) {
+  L167  if (!(ignSame && (j + 3) == i)) {
+  L178  if (!(ignSame && (j) == i)) {
+  L234  int64_t xe = 0;
+  L235  if (b < a.bx) {
+  L236  xb = a.px[b];
+  L237  xe = a.px[b + 1];
+  L285  args_.seg = (td.bx > 1u);
+==================== v115-suffixlocal
+  L133  if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+  L141  if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+  L149  if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+  L157  if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+  L168  if (!(ignSame && (j - xb) == (i - yb))) {
+  L217  const int64_t yb = a.seg ? a.py[b] : 0;
+  L219  int64_t xe = a.n;
+  L221  if (b < a.bx) {
+  L222  xb = a.px[b];
+  L223  xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  L226  xe = 0;
+  L275  args_.seg = (td.bx > 1u);

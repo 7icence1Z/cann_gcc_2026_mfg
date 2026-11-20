@@ -1,0 +1,17 @@
+﻿=== v115  md5=3d62a5844b0e1975d031aa4f318650dd
+=== v195  md5=cf2f68a7523e681465d02f26600aca12
+
+用例  v195-vs-v115 逐元素不同数   (bp: by>1 且 K<=N 且 r>0)
+case00 bx=1 by=1 D=2 k=8 n=60 m=20 r=1       -> 0
+case01 bx=1 by=1 D=3 k=8 n=60 m=20 r=1       -> 0
+case02 bx=2 by=2 D=2 k=4 n=80 m=24 r=1 DENSE -> 95
+case03 bx=3 by=3 D=2 k=4 n=80 m=24 r=1 DENSE -> 94
+case04 bx=2 by=3 D=2 k=4 n=50 m=18 r=1 DENSE -> 94
+case05 bx=3 by=2 D=2 k=4 n=50 m=18 r=1 DENSE -> 69
+case06 bx=4 by=4 D=2 k=2 n=3 m=5 r=2 DENSE -> 11
+case07 bx=2 by=2 D=2 k=32 n=12 m=6 r=5       -> 54
+case08 bx=2 by=2 D=2 k=6 n=40 m=10 r=0       -> 0
+case09 bx=2 by=2 D=3 k=4 n=64 m=16 r=1 DENSE -> 64
+case10 bx=5 by=5 D=2 k=3 n=100 m=8 r=1.2 DENSE -> 24
+case11 bx=1 by=1 D=2 k=1 n=7 m=1 r=10       -> 0
+TOTAL = 505

@@ -1,0 +1,17 @@
+﻿PASS T1 ����ʾ�� (L295-L302) == [[0,0],[0,1]] [[0, 0], [0, 1]]
+PASS T2 closed window: query i=2 sees only x-batch 1 = [2,3] [2, 3]
+PASS T2 closed window: query i=1 sees only x-batch 0 = [0,1] [0, 1]
+PASS T3 row1 global: query i=2 slots hold j in {2,3}, not {0,1}
+PASS T4 first-K by scan order (L255) picks j=0 (not nearest j=1) [[0], [0]]
+PASS T5 one hit then (-1,-1) fills [[0, -1, -1, -1], [1, -1, -1, -1]]
+PASS T5 all slots (-1,-1) when nothing is in range [[-1, -1, -1, -1], [-1, -1, -1, -1]]
+PASS T5 out dtype is int64 int64
+PASS T5 out shape is (2, M*K) (2, 4)
+PASS T6 single batch, ign: no slot has row0 == row1
+PASS T6 two batches same ptr, ign: global self pair never collected
+PASS T7 d2 == r*r is a HIT (L254 "d2 <= r*r") [[0, -1, -1, -1], [0, -1, -1, -1]]
+INFO T8 r=0 with a coincident point -> [[0, -1, -1, -1], [0, -1, -1, -1]] ; L271 promises all (-1,-1), L254 (d2 <= r*r) says hit.  CONFLICT recorded, not asserted.
+PASS T9 empty batch 0 -> query in batch 1 sees x-batch 1 (j=0) [[0, -1], [0, -1]]
+PASS T9b empty x-batch 0 -> query i=0 (y-batch 0) gets all (-1,-1) [[-1, -1, 1, -1], [-1, -1, 0, -1]]
+---
+FAILS = 0 []

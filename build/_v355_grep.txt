@@ -1,0 +1,20 @@
+﻿562     // [v327] 用**标量 SetValue** 造表（v133 的真机形态）。`CreateVecIndex`+`Muls` 版本在
+908 // ============ [v340] 内层 = 官方 L141–L169：CompareScalar 位压缩 + GatherMask 压缩下标 ============
+911 //   v340：**整块稠密向量过一遍**  Adds/Mul/Add ⇒ d2；CompareScalar ⇒ 1 bit/点；GatherMask ⇒ 命中下标
+926 // [lead 2026-11-20] 默认走 0：单变量原则 —— 本包唯一新变数只留 CompareScalar+GatherMask，
+929 // 每块点数：由 UB 预算反解（0 路 DD=2 有 c0/c1/d2/tt/ixs + raw + 字节偏移表 ix，DD=3 再多一块 c2）。
+931 //   比修复前各多一张 NB×4 B 的 int32 恒等表 ixs）。1 路（A）无字节偏移表 ⇒ 173248 (88.1%) / 177024 (90.0%)。
+956     const uint32_t LV_MK = (uint32_t)((((NB / 8) + 32) + 31) / 32 * 32);   // 掩码字节数（按 32 B 取整）
+957     const uint32_t oMK  = cur; cur = ((cur + LV_MK + 63u) & ~63u);
+963     const uint32_t oIX  = cur; cur = ((cur + (uint32_t)(NB * 4) + 63u) & ~63u);   // 恒等表 ixs（两路都用）
+964     const uint32_t oIXB = cur; cur = ((cur + (uint32_t)(NRC_GM_PLANE ? 0 : (NB * 4)) + 63u) & ~63u);  // 字节偏移表 ix（仅 B 路）
+978     LocalTensor<uint8_t>  mk8 (TPosition::VECCALC, oMK,  LV_MK);
+984     LocalTensor<int32_t>  sel (TPosition::VECCALC, oTT,  (uint32_t)NB);   // GatherMask 落点（int32；复用 tt：不交叠 src）
+985     LocalTensor<int32_t>  ixs (TPosition::VECCALC, oIX,  (uint32_t)NB);   // 恒等表 ixs[e]=e（GatherMask 的 src，int32）
+987     LocalTensor<uint32_t> ix  (TPosition::VECCALC, oIXB, (uint32_t)NB);   // 字节偏移 e*(DD*4)（Gather 用；uint32 是第 140/144 炮证过的形态）
+1003     //   拿 `GatherMask` 做"数数"试验的地方（两次、固定 64/32 长度）。探针要测的"掩码字内位序"
+1033     // ---- 索引表：A = 本地下标（GatherMask 落点直接是块内偏移）；B = 字节偏移（Gather 拆平面用）----
+1035     // [v355] **摘掉顶层 `CreateVecIndex`**：`GatherMask` 已在 v352 里摘掉 ⇒ `ixs` 没有消费者，
+1038     //   槽位 `oIX`（NB*4 B）保留不删：动布局会一次性改变所有槽的地址 ⇒ 多一个变数。
+1094             //   "CompareScalar 用补齐后的 numBatchPointsAlignedX、GatherMask 用真实 numBatchPointsX"
+1128                 // [v352 · 第 152 炮] **摘掉 `CreateVecIndex` + `GatherMask` 压实**，改「标量扫掩码字」：

@@ -1,0 +1,59 @@
+﻿751     for (uint32_t e = 0; e < (uint32_t)VEC_CH; ++e) {
+754     PipeBarrier<PIPE_ALL>();
+760     for (int64_t bq = qs0; bq < qs1; bq += VEC_QB) {
+762         int64_t cnt[VEC_QB];
+766         for (int64_t q = 0; q < nq; ++q) {
+772             cnt[q] = 0;
+779         for (int64_t it = 0; it < nIter && remain > 0; ++it) {
+787             SetFlag<HardEvent::MTE2_V>(0);
+788             WaitFlag<HardEvent::MTE2_V>(0);
+789             Cast(rawF, rawH, RoundMode::CAST_NONE, castN);    // 整块解码（含尾块未覆盖通道）
+790             PipeBarrier<PIPE_V>();
+791             // 平面先整段填 VEC_FAR：Gather 只覆盖 [0,nG) ⇒ 未覆盖通道 d2=inf ⇒ 指示=0 ⇒ 门必关
+792             Duplicate(c0, VEC_FAR, (uint32_t)VEC_CH);
+793             Duplicate(c1, VEC_FAR, (uint32_t)VEC_CH);
+794             if (DD == 3) { Duplicate(c2, VEC_FAR, (uint32_t)VEC_CH); }
+795             PipeBarrier<PIPE_V>();
+796             // Gather 的 src 分组粒度是 8 个元素 ⇒ 取整到 8：否则尾块最后几点会**静默**少取
+799             Gather(c0, rawF, idx, 0u, nG);                    // 第 0 分量（基址 0 B）
+800             Gather(c1, rawF, idx, 4u, nG);                    // 第 1 分量（基址 4 B）
+801             if (DD == 3) { Gather(c2, rawF, idx, 8u, nG); }
+802             PipeBarrier<PIPE_V>();
+803             SetFlag<HardEvent::V_MTE2>(0);   // WAR：下一块的 DataCopy 不得覆盖 rawH/rawF
+804             WaitFlag<HardEvent::V_MTE2>(0);
+806             // ---- 向量臂：本块内 VEC_QB 条查询一次算完，两组 gate 假设都落盘 ----
+807             SetFlag<HardEvent::S_V>(0);      // 上一块的标量 gate 读结束 → 本块向量写
+808             WaitFlag<HardEvent::S_V>(0);
+809             for (int64_t q = 0; q < nq; ++q) {
+810                 if (full[q]) { continue; }
+811                 Adds(d2, c0, -y0[q], (uint32_t)VEC_CH);
+812                 Mul(d2, d2, d2, (uint32_t)VEC_CH);
+813                 Adds(tt, c1, -y1[q], (uint32_t)VEC_CH);
+814                 Mul(tt, tt, tt, (uint32_t)VEC_CH);
+815                 Add(d2, d2, tt, (uint32_t)VEC_CH);
+817                     Adds(tt, c2, -y2[q], (uint32_t)VEC_CH);
+818                     Mul(tt, tt, tt, (uint32_t)VEC_CH);
+819                     Add(d2, d2, tt, (uint32_t)VEC_CH);
+821                 PipeBarrier<PIPE_V>();
+823                 Muls(tt, d2, -1.0f, (uint32_t)VEC_CH);
+824                 Adds(tt, tt, r2s, (uint32_t)VEC_CH);
+827                 PipeBarrier<PIPE_V>();
+835             SetFlag<HardEvent::V_S>(0);
+836             WaitFlag<HardEvent::V_S>(0);
+839             for (int64_t q = 0; q < nq; ++q) {
+840                 if (full[q]) { continue; }
+842                 for (int64_t rb = 0; rb < VEC_REP; ++rb) {
+845                     const float g00 = gg.GetValue((uint32_t)(gb + rb * 2));
+846                     const float g08 = gg.GetValue((uint32_t)(gb + rb * 8));
+847                     const float g10 = gg.GetValue((uint32_t)(gb + 128 + rb * 2));
+848                     const float g18 = gg.GetValue((uint32_t)(gb + 128 + rb * 8));
+849                     if (g00 <= 0.0f && g08 <= 0.0f && g10 <= 0.0f && g18 <= 0.0f) { continue; }
+850                     for (uint32_t e = 0; e < 64u; ++e) {
+854                         if (a.ignSame && g == (bq + q)) { continue; }   // 全局自身配对剔除
+855                         if (!(RadiusDist2<DD, true>(a.x, g, y0[q], y1[q], y2[q]) <= a.r2)) { continue; }
+856                         RadiusPut(a.o0, a.o1, (bq + q) * kk + cnt[q], (bq + q), g, a0, b0, a1, b1);
+857                         ++cnt[q];
+858                         if (cnt[q] == kk) { full[q] = true; --remain; break; }
+864         // 未填满的槽位写 (-1,-1)：只在 [cnt, k) 上写，与标量路径逐槽等价
+865         for (int64_t q = 0; q < nq; ++q) {
+867             for (int64_t c = cnt[q]; c < kk; ++c) {

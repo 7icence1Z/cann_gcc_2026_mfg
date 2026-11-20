@@ -1,0 +1,1 @@
+cd /mnt/workspace/radius_ut && bash run.sh v218-wrapscan > /tmp/ut1.log 2>&1; echo "RC=$?" >> /tmp/ut1.log

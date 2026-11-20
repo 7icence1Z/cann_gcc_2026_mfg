@@ -1,0 +1,19 @@
+﻿L91       int64_t D = 2, K = 32, M = 0, N = 0, B = 0;
+L135  // G_SEG=0 & G_POLICY=0 == 旧版行为（历史读数 64/519 对应的就是这一档）
+L145  static const int G_SEG = __G_SEG__;
+L328          // G_SEG=1 时与 op_host/radius.cpp 的 SetTiling 逐字段对齐；
+L329          // G_SEG=0 时保留旧值（bx=by=B），以便复现历史读数。
+L330          a.bx = G_SEG ? (int64_t)c.px.size() - 1 : c.B;
+L331          a.by = G_SEG ? (int64_t)c.py.size() - 1 : c.B;
+L337          a.r2 = G_SEG ? ((c.r > 0.0f) ? (c.r * c.r) : 0.0f) : (c.r * c.r);
+L339          a.ignSame = G_SEG ? (c.ign && (G_POLICY == 0 || G_POLICY == 1 || G_POLICY == 14 || G_POLICY == 15 || G_POLICY == 16 || G_POLICY == 20 || G_POLICY == 21 
+L365              (long long)c.N, (long long)c.M, (long long)c.B);
+L401                         (long long)c.B, (double)c.r, (int)c.ign, (int)c.fp16);
+L451      c.D = D; c.K = K; c.M = M; c.N = N; c.B = 1; c.r = r; c.ign = ign; c.fp16 = fp16;
+L462      c.D = D; c.K = K; c.B = (int64_t)nx.size(); c.r = r; c.ign = ign; c.fp16 = fp16;
+L481          c.D = 2; c.K = 2; c.M = 1; c.N = 3; c.B = 1; c.r = 1.5f;
+L520              const int64_t B = 1 + (int64_t)(rng() % 4);
+L542          c.D = 2; c.K = 8; c.M = 3; c.N = 4; c.B = 1; c.r = 1.0f;
+L674      c.B = bx;
+L762      #   其余字段仍按 G_SEG=1 与 op_host/SetTiling 对齐 ⇒ 配 RADIUS_POLICY=full 应当全绿。
+L771      DRIVER = (DRIVER.replace('__G_SEG__', str(seg_on))

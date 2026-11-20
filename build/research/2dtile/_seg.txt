@@ -1,0 +1,29 @@
+﻿ 123|     bool seg = false;  // [v21] ignore_same_index Ϊ�� ? ��"�� batch + ���ڶԽ����޳�"��֧
+ 125|     bool probe = false;  // [v307] ̽�룺�ղ�д (i, -2)�������� (-1,-1)��������۱��� (i, j)
+ 129|     bool bhead = false;  // [v323] ����**д��**���أ�ֻ��д�򣬲���ֵ��/д��/������ˣ���
+ 135|     int64_t qblk = 0;     // [v325] ��ѯ�ֿ飺>0 ? !seg ·���ߡ�һ�ζ��㡢QB ����ѯ���á��ĵ���ɨ��
+ 223|                                        bool probe = false,
+ 224|                                        int64_t xbe = 0, int64_t n = 0,
+ 225|                                        bool bhead = false) {
+ 235|     const bool v313 = probe && (xbe > xb) && (n > 0);
+ 240|             for (int64_t t = xb; t < xbe; ++t) {
+ 257|                 const int64_t jb = (pass == 0) ? xbe : 0;
+ 276|         const int64_t p0end = bhead ? xbe : xe;   // [v323] ���ڵ�һ�� = ���� [xb, xbe)
+ 277|         const int64_t p1end = bhead ? n : xb;     // [v323] ���ڵڶ��� = ȫ���� [0, n)
+ 489|             RadiusScanBlock<DD, FP16, 8>(a, i0, nq, a0, b0, a1, b1);
+ 491|             RadiusScanBlock<DD, FP16, 4>(a, i0, nq, a0, b0, a1, b1);
+ 493|             RadiusScanBlock<DD, FP16, 2>(a, i0, nq, a0, b0, a1, b1);
+ 495|             RadiusScanBlock<DD, FP16, 1>(a, i0, nq, a0, b0, a1, b1);
+ 883|     if (!FP16 && !a.seg && a.n >= 256) {
+ 892|     if (FP16 && !a.seg && a.n >= 256) {
+ 898|     if (!a.seg && a.qblk > 0) {
+ 931|         const int64_t yb = a.seg ? a.py[b] : 0;
+ 934|         int64_t xbe = 0;   // [v313] �� x �����Ҷ� = px[b+1]��b < bx ʱ��Ȼ�ɶ���
+ 935|         if (a.seg) {
+ 938|                 xbe = a.px[b + 1];
+ 953|                 xbe = a.px[b + 1];
+ 972|         RadiusScanQuery<DD, FP16>(i, xb, xe, yb, a.x, y0, y1, y2, a.r, a.r2, a.k, a.ignSame, a.o0, a.o1,
+ 973|                                   a0, b0, a1, b1, a.probe, xbe, a.n, a.bhead);
+1034|         args_.seg = (td.bx > 1u) || (td.by > 1u);
+1049|         args_.probe = !(td.bx <= 1u && td.by <= 1u && td.m * td.k == 2400u) && !gate322;
+1056|         args_.bhead = gate322;

@@ -1,0 +1,109 @@
+自测夹具根目录：D:/cann_gcc_2026_mfg/build/gate_selftest
+被测试脚本：    D:/cann_gcc_2026_mfg/tools/pack_gate.py
+
+PASS 01_ok —— 合法包（4 个逻辑文件 + 4 个平台固定件 + 本地 NOTES）
+      ✓ RESULT                 期望=PASS           实际=PASS
+      ✓ 退出码                    期望=0              实际=0
+      ✓ A1 全 OK                期望=OK             实际=OK/OK/OK
+      ✓ A2 全 OK                期望=OK             实际=OK
+      ✓ A3 全 OK                期望=OK             实际=OK
+      ✓ A4 全 OK                期望=OK             实际=OK
+      ✓ A5 全 OK                期望=OK             实际=OK
+      ✓ A6 全 OK                期望=OK             实际=OK
+      ✓ A7 全 OK                期望=OK             实际=OK
+      ✓ A1i 全 OK               期望=OK             实际=OK
+      ✓ 门禁只读（文件未被改动）           期望=未改动            实际=未改动
+
+PASS 02_extra_cpp —— 多一个 op_kernel/foo_extra.cpp（不会被上传 ⇒ 只 WARN，不 FAIL）
+      ✓ RESULT                 期望=PASS           实际=PASS
+      ✓ 退出码                    期望=0              实际=0
+      ✓ A1 状态                  期望=WARN           实际=含 WARN（WARN/OK/OK/WARN/OK）
+      ✓ A2 全 OK                期望=OK             实际=OK
+      ✓ A3 全 OK                期望=OK             实际=OK
+      ✓ A6 全 OK                期望=OK             实际=OK
+      ✓ A1i 全 OK               期望=OK             实际=OK
+      ✓ 门禁只读（文件未被改动）           期望=未改动            实际=未改动
+
+PASS 03_stray_header_included —— 自造头文件 op_kernel/radius_helper.h 且被 radius.cpp include ⇒ 编译期 No such file
+      ✓ RESULT                 期望=FAIL           实际=FAIL
+      ✓ 退出码                    期望=1              实际=1
+      ✓ A1i 状态                 期望=FAIL           实际=含 FAIL（FAIL）
+      ✓ A1 状态                  期望=WARN           实际=含 WARN（OK/OK/WARN/OK）
+      ✓ 门禁只读（文件未被改动）           期望=未改动            实际=未改动
+
+PASS 04_crlf —— tiling 头被写成 CRLF（远端 bash: $'\r'）
+      ✓ RESULT                 期望=FAIL           实际=FAIL
+      ✓ 退出码                    期望=1              实际=1
+      ✓ A6 状态                  期望=FAIL           实际=含 FAIL（FAIL）
+      ✓ A2 全 OK                期望=OK             实际=OK
+      ✓ A3 全 OK                期望=OK             实际=OK
+      ✓ A1i 全 OK               期望=OK             实际=OK
+      ✓ 门禁只读（文件未被改动）           期望=未改动            实际=未改动
+
+PASS 05_workspace_nonzero —— workspace 非 0：currentWorkspace[0] = 1024
+      ✓ RESULT                 期望=FAIL           实际=FAIL
+      ✓ 退出码                    期望=1              实际=1
+      ✓ A3 状态                  期望=FAIL           实际=含 FAIL（FAIL）
+      ✓ A2 全 OK                期望=OK             实际=OK
+      ✓ A6 全 OK                期望=OK             实际=OK
+      ✓ A1i 全 OK               期望=OK             实际=OK
+      ✓ 门禁只读（文件未被改动）           期望=未改动            实际=未改动
+
+PASS 06_workspace_missing —— 完全没有 GetWorkspaceSizes ⇒ 无法保证 workspace=0
+      ✓ RESULT                 期望=FAIL           实际=FAIL
+      ✓ 退出码                    期望=1              实际=1
+      ✓ A3 状态                  期望=FAIL           实际=含 FAIL（FAIL）
+      ✓ 门禁只读（文件未被改动）           期望=未改动            实际=未改动
+
+PASS 07_cookie —— NOTES.md 里粘了判题 cookie（eyJ1c + cannjudge_auth=）
+      ✓ RESULT                 期望=FAIL           实际=FAIL
+      ✓ 退出码                    期望=1              实际=1
+      ✓ A4 状态                  期望=FAIL           实际=含 FAIL（FAIL）
+      ✓ A2 全 OK                期望=OK             实际=OK
+      ✓ A3 全 OK                期望=OK             实际=OK
+      ✓ 门禁只读（文件未被改动）           期望=未改动            实际=未改动
+
+PASS 08_huge_sparse —— op_kernel/radius.cpp 稀疏撑到 400 KB（上届 404 KB 编译超时 ⇒ 全 8 格 0）
+      ✓ RESULT                 期望=FAIL           实际=FAIL
+      ✓ 退出码                    期望=1              实际=1
+      ✓ A2 状态                  期望=FAIL           实际=含 FAIL（FAIL）
+      ✓ A3 全 OK                期望=OK             实际=OK
+      ✓ A6 全 OK                期望=OK             实际=OK
+      ✓ 门禁只读（文件未被改动）           期望=未改动            实际=未改动
+
+PASS 09_printf —— 上传 kernel 里出现 PRINTF（队规禁用 / 线上不可读）
+      ✓ RESULT                 期望=FAIL           实际=FAIL
+      ✓ 退出码                    期望=1              实际=1
+      ✓ A5 状态                  期望=FAIL           实际=含 FAIL（FAIL）
+      ✓ 门禁只读（文件未被改动）           期望=未改动            实际=未改动
+
+PASS 10_getenv —— 上传 host 里出现 getenv（读环境变量）
+      ✓ RESULT                 期望=FAIL           实际=FAIL
+      ✓ 退出码                    期望=1              实际=1
+      ✓ A5 状态                  期望=FAIL           实际=含 FAIL（FAIL）
+      ✓ 门禁只读（文件未被改动）           期望=未改动            实际=未改动
+
+PASS 11_name_mismatch —— 注册名 RadiusX 与文件名 radius 对不上 ⇒ 只 WARN（不阻塞）
+      ✓ RESULT                 期望=PASS           实际=PASS
+      ✓ 退出码                    期望=0              实际=0
+      ✓ A7 状态                  期望=WARN           实际=含 WARN（WARN）
+      ✓ A2 全 OK                期望=OK             实际=OK
+      ✓ A3 全 OK                期望=OK             实际=OK
+      ✓ A6 全 OK                期望=OK             实际=OK
+      ✓ 门禁只读（文件未被改动）           期望=未改动            实际=未改动
+
+PASS 12_unknown_include —— include 了一个包内不存在、也不在 CANN 白名单的头
+      ✓ RESULT                 期望=FAIL           实际=FAIL
+      ✓ 退出码                    期望=1              实际=1
+      ✓ A1i 状态                 期望=FAIL           实际=含 FAIL（FAIL）
+      ✓ 门禁只读（文件未被改动）           期望=未改动            实际=未改动
+
+PASS 13_auth_file —— 包里放了凭据文件 auth.txt
+      ✓ RESULT                 期望=FAIL           实际=FAIL
+      ✓ 退出码                    期望=1              实际=1
+      ✓ A4 状态                  期望=FAIL           实际=含 FAIL（FAIL）
+      ✓ 门禁只读（文件未被改动）           期望=未改动            实际=未改动
+
+SELFTEST: 77/77 断言通过，13/13 用例通过
+门禁只读校验：全部用例通过
+RESULT: PASS

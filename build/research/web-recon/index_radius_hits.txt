@@ -1,0 +1,35 @@
+index.jsonl 命中 17 条
+[L48] id=e61146270fbb team= op= file=48_我方radius与poisson逐行.md lines=176
+    summary=# 48 · 我方 radius 与 poisson 逐行对照（k48）  > 对象 A：radius 两版 kernel —— agent/local（393 行，早期）与 cand/hist8788（813 行，最终候选） > 对象 B
+[L115] id=75de94507f79 team= op= file=sync_48.md lines=50
+    summary=# sync_48（k48 · radius + poisson 实证增补）  来源：48_我方radius与poisson逐行.md（radius cand 813 行 + agent 393 行；poisson work/code ke
+[L5538] id=ce9b5f576971 team= op=究 file=radius_task_doc.md lines=177
+    summary=# 8月社区任务 - radius 算子开发任务书  ## 任务概述  实现与 `torch_cluster.radius`、`radius_graph`（https://github.com/rusty1s/pytorch_cluster
+[L6160] id=9b502684d301 team= op=究 file=design.md lines=321
+    summary=# radius / radius_graph 算子设计文档  > 8月社区任务 · radius 算子开发 · 适配硬件：Ascend 950PR > 对齐目标：`torch_cluster.radius`、`torch_cluster.
+[L6161] id=f50b26256f34 team= op=究 file=design.md lines=548
+    summary=# radius / radius_graph 算子设计文档（昇腾 NPU）  > 8月社区任务 · radius 算子开发 · 适配硬件：Ascend 950PR > 对齐目标：`torch_cluster.radius`、`torch_
+[L6162] id=6458186e7c51 team= op=究 file=design.md lines=479
+    summary=# Radius 算子设计文档  > 目标仓库：`ops-gnn/radius`   > 适配硬件：Ascend 950PR   > 开发语言：Ascend C（SIMT 为主）+ PyTorch C++ 扩展    # 需求背景（requ
+[L6163] id=00b4c587b848 team= op=究 file=design.md lines=748
+    summary=# 【社区任务】radius算子设计文档  > 任务：2026年8月社区任务 radius > 目标仓：`cann/ops-gnn`；实现沿用仓内 Python、Host 与 Ascend C Kernel 分层 > 目标环境：Ascend
+[L6371] id=be3a0758f1a2 team= op=究 file=design.md lines=228
+    summary=# 需求背景（required）  ## 需求来源  2026 年 8 月 CANN 社区任务要求在 Ascend 950 系列上实现与 `torch_cluster` 1.6.0 及以上版本 `knn`、`knn_graph` 接口兼容的
+[L6860] id=546f8c541cc6 team= op=究 file=design.md lines=190
+    summary=# KNN 算子设计文档  版本：c18-prefix63，2026-09-08。按任务书 CPU 标杆完成完整自测：正确性 300/300（233.85 s），原题性能 64/64，独立辅助性能 64/64，退出码 0， 16 项源码/二
+[L8489] id=6d3da01e6198 team= op=究 file=radius_task_doc.md lines=177
+    summary=# 8月社区任务 - radius 算子开发任务书  ## 任务概述  实现与 `torch_cluster.radius`、`radius_graph`（https://github.com/rusty1s/pytorch_cluster
+[L9111] id=5cea26955c7e team= op=究 file=design.md lines=321
+    summary=# radius / radius_graph 算子设计文档  > 8月社区任务 · radius 算子开发 · 适配硬件：Ascend 950PR > 对齐目标：`torch_cluster.radius`、`torch_cluster.
+[L9112] id=d06fd1914165 team= op=究 file=design.md lines=548
+    summary=# radius / radius_graph 算子设计文档（昇腾 NPU）  > 8月社区任务 · radius 算子开发 · 适配硬件：Ascend 950PR > 对齐目标：`torch_cluster.radius`、`torch_
+[L9113] id=08588fc4df49 team= op=究 file=design.md lines=479
+    summary=# Radius 算子设计文档  > 目标仓库：`ops-gnn/radius`   > 适配硬件：Ascend 950PR   > 开发语言：Ascend C（SIMT 为主）+ PyTorch C++ 扩展    # 需求背景（requ
+[L9114] id=29ec75fd005d team= op=究 file=design.md lines=748
+    summary=# 【社区任务】radius算子设计文档  > 任务：2026年8月社区任务 radius > 目标仓：`cann/ops-gnn`；实现沿用仓内 Python、Host 与 Ascend C Kernel 分层 > 目标环境：Ascend
+[L9322] id=dc7e34573d1b team= op=究 file=design.md lines=228
+    summary=# 需求背景（required）  ## 需求来源  2026 年 8 月 CANN 社区任务要求在 Ascend 950 系列上实现与 `torch_cluster` 1.6.0 及以上版本 `knn`、`knn_graph` 接口兼容的
+[L9811] id=1f8152b4bd0e team= op=究 file=design.md lines=190
+    summary=# KNN 算子设计文档  版本：c18-prefix63，2026-09-08。按任务书 CPU 标杆完成完整自测：正确性 300/300（233.85 s），原题性能 64/64，独立辅助性能 64/64，退出码 0， 16 项源码/二
+[L13365] id=add34b050f8f team= op=究 file=nearbyintf.md lines=101
+    summary=# nearbyintf  ## 产品支持情况  <!-- npu="950" id1 --> - Ascend 950PR&950DT系列产品：支持 <!-- end id1 --> <!-- npu="A3" id2 --> - Atl

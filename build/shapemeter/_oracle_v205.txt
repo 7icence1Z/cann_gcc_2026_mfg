@@ -1,0 +1,40 @@
+kernel: ops\radius\v205-row1local\op_kernel\radius.cpp
+cases=37  PASS=29  FAIL=8  NA=0  oracle_selftest_bad=0
+  #0  T0_stmt_example        fam_indep=True  PASS all 8 models agree and kernel matches
+  #1  c1_r0_dup              fam_indep=True  PASS all 8 models agree and kernel matches
+  #2  c1_r0_dup_ign          fam_indep=True  PASS all 8 models agree and kernel matches
+  #3  c1_r0_fp16_d3          fam_indep=True  PASS all 8 models agree and kernel matches
+  #4  c2_k0                  fam_indep=True  PASS E=0: whole buffer untouched (sentinels included)
+  #5  c2_k0_multi_ign        fam_indep=True  PASS E=0: whole buffer untouched (sentinels included)
+  #6  c3_m0                  fam_indep=True  PASS E=0: whole buffer untouched (sentinels included)
+  #7  c3_m0_multi            fam_indep=True  PASS E=0: whole buffer untouched (sentinels included)
+  #8  c3_n0                  fam_indep=True  PASS all 8 models agree and kernel matches
+  #9  c3_n0_multi            fam_indep=True  PASS all 8 models agree and kernel matches
+  #10 c3_n0_fp16             fam_indep=True  PASS all 8 models agree and kernel matches
+  #11 c4_yempty              fam_indep=True  FAIL kernel matches none of the 8 models
+  #12 c4_yempty_ign          fam_indep=True  FAIL kernel matches none of the 8 models
+  #13 c4_xempty_tail         fam_indep=True  PASS all 8 models agree and kernel matches
+  #14 c4_xempty_mid          fam_indep=False PASS matches public statement
+  #15 c5_last_batch_right    fam_indep=True  FAIL kernel matches none of the 8 models
+  #16 c5_bx2_by4             fam_indep=False FAIL differs from public statement
+  #17 c5_bx4_by2             fam_indep=True  FAIL kernel matches none of the 8 models
+  #18 c6_ign_same            fam_indep=True  FAIL kernel matches none of the 8 models
+  #19 c6_ign_same_bx1        fam_indep=True  PASS all 8 models agree and kernel matches
+  #20 c6_ign_same_d3_fp16    fam_indep=True  FAIL kernel matches none of the 8 models
+  #21 c7_noign_same          fam_indep=True  PASS all 8 models agree and kernel matches
+  #22 c7_noign_dup_diffbuf   fam_indep=True  PASS all 8 models agree and kernel matches
+  #23 c7_noign_fp16_d3       fam_indep=True  PASS all 8 models agree and kernel matches
+  #24 c8_fp16_d2             fam_indep=True  PASS all 8 models agree and kernel matches
+  #25 c8_fp16_d3             fam_indep=True  PASS all 8 models agree and kernel matches
+  #26 c8_f32_d3              fam_indep=True  PASS all 8 models agree and kernel matches
+  #27 c9_partial_k8          fam_indep=True  PASS all 8 models agree and kernel matches
+  #28 c9_zero_hits           fam_indep=True  PASS all 8 models agree and kernel matches
+  #29 c9_exact_k             fam_indep=True  PASS all 8 models agree and kernel matches
+  #30 c9_overflow_k          fam_indep=True  PASS all 8 models agree and kernel matches
+  #31 c10_eq                 fam_indep=True  PASS all 8 models agree and kernel matches
+  #32 c10_eq_r11             fam_indep=True  PASS all 8 models agree and kernel matches
+  #33 c10_d3                 fam_indep=True  PASS all 8 models agree and kernel matches
+  #34 c10_fp16               fam_indep=True  PASS all 8 models agree and kernel matches
+  #35 ex_r_underflow         fam_indep=True  PASS all 8 models agree and kernel matches
+  #36 ex_ign_localdiff       fam_indep=False FAIL differs from public statement
+family fit: batch+global -> 29/37 cases (runner-up batch+local)

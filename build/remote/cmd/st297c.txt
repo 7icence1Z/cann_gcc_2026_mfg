@@ -1,0 +1,1 @@
+cd /mnt/workspace/radius_ut && echo "== cases =="; cat cases.txt; echo "== diff -rq =="; diff -rq out out297; echo CASE_OK

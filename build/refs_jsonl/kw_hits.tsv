@@ -1,0 +1,502 @@
+file	lineno	id	operator	path	bytes	content_len	matched
+docs_analysis.jsonl	1	f3b2fa8089e1		逐行对照_大佬代码\00_阅读台账.md	128514	77382	radius,knn
+docs_analysis.jsonl	48	e61146270fbb		逐行对照_大佬代码\48_我方radius与poisson逐行.md	23860	14314	radius,ptr_x
+docs_analysis.jsonl	50	5732ce5cde2e		逐行对照_大佬代码\50_lcm族13份对照注释.md	35721	23063	radius
+docs_analysis.jsonl	69	ca7d6eaddf72		逐行对照_大佬代码\69_solve与lstsq支线补全.md	64898	47164	ball
+docs_analysis.jsonl	86	c2f47ed3daa5		逐行对照_大佬代码\87_我方历史路线最后残角.md	53999	31735	ball
+docs_analysis.jsonl	115	75de94507f79		逐行对照_大佬代码\sync_48.md	5945	3649	radius
+docs_analysis.jsonl	154	89b8c7fdfc70		00_AI_总入口.md	15635	8978	radius
+docs_analysis.jsonl	155	33046e0ac9e2		01_AI_完整阅读文档.md	38544	23473	radius
+docs_analysis.jsonl	158	ebdf2c0215c0		_INDEX.md	14665	9052	radius
+docs_analysis.jsonl	159	e0e04fc3d16e		_MOVE_BACK_MAP.tsv	2419	1565	radius
+docs_analysis.jsonl	160	548beb1c59f0		_MOVE_MAP.tsv	8070	5154	radius
+docs_analysis.jsonl	161	38a55431d84a		_MOVE_MAP_执行前备份.tsv	8070	5154	radius
+docs_analysis.jsonl	162	51bbdb363b16		_distill_raw.json	1677890	1523974	radius
+docs_analysis.jsonl	165	ed17f037af5a		_op_index_v2.tsv	87928	61358	radius,BallQuery,ball
+docs_analysis.jsonl	167	4b20d8054cd2		_成果汇总_复制清单.json	9696	7687	radius
+docs_analysis.jsonl	171	fa86fab61f1f		对照报告_全算子_20261117.md	13044	9349	radius
+docs_analysis.jsonl	173	faa2f748a6e4		未覆盖源码目录审计.txt	56935	41102	radius
+docs_analysis.jsonl	174	1e4f046bc91b		案例库_算子踩坑映射.md	22706	13368	radius
+docs_analysis.jsonl	177	78732d7143e4		自我审计_20261117.md	8573	4677	radius
+docs_analysis.jsonl	178	156dee414367		蒸馏报告_20261116.md	11172	7051	radius
+docs_analysis.jsonl	179	c47ac821766f		逐行对照报告_20261117.md	13669	9093	radius
+code_elec.jsonl	1	89b8c7fdfc70		00_AI_总入口.md	15635	8978	radius
+code_elec.jsonl	2	33046e0ac9e2		01_AI_完整阅读文档.md	38544	23473	radius
+code_elec.jsonl	5	ebdf2c0215c0		_INDEX.md	14665	9052	radius
+code_elec.jsonl	6	e0e04fc3d16e		_MOVE_BACK_MAP.tsv	2419	1565	radius
+code_elec.jsonl	7	548beb1c59f0		_MOVE_MAP.tsv	8070	5154	radius
+code_elec.jsonl	8	38a55431d84a		_MOVE_MAP_执行前备份.tsv	8070	5154	radius
+code_elec.jsonl	9	51bbdb363b16		_distill_raw.json	1677890	1523974	radius
+code_elec.jsonl	12	ed17f037af5a		_op_index_v2.tsv	87928	61358	radius,BallQuery,ball
+code_elec.jsonl	18	4b20d8054cd2		_成果汇总_复制清单.json	9696	7687	radius
+code_elec.jsonl	20	3a1d33aa07fa		tools/distill_patterns.py	11905	11277	radius
+code_elec.jsonl	53	bb0dfca7d3f7		官方参考/elec-ops-inspection/.agents/skills/electric-inspection-op-readiness/SKILL.md	3078	3078	point cloud
+code_elec.jsonl	54	8f739c1c2e7a		官方参考/elec-ops-inspection/.agents/skills/electric-inspection-op-readiness/references/operator-pr-checklist.md	2573	2573	point cloud
+code_elec.jsonl	57	342a82f146d6		官方参考/elec-ops-inspection/.agents/skills/electric-inspection-operator-catalog/references/catalog-maintenance-checklist.md	3348	3000	point cloud
+code_elec.jsonl	65	3c6fb81b4599		官方参考/elec-ops-inspection/.agents/skills/electric-inspection-skill-creator/references/authoring-checklist.md	1829	1829	point cloud
+code_elec.jsonl	67	eb2c5288604d		官方参考/elec-ops-inspection/.agents/skills/electric-inspection-skill-creator/references/skill-topic-matrix.md	2920	2920	point cloud
+code_elec.jsonl	246	61eda7c22f20	swiglu	官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/SZKT_SZKT/code/swiglu/op_kernel/swi_glu_vector.h	21414	20604	ball
+code_elec.jsonl	724	2f3c201c6662		官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/jnu_op-dhltat/code/splineconv/op_host/spline_conv.cpp	31624	31624	neighbor
+code_elec.jsonl	727	bfd3a9587765		官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/jnu_op-dhltat/code/splineconv/op_kernel/spline_conv_tiling.h	7487	7487	neighbor
+code_elec.jsonl	728	39d4567894db		官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/jnu_op-dhltat/code/splineconv/op_kernel/spline_device.h	1611	1611	ball
+code_elec.jsonl	731	a0d73c3f4608		官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/jnu_op-dhltat/code/splineconv/op_kernel/spline_row_owner.h	23732	23732	ball
+code_elec.jsonl	737	d3154b515c2d		官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/jnu_op-dhltat/code/splineconv/op_kernel/spline_support_math.h	24822	24822	neighbor
+code_elec.jsonl	748	ec402e9373b7		官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/jnu_op-zxfj/code/eigh/op_kernel/linalg_eigh.cpp	138500	138500	radius,neighbor
+code_elec.jsonl	909	f11193ad59f0	linalg_pinv	官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/snnu_To_the_distant_horizon/code/pinv/op_kernel/linalg_pinv.cpp	266786	266476	neighbour
+code_elec.jsonl	993	54e39c2362a4		官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/xdInternet/code/LinalgEigh/op_kernel/linalg_eigh_tridiag_s4.h	25540	25540	neighbor
+code_elec.jsonl	994	5941d55585a2		官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/xdInternet/code/LinalgEigh/op_kernel/linalg_eigh_tridiag_s5.h	21377	21377	neighbor
+code_elec.jsonl	1068	f2de34b199c6		官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/xjtu_qingmengyaxinghe/code/splineconv/op_kernel/spline_conv.cpp	86121	86121	neighbor
+code_elec.jsonl	1087	ea51754fbdac		官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/xjtu_qingmengyaxinghe/code/treelinemindistance/op_kernel/batch/tree_batch_prune_spatial_static_state_set_mask_norm2.h	32076	32076	radius
+code_elec.jsonl	1095	85cf2d524939		官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/xjtu_qingmengyaxinghe/code/treelinemindistance/op_kernel/batch/tree_batch_search_spatial_static_state.h	46281	46281	radius
+code_elec.jsonl	1113	b21e72191acd		官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/xjtu_qingmengyaxinghe/code/treelinemindistance/op_kernel/tree_batch_api_2.h	36192	36192	radius
+code_elec.jsonl	1120	d18a097cd745		官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/xjtu_qingmengyaxinghe/code/treelinemindistance/op_kernel/tree_line_min_distance.cpp	152079	152079	ball
+code_elec.jsonl	1148	aadf19ca418e		官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/xju_aodebiao/code/eigh/op_kernel/linalg_eigh_coop.h	14495	14495	radius
+code_elec.jsonl	1150	5e63f3d444b3		官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/xju_aodebiao/code/eigh/op_kernel/linalg_eigh_kernel.h	13252	13252	neighbor
+code_elec.jsonl	1349	fa86fab61f1f		对照报告_全算子_20261117.md	13044	9349	radius
+code_elec.jsonl	1391	faa2f748a6e4		未覆盖源码目录审计.txt	56935	41102	radius
+code_elec.jsonl	1392	1e4f046bc91b		案例库_算子踩坑映射.md	22706	13368	radius
+code_elec.jsonl	1395	78732d7143e4		自我审计_20261117.md	8573	4677	radius
+code_elec.jsonl	1396	156dee414367		蒸馏报告_20261116.md	11172	7051	radius
+code_cann.jsonl	30	52b6679c7232	官方赛题参考样例	官方参考/00_官方赛题参考样例/zip_inspection/elec-ops-inspection-master/.agents/skills/electric-inspection-op-readiness/SKILL.md	3078	3078	point cloud
+code_cann.jsonl	31	aa0f22e1d3c0	官方赛题参考样例	官方参考/00_官方赛题参考样例/zip_inspection/elec-ops-inspection-master/.agents/skills/electric-inspection-op-readiness/references/operator-pr-checklist.md	2573	2573	point cloud
+code_cann.jsonl	34	7b816ff839f8	官方赛题参考样例	官方参考/00_官方赛题参考样例/zip_inspection/elec-ops-inspection-master/.agents/skills/electric-inspection-operator-catalog/references/catalog-maintenance-checklist.md	3348	3000	point cloud
+code_cann.jsonl	42	b7673d917fbe	官方赛题参考样例	官方参考/00_官方赛题参考样例/zip_inspection/elec-ops-inspection-master/.agents/skills/electric-inspection-skill-creator/references/authoring-checklist.md	1829	1829	point cloud
+code_cann.jsonl	44	a073a4d021ed	官方赛题参考样例	官方参考/00_官方赛题参考样例/zip_inspection/elec-ops-inspection-master/.agents/skills/electric-inspection-skill-creator/references/skill-topic-matrix.md	2920	2920	point cloud
+code_cann.jsonl	362	bb3f0d724ee1	09-community-mhc-expand-grouped-copy-a2	官方参考/_cann_cases_ref/09-community-mhc-expand-grouped-copy-a2/code/op_host/vllm_mhc_expand_tiling.cpp	3854	3854	neighbor
+code_cann.jsonl	367	c114c7fe299c	09-community-mhc-expand-grouped-copy-a2	官方参考/_cann_cases_ref/09-community-mhc-expand-grouped-copy-a2/docs/design.md	7048	7026	neighbor
+code_cann.jsonl	591	3cf9123ef3ff	19-deepseek-sgl-sparse-shared-kv-attention	官方参考/_cann_cases_ref/19-deepseek-sgl-sparse-shared-kv-attention/code/op_kernel/arch32/sparse_attn_sharedkv_scfa_kernel.h	38307	38299	ball
+code_cann.jsonl	594	a2daaf9da0cb	19-deepseek-sgl-sparse-shared-kv-attention	官方参考/_cann_cases_ref/19-deepseek-sgl-sparse-shared-kv-attention/code/op_kernel/arch32/sparse_attn_sharedkv_swa_kernel.h	37560	37552	ball
+code_cann.jsonl	612	1ac82b482904	20-deepseek-sparse-flash-attention	官方参考/_cann_cases_ref/20-deepseek-sparse-flash-attention/code/op_kernel/sparse_flash_attention_kernel_mla.h	46178	45608	ball
+code_cann.jsonl	808	1ecc233664a5	27-flash-attention-score	官方参考/_cann_cases_ref/27-flash-attention-score/code/op_kernel/flash_attention_score.cpp	58029	57989	ball
+code_cann.jsonl	1049	e53b8487fa73	32-incre-flash-attention	官方参考/_cann_cases_ref/32-incre-flash-attention/code/op_kernel/arch32/incre_flash_attention_preload_mla.h	189420	186218	ball
+code_cann.jsonl	1052	310696e0ac32	32-incre-flash-attention	官方参考/_cann_cases_ref/32-incre-flash-attention/code/op_kernel/arch32/service_vector_flashdecode_mla.h	42799	40899	ball
+code_cann.jsonl	1332	2bd0677f1adf	37-moe-finalize-routing-v2	官方参考/_cann_cases_ref/37-moe-finalize-routing-v2/code/op_kernel/moe_finalize_routing_v2.cpp	20507	20499	ball
+code_cann.jsonl	1346	7dc8d27e58bd	37-moe-finalize-routing-v2	官方参考/_cann_cases_ref/37-moe-finalize-routing-v2/code/op_kernel/moe_finalize_routing_v2_fp_db_all_bias.h	28965	28917	ball
+code_cann.jsonl	2321	fb3250418c8a	CANN算子优化参考库	官方参考/_cann_ref/04_CANN算子优化参考库/03_融合与Transformer算子_ops-transformer/ffn/ffn_worker_batching/tests/assets/golden.py	62973	61923	ball
+code_cann.jsonl	2406	0f717943d899	CANN算子优化参考库	官方参考/_cann_ref/04_CANN算子优化参考库/05_调优故事集_cann-samples/Samples/2_Performance/matmul_story/matmul_recipes/include/block/quant_matmul_mx_block_scheduler_swat.h	12796	12796	neighbor
+code_cann.jsonl	2407	8449af8883e7	CANN算子优化参考库	官方参考/_cann_ref/04_CANN算子优化参考库/05_调优故事集_cann-samples/Samples/2_Performance/matmul_story/matmul_recipes/include/block/quant_matmul_mx_block_scheduler_swat_4_buffer.h	12917	12917	neighbor
+code_cann.jsonl	3507	c845f5aae135	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/03_university/CANN-ops-test-challenge-2026/final/submissions/nju_gugugaga/report/cumsum/report.md	17062	9839	neighbor
+code_cann.jsonl	3963	ce9b5f576971	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/docs/202608/radius_task_doc.md	7708	5272	radius,neighbor,knn,ptr_x,ptr_y,ignore_same_index,max_num_neighbors
+code_cann.jsonl	3967	5f145e986356	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/docs/202608/self_test_case/ops-gnn/使用说明.md	7600	6082	knn
+code_cann.jsonl	3968	db76e783c786	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/docs/README.md	17940	13418	radius,knn
+code_cann.jsonl	4183	78192b7ec9c6	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/04-1-SlidingTileAttention/NotEqual/docs/design.md	11455	9165	neighbor
+code_cann.jsonl	4188	2def7c3fe677	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/04-1-SlidingTileAttention/我是谁/docs/design.md	17196	11494	radius,neighbor
+code_cann.jsonl	4189	713249d1f2df	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/04-1-SlidingTileAttention/蓝的盆/docs/design.md	14197	9731	neighbor
+code_cann.jsonl	4213	9655a1331f4a	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/04-5-Polar/All in AI/docs/design.md	16253	10564	radius
+code_cann.jsonl	4232	ba30a6fcaaac	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/05-12-UpsampleNearest3d/qq_49042098/docs/design.md	16001	10145	neighbor
+code_cann.jsonl	4238	174fbc7a5506	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/05-14-UpsampleNearestExact1d&UpsampleNearestExact2d/HPC+AI/docs/design.md	13861	10068	neighbor
+code_cann.jsonl	4239	995a90b4c5ca	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/05-14-UpsampleNearestExact1d&UpsampleNearestExact2d/tianfuluo/docs/design_doc.md	17024	11512	neighbor
+code_cann.jsonl	4287	f088a2dc1627	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/07-04-MatmulLayerNormMatmul/xfx321/docs/design.md	33019	19696	radius
+code_cann.jsonl	4298	92dab242cc8e	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/07-12-GaussianBlur/2-16勇闯CANN/docs/design.md	35485	24217	radius
+code_cann.jsonl	4301	93bf2daead56	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/07-13-BloomFilter/nudt_wsy/design.md	30731	22401	ball
+code_cann.jsonl	4531	482bc8b10fbf	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-4-graclus_cluster/GMOW/docs/design.md	9347	6178	neighbor
+code_cann.jsonl	4585	9b502684d301	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/KuaaMU/docs/design.md	21753	14294	radius,neighbor,ptr_x,ptr_y,ignore_same_index,max_num_neighbors
+code_cann.jsonl	4586	f50b26256f34	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/gcw_HFxe2py0/docs/design.md	31048	20916	radius,neighbor,ptr_x,ptr_y,ignore_same_index,max_num_neighbors
+code_cann.jsonl	4587	6458186e7c51	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/ty1202/docs/design.md	24555	14955	radius,neighbor,ptr_x,ptr_y,ignore_same_index,max_num_neighbors
+code_cann.jsonl	4588	00b4c587b848	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/zhouzirui/docs/design.md	40899	26481	radius,neighbor,ptr_x,ptr_y,ignore_same_index,max_num_neighbors
+code_cann.jsonl	4589	84e5bdce6c61	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-8-random_walk/JaneCoann/docs/design.md	15023	10964	neighbor
+code_cann.jsonl	4590	54089ee140ca	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-8-random_walk/cuiwen123/docs/design.md	17884	10633	neighbor
+code_cann.jsonl	4591	5cd52ddc9e12	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-8-random_walk/dududu121/docs/design.md	12273	7891	neighbor
+code_cann.jsonl	4593	057ad495ab39	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-8-random_walk/sss-hust/docs/design.md	23735	14846	neighbor
+code_cann.jsonl	4616	05a852672ee5	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-SlidingTileAttention/NotEqual/docs/design.md	11496	9206	neighbor
+code_cann.jsonl	4686	9b8836cae297	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-11-aclsparseSDDMM-950/Gaomuer/docs/design.md	39722	26786	knn
+code_cann.jsonl	4687	4e24421bb134	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-11-aclsparseSDDMM-950/HedgehogLX/docs/design.md	73139	49575	knn
+code_cann.jsonl	4688	f21ed34e05e2	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-11-aclsparseSDDMM-950/YY12YY/docs/design.md	39791	24076	knn
+code_cann.jsonl	4689	5f04003d516f	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-11-aclsparseSDDMM-950/wsnidie1/docs/design.md	15547	10186	knn
+code_cann.jsonl	4708	4cad81febfb3	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-13-aclsparseXcscsort-A2A3/skytosky/docs/design.md	26373	16653	ball
+code_cann.jsonl	4795	e5b769858f98	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-35-grid_cluster-950/2403_87496454/docs/design.md	74609	48708	knn
+code_cann.jsonl	4796	be3a0758f1a2	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-36-knn-950/hyjw6/docs/design.md	9999	6231	neighbor,knn,ptr_x,ptr_y
+code_cann.jsonl	4815	85cfc4aaa9e2	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-42-static_multimap-950/gcw_mP551mSI/docs/design.md	41288	27280	ball
+code_cann.jsonl	4856	a6caf8ce1cbb	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-49-static_multiset-950/zhangfeng1133/docs/design.md	24174	15018	ball
+code_cann.jsonl	4871	258276a35f9f	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-58-aclblasIcamin-950/gcw_Xl4Jr2tu/docs/design.md	38874	28640	neighbor
+code_cann.jsonl	4875	45d635aa90c3	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-6-aclsparseSDDMM-A2A3/HongMao/docs/design.md	20208	14231	knn
+code_cann.jsonl	4876	6449476b87df	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-6-aclsparseSDDMM-A2A3/LoserFight/docs/design.md	36293	25726	knn
+code_cann.jsonl	4877	ba441c7798a1	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-6-aclsparseSDDMM-A2A3/StudentXHF/docs/design.md	11307	7083	knn
+code_cann.jsonl	4879	90658dcac644	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-6-aclsparseSDDMM-A2A3/Wilbert_666/docs/design.md	14093	10374	knn
+code_cann.jsonl	4880	5bf0a8485824	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-6-aclsparseSDDMM-A2A3/lzc12138/docs/design.md	23261	15309	knn
+code_cann.jsonl	4896	15e9d18ee65d	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-65-multimap-950/qq_50438052/docs/design.md	55195	35058	ball
+code_cann.jsonl	4897	56bbb1e471d6	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-66-multiset-950/ST2Horse/docs/design.md	17349	8453	ball
+code_cann.jsonl	4900	179c5dbb373b	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-66-multiset-950/maozhenhua/docs/design.md	50297	32602	ball
+code_cann.jsonl	4902	6cf73595d493	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-66-multiset-950/qq_41614021/docs/design.md	13596	7206	ball
+code_cann.jsonl	4903	ce24234ab843	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-66-multiset-950/spr1ght/docs/design.md	138802	87276	ball
+code_cann.jsonl	5109	5222125091dc	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-static_multimap-950/Helloyouth_git/docs/design.md	33947	20090	radius
+code_cann.jsonl	5138	0f0f6fc5a453	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/10-13-ops-nn-onnx/zhangqingting/docs/design.md	42542	24431	ball
+code_cann.jsonl	5195	193dd4da30b9	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/10月社区任务-ops-nn算子onnx适配/Gankcao/docs/design.md	19132	12646	ball
+code_cann.jsonl	5196	10adc6813129	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/10月社区任务-ops-nn算子onnx适配/RandolphJiang/docs/design.md	19708	13088	ball
+code_cann.jsonl	5285	546f8c541cc6	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/knn算子开发(950)/littlesun2007/docs/design.md	11139	5700	neighbor,knn,ptr_y
+code_cann.jsonl	5286	7a9a9d5cc511	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/nearest算子开发(950)/CianEnv/docs/design.md	18345	11077	ptr_x,ptr_y
+code_cann.jsonl	5287	47f44e0b8a22	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/nearest算子开发(950)/hetui/docs/design.md	8671	4961	ptr_x,ptr_y
+code_cann.jsonl	5352	5b51e1a519e1	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/4_技术文档/HyosungSink-67例合集/CANN-AscendC-optimization-Cases-main/09-community-mhc-expand-grouped-copy-a2/docs/design.md	7048	7026	neighbor
+code_cann.jsonl	6458	d5b9ef8fe365	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/03_university/CANN-ops-test-challenge-2026/final/submissions/nju_gugugaga/report/cumsum/report.md	17062	9839	neighbor
+code_cann.jsonl	6914	6d3da01e6198	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/docs/202608/radius_task_doc.md	7708	5272	radius,neighbor,knn,ptr_x,ptr_y,ignore_same_index,max_num_neighbors
+code_cann.jsonl	6918	8cd3c0ed23ec	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/docs/202608/self_test_case/ops-gnn/使用说明.md	7600	6082	knn
+code_cann.jsonl	6919	963bf8d02c04	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/docs/README.md	17940	13418	radius,knn
+code_cann.jsonl	7134	cc121a2a3629	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/04-1-SlidingTileAttention/NotEqual/docs/design.md	11455	9165	neighbor
+code_cann.jsonl	7139	f52e6ffeb357	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/04-1-SlidingTileAttention/我是谁/docs/design.md	17196	11494	radius,neighbor
+code_cann.jsonl	7140	7b3f4dcbce12	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/04-1-SlidingTileAttention/蓝的盆/docs/design.md	14197	9731	neighbor
+code_cann.jsonl	7164	87be4f48a9cf	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/04-5-Polar/All in AI/docs/design.md	16253	10564	radius
+code_cann.jsonl	7183	aacc0d393c1c	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/05-12-UpsampleNearest3d/qq_49042098/docs/design.md	16001	10145	neighbor
+code_cann.jsonl	7189	2c01245828d1	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/05-14-UpsampleNearestExact1d&UpsampleNearestExact2d/HPC+AI/docs/design.md	13861	10068	neighbor
+code_cann.jsonl	7190	2b2189997b41	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/05-14-UpsampleNearestExact1d&UpsampleNearestExact2d/tianfuluo/docs/design_doc.md	17024	11512	neighbor
+code_cann.jsonl	7238	8fe2388db62d	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/07-04-MatmulLayerNormMatmul/xfx321/docs/design.md	33019	19696	radius
+code_cann.jsonl	7249	1837818dcb9e	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/07-12-GaussianBlur/2-16勇闯CANN/docs/design.md	35485	24217	radius
+code_cann.jsonl	7252	e30f3d57f29f	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/07-13-BloomFilter/nudt_wsy/design.md	30731	22401	ball
+code_cann.jsonl	7482	ac4d55180462	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-4-graclus_cluster/GMOW/docs/design.md	9347	6178	neighbor
+code_cann.jsonl	7536	5cea26955c7e	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/KuaaMU/docs/design.md	21753	14294	radius,neighbor,ptr_x,ptr_y,ignore_same_index,max_num_neighbors
+code_cann.jsonl	7537	d06fd1914165	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/gcw_HFxe2py0/docs/design.md	31048	20916	radius,neighbor,ptr_x,ptr_y,ignore_same_index,max_num_neighbors
+code_cann.jsonl	7538	08588fc4df49	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/ty1202/docs/design.md	24555	14955	radius,neighbor,ptr_x,ptr_y,ignore_same_index,max_num_neighbors
+code_cann.jsonl	7539	29ec75fd005d	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/zhouzirui/docs/design.md	40899	26481	radius,neighbor,ptr_x,ptr_y,ignore_same_index,max_num_neighbors
+code_cann.jsonl	7540	aa3a3b4adf21	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-8-random_walk/JaneCoann/docs/design.md	15023	10964	neighbor
+code_cann.jsonl	7541	d79b393ca54a	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-8-random_walk/cuiwen123/docs/design.md	17884	10633	neighbor
+code_cann.jsonl	7542	0ec440a07c24	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-8-random_walk/dududu121/docs/design.md	12273	7891	neighbor
+code_cann.jsonl	7544	c2863fe72bfa	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-8-random_walk/sss-hust/docs/design.md	23735	14846	neighbor
+code_cann.jsonl	7567	df1a82958f6e	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-SlidingTileAttention/NotEqual/docs/design.md	11496	9206	neighbor
+code_cann.jsonl	7637	304052962840	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-11-aclsparseSDDMM-950/Gaomuer/docs/design.md	39722	26786	knn
+code_cann.jsonl	7638	39893b2b1fa7	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-11-aclsparseSDDMM-950/HedgehogLX/docs/design.md	73139	49575	knn
+code_cann.jsonl	7639	c5bd5f7fd063	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-11-aclsparseSDDMM-950/YY12YY/docs/design.md	39791	24076	knn
+code_cann.jsonl	7640	77a0d14c3ca6	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-11-aclsparseSDDMM-950/wsnidie1/docs/design.md	15547	10186	knn
+code_cann.jsonl	7659	518962b31855	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-13-aclsparseXcscsort-A2A3/skytosky/docs/design.md	26373	16653	ball
+code_cann.jsonl	7746	2dc97d30364a	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-35-grid_cluster-950/2403_87496454/docs/design.md	74609	48708	knn
+code_cann.jsonl	7747	dc7e34573d1b	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-36-knn-950/hyjw6/docs/design.md	9999	6231	neighbor,knn,ptr_x,ptr_y
+code_cann.jsonl	7766	3e5b52917275	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-42-static_multimap-950/gcw_mP551mSI/docs/design.md	41288	27280	ball
+code_cann.jsonl	7807	62737150f664	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-49-static_multiset-950/zhangfeng1133/docs/design.md	24174	15018	ball
+code_cann.jsonl	7822	f3b4133eda2d	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-58-aclblasIcamin-950/gcw_Xl4Jr2tu/docs/design.md	38874	28640	neighbor
+code_cann.jsonl	7826	93aa500cbb07	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-6-aclsparseSDDMM-A2A3/HongMao/docs/design.md	20208	14231	knn
+code_cann.jsonl	7827	747ed730a1ab	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-6-aclsparseSDDMM-A2A3/LoserFight/docs/design.md	36293	25726	knn
+code_cann.jsonl	7828	6fe9de57cf26	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-6-aclsparseSDDMM-A2A3/StudentXHF/docs/design.md	11307	7083	knn
+code_cann.jsonl	7830	948935b6453d	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-6-aclsparseSDDMM-A2A3/Wilbert_666/docs/design.md	14093	10374	knn
+code_cann.jsonl	7831	79c53f078080	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-6-aclsparseSDDMM-A2A3/lzc12138/docs/design.md	23261	15309	knn
+code_cann.jsonl	7847	ff71e078c255	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-65-multimap-950/qq_50438052/docs/design.md	55195	35058	ball
+code_cann.jsonl	7848	f932ced5faae	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-66-multiset-950/ST2Horse/docs/design.md	17349	8453	ball
+code_cann.jsonl	7851	f6e5bcfd5ab9	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-66-multiset-950/maozhenhua/docs/design.md	50297	32602	ball
+code_cann.jsonl	7853	55eac70bb3fb	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-66-multiset-950/qq_41614021/docs/design.md	13596	7206	ball
+code_cann.jsonl	7854	8f8e6d353811	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-66-multiset-950/spr1ght/docs/design.md	138802	87276	ball
+code_cann.jsonl	8060	836e29f0665d	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-static_multimap-950/Helloyouth_git/docs/design.md	33947	20090	radius
+code_cann.jsonl	8089	58e1271cb41a	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/10-13-ops-nn-onnx/zhangqingting/docs/design.md	42542	24431	ball
+code_cann.jsonl	8146	65f34207b711	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/10月社区任务-ops-nn算子onnx适配/Gankcao/docs/design.md	19132	12646	ball
+code_cann.jsonl	8147	ea0822cdc660	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/10月社区任务-ops-nn算子onnx适配/RandolphJiang/docs/design.md	19708	13088	ball
+code_cann.jsonl	8236	1f8152b4bd0e	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/knn算子开发(950)/littlesun2007/docs/design.md	11139	5700	neighbor,knn,ptr_y
+code_cann.jsonl	8237	9e54c5afc410	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/nearest算子开发(950)/CianEnv/docs/design.md	18345	11077	ptr_x,ptr_y
+code_cann.jsonl	8238	dc34e737882a	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/nearest算子开发(950)/hetui/docs/design.md	8671	4961	ptr_x,ptr_y
+code_cann.jsonl	8342	2d7a5d5d3dfe	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann组织/cann-recipes-infer/.agents/skills/model-infer-perf-breakdown/references/insight_workflow.md	34523	26186	neighbor
+code_cann.jsonl	8356	ed6d7c5f8bdf	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann组织/cann-recipes-infer/.agents/skills/model-infer-quantization/references/quantization-fusion-and-benefit.md	17170	10412	ball
+code_cann.jsonl	8540	c745f82fa9b6	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann组织/cann-recipes-infer/models/longcat_flash_lite/agentic/progress_tp.md	92874	71140	neighbor
+code_cann.jsonl	8753	1e819bdf491b	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/fork独有分支精选/dhltat-batch_to_space-jiangshan/03_university/CANN-ops-test-challenge-2026/final/submissions/nju_gugugaga/report/cumsum/report.md	17062	9839	neighbor
+code_cann.jsonl	9003	d6b42abac203	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/en/asc_doc_design_rules.md	62940	62854	ball
+code_cann.jsonl	9020	59ac7917caae	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/api/README.md	354840	346130	ball
+code_cann.jsonl	9630	59c1ff882302	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/api/SIMD-API/basic_api/atomic_operations/AtomicAdd.md	3481	2571	ball
+code_cann.jsonl	9631	e954f7edcb35	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/api/SIMD-API/basic_api/atomic_operations/AtomicCas.md	3651	2681	ball
+code_cann.jsonl	9632	d2601e4178bd	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/api/SIMD-API/basic_api/atomic_operations/AtomicExch.md	3440	2528	ball
+code_cann.jsonl	9633	b8d5dcd8c135	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/api/SIMD-API/basic_api/atomic_operations/AtomicMax.md	3507	2579	ball
+code_cann.jsonl	9634	ed04616fb19b	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/api/SIMD-API/basic_api/atomic_operations/AtomicMin.md	3507	2579	ball
+code_cann.jsonl	9635	051d879cfbdb	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/api/SIMD-API/basic_api/atomic_operations/DisableDmaAtomic.md	2353	1943	ball
+code_cann.jsonl	9637	6010e74238ea	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/api/SIMD-API/basic_api/atomic_operations/SetAtomicAdd.md	7042	5039	ball
+code_cann.jsonl	10228	37c9b585e239	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/api/SIMD-API/basic_api/special_register_access/GetSpr.md	4781	4023	ball
+code_cann.jsonl	10246	68892109660c	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/api/SIMD-API/basic_api/sync_control/inter_task_sync/WaitPreTaskEnd.md	5796	3750	ball
+code_cann.jsonl	10259	19cd19c0958a	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/api/SIMD-API/basic_api/sync_control/intra_core_sync/key_features.md	20534	15560	ball
+code_cann.jsonl	11319	ffb2bddae635	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/api/SIMT-API/SIMD_SIMT_hybrid_programming_intro/api_list.md	130798	94872	ball
+code_cann.jsonl	11330	9493f4405149	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/api/SIMT-API/SIMT_programming_intro/api_list.md	130559	94651	ball
+code_cann.jsonl	11340	973586e5353f	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/api/SIMT-API/Warp_functions/Warp_functions_intro.md	3419	1741	ball
+code_cann.jsonl	11350	99ea1231b12c	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/api/SIMT-API/Warp_functions/Warp_vote_functions/Warp_vote_functions.md	170	164	ball
+code_cann.jsonl	11354	e1553a837e4f	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/api/SIMT-API/Warp_functions/Warp_vote_functions/asc_ballot.md	3255	2537	ball
+code_cann.jsonl	11389	f636abd50e33	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/api/SIMT-API/cooperative_groups/coalesced_group/ballot.md	1997	1617	ball
+code_cann.jsonl	11390	b9ff84c17ad1	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/api/SIMT-API/cooperative_groups/coalesced_group/coalesced_group.md	507	495	ball
+code_cann.jsonl	11392	ac36bc73cf8b	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/api/SIMT-API/cooperative_groups/coalesced_group/coalesced_group_intro.md	1033	761	ball
+code_cann.jsonl	11431	395b4efc16e0	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/api/SIMT-API/cooperative_groups/thread_block_tile/ballot.md	2098	1666	ball
+code_cann.jsonl	11441	66d2bcae8e08	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/api/SIMT-API/cooperative_groups/thread_block_tile/thread_block_tile.md	549	537	ball
+code_cann.jsonl	11443	67e07f7b12ed	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/api/SIMT-API/cooperative_groups/thread_block_tile/thread_block_tile_intro.md	1509	1193	ball
+code_cann.jsonl	12351	b0906bf91ebe	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/api/appendix/SIMT_instruction_theoretical_perf_summary.md	43665	42137	ball
+code_cann.jsonl	12353	0872ba10466b	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/api/appendix/SIMT_interface_soft_simulation_summary.md	74888	72112	ball
+code_cann.jsonl	12373	65533e3e30b8	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/asc_doc_design_rules.md	50460	28782	ball
+code_cann.jsonl	12392	0f5fb6549b25	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/guide/getting_started/ascend_c_overview_and_learning_path.md	15878	12675	radius
+code_cann.jsonl	12395	3dc9746db743	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/guide/getting_started/quick_start/simd_programming/add_op_quick_start.md	11882	9634	ball
+code_cann.jsonl	12542	7bba0881eb68	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/guide/operator_practice/typical_operator_cases/simd_operator_impl/add_vector_operator/getting_started.md	9622	6368	ball
+code_cann.jsonl	12615	b323bcecf0c7	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/guide/programming_guide/advanced_programming/simt_cooperative_groups.md	8464	4896	ball
+code_cann.jsonl	12674	fe7b6a957114	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/guide/programming_guide/programming_model/ai_core_simd_programming/cpp_tensor_programming/cpp_tensor_programming_overview.md	104684	88927	ball
+code_cann.jsonl	12675	22ff2b19f5de	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/guide/programming_guide/programming_model/ai_core_simd_programming/cpp_tensor_programming/cube_matrix_computation.md	37279	25843	ball
+code_cann.jsonl	12676	112e11c860e1	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/guide/programming_guide/programming_model/ai_core_simd_programming/cpp_tensor_programming/memory_vector_computation.md	20996	13586	ball
+code_cann.jsonl	12677	d0ca8083e898	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/guide/programming_guide/programming_model/ai_core_simd_programming/cpp_tensor_programming/reg_vector_computation.md	17002	12469	ball
+code_cann.jsonl	12678	7f5c6bf84546	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/guide/programming_guide/programming_model/ai_core_simd_programming/cpp_tensor_programming/static_tensor_programming.md	85970	77406	ball
+code_cann.jsonl	12717	5a893fb76ccc	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/examples/01_simd_cpp_api/00_introduction/01_add/add/README.md	12167	8014	ball
+code_cann.jsonl	12718	c9ed6bb2cd52	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/examples/01_simd_cpp_api/00_introduction/01_add/add/README_en.md	13750	13655	ball
+code_cann.jsonl	12736	4a3c88f0d418	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/examples/01_simd_cpp_api/00_introduction/03_fusion_operation/matmul_leakyrelu_basic_api/README.md	38777	29058	ball
+code_cann.jsonl	12737	623142449e89	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/examples/01_simd_cpp_api/00_introduction/03_fusion_operation/matmul_leakyrelu_basic_api/README_en.md	43888	43483	ball
+code_cann.jsonl	12744	ceb9f802be71	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/examples/01_simd_cpp_api/00_introduction/04_reg_compute/gelu/README.md	18272	12677	ball
+code_cann.jsonl	12745	15253f352bfe	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/examples/01_simd_cpp_api/00_introduction/04_reg_compute/gelu/README_en.md	20787	20606	ball
+code_cann.jsonl	12987	82cc70b48e88	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/examples/01_simd_cpp_api/03_basic_api/01_memory_vector_compute/mrg_sort/README_en.md	7993	7927	ball
+code_cann.jsonl	13005	2cf439c1cd03	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/examples/01_simd_cpp_api/03_basic_api/01_memory_vector_compute/region_proposal_sort/README_en.md	5189	5123	ball
+code_cann.jsonl	13173	9e55fc72b80b	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/examples/01_simd_cpp_api/03_basic_api/07_tpipe_tque/get_tpipe_ptr/README_en.md	6172	6142	ball
+code_cann.jsonl	13197	aeab988b7e7a	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/examples/01_simd_cpp_api/03_basic_api/10_cache_control/data_cache_preload/README.md	9975	7197	ball
+code_cann.jsonl	13198	6373f7b44e4c	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/examples/01_simd_cpp_api/03_basic_api/10_cache_control/data_cache_preload/README_en.md	10398	10330	ball
+code_cann.jsonl	13563	f083158bb5e3	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/examples/01_simd_cpp_api/05_best_practices/04_memory_access/bank_conflict_nd2nz/README_en.md	36679	35811	ball
+code_cann.jsonl	13928	a5cf70c68b80	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/examples/03_simt_api/02_features/01_api_features/03_warp_instruction/sobel_warp_shfl/README.md	9987	6763	ball
+code_cann.jsonl	13929	7a726e8f45c1	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/examples/03_simt_api/02_features/01_api_features/03_warp_instruction/sobel_warp_shfl/README_en.md	11442	11404	neighbor,ball
+code_cann.jsonl	14051	c93b1fe3482e	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/examples/05_simd_simt_hybrid/02_best_practices/simd_simt_stream_compaction/README.md	17297	11908	ball
+code_cann.jsonl	14052	e57f7756ba2e	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/examples/05_simd_simt_hybrid/02_best_practices/simd_simt_stream_compaction/README_en.md	19367	19218	ball
+code_cann.jsonl	14215	f5f9e7a8e2d6	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/tests/tools/utils/opbuild/aclnn_add_tik2.cpp.txt	15292	15292	knn
+code_cann.jsonl	14217	eaba77b45c8d	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/tests/tools/utils/opbuild/aclnn_auto_contiguous_test.cpp.txt	13410	13410	knn
+code_cann.jsonl	14218	dfe00a25bf42	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/tests/tools/utils/opbuild/aclnn_compute_unit_add_tik2.cpp.txt	15726	15726	knn
+code_cann.jsonl	14220	81fa6fb3afa5	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/tests/tools/utils/opbuild/aclnn_dynamic_ref_test.cpp.txt	10192	10192	knn
+code_cann.jsonl	14221	2d0392ee7228	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/tests/tools/utils/opbuild/aclnn_input_test.cpp.txt	10114	10114	knn
+code_cann.jsonl	14222	c221b02794e2	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/tests/tools/utils/opbuild/aclnn_invalid_soc_test.cpp.txt	11107	11107	knn
+code_cann.jsonl	14224	affe3a7a60e5	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/tests/tools/utils/opbuild/aclnn_mc2_test.cpp.txt	12095	12095	knn
+code_cann.jsonl	14225	05b147ad981c	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/tests/tools/utils/opbuild/aclnn_mc2_test_david.cpp.txt	11752	11752	knn
+code_cann.jsonl	14226	a33ee564a067	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/tests/tools/utils/opbuild/aclnn_out_shape_dep_on_compute.cpp.txt	14035	14035	knn
+code_cann.jsonl	14227	f090a0ce1531	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/tests/tools/utils/opbuild/aclnn_output_test.cpp.txt	10152	10152	knn
+code_cann.jsonl	14228	93737358984f	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/tests/tools/utils/opbuild/aclnn_ref_contiguous_test.cpp.txt	15090	15090	knn
+code_cann.jsonl	14230	1765fb778614	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/tests/tools/utils/opbuild/aclnn_ref_test.cpp.txt	10089	10089	knn
+code_cann.jsonl	14231	82c62d080340	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/tests/tools/utils/opbuild/aclnn_rms_norm_grad_test.cpp.txt	20595	20595	knn
+code_cann.jsonl	14233	28a6ff301d3f	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/tests/tools/utils/opbuild/aclnn_scalar_test.cpp.txt	11798	11798	knn
+code_cann.jsonl	14234	7051a8ec6365	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/tests/tools/utils/opbuild/aclnn_soc_version_dynamic_ignore_cont_test.cpp.txt	16716	16716	knn
+code_cann.jsonl	14236	f662e2960f90	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/tests/tools/utils/opbuild/aclnn_soc_version_test1.cpp.txt	16036	16036	knn
+code_cann.jsonl	14238	1d8b7aa19fc4	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/tests/tools/utils/opbuild/aclnn_value_depend_scope_test.cpp.txt	13448	13448	knn
+code_cann.jsonl	14240	4020ac88570c	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/tests/tools/utils/opbuild/aclnn_value_depend_test.cpp.txt	14558	14558	knn
+code_cann.jsonl	14244	308e6fa0f8f0	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/tests/tools/utils/opbuild/aclnn_version_test_v2.cpp.txt	13116	13116	knn
+code_cann.jsonl	14270	6f2e7557bfb2	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/tests/tools/utils/opbuild/test_add_tik2.cpp.txt	16300	16300	knn
+code_cann.jsonl	14291	c7084cd30f5a	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/cann-samples/Samples/0_Introduction/01_simd_cpp_api/01_add/add/README.md	12790	8589	ball
+code_cann.jsonl	14292	99cc527ec5b4	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/cann-samples/Samples/0_Introduction/01_simd_cpp_api/01_add/add/README_en.md	14443	14348	ball
+code_cann.jsonl	14313	78914800349a	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/cann-samples/Samples/0_Introduction/01_simd_cpp_api/03_fusion_operation/matmul_leakyrelu_basic_api/README.md	40431	30612	ball
+code_cann.jsonl	14314	ed798d55d339	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/cann-samples/Samples/0_Introduction/01_simd_cpp_api/03_fusion_operation/matmul_leakyrelu_basic_api/README_en.md	45694	45289	ball
+code_cann.jsonl	14321	e24b657ea053	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/cann-samples/Samples/0_Introduction/01_simd_cpp_api/04_reg_compute/gelu/README.md	19134	13555	ball
+code_cann.jsonl	14322	d57db97eecff	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/cann-samples/Samples/0_Introduction/01_simd_cpp_api/04_reg_compute/gelu/README_en.md	21655	21474	ball
+code_cann.jsonl	14585	9fe82c95410d	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/catlass/.agents/skills/catlass-ascend950-migration/README.md	22647	22620	radius,ball
+code_cann.jsonl	14587	73aa6f2d4a88	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/catlass/.agents/skills/catlass-ascend950-migration/SKILL.md	24613	24523	radius
+code_cann.jsonl	14595	a562bb846c06	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/catlass/.agents/skills/catlass-ascend950-migration/references/07-optimize.md	14022	13996	ball
+code_cann.jsonl	14599	b4c4d3d80369	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/catlass/.agents/skills/catlass-docs-translation/SKILL.md	4402	4398	neighbour
+code_cann.jsonl	14657	1a635f282167	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/catlass/docs/en/2_Design/01_kernel_design/04_matmul_summary.md	37050	37030	ball
+code_cann.jsonl	15324	3e4956dc37d1	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/catlass/python/tla_dsl/docs/en/dsl_development/feature_development/auto_sync_design.md	19364	19302	ball
+code_cann.jsonl	15544	6e02259a1bf7	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/elec-ops-inspection/.agents/skills/electric-inspection-op-readiness/SKILL.md	3078	3078	point cloud
+code_cann.jsonl	15545	46bcf17c2e5e	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/elec-ops-inspection/.agents/skills/electric-inspection-op-readiness/references/operator-pr-checklist.md	2573	2573	point cloud
+code_cann.jsonl	15548	ee92c9d63732	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/elec-ops-inspection/.agents/skills/electric-inspection-operator-catalog/references/catalog-maintenance-checklist.md	3348	3000	point cloud
+code_cann.jsonl	15556	56941f3882b2	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/elec-ops-inspection/.agents/skills/electric-inspection-skill-creator/references/authoring-checklist.md	1829	1829	point cloud
+code_cann.jsonl	15558	ec237f9382dc	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/elec-ops-inspection/.agents/skills/electric-inspection-skill-creator/references/skill-topic-matrix.md	2920	2920	point cloud
+code_cann.jsonl	15615	1acd24263d1f	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/ops-math/conversion/ball_query/CMakeLists.txt	1047	1047	ball
+code_cann.jsonl	15616	a2873a770c80	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/ops-math/conversion/ball_query/README.md	4609	3360	radius,BallQuery,ball
+code_cann.jsonl	15955	85ad394de516	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/ops-math/conversion/stack_ball_query/README.md	4203	3009	radius,knn,BallQuery,ball
+code_cann.jsonl	15957	b1e1ae62c126	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/ops-math/conversion/stack_ball_query/op_host/CMakeLists.txt	891	891	ball
+code_cann.jsonl	15961	676e3e79a289	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/ops-math/conversion/stack_ball_query/tests/ut/op_kernel/CMakeLists.txt	1797	1565	ball
+code_cann.jsonl	16113	56a5106a17a0	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/ops-math/docs/zh/op_list.md	113474	91353	knn,ball
+code_cann.jsonl	16487	dc00fba778d1	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/4_技术文档/HyosungSink-67例合集/CANN-AscendC-optimization-Cases-main/09-community-mhc-expand-grouped-copy-a2/docs/design.md	7048	7026	neighbor
+code_s5s6_2024.jsonl	23	193847b067f4	基础性能	2024冠军赛/基础性能/NPU124/Trunc/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	26	3eb0c17c6e2a	基础性能	2024冠军赛/基础性能/NPU124/Trunc/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	74	7a333330d4af	基础性能	2024冠军赛/基础性能/Tangefly/LinSpace/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	77	39557db7429a	基础性能	2024冠军赛/基础性能/Tangefly/LinSpace/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	118	97f54dec684d	基础性能	2024冠军赛/基础性能/Tangefly/Trunc/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	121	db5ea3b7cd19	基础性能	2024冠军赛/基础性能/Tangefly/Trunc/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	199	24d4f64ee28b	基础性能	2024冠军赛/基础性能/从蓉应队/AsStrided/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	202	ad99e74e05d1	基础性能	2024冠军赛/基础性能/从蓉应队/AsStrided/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	241	57a3ba7b0055	基础性能	2024冠军赛/基础性能/从蓉应队/Cumsum/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	244	5a8a95a499a8	基础性能	2024冠军赛/基础性能/从蓉应队/Cumsum/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	283	a04c9b24b5c1	基础性能	2024冠军赛/基础性能/从蓉应队/Dawsn/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	286	083edc8112e6	基础性能	2024冠军赛/基础性能/从蓉应队/Dawsn/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	325	e1d5dc4aa677	基础性能	2024冠军赛/基础性能/从蓉应队/Eye/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	328	5024582c9903	基础性能	2024冠军赛/基础性能/从蓉应队/Eye/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	367	616f875c5d2b	基础性能	2024冠军赛/基础性能/从蓉应队/Gelu/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	370	15e639b87e37	基础性能	2024冠军赛/基础性能/从蓉应队/Gelu/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	409	1c22f31325ef	基础性能	2024冠军赛/基础性能/从蓉应队/GlobalAvgPool/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	412	782f61500c6c	基础性能	2024冠军赛/基础性能/从蓉应队/GlobalAvgPool/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	451	e256b1658c59	基础性能	2024冠军赛/基础性能/从蓉应队/Histogram/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	454	ee82f07c2da4	基础性能	2024冠军赛/基础性能/从蓉应队/Histogram/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	493	782bc335126c	基础性能	2024冠军赛/基础性能/从蓉应队/Lerp/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	496	20f76a9d3edd	基础性能	2024冠军赛/基础性能/从蓉应队/Lerp/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	535	e4f533766824	基础性能	2024冠军赛/基础性能/从蓉应队/Mish/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	538	47b37f32eec6	基础性能	2024冠军赛/基础性能/从蓉应队/Mish/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	577	48d616bb8048	基础性能	2024冠军赛/基础性能/从蓉应队/MishGrad/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	580	d720d8bd191d	基础性能	2024冠军赛/基础性能/从蓉应队/MishGrad/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	620	80097eff9bec	基础性能	2024冠军赛/基础性能/从蓉应队/ReduceSum/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	623	5c70dd46e133	基础性能	2024冠军赛/基础性能/从蓉应队/ReduceSum/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	662	0cad87b0344d	基础性能	2024冠军赛/基础性能/从蓉应队/ThreeNN/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	665	cb7adca6378c	基础性能	2024冠军赛/基础性能/从蓉应队/ThreeNN/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	704	6baf852201fc	基础性能	2024冠军赛/基础性能/从蓉应队/Tril/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	707	46ec466112b4	基础性能	2024冠军赛/基础性能/从蓉应队/Tril/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	746	1ce2704bfaa7	基础性能	2024冠军赛/基础性能/从蓉应队/Triu/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	749	14eaf168aa6c	基础性能	2024冠军赛/基础性能/从蓉应队/Triu/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	788	cde95ec770ea	基础性能	2024冠军赛/基础性能/从蓉应队/Xlogy/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	791	0322b73b7bdd	基础性能	2024冠军赛/基础性能/从蓉应队/Xlogy/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	1151	81d869bf8ad7	基础性能	2024冠军赛/基础性能/载流子/Asinh/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	1154	5aaa3c82302c	基础性能	2024冠军赛/基础性能/载流子/Asinh/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	1194	465d27b58a4d	基础性能	2024冠军赛/基础性能/载流子/AsinhGrad/AsinhGrad/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	1197	2b15280f79d1	基础性能	2024冠军赛/基础性能/载流子/AsinhGrad/AsinhGrad/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	1239	2e21e11d099d	基础性能	2024冠军赛/基础性能/载流子/Div/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	1242	695db8827409	基础性能	2024冠军赛/基础性能/载流子/Div/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	1282	79d8c05e3bbc	基础性能	2024冠军赛/基础性能/载流子/IsClose/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	1285	d32ad3a750d9	基础性能	2024冠军赛/基础性能/载流子/IsClose/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	1326	4a39d618f172	基础性能	2024冠军赛/基础性能/载流子/LogSumExp/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	1329	69d1ddff5c25	基础性能	2024冠军赛/基础性能/载流子/LogSumExp/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	1371	8c4bdd88534b	基础性能	2024冠军赛/基础性能/载流子/NonMaxSuppression/NonMaxSuppression/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	1374	2ccd8cfabece	基础性能	2024冠军赛/基础性能/载流子/NonMaxSuppression/NonMaxSuppression/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	1419	fd0fa0c5784e	基础性能	2024冠军赛/基础性能/载流子/NotEqual/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	1422	167ce6fec5dd	基础性能	2024冠军赛/基础性能/载流子/NotEqual/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	1477	6a969e450d11	基础性能	2024冠军赛/基础性能/载流子/ReplicationPad2d/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	1480	182501ee4e5f	基础性能	2024冠军赛/基础性能/载流子/ReplicationPad2d/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	1521	014f57bdacee	基础性能	2024冠军赛/基础性能/载流子/ScatterElements/ScatterElements/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	1524	d4202bdea20b	基础性能	2024冠军赛/基础性能/载流子/ScatterElements/ScatterElements/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	1565	0dfa0bd5a9be	基础性能	2024冠军赛/基础性能/载流子/Softmax/Softmax/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	1568	1cfa004c8713	基础性能	2024冠军赛/基础性能/载流子/Softmax/Softmax/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	1639	566dc2b52a4b	挑战性能	2024冠军赛/挑战性能/0xCCCCCCCC/Gcd/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	1642	0d2eb21822db	挑战性能	2024冠军赛/挑战性能/0xCCCCCCCC/Gcd/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	1684	bd73e3539086	挑战性能	2024冠军赛/挑战性能/EZ9999/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	1687	51526872915e	挑战性能	2024冠军赛/挑战性能/EZ9999/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	1749	932031adcc62	挑战性能	2024冠军赛/挑战性能/ikuyo/Gcd/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	1752	a6c5b479b3e5	挑战性能	2024冠军赛/挑战性能/ikuyo/Gcd/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	1804	24275ddf63a8	挑战性能	2024冠军赛/挑战性能/nanan/Gcd/Gcd/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	1807	f07dd76d59b3	挑战性能	2024冠军赛/挑战性能/nanan/Gcd/Gcd/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	1849	0407d49f3327	挑战性能	2024冠军赛/挑战性能/汪汪立大功/gcd/gcd/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	1852	3233dbcd4904	挑战性能	2024冠军赛/挑战性能/汪汪立大功/gcd/gcd/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	1899	1bb69261635c	挑战性能	2024冠军赛/挑战性能/重生之我在昇腾摸鱼/Gcd/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	1902	a611c8b7abe4	挑战性能	2024冠军赛/挑战性能/重生之我在昇腾摸鱼/Gcd/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	1977	20d54785fba8	基础性能	S5/基础性能/Tangefly/01-ReduceLogSumExp/ReduceLogSumExp/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	1980	d7a9fc8a2180	基础性能	S5/基础性能/Tangefly/01-ReduceLogSumExp/ReduceLogSumExp/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	2032	c3bbe00c17a1	基础性能	S5/基础性能/Tangefly/03-FresnelCos/FresnelCos/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	2035	8b98ccd77125	基础性能	S5/基础性能/Tangefly/03-FresnelCos/FresnelCos/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	2095	ed1f0bc9b09b	基础性能	S5/基础性能/Tangefly/04-GatherV3/GatherV3/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	2098	c1f96b19d85f	基础性能	S5/基础性能/Tangefly/04-GatherV3/GatherV3/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	2173	786b016ba1be	基础性能	S5/基础性能/只有我/ReduceLogSumExp/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	2176	9b6a76314fb1	基础性能	S5/基础性能/只有我/ReduceLogSumExp/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	2313	a1795a9f3481	基础性能	S5/基础性能/旺仔小Mantle/case_310b/GatherV3/op/GatherV3/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	2316	1a52d71d7700	基础性能	S5/基础性能/旺仔小Mantle/case_310b/GatherV3/op/GatherV3/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	2391	b0c6032ebb2e	基础性能	S5/基础性能/旺仔小Mantle/case_310b/ReduceLogSumExp/op/ReduceLogSumExp/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	2394	32bce141d1bd	基础性能	S5/基础性能/旺仔小Mantle/case_310b/ReduceLogSumExp/op/ReduceLogSumExp/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	2458	d20405db18af	基础性能	S5/基础性能/旺仔小Mantle/case_310b/Sort/op/Sort/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	2461	5ffdbe48d9e6	基础性能	S5/基础性能/旺仔小Mantle/case_310b/Sort/op/Sort/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	2521	b768c39870a1	基础性能	S5/基础性能/昇腾算子开发/Pows/PowsV1/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	2524	1c20c8859e66	基础性能	S5/基础性能/昇腾算子开发/Pows/PowsV1/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	2572	7fd80718f5ff	基础性能	S5/基础性能/昇腾算子开发/SelectV2/SelectV1/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	2575	7c8d510f4e19	基础性能	S5/基础性能/昇腾算子开发/SelectV2/SelectV1/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	2696	2060f79d0847	基础性能	S5/基础性能/超人的小手子/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	2699	9fb06cf0cb88	基础性能	S5/基础性能/超人的小手子/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	2767	e955986f0eca	挑战性能	S5/挑战性能/124/BitwiseLeftShift/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	2770	16f527c77655	挑战性能	S5/挑战性能/124/BitwiseLeftShift/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	2839	9842549c0c05	挑战性能	S5/挑战性能/Neptune8/BitwiseLeftShift/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	2842	c047bce08450	挑战性能	S5/挑战性能/Neptune8/BitwiseLeftShift/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	2888	c1d62aaa05ee	挑战性能	S5/挑战性能/Neptune8/Copysign/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	2891	7295af1b13c0	挑战性能	S5/挑战性能/Neptune8/Copysign/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	2937	a2ddbfa8ff6e	挑战性能	S5/挑战性能/Neptune8/Lcm/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	2940	303427660173	挑战性能	S5/挑战性能/Neptune8/Lcm/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	3031	4bc4158af9b8	挑战性能	S5/挑战性能/NoOne/BitwiseLeftShift/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	3034	1b0cc27d13c5	挑战性能	S5/挑战性能/NoOne/BitwiseLeftShift/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	3080	055f16c85ce9	挑战性能	S5/挑战性能/NoOne/Copysign/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	3083	f794342ab763	挑战性能	S5/挑战性能/NoOne/Copysign/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	3128	d27b038f342e	挑战性能	S5/挑战性能/NoOne/GluGradJvp/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	3131	85401e07d618	挑战性能	S5/挑战性能/NoOne/GluGradJvp/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	3177	be0f783a6f6e	挑战性能	S5/挑战性能/NoOne/GluJvp/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	3180	dfd2d969b147	挑战性能	S5/挑战性能/NoOne/GluJvp/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	3228	4dec6c3a613a	挑战性能	S5/挑战性能/NoOne/GluJvpBak/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	3231	11e9650789fe	挑战性能	S5/挑战性能/NoOne/GluJvpBak/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	3277	19ec4b700d32	挑战性能	S5/挑战性能/NoOne/Lcm/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	3280	cc4e832afcb5	挑战性能	S5/挑战性能/NoOne/Lcm/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	3387	e91f7a44d52d	挑战性能	S5/挑战性能/Tangefly/01-GluJvp/Backup/GluJvp/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	3390	d0666a32f216	挑战性能	S5/挑战性能/Tangefly/01-GluJvp/Backup/GluJvp/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	3469	ed907bcad507	挑战性能	S5/挑战性能/Tangefly/01-GluJvp/GluJvp/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	3472	35df7f498d1f	挑战性能	S5/挑战性能/Tangefly/01-GluJvp/GluJvp/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	3537	ae9c9bbf4de3	挑战性能	S5/挑战性能/Tangefly/02-GluGradJvp/GluGradJvp/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	3540	29c80dd18b85	挑战性能	S5/挑战性能/Tangefly/02-GluGradJvp/GluGradJvp/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	3602	2be618541e95	挑战性能	S5/挑战性能/Tangefly/02-GluGradJvp/backup/GluGradJvp/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	3605	4cfaac10c50c	挑战性能	S5/挑战性能/Tangefly/02-GluGradJvp/backup/GluGradJvp/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	3646	b45b10d6b28f	挑战性能	S5/挑战性能/Tangefly/03-Copysign/Backup/01-Copysign/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	3649	bf1f3a15cc6c	挑战性能	S5/挑战性能/Tangefly/03-Copysign/Backup/01-Copysign/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	3688	881ee85f583d	挑战性能	S5/挑战性能/Tangefly/03-Copysign/Backup/02-Copysign/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	3691	0e8a439e2aff	挑战性能	S5/挑战性能/Tangefly/03-Copysign/Backup/02-Copysign/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	3730	dfc157d1b740	挑战性能	S5/挑战性能/Tangefly/03-Copysign/Backup/03-Copysign/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	3733	7e91ff05052d	挑战性能	S5/挑战性能/Tangefly/03-Copysign/Backup/03-Copysign/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	3772	d82bf1066487	挑战性能	S5/挑战性能/Tangefly/03-Copysign/Backup/04-Copysign/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	3775	16e2381eebc5	挑战性能	S5/挑战性能/Tangefly/03-Copysign/Backup/04-Copysign/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	3814	fca79e40706c	挑战性能	S5/挑战性能/Tangefly/03-Copysign/Backup/05-Copysign/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	3817	09353f692d52	挑战性能	S5/挑战性能/Tangefly/03-Copysign/Backup/05-Copysign/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	3856	7fd29b6226af	挑战性能	S5/挑战性能/Tangefly/03-Copysign/Backup/06-Copysign/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	3859	5ae3fb3a7eed	挑战性能	S5/挑战性能/Tangefly/03-Copysign/Backup/06-Copysign/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	3899	0a52afa2df7e	挑战性能	S5/挑战性能/Tangefly/03-Copysign/Copysign/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	3902	df276db832b1	挑战性能	S5/挑战性能/Tangefly/03-Copysign/Copysign/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	3960	d00fa2efe4d6	挑战性能	S5/挑战性能/Tangefly/04-Lcm/Backup/Lcm/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	3963	f6fcdfcabcd5	挑战性能	S5/挑战性能/Tangefly/04-Lcm/Backup/Lcm/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	4003	924bd40f8d24	挑战性能	S5/挑战性能/Tangefly/04-Lcm/Lcm/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	4006	a45dedc475ad	挑战性能	S5/挑战性能/Tangefly/04-Lcm/Lcm/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	4070	9863a9601f56	挑战性能	S5/挑战性能/Tangefly/05-BitwiseLeftShift/Backup/BitwiseLeftShift/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	4073	13a8f942f2c3	挑战性能	S5/挑战性能/Tangefly/05-BitwiseLeftShift/Backup/BitwiseLeftShift/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	4119	e8aa753cc4d9	挑战性能	S5/挑战性能/Tangefly/05-BitwiseLeftShift/BitwiseLeftShift/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	4122	8d8da617c240	挑战性能	S5/挑战性能/Tangefly/05-BitwiseLeftShift/BitwiseLeftShift/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	4167	d0021bb97830	挑战性能	S5/挑战性能/Tangefly/05-BitwiseLeftShift/BitwiseLeftShift2/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	4170	87b6beb44172	挑战性能	S5/挑战性能/Tangefly/05-BitwiseLeftShift/BitwiseLeftShift2/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	4215	3b8b13bcd971	挑战性能	S5/挑战性能/Tangefly/05-BitwiseLeftShift/BitwiseLeftShift3/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	4218	6f6d8fc5a786	挑战性能	S5/挑战性能/Tangefly/05-BitwiseLeftShift/BitwiseLeftShift3/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	4291	e845b918e853	挑战性能	S5/挑战性能/ikuyo/BitwiseLeftShift/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	4294	153d667691e3	挑战性能	S5/挑战性能/ikuyo/BitwiseLeftShift/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	4338	88bb5fb7b370	挑战性能	S5/挑战性能/ikuyo/Copysign/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	4341	0d378fc2df10	挑战性能	S5/挑战性能/ikuyo/Copysign/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	4385	822b5a7d5d55	挑战性能	S5/挑战性能/ikuyo/Lcm/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	4388	fa2616a79fa1	挑战性能	S5/挑战性能/ikuyo/Lcm/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	4493	f07ce15b4958	挑战性能	S5/挑战性能/宇宙不怎么闪烁/BitwiseLeftShift/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	4496	1ffbb9969d49	挑战性能	S5/挑战性能/宇宙不怎么闪烁/BitwiseLeftShift/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	4542	09846b54d8c8	挑战性能	S5/挑战性能/宇宙不怎么闪烁/Copysign/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	4545	b32e9e9d2da2	挑战性能	S5/挑战性能/宇宙不怎么闪烁/Copysign/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	4817	2e0d613d9584	基础性能	S6/基础性能/超人的小手子/GroupNorm_submit/GroupNorm/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	4820	9a40fea83982	基础性能	S6/基础性能/超人的小手子/GroupNorm_submit/GroupNorm/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	4886	62e85b3a3f61	挑战性能	S6/挑战性能/124/Fmin/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	4889	55b1b5b4b32f	挑战性能	S6/挑战性能/124/Fmin/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	4932	61d8cf762a0e	挑战性能	S6/挑战性能/124/Hypot/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	4935	78d5977ef9d2	挑战性能	S6/挑战性能/124/Hypot/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	5002	6acda893c03b	挑战性能	S6/挑战性能/NoOne/FractionalMaxPool3D/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	5005	7a94c1621245	挑战性能	S6/挑战性能/NoOne/FractionalMaxPool3D/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	5050	ade3d9135a84	挑战性能	S6/挑战性能/NoOne/FractionalMaxPool3DGrad/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	5053	2fd44bdb719a	挑战性能	S6/挑战性能/NoOne/FractionalMaxPool3DGrad/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	5099	fe08c2759caf	挑战性能	S6/挑战性能/NoOne/Hypot/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	5102	afac764161fc	挑战性能	S6/挑战性能/NoOne/Hypot/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	5192	034d89443fb2	挑战性能	S6/挑战性能/iamzz/Logcumsumexp/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	5195	33b0d414f00f	挑战性能	S6/挑战性能/iamzz/Logcumsumexp/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	5248	64b76195aa6c	挑战性能	S6/挑战性能/ikuyo/Fmin/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	5251	a6242b740945	挑战性能	S6/挑战性能/ikuyo/Fmin/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	5297	efbd87ff6095	挑战性能	S6/挑战性能/ikuyo/Hypot/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	5300	1a526c759604	挑战性能	S6/挑战性能/ikuyo/Hypot/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	5346	7ff7e9f7044a	挑战性能	S6/挑战性能/ikuyo/Logcumsumexp/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	5349	9d22bdc006a1	挑战性能	S6/挑战性能/ikuyo/Logcumsumexp/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	5394	8d7bc11efe43	挑战性能	S6/挑战性能/infinity/hypot/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	5397	f5330ce920b8	挑战性能	S6/挑战性能/infinity/hypot/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	5442	812654d429ee	挑战性能	S6/挑战性能/nanan/fmin/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	5445	0c5680bdbfe2	挑战性能	S6/挑战性能/nanan/fmin/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	5518	a949a8eef06f	挑战性能	S6/挑战性能/拿了橘子跑/Fmin/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	5521	86137e222e19	挑战性能	S6/挑战性能/拿了橘子跑/Fmin/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	5533	f0b9f38ddbe2	挑战性能	S6/挑战性能/拿了橘子跑/Fmin/op_host/fmin.cpp	15651	15651	neighbor
+code_s5s6_2024.jsonl	5566	ad6d949beca1	挑战性能	S6/挑战性能/拿了橘子跑/FractionalMaxPool3D/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	5569	135114638d99	挑战性能	S6/挑战性能/拿了橘子跑/FractionalMaxPool3D/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	5614	20cdf0efb02a	挑战性能	S6/挑战性能/拿了橘子跑/FractionalMaxPool3DGrad/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	5617	fbd53ea1d893	挑战性能	S6/挑战性能/拿了橘子跑/FractionalMaxPool3DGrad/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	5662	47cbd900c852	挑战性能	S6/挑战性能/拿了橘子跑/Hypot/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	5665	01833c956a58	挑战性能	S6/挑战性能/拿了橘子跑/Hypot/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_s5s6_2024.jsonl	5677	dc46ecebefb4	挑战性能	S6/挑战性能/拿了橘子跑/Hypot/op_host/hypot.cpp	15084	15084	neighbor
+code_s5s6_2024.jsonl	5710	68359b525796	挑战性能	S6/挑战性能/拿了橘子跑/Logcumsumexp/cmake/util/makeself/README.md	21900	21899	ball
+code_s5s6_2024.jsonl	5713	d199135217fb	挑战性能	S6/挑战性能/拿了橘子跑/Logcumsumexp/cmake/util/makeself/makeself.sh	24965	24965	ball
+code_skill.jsonl	26	7a17d020a251	_其他	Skill库/_其他/model-infer-perf-breakdown/references/insight_workflow.md	34461	26210	neighbor
+code_skill.jsonl	36	13e9cca477d4	_其他	Skill库/_其他/model-infer-perf-breakdown/scripts/gen_insights.py	36883	34789	neighbor
+code_skill.jsonl	38	7debf7f06673	_其他	Skill库/_其他/model-infer-perf-breakdown/scripts/render.py	90384	88731	radius
+code_skill.jsonl	40	fcd8e85af544	_其他	Skill库/_其他/model-infer-perf-breakdown/scripts/sample_matching.py	79651	74786	radius
+code_skill.jsonl	41	397e3d272621	_其他	Skill库/_其他/model-infer-perf-breakdown/scripts/split_artifacts.py	20628	20595	neighbor
+code_skill.jsonl	384	a52c80dc4fb5	ascendc-mc2-best-practice	Skill库/ascendc-mc2-best-practice/references/foundations/blaze-shmem/all_to_all_matmul/include/block/quant_matmul_mx_block_scheduler_swat.h	11906	11906	neighbor
+code_skill.jsonl	583	4d4feeba78d9	ascendc-regbase-best-practice	Skill库/ascendc-regbase-best-practice/references/reference-ops/open_source_operator_table.md	52817	51919	neighbor,ball
+code_skill.jsonl	585	6171d0f0a7ff	ascendc-simt-best-practices	Skill库/ascendc-simt-best-practices/SKILL.md	7143	5217	ball
+code_skill.jsonl	800	f399983bb9b0	cannbot-dsl-test-generator	Skill库/cannbot-dsl-test-generator/scripts/build_tdd_cases.py	19449	19449	ball
+code_skill.jsonl	875	b953b00941a4	model-infer-quantization	Skill库/model-infer-quantization/references/quantization-fusion-and-benefit.md	16826	10331	ball
+code_skill.jsonl	944	5722917c756f	ops-simulator	Skill库/ops-simulator/references/performance-issues-aiv.md	55334	54669	neighbour
+index.jsonl	48	e61146270fbb		逐行对照_大佬代码\48_我方radius与poisson逐行.md	23860	120	radius
+index.jsonl	115	75de94507f79		逐行对照_大佬代码\sync_48.md	5945	120	radius
+index.jsonl	5538	ce9b5f576971	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/docs/202608/radius_task_doc.md	7708	120	radius
+index.jsonl	6160	9b502684d301	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/KuaaMU/docs/design.md	21753	120	radius
+index.jsonl	6161	f50b26256f34	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/gcw_HFxe2py0/docs/design.md	31048	120	radius
+index.jsonl	6162	6458186e7c51	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/ty1202/docs/design.md	24555	120	radius
+index.jsonl	6163	00b4c587b848	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/zhouzirui/docs/design.md	40899	120	radius
+index.jsonl	6371	be3a0758f1a2	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-36-knn-950/hyjw6/docs/design.md	9999	120	knn
+index.jsonl	6860	546f8c541cc6	究	官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/knn算子开发(950)/littlesun2007/docs/design.md	11139	120	knn
+index.jsonl	8489	6d3da01e6198	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/docs/202608/radius_task_doc.md	7708	120	radius
+index.jsonl	9111	5cea26955c7e	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/KuaaMU/docs/design.md	21753	120	radius
+index.jsonl	9112	d06fd1914165	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/gcw_HFxe2py0/docs/design.md	31048	120	radius
+index.jsonl	9113	08588fc4df49	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/ty1202/docs/design.md	24555	120	radius
+index.jsonl	9114	29ec75fd005d	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/zhouzirui/docs/design.md	40899	120	radius
+index.jsonl	9322	dc7e34573d1b	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-36-knn-950/hyjw6/docs/design.md	9999	120	knn
+index.jsonl	9811	1f8152b4bd0e	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/knn算子开发(950)/littlesun2007/docs/design.md	11139	120	knn
+index.jsonl	12925	99ea1231b12c	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/api/SIMT-API/Warp_functions/Warp_vote_functions/Warp_vote_functions.md	170	120	ball
+index.jsonl	12929	e1553a837e4f	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/api/SIMT-API/Warp_functions/Warp_vote_functions/asc_ballot.md	3255	120	ball
+index.jsonl	12964	f636abd50e33	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/api/SIMT-API/cooperative_groups/coalesced_group/ballot.md	1997	120	ball
+index.jsonl	13006	395b4efc16e0	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/api/SIMT-API/cooperative_groups/thread_block_tile/ballot.md	2098	120	ball
+index.jsonl	15138	f083158bb5e3	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/examples/01_simd_cpp_api/05_best_practices/04_memory_access/bank_conflict_nd2nz/README_en.md	36679	120	ball
+index.jsonl	15503	a5cf70c68b80	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/examples/03_simt_api/02_features/01_api_features/03_warp_instruction/sobel_warp_shfl/README.md	9987	120	ball
+index.jsonl	17191	a2873a770c80	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/ops-math/conversion/ball_query/README.md	4609	120	BallQuery,ball
+index.jsonl	17530	85ad394de516	究	官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/ops-math/conversion/stack_ball_query/README.md	4203	120	BallQuery,ball

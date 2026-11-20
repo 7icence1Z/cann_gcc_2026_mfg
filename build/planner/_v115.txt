@@ -1,0 +1,47 @@
+ 53| bool seg = false;  // [v21] ignore_same_index 为真 ⇒ 走"分 batch + 批内对角线剔除"分支
+ 56| __gm__ int64_t *o1;   // out 第 1 行（= o0 + E）
+114| // 一条查询的完整扫描：从 xb 扫到 xe，收满 k 就停，剩下的槽位填 (-1,-1)。
+116| __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_t yb,
+117| __gm__ uint8_t *xbase,
+120| __gm__ int64_t *o0, __gm__ int64_t *o1) {
+121| const int64_t slot = i * k;
+125| int64_t j = xb;
+127| for (; j + 4 <= xe; j += 4) {
+128| const float q0 = RadiusDist2<DD, FP16>(xbase, j + 0, y0, y1, y2);
+129| const float q1 = RadiusDist2<DD, FP16>(xbase, j + 1, y0, y1, y2);
+130| const float q2 = RadiusDist2<DD, FP16>(xbase, j + 2, y0, y1, y2);
+131| const float q3 = RadiusDist2<DD, FP16>(xbase, j + 3, y0, y1, y2);
+133| if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+134| o0[slot + cnt] = i;
+135| o1[slot + cnt] = j + 0;
+141| if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+142| o0[slot + cnt] = i;
+143| o1[slot + cnt] = j + 1;
+149| if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+150| o0[slot + cnt] = i;
+151| o1[slot + cnt] = j + 2;
+157| if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+158| o0[slot + cnt] = i;
+159| o1[slot + cnt] = j + 3;
+165| for (; j < xe; ++j) {
+166| const float d2 = RadiusDist2<DD, FP16>(xbase, j, y0, y1, y2);
+168| if (!(ignSame && (j - xb) == (i - yb))) {
+169| o0[slot + cnt] = i;
+170| o1[slot + cnt] = j;
+180| o0[slot + c] = -1;
+181| o1[slot + c] = -1;
+195| if (a.py[mid] <= a.q0) {
+205| while ((b + 1) < a.by && a.py[b + 1] <= i) {
+209| //     d2 = ((x - y[i]) ** 2).sum(-1); idx = np.nonzero(d2 <= r*r)[0][:k]
+217| const int64_t yb = a.seg ? a.py[b] : 0;
+218| int64_t xb = 0;
+219| int64_t xe = a.n;
+220| if (a.seg) {
+222| xb = a.px[b];
+223| xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+225| xb = 0;
+226| xe = 0;
+244| RadiusScanQuery<DD, FP16>(i, xb, xe, yb, a.x, y0, y1, y2, a.r2, a.k, a.ignSame, a.o0, a.o1);
+274| //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+275| args_.seg = (td.bx > 1u);
+277| args_.o1 = args_.o0 + args_.m * args_.k;   // C8: row1 起点

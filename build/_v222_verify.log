@@ -1,0 +1,48 @@
+== v222-wrapdistidx 交付自检 ==
+
+[1] tools/radius_ref.py md5 = 293116a59ae7d89fd8f4e24049b76e1b（本 subagent 未写过该文件；会话期间被上游从 F40900B3A38E… 更新到本值，NOTES 文首已登记）
+
+[2] 包内 9 个文件（md5 / 字节 / 行 / CRLF / 控制字符）
+    file                             md5                                   bytes  lines  CRLF ctrl
+    CMakeLists.txt                   4B962BF68579A72538511404C5EE7EBF        390     21     0    -
+    README.md                        3C478C6942438C923034115991C73624        391     12     0    -
+    op_host/CMakeLists.txt           8FE847F485347A13C04F6FACA721C014        599     24    24 0x0D
+    op_host/radius.cpp               F7C2757B5FD9BF91AF56F943F950F74E       6165    128     0    -
+    op_kernel/CMakeLists.txt         A24F638F4D4A7BCC75A0C6B287D9DC67        293     14     0    -
+    op_kernel/radius.cpp             46AE6B60C1332AED7C2E31EDCD82C531      19001    406     0    -
+    op_kernel/radius_tiling.h        500DA3238C8F7E409D1BE9A6F48967DA        975     20     0    -
+    op_kernel/tiling_key_radius.h    617ECDA0A215F355F7493123EB2FEFC3        322     13     0    -
+    NOTES.md                         5383BCEE121462FB91638E9851A6B826      36226    478     0    -
+
+[3] 与 v218-wrapscan 逐字节比对（8 个上传文件）
+    CMakeLists.txt                   SAME  v218=4B962BF68579A72538511404C5EE7EBF  v222=4B962BF68579A72538511404C5EE7EBF
+    README.md                        SAME  v218=3C478C6942438C923034115991C73624  v222=3C478C6942438C923034115991C73624
+    op_host/CMakeLists.txt           SAME  v218=8FE847F485347A13C04F6FACA721C014  v222=8FE847F485347A13C04F6FACA721C014
+    op_host/radius.cpp               SAME  v218=F7C2757B5FD9BF91AF56F943F950F74E  v222=F7C2757B5FD9BF91AF56F943F950F74E
+    op_kernel/CMakeLists.txt         SAME  v218=A24F638F4D4A7BCC75A0C6B287D9DC67  v222=A24F638F4D4A7BCC75A0C6B287D9DC67
+    op_kernel/radius.cpp             DIFF  v218=B2B1D4F8AA337BFDFD45E0F6627F824A  v222=46AE6B60C1332AED7C2E31EDCD82C531
+    op_kernel/radius_tiling.h        SAME  v218=500DA3238C8F7E409D1BE9A6F48967DA  v222=500DA3238C8F7E409D1BE9A6F48967DA
+    op_kernel/tiling_key_radius.h    SAME  v218=617ECDA0A215F355F7493123EB2FEFC3  v222=617ECDA0A215F355F7493123EB2FEFC3
+    ⇒ 相同 7 个 / 8，不同 1 个：op_kernel/radius.cpp
+
+[4] git diff --no-index --numstat
+    单文件: 72	1	"ops\\radius\\v218-wrapscan\\op_kernel\\radius.cpp" => "ops\\radius\\v222-wrapdistidx\\op_kernel\\radius.cpp"
+    目录  : 410	249	"ops\\radius\\v218-wrapscan/NOTES.md" => "ops\\radius\\v222-wrapdistidx/NOTES.md"
+    目录  : 72	1	"ops\\radius\\v218-wrapscan/op_kernel/radius.cpp" => "ops\\radius\\v222-wrapdistidx/op_kernel/radius.cpp"
+    ⇒ 净增 72 行、删 1 行（唯一删除行 = C5 契约注释）
+
+[5] NOTES.md 结构
+    ## §1        OK
+    §1.7         OK
+    ## §2        OK
+    ## §3        OK
+    ## §4        OK
+    ## §4.5      OK
+    记录 ref md5   OK（与现场一致）
+    无 §5         OK
+
+[6] NOTES 内嵌门禁块 vs build/_v222_gate.log
+    逐字包含: True
+    门禁末行: RESULT: PASS 可以提交
+
+RESULT: ALL PASS

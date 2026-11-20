@@ -1,0 +1,12 @@
+﻿  OK  常量块                  +956 B
+  OK  UB 布局                 +75 B
+  OK  LocalTensor            +9 B
+  OK  idx 表                +131 B  (2 处命中，只改 fp32 臂那一处)
+  OK  块几何                    +3 B
+  OK  块开头 搬/解交错            +661 B
+  OK  子批宽度                   +3 B
+  OK  向量臂 count            +101 B
+  OK  gate 读偏移              +10 B
+  OK  复核源回 GM              -248 B
+  OK  noop                   +0 B
+radius.cpp 75875 -> 78420 B, lines=1297, crlf=0, md5=4C2F4D3721C22ACCB377D978AD9F4E19

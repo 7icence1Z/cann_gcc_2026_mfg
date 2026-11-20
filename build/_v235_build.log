@@ -1,0 +1,37 @@
+============================================================================================
+[v235] 生成 ops/radius/v235-bxfallback（底座 v218-wrapscan，单变量 = b>=bx 的空池改兜底全量）
+============================================================================================
+
+[底座] op_kernel/radius.cpp 15040 B  md5=B2B1D4F8AA337BFDFD45E0F6627F824A  行数=335  CRLF=0
+
+文件                                       字节  md5                                 CRLF 对 v218
+CMakeLists.txt                          390  4B962BF68579A72538511404C5EE7EBF     0 同 v218
+README.md                               391  3C478C6942438C923034115991C73624     0 同 v218
+op_host/CMakeLists.txt                  599  8FE847F485347A13C04F6FACA721C014    24 同 v218
+op_host/radius.cpp                     6165  F7C2757B5FD9BF91AF56F943F950F74E     0 同 v218
+op_kernel/CMakeLists.txt                293  A24F638F4D4A7BCC75A0C6B287D9DC67     0 同 v218
+op_kernel/radius_tiling.h               975  500DA3238C8F7E409D1BE9A6F48967DA     0 同 v218
+op_kernel/tiling_key_radius.h           322  617ECDA0A215F355F7493123EB2FEFC3     0 同 v218
+op_kernel/radius.cpp                  15246  C96FA9FC7D6747CA8849C0BE1E187CEE     0 改 1 处
+
+8 个上传文件合计 24381 B（不含 NOTES.md）
+全部 8 个文件 CRLF 合计 = 24（v218 的 op_host/CMakeLists.txt 24 处原样保留）
+单文件最大 15246 B（编译悬崖参考值 390 KB）
+[v235] op_kernel/radius.cpp = 15246 B，337 行，md5 C96FA9FC7D6747CA8849C0BE1E187CEE
+改动净增 +206 B / +2 行
+diff: +3 / -1（build/_v235_01_kernel.diff）
+
+[自证] if (a.seg) 块原文 ↓（缩进原样）
+  |if (a.seg) {
+  |            if (b < a.bx) {
+  |                xb = a.px[b];
+  |                xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+  |            } else {
+  |                // [v235] b >= bx（只可能来自 by > bx 的违约输入）：不再整批清空，
+  |                //   退回全量环绕（起点 0）。此处**不读 a.px[b]**（b 已越界）。
+  |                xb = 0;
+  |                xe = a.n;
+  |            }
+  |        }
+  | 
+[自证] else 分支代码（去注释）里 `px[` 出现次数 = 0 -> b>=bx 不读 a.px[b]

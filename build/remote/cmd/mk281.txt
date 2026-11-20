@@ -1,0 +1,4 @@
+set -e
+D=/mnt/workspace/radius_env1/code/v281-midsecond/op_kernel
+mkdir -p "$D"
+ls -l "$D" 2>&1 | head -5

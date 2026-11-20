@@ -1,0 +1,258 @@
+// WR driver — real `radius` kernel on the 910B3: write-end ablation timing.
+//   argv: <variant> <md5> [reps] [diagmask]
+//   diag bit0 = skip hit writes, bit1 = skip empty-slot fills (see wr_mk.py).
+//   D = 3 (c1/c7 are D=3), single batch (px=[0,n], py=[0,m]),
+//   m*K == 2400 on every cell => host sets qblk=0 (tp1_sig) => RadiusGridScan arm.
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <cmath>
+#include <vector>
+#include <algorithm>
+#include "acl/acl.h"
+#include "aclnn/acl_meta.h"
+#include "aclnn_radius.h"
+
+#define CK(expr) do { int _r = (int)(expr); if (_r != 0) { \
+    printf("FAIL %s -> %d  msg=%s\n", #expr, _r, aclGetRecentErrMsg()); return 2; } } while (0)
+
+static unsigned long long RS = 88172645463325252ULL;
+static double urand()
+{
+    RS ^= RS << 13; RS ^= RS >> 7; RS ^= RS << 17;
+    return (double)((RS >> 11) & ((1ULL << 53) - 1)) / (double)(1ULL << 53);
+}
+
+static unsigned short f2h(float f)
+{
+    unsigned x;
+    memcpy(&x, &f, 4);
+    unsigned s = (x >> 16) & 0x8000u;
+    int e = (int)((x >> 23) & 0xffu) - 127 + 15;
+    unsigned m = x & 0x7fffffu;
+    if (e <= 0) { return (unsigned short)s; }
+    if (e >= 31) { return (unsigned short)(s | 0x7c00u); }
+    return (unsigned short)(s | ((unsigned)e << 10) | (m >> 13));
+}
+
+struct Cell { int fp16; int n; int m; int K; };
+
+static int run_cell(aclrtStream stream, const Cell& c, const int* dl, int nd, int reps,
+                    double* mn, double* md)
+{
+    const int D = 3;
+    const double fill = 0.12125;                       // c1 golden: 291/2400 slots filled
+    int hits = (int)(fill * c.K + 0.5);
+    if (hits < 1) { hits = 1; }
+    if (hits > c.K) { hits = c.K; }
+    double r = cbrt(3.0 * hits / (4.0 * M_PI * (double)c.n));
+
+    std::vector<float> hx((size_t)c.n * D), hy((size_t)c.m * D);
+    for (size_t i = 0; i < hx.size(); ++i) { hx[i] = (float)urand(); }
+    for (size_t i = 0; i < hy.size(); ++i) { hy[i] = (float)urand(); }
+
+    const size_t esz = c.fp16 ? 2 : 4;
+    const size_t bx = (size_t)c.n * D * esz;
+    const size_t by = (size_t)c.m * D * esz;
+    const size_t bo = (size_t)2 * (size_t)c.m * c.K * sizeof(int64_t);
+
+    std::vector<unsigned short> hxh, hyh;
+    if (c.fp16) {
+        hxh.resize(hx.size()); hyh.resize(hy.size());
+        for (size_t i = 0; i < hx.size(); ++i) { hxh[i] = f2h(hx[i]); }
+        for (size_t i = 0; i < hy.size(); ++i) { hyh[i] = f2h(hy[i]); }
+    }
+
+    void *dx = nullptr, *dy = nullptr, *dpx = nullptr, *dpy = nullptr, *dout = nullptr;
+    int rc = 0;
+    rc |= (int)aclrtMalloc(&dx, bx, ACL_MEM_MALLOC_HUGE_FIRST);
+    rc |= (int)aclrtMalloc(&dy, by, ACL_MEM_MALLOC_HUGE_FIRST);
+    rc |= (int)aclrtMalloc(&dpx, 16, ACL_MEM_MALLOC_HUGE_FIRST);
+    rc |= (int)aclrtMalloc(&dpy, 16, ACL_MEM_MALLOC_HUGE_FIRST);
+    rc |= (int)aclrtMalloc(&dout, bo, ACL_MEM_MALLOC_HUGE_FIRST);
+    if (rc != 0) { printf("malloc fail\n"); return 2; }
+
+    std::vector<int64_t> pxh = {0, (int64_t)c.n}, pyh = {0, (int64_t)c.m};
+    CK(aclrtMemcpy(dx, bx, c.fp16 ? (void*)hxh.data() : (void*)hx.data(), bx, ACL_MEMCPY_HOST_TO_DEVICE));
+    CK(aclrtMemcpy(dy, by, c.fp16 ? (void*)hyh.data() : (void*)hy.data(), by, ACL_MEMCPY_HOST_TO_DEVICE));
+    CK(aclrtMemcpy(dpx, 16, pxh.data(), 16, ACL_MEMCPY_HOST_TO_DEVICE));
+    CK(aclrtMemcpy(dpy, 16, pyh.data(), 16, ACL_MEMCPY_HOST_TO_DEVICE));
+
+    int64_t dimsX[2] = {c.n, D}, dimsY[2] = {c.m, D}, dimsP[1] = {2};
+    int64_t dimsO[2] = {2, (int64_t)c.m * c.K};
+    int64_t stX[2] = {D, 1}, stY[2] = {D, 1}, stP[1] = {1};
+    int64_t stO[2] = {(int64_t)c.m * c.K, 1};
+    aclDataType dt = c.fp16 ? ACL_FLOAT16 : ACL_FLOAT;
+    aclTensor* tx = aclCreateTensor(dimsX, 2, dt, stX, 0, ACL_FORMAT_ND, dimsX, 2, dx);
+    aclTensor* ty = aclCreateTensor(dimsY, 2, dt, stY, 0, ACL_FORMAT_ND, dimsY, 2, dy);
+    aclTensor* tpx = aclCreateTensor(dimsP, 1, ACL_INT64, stP, 0, ACL_FORMAT_ND, dimsP, 1, dpx);
+    aclTensor* tpy = aclCreateTensor(dimsP, 1, ACL_INT64, stP, 0, ACL_FORMAT_ND, dimsP, 1, dpy);
+    aclTensor* to = aclCreateTensor(dimsO, 2, ACL_INT64, stO, 0, ACL_FORMAT_ND, dimsO, 2, dout);
+    if (!tx || !ty || !tpx || !tpy || !to) { printf("tensor fail\n"); return 2; }
+
+    uint64_t wsSize[16];
+    aclOpExecutor* exec[16];
+    void* ws[16];
+    if (nd > 16) { printf("too many diag arms\n"); return 2; }
+    for (int k = 0; k < nd; ++k) {
+        wsSize[k] = 0; ws[k] = nullptr; exec[k] = nullptr;
+        int grc = (int)aclnnRadiusGetWorkspaceSize(tx, ty, tpx, tpy, (double)r, (int64_t)c.K, false,
+                                                   (int64_t)dl[k], to, &wsSize[k], &exec[k]);
+        if (grc != 0) {
+            printf("CELL fp16=%d n=%d m=%d K=%d diag=%d GETWS_FAIL %d %s\n",
+                   c.fp16, c.n, c.m, c.K, dl[k], grc, aclGetRecentErrMsg());
+            return 2;
+        }
+        if (wsSize[k] > 0) { aclrtMalloc(&ws[k], wsSize[k], ACL_MEM_MALLOC_HUGE_FIRST); }
+        aclSetAclOpExecutorRepeatable(exec[k]);
+        CK(aclnnRadius(ws[k], wsSize[k], exec[k], stream));
+    }
+    CK(aclrtSynchronizeStream(stream));
+
+    long fills = -1;
+    {
+        std::vector<int64_t> ho(2 * (size_t)c.m * c.K);
+        CK(aclrtMemcpy(ho.data(), bo, dout, bo, ACL_MEMCPY_DEVICE_TO_HOST));
+        fills = 0;
+        for (int i = 0; i < c.m; ++i) {
+            for (int t = 0; t < c.K; ++t) {
+                if (ho[(size_t)c.m * c.K + (size_t)i * c.K + t] != -1) { ++fills; }
+            }
+        }
+    }
+
+    aclrtEvent e0 = nullptr, e1 = nullptr;
+    CK(aclrtCreateEvent(&e0));
+    CK(aclrtCreateEvent(&e1));
+    const int PASSES = 5;
+    std::vector< std::vector<double> > tv((size_t)nd), dv((size_t)nd);
+    for (int k = 0; k < nd; ++k) { tv[(size_t)k].reserve((size_t)(reps * PASSES)); }
+    double cur[8];
+    // paired A/B: within one rep the arms run back-to-back (~50 us apart) so the
+    // clock/P-state is identical; the paired delta is immune to slow drift.
+    for (int p = 0; p < PASSES; ++p) {
+        for (int it = 0; it < reps; ++it) {
+            for (int k = 0; k < nd; ++k) {
+                CK(aclrtSynchronizeStream(stream));
+                CK(aclrtRecordEvent(e0, stream));
+                CK(aclnnRadius(ws[k], wsSize[k], exec[k], stream));
+                CK(aclrtRecordEvent(e1, stream));
+                CK(aclrtSynchronizeStream(stream));
+                float ms = 0.0f;
+                CK(aclrtEventElapsedTime(&ms, e0, e1));
+                cur[k] = (double)ms * 1000.0;
+                tv[(size_t)k].push_back(cur[k]);
+            }
+            for (int k = 1; k < nd; ++k) { dv[(size_t)k].push_back(cur[0] - cur[k]); }
+        }
+    }
+    for (int k = 0; k < nd; ++k) { std::sort(tv[(size_t)k].begin(), tv[(size_t)k].end()); mn[k] = tv[(size_t)k].front(); md[k] = tv[(size_t)k][tv[(size_t)k].size() / 2]; }
+    // [WR] 逐臂输出指纹：pad 填充必须与标量填充**逐字节相同**，否则"加速"是假的
+    unsigned long long hh[8] = {0}; long ez[8] = {0};
+    for (int k = 0; k < nd; ++k) {
+        CK(aclrtSynchronizeStream(stream));
+        CK(aclnnRadius(ws[k], wsSize[k], exec[k], stream));
+        CK(aclrtSynchronizeStream(stream));
+        std::vector<int64_t> ho(2 * (size_t)c.m * c.K);
+        CK(aclrtMemcpy(ho.data(), bo, dout, bo, ACL_MEMCPY_DEVICE_TO_HOST));
+        unsigned long long h = 1469598103934665603ULL;
+        for (size_t q = 0; q < ho.size(); ++q) { h ^= (unsigned long long)ho[q]; h *= 1099511628211ULL; }
+        long z = 0;
+        for (int i = 0; i < c.m; ++i) {
+            for (int t = 0; t < c.K; ++t) {
+                if (ho[(size_t)c.m * c.K + (size_t)i * c.K + t] == -1 && ho[(size_t)i * c.K + t] == -1) { ++z; }
+            }
+        }
+        hh[k] = h; ez[k] = z;
+    }
+    printf("CELL fp16=%d n=%-5d m=%-3d K=%-4d fills=%-5ld |", c.fp16, c.n, c.m, c.K, fills);
+    for (int k = 0; k < nd; ++k) {
+        printf(" d%d:%7.3f", dl[k], mn[k]);
+    }
+    for (int k = 1; k < nd; ++k) {
+        std::vector<double>& v = dv[(size_t)k];
+        std::sort(v.begin(), v.end());
+        int pos = 0; for (size_t i = 0; i < v.size(); ++i) { if (v[i] > 0.0) { ++pos; } }
+        printf(" | d%d-d0 med%+7.3f p10%+7.3f p90%+7.3f +%d/%d", dl[k],
+               v[v.size() / 2], v[v.size() / 10], v[v.size() * 9 / 10], pos, (int)v.size());
+    }
+    printf("\n");
+    if (nd > 1) {
+        printf("HASH");
+        for (int k = 0; k < nd; ++k) { printf(" d%d:%016llx/z%ld%s", dl[k], hh[k], ez[k], (k && hh[k] == hh[0]) ? "=d0" : ""); }
+        printf("\n");
+    }
+    fflush(stdout);
+
+    aclrtDestroyEvent(e0); aclrtDestroyEvent(e1);
+    aclDestroyTensor(tx); aclDestroyTensor(ty); aclDestroyTensor(tpx);
+    aclDestroyTensor(tpy); aclDestroyTensor(to);
+    for (int k = 0; k < nd; ++k) { if (ws[k]) { aclrtFree(ws[k]); } }
+    aclrtFree(dx); aclrtFree(dy); aclrtFree(dpx); aclrtFree(dpy); aclrtFree(dout);
+    return 0;
+}
+
+int main(int argc, char** argv)
+{
+    const char* variant = (argc > 1) ? argv[1] : "?";
+    const char* md5 = (argc > 2) ? argv[2] : "?";
+    int reps = (argc > 3) ? atoi(argv[3]) : 30;
+    long long dmask = (argc > 4) ? atoll(argv[4]) : 15;
+
+    printf("VARIANT=%s MD5=%s D=3 reps=%d dmask=%lld\n", variant, md5, reps, dmask);
+    fflush(stdout);
+
+    std::vector<Cell> cells;
+    const int nlist[4] = {512, 1024, 1792, 256};
+    const int mk[4][2] = {{20, 120}, {75, 32}, {40, 60}, {60, 40}};
+    for (int f = 0; f < 2; ++f) {
+        for (int ni = 0; ni < 4; ++ni) {
+            for (int mi = 0; mi < 4; ++mi) {
+                Cell c; c.fp16 = f; c.n = nlist[ni]; c.m = mk[mi][0]; c.K = mk[mi][1];
+                cells.push_back(c);
+            }
+        }
+    }
+    int dl[8]; int nd = 0;
+    {   // [WR] 逗号列表形态：argv[4] = "0,64" ⇒ 各臂的 diag **值**（不再是位掩码，bit>62 的臂也能选）
+        const char* sp = argv[4];
+        while (*sp != '\0' && nd < 8) {
+            char* ep = nullptr;
+            long v = strtol(sp, &ep, 10);
+            dl[nd++] = (int)v;
+            if (ep != nullptr && *ep == ',') { sp = ep + 1; } else { break; }
+        }
+    }
+    if (nd == 0) { printf("empty arm list\n"); return 2; }
+
+    CK(aclInit(nullptr));
+    CK(aclrtSetDevice(0));
+    aclrtStream stream = nullptr;
+    CK(aclrtCreateStream(&stream));
+
+    {   // warm-up: one small cell, untimed, keeps cold start out of the sweep
+        Cell w; w.fp16 = 0; w.n = 256; w.m = 20; w.K = 120;
+        double a1[1], a2[1];
+        int one[1] = {0};
+        for (int i = 0; i < 3; ++i) { if (run_cell(stream, w, one, 1, 10, a1, a2) != 0) { return 2; } }
+    }
+
+    for (size_t i = 0; i < cells.size(); ++i) {
+        double mn[8], md[8];
+        if (run_cell(stream, cells[i], dl, nd, reps, mn, md) != 0) { printf("run_cell FAIL\n"); return 2; }
+        if (nd > 1) {
+            printf("     ");
+            for (int k = 1; k < nd; ++k) {
+                printf(" d%d-d0: %+7.3f us (%+5.1f%%)", dl[k], mn[k] - mn[0],
+                       100.0 * (mn[k] - mn[0]) / mn[0]);
+            }
+            printf("\n");
+            fflush(stdout);
+        }
+    }
+
+    aclrtDestroyStream(stream);
+    aclrtResetDevice(0);
+    aclFinalize();
+    return 0;
+}

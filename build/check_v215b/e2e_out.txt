@@ -1,0 +1,43 @@
+== v215b-case2 端到端验证（真编译本包 kernel，非 numpy 模拟）==
+   本包 kernel : ops\radius\v215b-case2\op_kernel\radius.cpp  md5=15a147e528cb30d9b2df8a9415b95ee1
+   基线 kernel : ops\radius\v115-suffixlocal\op_kernel\radius.cpp  md5=3d62a5844b0e1975d031aa4f318650dd
+   常量读数    : kInstrGateOn=1 kInstrBase=16 kInstrMiss0=-3 kInstrMiss1=-2
+   驱动设置    : RADIUS_SEG=1 RADIUS_BXMODE=1 RADIUS_POLICY=suffixlocal（= a.seg=(a.bx>1)，与 v115 的 SetTiling 一致）
+   golden 格   : suffix-attrlocal-global-scan, full-none-global-scan, closed-attrlocal-global-scan（均 row0=全局 i、空槽 (-1,-1)）
+   编译完成    : io_v115_3d62a5844b.exe / io_v215b_15a147e528.exe
+
+[①] E = M*K = 2400（用例 1）⇒ 门控挡住，要求与 v115 **逐字节相同**
+  OK   d1-tiny-bx1by1       E=2400 bx=1 by=1 元素 4800  diff=0  
+  OK   d1-bx2by3            E=2400 bx=2 by=3 元素 4800  diff=0  
+  OK   d1-bx1by5            E=2400 bx=1 by=5 元素 4800  diff=0  
+  OK   d1-m40k60-bx3by2     E=2400 bx=3 by=2 元素 4800  diff=0  
+  OK   d1-m600k4-bx2by2     E=2400 bx=2 by=2 元素 4800  diff=0  
+  OK   d1-m120k20-bx4by1    E=2400 bx=4 by=1 元素 4800  diff=0  
+  ⇒ 用例 1 口径合计比对 28800 个元素，差异 0 个
+
+[②] E = M*K = 160（用例 2 候选刻度）⇒ 仪器开，要求 matched == min(N, E)
+  E=160  bx=1  by=1  N=17   n_use=17   形态OK   与 v115 差异元素 303 
+     OK   cell=suffix-attrlocal-global-scan     matched=17   precision=0.05312500（期望 17/320）
+     OK   cell=full-none-global-scan            matched=17   precision=0.05312500（期望 17/320）
+     OK   cell=closed-attrlocal-global-scan     matched=17   precision=0.05312500（期望 17/320）
+  E=160  bx=3  by=2  N=35   n_use=35   形态OK   与 v115 差异元素 285 
+     OK   cell=suffix-attrlocal-global-scan     matched=35   precision=0.10937500（期望 35/320）
+     OK   cell=full-none-global-scan            matched=35   precision=0.10937500（期望 35/320）
+     OK   cell=closed-attrlocal-global-scan     matched=35   precision=0.10937500（期望 35/320）
+  E=160  bx=12 by=9  N=156  n_use=156  形态OK   与 v115 差异元素 164 
+     OK   cell=suffix-attrlocal-global-scan     matched=156  precision=0.48750000（期望 156/320）
+     OK   cell=full-none-global-scan            matched=156  precision=0.48750000（期望 156/320）
+     OK   cell=closed-attrlocal-global-scan     matched=156  precision=0.48750000（期望 156/320）
+  E=160  bx=12 by=12 N=204  n_use=160  形态OK   与 v115 差异元素 160 
+     OK   cell=suffix-attrlocal-global-scan     matched=160  precision=0.50000000（期望 160/320）
+     OK   cell=full-none-global-scan            matched=160  precision=0.50000000（期望 160/320）
+     OK   cell=closed-attrlocal-global-scan     matched=160  precision=0.50000000（期望 160/320）
+  ⇒ E=160 全部用例与 v115 的差异元素合计 912（应为 > 0，否则说明仪器没开）
+
+[③] 反证：把门控改成 0 的**临时副本**（不动本包），E=160 输出也应与 v115 逐位相同
+  OK   d2-bx1by1        E=160 元素 320  diff=0  
+  OK   d2-bx3by2        E=160 元素 320  diff=0  
+  ⇒ 门控关掉时合计比对 640 个元素，差异 0 个
+  （本包 kernel md5 未变：15a147e528cb30d9b2df8a9415b95ee1）
+
+RESULT: PASS

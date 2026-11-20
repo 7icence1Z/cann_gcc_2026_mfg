@@ -1,0 +1,62 @@
+== v225-wraplt / 02 patch：`<= r2` -> `< r2`（仅半径判据）==
+改前：335 行 / 15040 B / md5=B2B1D4F8AA337BFDFD45E0F6627F824A
+
+[普查] 含 r2 的行（改前）：
+  L47       float r2;         // r*r
+  L120                                         float r2, int64_t k, bool ignSame,
+  L125      if (r2 > 0.0f) {
+  L141              if (q0 <= r2) {
+  L149              if (q1 <= r2) {
+  L157              if (q2 <= r2) {
+  L165              if (q3 <= r2) {
+  L176              if (d2 <= r2) {
+  L255          RadiusScanQuery<DD, FP16>(i, xb, xe, yb, a.x, y0, y1, y2, a.r2, a.k, a.ignSame, a.o0, a.o1);
+  L280          args_.r2 = td.r2;
+
+[普查] 含 `<=` 的行（改前，共 14 处；只有 5 处是半径判据）：
+  L8    //   C3 命中条件 `d2 <= r*r`；r <= 0 时按题面无命中（整段 -1）
+  L77               m <<= 1;
+  L124      // C3: r <= 0 ⇒ 无命中（题面维度约束明写"r = 0 时无命中，该查询槽位全为 (-1,-1)"）
+  L136          for (; j + 4 <= jend; j += 4) {
+  L141              if (q0 <= r2) {
+  L149              if (q1 <= r2) {
+  L157              if (q2 <= r2) {
+  L165              if (q3 <= r2) {
+  L176              if (d2 <= r2) {
+  L206              if (a.py[mid] <= a.q0) {
+  L216          while ((b + 1) < a.by && a.py[b + 1] <= i) {
+  L220          //     d2 = ((x - y[i]) ** 2).sum(-1); idx = np.nonzero(d2 <= r*r)[0][:k]
+  L300      if (m <= 0 || td_.k == 0u) {
+  L305      if (bn <= 0 || bid < 0 || bid >= bn) {
+
+  L8    - //   C3 命中条件 `d2 <= r*r`；r <= 0 时按题面无命中（整段 -1）
+        + //   C3 [v225] 命中条件 `d2 < r*r`（严格小于；v218 是 `<=`，本包唯一变量）；r <= 0 时按题面无命中（整段 -1）
+  L141  -             if (q0 <= r2) {
+        +             if (q0 < r2) {
+  L149  -             if (q1 <= r2) {
+        +             if (q1 < r2) {
+  L157  -             if (q2 <= r2) {
+        +             if (q2 < r2) {
+  L165  -             if (q3 <= r2) {
+        +             if (q3 < r2) {
+  L176  -             if (d2 <= r2) {
+        +             if (d2 < r2) {
+
+改后：15096 B / md5=3E16C9FFAB891F942B1129391828A068（行数不变：335）
+
+[断言] 剩余 `<= r2` 处数 = 0（必须 0）
+[断言] `< r2` 处数 = 5（必须 5：4 路展开 + 尾循环）
+[断言] r<=0 门控 `r2 > 0.0f` 处数 = 1（必须 1，未动）
+[断言] 无 eps / nextafter / 1e- 近似写法
+[断言] r2 算法与传参链未动（td.r2 -> args_.r2 -> a.r2 -> 比较点）
+
+[断言] 与 v218 的非 equal 块（1-based 起始行）：
+  replace  base L8..8  ->  new L8..8
+  replace  base L141..141  ->  new L141..141
+  replace  base L149..149  ->  new L149..149
+  replace  base L157..157  ->  new L157..157
+  replace  base L165..165  ->  new L165..165
+  replace  base L176..176  ->  new L176..176
+[断言] 改动行集合 == [8, 141, 149, 157, 165, 176]（恰好 6 行，全部是半径判据/其契约注释）
+
+RESULT: PATCH OK（5 处半径判据 + 1 行契约注释；行数不变）

@@ -1,0 +1,190 @@
+﻿== v226-pxbatch 本地亲测（A 恒等 / B 分岔 / C 退化）==
+hostsim   = tools/radius_hostsim.py            md5 = F4F99CBFB0B6487509D80886DB162AD6
+ref 快照  = build/_v226_ref_snapshot.py        md5 = 06145A6678880E0653F7366274499986（只作旁证）
+v218 kernel = ops/radius/v218-wrapscan/...     md5 = B2B1D4F8AA337BFDFD45E0F6627F824A
+v226 kernel = ops/radius/v226-pxbatch/...      md5 = EE7D1329983569369743E44CDBFB07B3
+env = RADIUS_SEG=1 RADIUS_BXMODE=1 RADIUS_POLICY=suffixlocal（与 cell_diff.env_ok() 逐字一致）
+
+[build] v218  exe = build\_v226_io\v218\build\radius_io.exe    md5(kernel)=b2b1d4f8aa337bfdfd45e0f6627f824a
+[build] v226  exe = build\_v226_io\v226\build\radius_io.exe    md5(kernel)=ee7d1329983569369743e44cdbfb07b3
+私有 exe：build\_v226_io\v218\build\radius_io.exe / build\_v226_io\v226\build\radius_io.exe（共享 build/radius_io.exe 未被本脚本读写）
+
+[A] A1_bxby1_dense_k32       n=12 m=12 d=2 k=32 r=10 ign=0 f32 bx=1 by=1 px=[0 12] py=[0 12]
+     rc218=0 rc226=0 canary218=clean canary226=clean  越界/漏写值(424242/777)命中 0/0 个  不同槽数=0
+     same(逐字节)=True   模型 v218==got218:True  v226==got226:True
+     ref 旁证: v218 vs wrap-attrlocal-global-scan       = 0 差 ; v226 vs wrap-pxbatch-global-scan = 0 差
+
+[A] A2_bxby1_f16_ign         n=60 m=60 d=3 k=8 r=1 ign=1 f16 bx=1 by=1 px=[0 60] py=[0 60]
+     rc218=0 rc226=0 canary218=clean canary226=clean  越界/漏写值(424242/777)命中 0/0 个  不同槽数=0
+     same(逐字节)=True   模型 v218==got218:True  v226==got226:True
+     ref 旁证: v218 vs wrap-attrlocal-global-scan       = 0 差 ; v226 vs wrap-pxbatch-global-scan = 0 差
+
+[A] A3_bxby3_dense           n=80 m=80 d=2 k=4 r=1 ign=0 f32 bx=3 by=3 px=[0 26 53 80] py=[0 26 53 80]
+     rc218=0 rc226=0 canary218=clean canary226=clean  越界/漏写值(424242/777)命中 0/0 个  不同槽数=0
+     same(逐字节)=True   模型 v218==got218:True  v226==got226:True
+     ref 旁证: v218 vs wrap-attrlocal-global-scan       = 0 差 ; v226 vs wrap-pxbatch-global-scan = 0 差
+
+[A] A4_bxby3_ign             n=40 m=40 d=2 k=6 r=1.5 ign=1 f32 bx=3 by=3 px=[0 15 27 40] py=[0 15 27 40]
+     rc218=0 rc226=0 canary218=clean canary226=clean  越界/漏写值(424242/777)命中 0/0 个  不同槽数=0
+     same(逐字节)=True   模型 v218==got218:True  v226==got226:True
+     ref 旁证: v218 vs wrap-attrlocal-global-scan       = 0 差 ; v226 vs wrap-pxbatch-global-scan = 0 差
+
+[A] A5_bxby2_d3              n=200 m=200 d=3 k=8 r=0.6 ign=0 f32 bx=2 by=2 px=[0 110 200] py=[0 110 200]
+     rc218=0 rc226=0 canary218=clean canary226=clean  越界/漏写值(424242/777)命中 0/0 个  不同槽数=0
+     same(逐字节)=True   模型 v218==got218:True  v226==got226:True
+     ref 旁证: v218 vs wrap-attrlocal-global-scan       = 0 差 ; v226 vs wrap-pxbatch-global-scan = 0 差
+
+[A] A6_bxby5_tiny            n=8 m=8 d=2 k=2 r=10 ign=0 f32 bx=5 by=5 px=[0 1 3 4 6 8] py=[0 1 3 4 6 8]
+     rc218=0 rc226=0 canary218=clean canary226=clean  越界/漏写值(424242/777)命中 0/0 个  不同槽数=0
+     same(逐字节)=True   模型 v218==got218:True  v226==got226:True
+     ref 旁证: v218 vs wrap-attrlocal-global-scan       = 0 差 ; v226 vs wrap-pxbatch-global-scan = 0 差
+
+[A] A7_bxby4_emptybatch      n=30 m=30 d=2 k=5 r=1.2 ign=1 f32 bx=4 by=4 px=[0 0 15 15 30] py=[0 0 15 15 30]
+     rc218=0 rc226=0 canary218=clean canary226=clean  越界/漏写值(424242/777)命中 0/0 个  不同槽数=0
+     same(逐字节)=True   模型 v218==got218:True  v226==got226:True
+     ref 旁证: v218 vs wrap-attrlocal-global-scan       = 0 差 ; v226 vs wrap-pxbatch-global-scan = 0 差
+
+[B] B1_n40_px1025_py2030     n=40 m=40 d=2 k=4 r=10 ign=0 f32 bx=3 by=3 px=[0 10 25 40] py=[0 20 30 40]
+     rc218=0 rc226=0 canary218=clean canary226=clean  越界/漏写值(424242/777)命中 0/0 个  不同槽数=60
+     same(逐字节)=False   模型 v218==got218:True  v226==got226:True
+     ref 旁证: v218 vs wrap-attrlocal-global-scan       = 0 差 ; v226 vs wrap-pxbatch-global-scan = 0 差
+     逐槽证据（查询 i=10）：
+       v218: b=0  xf=0  xe=40  yb=0   （b=upper_bound(ptr_y)-1）
+       v226: b=1  xf=10  xe=40  yb=20   （b=upper_bound(ptr_x)-1）
+       v218 row1[i=10] = [0 1 2 3]
+       v226 row1[i=10] = [10 11 12 13]
+       不同槽（前 3 个）：
+         slot 40   v218=(10,0)  v226=(10,10)
+         slot 41   v218=(10,1)  v226=(10,11)
+         slot 42   v218=(10,2)  v226=(10,12)
+
+[B] B2_n60m40_d3             n=60 m=40 d=3 k=3 r=9 ign=0 f32 bx=3 by=3 px=[0 20 45 60] py=[0 15 30 40]
+     rc218=0 rc226=0 canary218=clean canary226=clean  越界/漏写值(424242/777)命中 0/0 个  不同槽数=45
+     same(逐字节)=False   模型 v218==got218:True  v226==got226:True
+     ref 旁证: v218 vs wrap-attrlocal-global-scan       = 0 差 ; v226 vs wrap-pxbatch-global-scan = 0 差
+     逐槽证据（查询 i=15）：
+       v218: b=1  xf=20  xe=60  yb=15   （b=upper_bound(ptr_y)-1）
+       v226: b=0  xf=0  xe=60  yb=0   （b=upper_bound(ptr_x)-1）
+       v218 row1[i=15] = [20 21 22]
+       v226 row1[i=15] = [0 1 2]
+       不同槽（前 3 个）：
+         slot 45   v218=(15,20)  v226=(15,0)
+         slot 46   v218=(15,21)  v226=(15,1)
+         slot 47   v218=(15,22)  v226=(15,2)
+
+[B] B3_bx2_by3               n=50 m=18 d=2 k=4 r=1.5 ign=0 f32 bx=2 by=3 px=[0 25 50] py=[0 6 12 18]
+     rc218=0 rc226=0 canary218=clean canary226=clean  越界/漏写值(424242/777)命中 0/0 个  不同槽数=40
+     same(逐字节)=False   模型 v218==got218:True  v226==got226:True
+     ref 旁证: v218 vs wrap-attrlocal-global-scan       = 0 差 ; v226 vs wrap-pxbatch-global-scan = 0 差
+     逐槽证据（查询 i=6）：
+       v218: b=1  xf=25  xe=50  yb=6   （b=upper_bound(ptr_y)-1）
+       v226: b=0  xf=0  xe=50  yb=0   （b=upper_bound(ptr_x)-1）
+       v218 row1[i=6] = [38 41 43 45]
+       v226 row1[i=6] = [8 11 12 14]
+       不同槽（前 3 个）：
+         slot 24   v218=(6,38)  v226=(6,8)
+         slot 25   v218=(6,41)  v226=(6,11)
+         slot 26   v218=(6,43)  v226=(6,12)
+
+[B] B4_bx3_by2               n=50 m=18 d=2 k=4 r=1.5 ign=0 f32 bx=3 by=2 px=[0 17 34 50] py=[0 9 18]
+     rc218=0 rc226=0 canary218=clean canary226=clean  越界/漏写值(424242/777)命中 0/0 个  不同槽数=24
+     same(逐字节)=False   模型 v218==got218:True  v226==got226:True
+     ref 旁证: v218 vs wrap-attrlocal-global-scan       = 0 差 ; v226 vs wrap-pxbatch-global-scan = 0 差
+     逐槽证据（查询 i=9）：
+       v218: b=1  xf=17  xe=50  yb=9   （b=upper_bound(ptr_y)-1）
+       v226: b=0  xf=0  xe=50  yb=0   （b=upper_bound(ptr_x)-1）
+       v218 row1[i=9] = [20 22 40 1]
+       v226 row1[i=9] = [1 20 22 40]
+       不同槽（前 3 个）：
+         slot 36   v218=(9,20)  v226=(9,1)
+         slot 37   v218=(9,22)  v226=(9,20)
+         slot 38   v218=(9,40)  v226=(9,22)
+
+[B] B5_bx4_by3_ign_f16       n=64 m=16 d=2 k=2 r=2 ign=1 f16 bx=4 by=3 px=[0 16 32 48 64] py=[0 8 12 16]
+     rc218=0 rc226=0 canary218=clean canary226=clean  越界/漏写值(424242/777)命中 0/0 个  不同槽数=16
+     same(逐字节)=False   模型 v218==got218:True  v226==got226:True
+     ref 旁证: v218 vs wrap-attrlocal-global-scan       = 0 差 ; v226 vs wrap-pxbatch-global-scan = 0 差
+     逐槽证据（查询 i=8）：
+       v218: b=1  xf=16  xe=64  yb=8   （b=upper_bound(ptr_y)-1）
+       v226: b=0  xf=0  xe=64  yb=0   （b=upper_bound(ptr_x)-1）
+       v218 row1[i=8] = [19 32]
+       v226 row1[i=8] = [14 19]
+       不同槽（前 3 个）：
+         slot 16   v218=(8,19)  v226=(8,14)
+         slot 17   v218=(8,32)  v226=(8,19)
+         slot 18   v218=(9,19)  v226=(9,14)
+
+[C] C1_bx1_by3_segOFF        n=30 m=18 d=2 k=4 r=2 ign=0 f32 bx=1 by=3 px=[0 30] py=[0 6 12 18]
+     rc218=0 rc226=0 canary218=clean canary226=clean  越界/漏写值(424242/777)命中 0/0 个  不同槽数=0
+     same(逐字节)=True   模型 v218==got218:True  v226==got226:True
+     ref 旁证: v218 vs wrap-attrlocal-global-scan       = 82 差 ; v226 vs wrap-pxbatch-global-scan = 0 差
+     退化统计: bx=1 by=3  v226 的 ptr_x 批号集合=[0]  b>by（bq 守卫置空窗）的查询数=0/18
+
+[C] C2_bx4_by1_guardON       n=40 m=36 d=2 k=4 r=9 ign=0 f32 bx=4 by=1 px=[0 10 20 30 40] py=[0 36]
+     rc218=0 rc226=0 canary218=clean canary226=clean  越界/漏写值(424242/777)命中 0/0 个  不同槽数=104
+     same(逐字节)=False   模型 v218==got218:True  v226==got226:True
+     ref 旁证: 跳过（bmax=3 > by=1，本包在该角落有 bq 守卫空窗，见 C7）
+     退化统计: bx=4 by=1  v226 的 ptr_x 批号集合=[0, 1, 2, 3]  b>by（bq 守卫置空窗）的查询数=16/36
+       例：i=20（b=2 > by=1）v226 row0=[-1 -1 -1 -1] row1=[-1 -1 -1 -1]  v218 row1=[1 2 3 4]  ⇒ 该查询整段 (-1,-1) 且 py[b] 未被读
+
+[C] C3_bx0                   n=20 m=8 d=2 k=4 r=9 ign=0 f32 bx=0 by=2 px=[0] py=[0 4 8]
+     rc218=0 rc226=0 canary218=clean canary226=clean  越界/漏写值(424242/777)命中 0/0 个  不同槽数=0
+     same(逐字节)=True   模型 v218==got218:True  v226==got226:True
+     退化统计: bx=0 by=2  v226 的 ptr_x 批号集合=[0]  b>by（bq 守卫置空窗）的查询数=0/8
+
+[C] C4_i_beyond_px_bx        n=8 m=16 d=2 k=3 r=9 ign=0 f32 bx=3 by=3 px=[0 3 5 8] py=[0 5 11 16]
+     rc218=0 rc226=0 canary218=clean canary226=clean  越界/漏写值(424242/777)命中 0/0 个  不同槽数=24
+     same(逐字节)=False   模型 v218==got218:True  v226==got226:True
+     ref 旁证: v218 vs wrap-attrlocal-global-scan       = 0 差 ; v226 vs wrap-pxbatch-global-scan = 0 差
+     退化统计: bx=3 by=3  v226 的 ptr_x 批号集合=[0, 1, 2]  b>by（bq 守卫置空窗）的查询数=0/16
+
+[C] C5_k0                    n=20 m=6 d=2 k=0 r=9 ign=0 f32 bx=2 by=2 px=[0 10 20] py=[0 3 6]
+     rc218=0 rc226=0 canary218=clean canary226=clean  越界/漏写值(424242/777)命中 0/0 个  不同槽数=0
+     same(逐字节)=True   模型 v218==got218:True  v226==got226:True
+     退化统计: bx=2 by=2  v226 的 ptr_x 批号集合=[0]  b>by（bq 守卫置空窗）的查询数=0/6
+
+[C] C6_r0                    n=20 m=6 d=2 k=4 r=0 ign=0 f32 bx=2 by=2 px=[0 10 20] py=[0 3 6]
+     rc218=0 rc226=0 canary218=clean canary226=clean  越界/漏写值(424242/777)命中 0/0 个  不同槽数=0
+     same(逐字节)=True   模型 v218==got218:True  v226==got226:True
+     ref 旁证: v218 vs wrap-attrlocal-global-scan       = 0 差 ; v226 vs wrap-pxbatch-global-scan = 0 差
+     退化统计: bx=2 by=2  v226 的 ptr_x 批号集合=[0]  b>by（bq 守卫置空窗）的查询数=0/6
+
+[C] C7_bx4_by1_guard2        n=20 m=18 d=2 k=2 r=9 ign=1 f32 bx=4 by=1 px=[0 5 10 15 20] py=[0 18]
+     rc218=0 rc226=0 canary218=clean canary226=clean  越界/漏写值(424242/777)命中 0/0 个  不同槽数=26
+     same(逐字节)=False   模型 v218==got218:True  v226==got226:True
+     ref 旁证: 跳过（bmax=3 > by=1，本包在该角落有 bq 守卫空窗，见 C7）
+     退化统计: bx=4 by=1  v226 的 ptr_x 批号集合=[0, 1, 2, 3]  b>by（bq 守卫置空窗）的查询数=8/18
+       例：i=10（b=2 > by=1）v226 row0=[-1 -1] row1=[-1 -1]  v218 row1=[0 1]  ⇒ 该查询整段 (-1,-1) 且 py[b] 未被读
+
+[C] C8_n1m1                  n=1 m=1 d=2 k=1 r=1 ign=0 f32 bx=1 by=1 px=[0 1] py=[0 1]
+     rc218=0 rc226=0 canary218=clean canary226=clean  越界/漏写值(424242/777)命中 0/0 个  不同槽数=0
+     same(逐字节)=True   模型 v218==got218:True  v226==got226:True
+     ref 旁证: v218 vs wrap-attrlocal-global-scan       = 0 差 ; v226 vs wrap-pxbatch-global-scan = 0 差
+     退化统计: bx=1 by=1  v226 的 ptr_x 批号集合=[0]  b>by（bq 守卫置空窗）的查询数=0/1
+
+==============================================================================
+A 判据：ptr_x == ptr_y ⇒ 两包输出**逐字节相同**（same=True）
+  A 组 7 条：same=True 的 7 条；same=False 的 0 条 
+  含 bx=by=1 的 2 条、含 bx=by>1 多批的 5 条
+
+B 判据：ptr_x != ptr_y ⇒ 两包**必须真分岔**（same=False 且槽位内容不同）
+  B 组 5 条：same=False 且不同槽>0 的 5 条；未分岔 0 条 
+
+C 判据：退化不崩（rc=0 / 无 CANARY / 无 424242、777 残留）
+  C1_bx1_by3_segOFF      rc=0/0 canary=clean/clean 残留=0/0 same=True   （预期 same=True ⇒ 符合）
+  C2_bx4_by1_guardON     rc=0/0 canary=clean/clean 残留=0/0 same=False
+  C3_bx0                 rc=0/0 canary=clean/clean 残留=0/0 same=True   （预期 same=True ⇒ 符合）
+  C4_i_beyond_px_bx      rc=0/0 canary=clean/clean 残留=0/0 same=False
+  C5_k0                  rc=0/0 canary=clean/clean 残留=0/0 same=True 
+  C6_r0                  rc=0/0 canary=clean/clean 残留=0/0 same=True 
+  C7_bx4_by1_guard2      rc=0/0 canary=clean/clean 残留=0/0 same=False
+  C8_n1m1                rc=0/0 canary=clean/clean 残留=0/0 same=True 
+  C 组 8 条：全绿 8 条；坏 0 条 
+
+==============================================================================
+RESULT: PASS —— A 恒等 / B 分岔 / C 退化 三组全部达标
+
+附：A 组为什么必然 n == m —— ptr_x 与 ptr_y 若逐字节相等，则它们的末元素也相等，
+    而题面钉死 ptr_x[Bx] = N、ptr_y[By] = M ⇒ N == M。故 A 组用例全部 n == m，
+    这不是挑选偏差，是恒等式本身的前提。
+[log] build\_v226_abc.log  (13397 B)

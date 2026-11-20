@@ -1,0 +1,38 @@
+ 763| __aicore__ inline void RadiusVecGateScanHalf(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+ 764|                                              int64_t a0, int64_t b0, int64_t a1, int64_t b1) {
+ 765|     const int64_t n = a.n;
+ 766|     const int64_t kk = a.k;
+ 767|     const float   r2s = a.r2 * 1.02f + 1e-4f;   // 预筛宽容阈（真命中的超集，见上）
+ 768|     const bool    canScan = (a.r > 0.0f) || (a.r2 > 0.0f);
+ 769|     const int     castN = (int)(VEC_CH * DD);   // 一次解整块（VEC_CH*DD 是 64 的倍数 ⇒ 无截断位）
+ 770| 
+ 771|     // ---- UB 静态布局（32 B 对齐；DD=3 合计 59392 B、DD=2 合计 53248 B，均 < 192 KiB）----
+ 772|     uint32_t cur = 0u;
+ 773|     const uint32_t oRawH = cur; cur += (uint32_t)(VEC_CH * DD * 2);   // fp16 原始交错平面
+ 774|     const uint32_t oRawF = cur; cur += (uint32_t)(VEC_CH * DD * 4);   // 解成 fp32 的交错平面
+ 775|     const uint32_t oIdx  = cur; cur += (uint32_t)(VEC_CH * 4);
+ 776|     const uint32_t oC0   = cur; cur += (uint32_t)(VEC_CH * 4);
+ 777|     const uint32_t oC1   = cur; cur += (uint32_t)(VEC_CH * 4);
+ 778|     const uint32_t oC2   = cur; cur += (uint32_t)(VEC_CH * 4);
+ 779|     const uint32_t oD2   = cur; cur += (uint32_t)(VEC_CH * 4);
+ 780|     const uint32_t oTT   = cur; cur += (uint32_t)(VEC_CH * 4);
+ 781|     const uint32_t oGG   = cur; cur += (uint32_t)(VEC_QBH * VEC_GSL * 4);
+ 782| 
+ 783|     LocalTensor<half>     rawH(TPosition::VECCALC, oRawH, (uint32_t)(VEC_CH * DD));
+ 784|     LocalTensor<float>    rawF(TPosition::VECCALC, oRawF, (uint32_t)(VEC_CH * DD));
+ 785|     LocalTensor<uint32_t> idx (TPosition::VECCALC, oIdx,  (uint32_t)VEC_CH);
+ 786|     LocalTensor<float>    c0  (TPosition::VECCALC, oC0,   (uint32_t)VEC_CH);
+ 787|     LocalTensor<float>    c1  (TPosition::VECCALC, oC1,   (uint32_t)VEC_CH);
+ 788|     LocalTensor<float>    c2  (TPosition::VECCALC, oC2,   (uint32_t)VEC_CH);
+ 789|     LocalTensor<float>    d2  (TPosition::VECCALC, oD2,   (uint32_t)VEC_CH);
+ 790|     LocalTensor<float>    tt  (TPosition::VECCALC, oTT,   (uint32_t)VEC_CH);
+ 791|     LocalTensor<float>    gg  (TPosition::VECCALC, oGG,   (uint32_t)(VEC_QBH * VEC_GSL));
+ 792| 
+ 793|     // 块内字节偏移表：索引 rawF（fp32 平面）⇒ 步长与 fp32 版**完全相同**（DD*4 字节）。
+ 794|     for (uint32_t e = 0; e < (uint32_t)VEC_CH; ++e) {
+ 795|         idx.SetValue(e, e * (uint32_t)(DD * 4));
+ 796|     }
+ 797|     PipeBarrier<PIPE_ALL>();
+ 798| 
+ 799|     __gm__ half *xgph = reinterpret_cast<__gm__ half *>(a.x);
+ 800|     GlobalTensor<half> gxh;

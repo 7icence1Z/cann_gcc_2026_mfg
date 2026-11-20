@@ -1,0 +1,207 @@
+--- v327
++++ v328
+@@ -688,6 +688,188 @@
+         }
+     }
+ }
++
++// ===== [v328] fp16 版向量门控扫描 =====
++// 与上面 fp32 版 `RadiusVecGateScan` **逐行同构**：同一套 UB 布局、同一套 64 点块门、
++// 同一套双假设 OR、同一条升序块序、同一份尾槽 (-1,-1) 收尾。差异只有四处：
++//   ① 搬入的是 `LocalTensor<half>`（DD 个分量按点交错，fp16 每点 DD*2 字节）；
++//      `DataCopy` 的 calCount 以**元素**计、32 B 粒度 = 16 个 half ⇒ 向上补到 16 的倍数；
++//   ② 每块多一次 `Cast(rawF, rawH, RoundMode::CAST_NONE, VEC_CH*DD)`：向量单元把 fp16 解成 fp32；
++//      此后 `Gather` / 平方距离 / 指示向量 / 门控 / 规约全是**与 fp32 版同一份代码**
++//      （连 `idx` 表都一字不变：它索引的是 rawF 这个 fp32 平面，步长仍是 DD*4 字节）；
++//   ③ 门内命中复核回到 `RadiusDist2<DD, true>`（原 fp16 标量函数：从 GM 重读 + 位展开解码）
++//      ⇒ **输出字节不依赖 Cast 的舍入与次正规行为**，Cast 只决定"门开得够不够宽"；
++//   ④ 标量臂**不拿 `tt` 当逐点过滤器**（那是 v327 的缺陷：`tt` 退出向量臂时只剩最后一条查询的
++//      指示向量，用它过滤别的查询会漏命中）⇒ 门只到"64 点块"这一级，块内 64 点逐个精确复核。
++// 解码途径的一手依据（真机跑过）：refs/others/code/op_kernel/pinv_dsl_half_pipeline.h:16
++//   `hp_float(LocalTensor<float>d,LocalTensor<half>a,...,int n){Cast(d,a,RoundMode::CAST_NONE,n);}`
++//   与 :310 同构第二份；half 侧 `Gather` 同文件 :12、`GlobalTensor<half>`
++//   + `reinterpret_cast<__gm__ half*>` 见 :19-20。`ops/radius/*` 此前从未用过 `Cast`，本发首次。
++// 门的超集性（唯一可能的 Cast 变形 = fp16 次正规数被冲成 0，最大幅值 δ = 1023·2^-24 = 6.0976e-5）：
++//   真命中 ⇒ d2 <= r2 且 √(Σ(a_i-b_i)²) = √d2 <= r。逐分量偏差 <= δ ⇒
++//     |Δd2| <= 2δ·Σ|a_i-b_i| + DD·δ² <= 2√DD·δ·r + DD·δ²   （Cauchy-Schwarz）
++//     DD=3 ⇒ <= 2.11e-4·r + 1.11e-8。
++//   本函数取 `r2s = r2*1.02 + 1e-4` ⇒ 相对余量 0.02·r² 加绝对余量 1e-4：
++//     0.02r² - 2.11e-4·r + (1e-4 - 1.11e-8) 的判别式 = -7.95e-6 < 0 且二次项系数 > 0
++//     ⇒ 对**任意实数** r 恒为正 ⇒ 门对任何 r 都不会漏块（不是抽样结论）。
++//   再叠上 fp32 计算自身的舍入（相对 ~2.4e-7，远小于 2% 的相对余量）不影响结论。
++//   复核脚本：build/research/fp16gate/gate_margin.py（另含 400 万条 half 三元组的反例搜索，
++//   以及"未覆盖通道填 VEC_FAR ⇒ d2=inf ⇒ 指示=0 ⇒ 门必关"的逐 y 核对）。
++//   （NaN 坐标：标量侧 d2=NaN ⇒ `<= r2` 恒假 ⇒ 从来不是命中；向量侧门开或关都不影响正确性。）
++template <int DD>
++__aicore__ inline void RadiusVecGateScanHalf(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
++                                             int64_t a0, int64_t b0, int64_t a1, int64_t b1) {
++    const int64_t n = a.n;
++    const int64_t kk = a.k;
++    const float   r2s = a.r2 * 1.02f + 1e-4f;   // 预筛宽容阈（真命中的超集，见上）
++    const bool    canScan = (a.r > 0.0f) || (a.r2 > 0.0f);
++    const int     castN = (int)(VEC_CH * DD);   // 一次解整块（VEC_CH*DD 是 64 的倍数 ⇒ 无截断位）
++
++    // ---- UB 静态布局（32 B 对齐；DD=3 合计 59392 B、DD=2 合计 53248 B，均 < 192 KiB）----
++    uint32_t cur = 0u;
++    const uint32_t oRawH = cur; cur += (uint32_t)(VEC_CH * DD * 2);   // fp16 原始交错平面
++    const uint32_t oRawF = cur; cur += (uint32_t)(VEC_CH * DD * 4);   // 解成 fp32 的交错平面
++    const uint32_t oIdx  = cur; cur += (uint32_t)(VEC_CH * 4);
++    const uint32_t oC0   = cur; cur += (uint32_t)(VEC_CH * 4);
++    const uint32_t oC1   = cur; cur += (uint32_t)(VEC_CH * 4);
++    const uint32_t oC2   = cur; cur += (uint32_t)(VEC_CH * 4);
++    const uint32_t oD2   = cur; cur += (uint32_t)(VEC_CH * 4);
++    const uint32_t oTT   = cur; cur += (uint32_t)(VEC_CH * 4);
++    const uint32_t oGG   = cur; cur += (uint32_t)(VEC_QB * VEC_GSL * 4);
++
++    LocalTensor<half>     rawH(TPosition::VECCALC, oRawH, (uint32_t)(VEC_CH * DD));
++    LocalTensor<float>    rawF(TPosition::VECCALC, oRawF, (uint32_t)(VEC_CH * DD));
++    LocalTensor<uint32_t> idx (TPosition::VECCALC, oIdx,  (uint32_t)VEC_CH);
++    LocalTensor<float>    c0  (TPosition::VECCALC, oC0,   (uint32_t)VEC_CH);
++    LocalTensor<float>    c1  (TPosition::VECCALC, oC1,   (uint32_t)VEC_CH);
++    LocalTensor<float>    c2  (TPosition::VECCALC, oC2,   (uint32_t)VEC_CH);
++    LocalTensor<float>    d2  (TPosition::VECCALC, oD2,   (uint32_t)VEC_CH);
++    LocalTensor<float>    tt  (TPosition::VECCALC, oTT,   (uint32_t)VEC_CH);
++    LocalTensor<float>    gg  (TPosition::VECCALC, oGG,   (uint32_t)(VEC_QB * VEC_GSL));
++
++    // 块内字节偏移表：索引 rawF（fp32 平面）⇒ 步长与 fp32 版**完全相同**（DD*4 字节）。
++    for (uint32_t e = 0; e < (uint32_t)VEC_CH; ++e) {
++        idx.SetValue(e, e * (uint32_t)(DD * 4));
++    }
++    PipeBarrier<PIPE_ALL>();
++
++    __gm__ half *xgph = reinterpret_cast<__gm__ half *>(a.x);
++    GlobalTensor<half> gxh;
++    gxh.SetGlobalBuffer(xgph);
++
++    for (int64_t bq = qs0; bq < qs1; bq += VEC_QB) {
++        const int64_t nq = ((qs1 - bq) < VEC_QB) ? (qs1 - bq) : VEC_QB;
++        int64_t cnt[VEC_QB];
++        float   y0[VEC_QB], y1[VEC_QB], y2[VEC_QB];
++        bool    full[VEC_QB];
++        int64_t remain = 0;
++        for (int64_t q = 0; q < nq; ++q) {
++            // y 行解码：与标量路径 L766-775 **同一个** RadiusHalf2Float ⇒ y0/y1/y2 逐位相同
++            __gm__ uint16_t *yh = reinterpret_cast<__gm__ uint16_t *>(a.y) + (bq + q) * DD;
++            y0[q] = RadiusHalf2Float(yh[0]);
++            y1[q] = RadiusHalf2Float(yh[1]);
++            y2[q] = (DD == 3) ? RadiusHalf2Float(yh[2]) : 0.0f;
++            cnt[q] = 0;
++            full[q] = !canScan;                  // r <= 0 ⇒ 该查询整段留空
++            if (!full[q]) { ++remain; }
++        }
++        const int64_t fullEnd = (n / VEC_CH) * VEC_CH;
++        const bool    hasTail = (fullEnd < n);
++        const int64_t nIter   = fullEnd / VEC_CH + (hasTail ? 1 : 0);
++        for (int64_t it = 0; it < nIter && remain > 0; ++it) {
++            // 块序**升序**（尾块最后）：`!seg` 的语义是 [0,n) 一次升序扫描，命中列按 j 升序装槽。
++            const int64_t base  = it * VEC_CH;
++            const int64_t valid = ((n - base) < VEC_CH) ? (n - base) : VEC_CH;
++            const uint32_t nf    = (uint32_t)(valid * DD);
++            // fp16 的 32 B 粒度 = 16 个 half ⇒ 向上补到 16 的倍数（补齐后仍落在 GM 张量最后 32 B 块内）
++            const uint32_t nf16  = (nf + 15u) & ~15u;
++            DataCopy(rawH, gxh[(uint32_t)(base * DD)], nf16);
++            SetFlag<HardEvent::MTE2_V>(0);
++            WaitFlag<HardEvent::MTE2_V>(0);
++            Cast(rawF, rawH, RoundMode::CAST_NONE, castN);    // 整块解码（含尾块未覆盖通道）
++            PipeBarrier<PIPE_V>();
++            // 平面先整段填 VEC_FAR：Gather 只覆盖 [0,nG) ⇒ 未覆盖通道 d2=inf ⇒ 指示=0 ⇒ 门必关
++            Duplicate(c0, VEC_FAR, (uint32_t)VEC_CH);
++            Duplicate(c1, VEC_FAR, (uint32_t)VEC_CH);
++            if (DD == 3) { Duplicate(c2, VEC_FAR, (uint32_t)VEC_CH); }
++            PipeBarrier<PIPE_V>();
++            // Gather 的 src 分组粒度是 8 个元素 ⇒ 取整到 8：否则尾块最后几点会**静默**少取
++            //   （少取 ⇒ c 停留在 VEC_FAR ⇒ 门被关 ⇒ 漏命中 ⇒ WA）。多取的通道只会多开块。
++            const uint32_t nG = ((uint32_t)valid + 7u) & ~7u;
++            Gather(c0, rawF, idx, 0u, nG);                    // 第 0 分量（基址 0 B）
++            Gather(c1, rawF, idx, 4u, nG);                    // 第 1 分量（基址 4 B）
++            if (DD == 3) { Gather(c2, rawF, idx, 8u, nG); }
++            PipeBarrier<PIPE_V>();
++            SetFlag<HardEvent::V_MTE2>(0);   // WAR：下一块的 DataCopy 不得覆盖 rawH/rawF
++            WaitFlag<HardEvent::V_MTE2>(0);
++
++            // ---- 向量臂：本块内 VEC_QB 条查询一次算完，两组 gate 假设都落盘 ----
++            SetFlag<HardEvent::S_V>(0);      // 上一块的标量 gate 读结束 → 本块向量写
++            WaitFlag<HardEvent::S_V>(0);
++            for (int64_t q = 0; q < nq; ++q) {
++                if (full[q]) { continue; }
++                Adds(d2, c0, -y0[q], (uint32_t)VEC_CH);
++                Mul(d2, d2, d2, (uint32_t)VEC_CH);
++                Adds(tt, c1, -y1[q], (uint32_t)VEC_CH);
++                Mul(tt, tt, tt, (uint32_t)VEC_CH);
++                Add(d2, d2, tt, (uint32_t)VEC_CH);
++                if (DD == 3) {
++                    Adds(tt, c2, -y2[q], (uint32_t)VEC_CH);
++                    Mul(tt, tt, tt, (uint32_t)VEC_CH);
++                    Add(d2, d2, tt, (uint32_t)VEC_CH);
++                }
++                PipeBarrier<PIPE_V>();
++                // 指示向量 clamp(r2s - d2, 0, 1)：避开 Compare 的位压缩 mask（位序仓内无一手证据）
++                Muls(tt, d2, -1.0f, (uint32_t)VEC_CH);
++                Adds(tt, tt, r2s, (uint32_t)VEC_CH);
++                Maxs(tt, tt, 0.0f, (uint32_t)VEC_CH);
++                Mins(tt, tt, 1.0f, (uint32_t)VEC_CH);
++                PipeBarrier<PIPE_V>();
++                const int64_t gb = q * VEC_GSL;
++                // A 组：pinv_pipeline.h:344 的**计数形态**标量 mask
++                WholeReduceMax(gg[gb], tt, uint64_t(64), (uint8_t)VEC_REP, 1, 1, 8);
++                // B 组：v133 真机跑过的**位型数组** mask
++                uint64_t m64[2] = { ~0ull, 0ull };
++                WholeReduceMax(gg[gb + 128], tt, m64, (int32_t)VEC_REP, 1, 1, 8);
++            }
++            SetFlag<HardEvent::V_S>(0);
++            WaitFlag<HardEvent::V_S>(0);
++
++            // ---- 标量臂：只对"开门的 64 点块"做精确复核（门是超集，复核用原函数原阈值）----
++            for (int64_t q = 0; q < nq; ++q) {
++                if (full[q]) { continue; }
++                const int64_t gb = q * VEC_GSL;
++                for (int64_t rb = 0; rb < VEC_REP; ++rb) {
++                    if (rb * 64 >= valid) { break; }
++                    // 双假设 OR：{A,B} × {dense 2r, strided 8r}，任一 > 0 就开门
++                    const float g00 = gg.GetValue((uint32_t)(gb + rb * 2));
++                    const float g08 = gg.GetValue((uint32_t)(gb + rb * 8));
++                    const float g10 = gg.GetValue((uint32_t)(gb + 128 + rb * 2));
++                    const float g18 = gg.GetValue((uint32_t)(gb + 128 + rb * 8));
++                    if (g00 <= 0.0f && g08 <= 0.0f && g10 <= 0.0f && g18 <= 0.0f) { continue; }
++                    for (uint32_t e = 0; e < 64u; ++e) {
++                        const int64_t jj = rb * 64 + (int64_t)e;
++                        if (jj >= valid) { break; }
++                        const int64_t g = base + jj;
++                        if (a.ignSame && g == (bq + q)) { continue; }   // 全局自身配对剔除
++                        if (!(RadiusDist2<DD, true>(a.x, g, y0[q], y1[q], y2[q]) <= a.r2)) { continue; }
++                        RadiusPut(a.o0, a.o1, (bq + q) * kk + cnt[q], (bq + q), g, a0, b0, a1, b1);
++                        ++cnt[q];
++                        if (cnt[q] == kk) { full[q] = true; --remain; break; }
++                    }
++                    if (full[q]) { break; }
++                }
++            }
++        }
++        // 未填满的槽位写 (-1,-1)：只在 [cnt, k) 上写，与标量路径逐槽等价
++        for (int64_t q = 0; q < nq; ++q) {
++            const int64_t slot = (bq + q) * kk;
++            for (int64_t c = cnt[q]; c < kk; ++c) {
++                RadiusPut(a.o0, a.o1, slot + c, -1, -1, a0, b0, a1, b1);
++            }
++        }
++    }
++}
+ #endif  // RADIUS_HAVE_VEC
+ 
+ // 一个核负责的查询区间 [q0, q1)：批号从二分起头，之后随 i 单调前进（O(B + 查询数)）
+@@ -700,6 +882,15 @@
+ #ifdef RADIUS_HAVE_VEC
+     if (!FP16 && !a.seg && a.n >= 256) {
+         RadiusVecGateScan<DD>(a, qs0, qs1, a0, b0, a1, b1);
++        return;
++    }
++    // [v328] fp16 单批（!seg）⇒ 走 fp16 版向量门控扫描（与上面 fp32 那条**同一份门控**）：
++    //   等价性前提与 fp32 完全相同（① !seg ⇒ 一条升序全长扫描；② probe 是死开关；
++    //   ③ 门是超集、复核用原函数原阈值；④ ignSame/cnt 早退/空槽/32 B 行归属原样），
++    //   再叠一条 fp16 专属的：y 解码与命中复核都调**原标量函数**，与基线逐位相同。
++    //   `a.n >= 256` 以下（极短数组）继续走 v325 原路径：搬一次块的固定开销不划算。
++    if (FP16 && !a.seg && a.n >= 256) {
++        RadiusVecGateScanHalf<DD>(a, qs0, qs1, a0, b0, a1, b1);
+         return;
+     }
+ #endif  // RADIUS_HAVE_VEC

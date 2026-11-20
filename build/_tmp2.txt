@@ -1,0 +1,14 @@
+﻿diff --git a/ops/radius/v115-suffixlocal/op_kernel/radius.cpp b/ops/radius/v169-fullscan/op_kernel/radius.cpp
+index aca6353..964decd 100644
+--- a/ops/radius/v115-suffixlocal/op_kernel/radius.cpp
++++ b/ops/radius/v169-fullscan/op_kernel/radius.cpp
+@@ -275 +275,7 @@ public:
+-        args_.seg = (td.bx > 1u);
++            // [v169] ǿ�ƹص�������ڣ�ȫ��ɨ�� [0,n) + �޳���׼ yb=0
++        //   �޳��о��˻��� (j - 0) == (i - 0) �� j == i ���� ������ȫ�����޳���
++        //   ����ע�� L208 �Ǹ� naive numpy ģ�ͣ�
++        //       d2 = ((x - y[i])**2).sum(-1); idx = np.nonzero(d2 <= r*r)[0]
++        //       if ign: idx = idx[idx != i];  take idx[:k]
++        //   ��һ��һֱû���ɾ��ܹ����ɶ������� seg �ſ��£���
++        args_.seg = false;
+

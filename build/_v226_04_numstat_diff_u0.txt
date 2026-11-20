@@ -1,0 +1,61 @@
+﻿diff --git a/ops/radius/v218-wrapscan/op_kernel/radius.cpp b/ops/radius/v226-pxbatch/op_kernel/radius.cpp
+index 592b9b0..8ad5ee1 100644
+--- a/ops/radius/v218-wrapscan/op_kernel/radius.cpp
++++ b/ops/radius/v226-pxbatch/op_kernel/radius.cpp
+@@ -12 +12,2 @@
+-//   C7 禁止跨 batch 配对：x 范围只取 ptr_x[b]，b 是查询 i 在 ptr_y 里所属的批
++//   C7 [v226] 查询 i 的 x 批号 = upper_bound(ptr_x, i) - 1（钳到 [0, bx-1]）；
++//      x 范围取 ptr_x[b] 起的环绕窗，b 由 ptr_x 定，不是 ptr_y
+@@ -196 +197 @@ radius_done:
+-// 一个核负责的查询区间 [q0, q1)：批号从二分起头，之后随 i 单调前进（O(B + 查询数)）
++// 一个核负责的查询区间 [q0, q1)
+@@ -199,15 +199,0 @@ __aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a) {
+-    int64_t b = 0;
+-    // 查询 q0 落在 y 的哪个 batch：二分（B 可能到 1e6，不能线性找）
+-    if (a.by > 0) {
+-        int64_t lo = 0;
+-        int64_t hi = a.by - 1;
+-        while (lo < hi) {
+-            const int64_t mid = (lo + hi + 1) >> 1;
+-            if (a.py[mid] <= a.q0) {
+-                lo = mid;
+-            } else {
+-                hi = mid - 1;
+-            }
+-        }
+-        b = lo;
+-    }
+@@ -215,3 +201,19 @@ __aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a) {
+-        // 批边界只前进：i 单调 ⇒ b 单调
+-        while ((b + 1) < a.by && a.py[b + 1] <= i) {
+-            ++b;
++        // [v226] 查询 i 落在哪个 **x** 批：对 ptr_x 二分 ⇒ b = upper_bound(ptr_x, i) - 1，
++        //   并钳到 [0, bx-1]（lo 从 0 起、hi = bx-1 ⇒ 结果天然在区间内；bx == 0 时 b = 0）。
++        //   依据 = 题面 L254 自己的括号原文「同一 batch 内即 j = i - ptr_x[b]」——那里写的
++        //   就是 ptr_x，不是 ptr_y。v218 与它之前的炮用的全是 searchsorted(ptr_y)-1，
++        //   这一格一次都没打过（唯一变量只有"落批用哪根指针"）。
++        //   ptr_x 单调不减（题面 L267）⇒ 本二分与参照的 searchsorted(px,i,'right')-1 同值。
++        int64_t b = 0;
++        if (a.bx > 0) {
++            int64_t lo = 0;
++            int64_t hi = a.bx - 1;
++            while (lo < hi) {
++                const int64_t mid = (lo + hi + 1) >> 1;
++                if (a.px[mid] <= i) {
++                    lo = mid;
++                } else {
++                    hi = mid - 1;
++                }
++            }
++            b = lo;
+@@ -228 +230,6 @@ __aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a) {
+-        const int64_t yb = a.seg ? a.py[b] : 0;
++        // [v226] 剔除基准原样取 py[b]（b 是上面新的 ptr_x 批号）：只换"落批用哪根指针"，
++        //   不把剔除改成全局 j == i（那是 v224 的另一个包）。py 的合法下标是 0..by，故
++        //   b == by 时照参照原样读 py[by]（= m，端点值）；只有 b > by（ptr_y 的批数真的
++        //   比 ptr_x 少）才走原有"空窗"退化路径（整段 (-1,-1)），不越界读 py[b]。
++        const bool bq = (b < a.bx) && (b <= a.by);
++        const int64_t yb = (a.seg && bq) ? a.py[b] : 0;
+@@ -232 +239 @@ __aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a) {
+-            if (b < a.bx) {
++            if (bq) {

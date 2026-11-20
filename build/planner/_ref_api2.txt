@@ -1,0 +1,131 @@
+ 400|         else:
+ 401|             b_eff = b
+ 402|         # [v200] scan start pointer: 'px' = ptr_x[b_eff] for every pre-existing
+ 403|         # cell; 'py' = ptr_y[b_eff] clamped to n (the pystart hypothesis).  The
+ 404|         # local exclusion / local row1 origins use the same pointer.
+ 405|         xf = int(py[b_eff]) if c['start'] == 'py' else int(px[b_eff])
+ 406|         if xf > n:
+ 407|             xf = n
+ 408|         if window == 'full':
+ 409|             j0, j1 = 0, n
+ 410|         elif window == 'suffix':
+ 411|             j0, j1 = xf, n
+ 412|         else:  # 'closed'
+ 413|             j0, j1 = xf, int(px[b_eff + 1])
+ 414|         if j0 < 0:
+ 415|             j0 = 0
+ 416|         if j1 > n:
+ 417|             j1 = n
+ 418|         if j1 <= j0:
+ 419|             continue
+ 420|         xs = x[j0:j1]
+ 421|         d2 = np.zeros(j1 - j0, dtype=np.float32)
+ 422|         yi = y[i]
+ 423|         for dd in range(dim):
+ 424|             t = xs[:, dd] - yi[dd]  # float32
+ 425|             d2 += t * t             # float32, sequential over dimensions
+ 426|         jj = np.flatnonzero(d2 <= r2)
+ 427|         if jj.size == 0:
+ 428|             continue
+ 429|         if order in ('dist', 'distidx'):
+ 430|             jj = jj[np.argsort(d2[jj], kind='stable')]  # ties -> ascending j
+ 431|         if excl == 'global':
+ 432|             jj = jj[(jj + j0) != i]
+ 433|         elif excl == 'local':
+ 434|             jj = jj[(jj + j0 - xf) != (i - py[b])]
+ 435|         if jj.size == 0:
+ 436|             continue
+ 437|         if jj.size > k:
+ 438|             jj = jj[:k]
+ 439|         if order == 'distidx':
+ 440|             jj = np.sort(jj)        # emit the selected set in ascending j
+ 441|         abs_j = jj + j0
+ 442|         vals = abs_j if jframe == 'global' else abs_j - xf
+ 443|         base = i * k
+ 444|         out[0, base:base + jj.size] = i
+ 445|         out[1, base:base + jj.size] = vals
+ 446|     return out
+ 447| 
+ 448| 
+ 449| def _golden_bruteforce(case, cell):
+ 450|     """Dead-simple scalar re-implementation, used only by --selftest.
+ 451| 
+ 452|     Written independently of golden() (python loops over every pair, no numpy
+ 453|     vectorisation of the distance) so that a vectorisation bug cannot hide.
+ 454|     """
+ 455|     c = _norm_cell(cell)
+ 456|     x, y = _as_case_arrays(case)
+ 457|     n, dim = int(x.shape[0]), int(x.shape[1])
+ 458|     m = int(y.shape[0])
+ 459|     k = int(case.k)
+ 460|     px = np.ascontiguousarray(case.ptr_x, dtype=np.int64).reshape(-1)
+ 461|     py = np.ascontiguousarray(case.ptr_y, dtype=np.int64).reshape(-1)
+ 462|     if px.size < 2:
+ 463|         px = np.array([0, n], dtype=np.int64)
+ 464|     if py.size < 2:
+ 465|         py = np.array([0, m], dtype=np.int64)
+ 466|     bx = int(px.size) - 1
+ 467|     by = int(py.size) - 1
+ 468|     out = np.full((2, m * k), FILL, dtype=np.int64)
+ 469|     if out.shape[1] == 0 or n == 0 or k == 0:
+ 470|         return out
+ 471|     with np.errstate(over='ignore', invalid='ignore', under='ignore'):
+ 472|         r32 = np.float32(case.r)
+ 473|         if not (float(r32) > 0.0):
+ 474|             return out
+ 475|         r2 = np.float32(r32 * r32)
+ 476|     excl = c['excl']
+ 477|     if excl == 'attr':
+ 478|         excl = 'global' if case.ignore_same else 'none'
+ 479|     elif excl == 'attrlocal':
+ 480|         excl = 'local' if case.ignore_same else 'none'
+ 481|     for i in range(m):
+ 482|         if c['batch'] == 'equal':
+ 483|             b = (i * by) // m                # equal split of the query range
+ 484|         else:
+ 485|             b = int(np.searchsorted(py, i, side='right')) - 1
+ 486|             b = min(max(b, 0), by - 1)
+ 487|         if b >= bx:
+ 488|             if c['beyond'] == 'empty':
+ 489|                 continue
+ 490|             b_eff = bx - 1
+ 491|         else:
+ 492|             b_eff = b
+ 493|         # [v200] scan start pointer; see golden() for the same three lines.
+ 494|         xf = int(py[b_eff]) if c['start'] == 'py' else int(px[b_eff])
+ 495|         if xf > n:
+ 496|             xf = n
+ 497|         if c['window'] == 'full':
+ 498|             j0, j1 = 0, n
+ 499|         elif c['window'] == 'suffix':
+ 500|             j0, j1 = xf, n
+ 501|         else:
+ 502|             j0, j1 = xf, int(px[b_eff + 1])
+ 503|         j0 = max(j0, 0)
+ 504|         j1 = min(j1, n)
+ 505|         hits = []
+ 506|         for j in range(j0, j1):
+ 507|             acc = np.float32(0.0)
+ 508|             for dd in range(dim):
+ 509|                 t = np.float32(x[j, dd]) - np.float32(y[i, dd])
+ 510|                 acc = np.float32(acc + np.float32(t * t))
+ 511|             if not bool(acc <= r2):
+ 512|                 continue
+ 513|             if excl == 'global' and j == i:
+ 514|                 continue
+ 515|             if excl == 'local' and (j - xf) == (i - int(py[b])):
+ 516|                 continue
+ 517|             hits.append((acc, j))
+ 518|         if c['order'] in ('dist', 'distidx'):
+ 519|             hits.sort(key=lambda p: (float(p[0]), p[1]))
+ 520|         hits = hits[:k]
+ 521|         if c['order'] == 'distidx':
+ 522|             hits.sort(key=lambda p: p[1])       # emit in ascending j
+ 523|         for s, (_, j) in enumerate(hits):
+ 524|             slot = i * k + s
+ 525|             out[0, slot] = i
+ 526|             out[1, slot] = j if c['jframe'] == 'global' else j - xf
+ 527|     return out
+ 528| 
+ 529| 
+ 530| # --------------------------------------------------------------------------

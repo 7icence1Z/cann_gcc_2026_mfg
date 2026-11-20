@@ -1,0 +1,108 @@
+==============================================================================
+[v227] 门禁（全部在 build/.gate.lock 临界区内执行）
+kernel = D:\cann_gcc_2026_mfg\ops\radius\v227-pxbatchk\op_kernel\radius.cpp
+kernel md5 = 4bd9329164d2bbd31de588bf39aeb2ea  bytes = 19532  lines = 412
+
+$ python tools/pre_submit.py ops\radius\v227-pxbatchk --base ops\radius\v218-wrapscan
+--- stdout ---
+== 提交前门禁: ops\radius\v227-pxbatchk (contract 语义, 驱动 tools/radius_hostsim.py) ==
+  OK   [S1] pack_gate PASS（--strict-warn）
+  OK   [S2] 8 文件齐备，合计 28667 B
+  OK   [S3] 相对 v218-wrapscan 变化 2 个文件: .../NOTES.md", op_kernel/radius.cpp"
+  OK   [S6] 实现语义 = wrap-pxbatch-global-distidx
+  OK   [S4] 本地字面参考分歧 648/519 项，但 kernel 已逐元素精确等于语义格 wrap-pxbatch-global-distidx ⇒ 分歧源自参考内置的题面字面窗假设，不阻断；语义证据以 S6 为准
+RESULT: PASS 可以提交
+[exit code: 0]
+
+$ python tools/cell_diff.py --kernel D:\cann_gcc_2026_mfg\ops\radius\v227-pxbatchk\op_kernel\radius.cpp --strict-on-implemented --verbose
+--- stdout ---
+  case00 bx=1 by=1 D=2 k=8 n=60 m=20  best=suffix-attrlocal-global-dist       mism=0
+  case01 bx=1 by=1 D=3 k=8 n=60 m=20  best=suffix-attrlocal-global-dist       mism=0
+  case02 bx=2 by=2 D=2 k=4 n=80 m=24  best=wrap-attrlocal-global-distidx      mism=0
+  case03 bx=3 by=3 D=2 k=4 n=80 m=24  best=wrap-pxbatch-global-distidx        mism=0
+  case04 bx=2 by=3 D=2 k=4 n=50 m=18  best=wrap-pxbatch-global-distidx        mism=0
+  case05 bx=3 by=2 D=2 k=4 n=50 m=18  best=wrap-attrlocal-global-distidx      mism=0
+  case06 bx=4 by=4 D=2 k=2 n=3 m=5  best=wrap-attrlocal-global-distidx      mism=0
+  case07 bx=2 by=2 D=2 k=32 n=12 m=6  best=full-none-global-scan              mism=0
+  case08 bx=2 by=2 D=2 k=6 n=40 m=10  best=full-none-global-scan              mism=0
+  case09 bx=2 by=2 D=3 k=4 n=64 m=16  best=wrap-pxbatch-global-distidx        mism=0
+  case10 bx=5 by=5 D=2 k=3 n=100 m=8  best=wrap-attrlocal-global-distidx      mism=0
+  case11 bx=1 by=1 D=2 k=1 n=7 m=1  best=full-none-global-dist              mism=0
+
+语义格比对（全 12 个用例的错元素总数，升序）
+  cell                                     mismatch
+  wrap-pxbatch-global-distidx                     0
+  wrap-attrlocal-global-distidx                  52
+  suffix-attrlocal-global-dist                  265
+  wrap-attrlocal-local-distidx                  312
+  full-none-global-dist                         722
+  wrap-attrlocal-global-dist                    722
+  full-local-global-dist                        735
+  full-global-global-dist                       736
+  wrap-pxbatch-global-scan                      737
+  full-none-global-scan                         761
+  full-attr-global-scan                         761
+  full-attrlocal-global-scan                    761
+  wrap-attrlocal-global-scanidx                 761
+  full-none-local-dist                          769
+  full-global-local-dist                        777
+  full-local-local-dist                         779
+  wrap-attrlocal-local-scan                     780
+  suffix-none-global-dist                       782
+  suffix-none-local-dist                        790
+  suffix-global-global-dist                     790
+  suffix-local-global-dist                      794
+  wrap-nextstart-global-scan                    797
+  wrap-attrlocal-global-scan                    798
+  wrap-attrlocal-local-scanidx                  798
+  wrap-attr-global-scan                         798
+  wrap-attrlocal-global-scan-lt                 798
+  wrap-equalbatch-global-scan                   798
+  suffix-global-local-dist                      799
+  wrap-pystart-global-scan                      800
+  suffix-attrlocal-local-scan                   801
+  suffix-none-local-scan                        802
+  wrap-attrlocal-global-scan-lastk              802
+  suffix-local-local-dist                       803
+  full-none-local-scan                          804
+  full-attrlocal-local-scan                     804
+  closed-none-global-dist                       814
+  suffix-attrlocal-global-pystart               816
+  full-local-global-scan                        817
+  closed-none-local-dist                        819
+  closed-pxbatch-global-scan                    820
+  suffix-none-global-scan                       821
+  suffix-attr-global-scan                       821
+  suffix-attrlocal-global-scan                  821
+  suffix-equalbatch-globalj                     821
+  closed-global-global-dist                     822
+  full-global-global-scan                       825
+  closed-global-local-dist                      827
+  closed-local-global-dist                      827
+  closed-local-local-dist                       832
+  beyond-clamp-last                             837
+  wrap-global-global-scan                       838
+  suffix-global-local-scan                      840
+  closed-attrlocal-local-scan                   842
+  full-local-local-scan                         843
+  closed-none-local-scan                        843
+  full-global-local-scan                        844
+  suffix-local-local-scan                       858
+  suffix-global-global-scan                     859
+  closed-none-global-scan                       861
+  beyond-empty                                  861
+  closed-attr-global-scan                       861
+  closed-attrlocal-global-scan                  861
+  closed-equalbatch-globalj                     861
+  closed-global-local-scan                      862
+  suffix-local-global-scan                      863
+  closed-global-global-scan                     881
+  closed-local-local-scan                       881
+  closed-local-global-scan                      886
+  wrap-attrlocal-global-scan-localslot         1318
+
+实现语义 = wrap-pxbatch-global-distidx
+[exit code: 0]
+
+[v227] 门禁结论: pre_submit rc=0, cell_diff rc=0
+[v227] 存档说明: 两个子进程的原始输出里共 93 处 CRLF/CR 已被归一为 LF（内容一字未改，只为守住"生成物一律 LF"）

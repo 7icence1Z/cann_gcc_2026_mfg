@@ -1,0 +1,3 @@
+  43| template <int32_t P> inline void PipeBarrier() {}
+  61| static long long g_n_bar    = 0;  // PipeBarrier 次数
+ 222| inline void Gather(LocalTensor<T> dst, const LocalTensor<T> &src,

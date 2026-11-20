@@ -1,0 +1,12 @@
+﻿gen_case signature: (**kw)
+python : Traceback (most recent call last):
+所在位置 行:12 字符: 54
++ ... f8 build\cellrank\_chk.py; python build\cellrank\_chk.py 2>&1 | Out-F ...
++                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "D:\cann_gcc_2026_mfg\build\cellrank\_chk.py", line 8, in <module>
+    print("n=", c.n, "m=", c.m, "d=", c.d, "bx=", c.bx, "by=", c.by)
+                ^^^
+AttributeError: 'CASE' object has no attribute 'n'

@@ -1,0 +1,49 @@
+== plan == 下一发打分
+候选 golden：plausible ⇒ 1440 格；本地族 generic（10 例）
+先用 42 炮把候选压到 1422 格（否掉 18 格）
+存活集合的维度画像：
+  window  pystart=288, full=285, suffix=283, closed=283, clamped=283
+  batch   equal=360, left=360, ptr_x=360, ptr_y=342
+  excl    global=476, batchlocal=476, none=470
+  ign     on=712, off=710
+  frame   bothlocal=360, yframe=357, row1local=356, global=349
+  order   distk=480, distorder=480, scan=462
+  crit    le=1422
+  zero    r=1422
+  fill    neg1=1422
+
+底座（默认 v115 的格子）：suf-py-bloc-i1-fg-sc-le-zr-n1 c04176
+打分：信息熵 = 预测读数把存活集合劈开的均匀程度（等分最优）；并列时看最大类大小、再看改动行数
+
+#   变体格子                                       熵bit   类数    行数   改动
+1   suf-py-bloc-i1-fy-sc-le-zr-n1              1.054  3     5    row1 改成 (j−px[b])+py[b]
+2   suf-pl-bloc-i1-fg-sc-le-zr-n1              1.037  5     2    落批改成 ptr_y 左查
+3   suf-py-none-i1-fg-sc-le-zr-n1              1.027  3     1    关掉剔除
+4   suf-py-bloc-i0-fg-sc-le-zr-n1              1.027  3     1    剔除去掉门控（恒开）
+5   suf-py-bloc-i1-fg-dk-le-zr-n1              0.410  3     5    取 K 改成按 d2 升序（再按 j 升序输出）
+6   suf-py-bloc-i1-fg-do-le-zr-n1              0.410  3     5    取 K 改成按 d2 升序并按距离序输出
+
+被一票否决的单维改动 10 个（第一类理由就够否决）：
+  window   闭合窗 [px[b],px[b+1])                      窗=closed：用例 1 的 bx>1 ⇒ 在 px[1] 处截断（v173 0.95854 / v153 0.93604）
+  window   起点改成 py[b]（后缀窗 [py[b],n)）                与已打过的格子逐位等价（白打）
+  window   起点 py[b]、终点 px[b+1]                      窗=clamped：用例 1 的 bx>1 ⇒ 在 px[1] 处截断（v173 0.95854 / v153 0.93604）
+  batch    落批改成 i*By//M（查询区间均分）                     在本地整族 10 例上输出逐位不变 ⇒ 这一炮读不出信息（该维度在用例 2 的几何下是隐形的）
+  batch    落批改成 ptr_x 右查                            落批=ptr_x：bx>1 时把 i>=px[1] 的查询挪到别的批（v111 只能靠 ign 门控躲过用例 1）
+  excl     剔除改成全局 j==i                              与已打过的格子逐位等价（白打）
+  crit     判据改成 d2<r2                               在本地整族 10 例上输出逐位不变 ⇒ 这一炮读不出信息（该维度在用例 2 的几何下是隐形的）
+  zero     零半径门控改成 r2>0                             在本地整族 10 例上输出逐位不变 ⇒ 这一炮读不出信息（该维度在用例 2 的几何下是隐形的）
+  fill     空槽写 0                                    补位=zero：v180 全空探针 4218/4800 精确证明空槽是 (-1,-1)
+  fill     空槽不写                                     补位=none：v180 全空探针 4218/4800 精确证明空槽是 (-1,-1)
+
+------------------------------------------------------------------------------
+下一发：row1 改成 (j−px[b])+py[b]（格子 suf-py-bloc-i1-fy-sc-le-zr-n1，相对底座只改 5 行），预期把存活集合从 1422 格劈成 {≈0.048:66格, ≈0.402:1008格, ≈0.880:348格}，
+    若读 ≈0.048 则留 {full-pl-none-i0-fb-sc-le-zr-n1,full-pl-none-i1-fb-sc-le-zr-n1,full-pl-glob-i0-fb-sc-le-zr-n1,full-pl-bloc-i0-fb-sc-le-zr-n1,full-pl-glob-i0-fb-dk-le-zr-n1,full-pl-glob-i0-fb-do-le-zr-n1,full-pl-bloc-…}
+    若读 ≈0.402 则留 {suf-pl-none-i0-fb-sc-le-zr-n1,suf-pl-none-i1-fb-sc-le-zr-n1,clo-pl-none-i0-fb-sc-le-zr-n1,clo-pl-none-i1-fb-sc-le-zr-n1,pys-pl-none-i0-fb-sc-le-zr-n1,pys-pl-none-i1-fb-sc-le-zr-n1,clp-pl-none-i0-fb-s…}
+    若读 ≈0.880 则留 {full-py-none-i0-f1-sc-le-zr-n1,full-py-none-i0-fy-sc-le-zr-n1,full-py-none-i1-fg-sc-le-zr-n1,full-py-none-i1-f1-sc-le-zr-n1,full-py-none-i1-fy-sc-le-zr-n1,full-py-glob-i0-fg-sc-le-zr-n1,full-py-glob-…}
+------------------------------------------------------------------------------
+  ≈0.048（66 格）：full-pl-none-i0-fb-sc-le-zr-n1,full-pl-none-i1-fb-sc-le-zr-n1,full-pl-glob-i0-fb-sc-le-zr-n1,full-pl-bloc-i0-fb-sc-le-zr-n1,full-pl-glob-i0-fb-dk-le-zr-n1,full-pl-glob-i0-fb-do-le-zr-n1,full-pl-bloc-i0-fb-dk-le-zr-n1,full-pl-none-i0-fb-dk-le-zr-n1,full-pl-none-i0-fb-do-le-zr-n1,full-pl-none-i1-fb-dk-le-zr-n1,full-pl-none-i1-fb-do-le-zr-n1,full-pl-glob-i1-fb-dk-le-zr-n1,full-pl-glob-i1-fb-do-le-zr…
+  ≈0.402（1008 格）：suf-pl-none-i0-fb-sc-le-zr-n1,suf-pl-none-i1-fb-sc-le-zr-n1,clo-pl-none-i0-fb-sc-le-zr-n1,clo-pl-none-i1-fb-sc-le-zr-n1,pys-pl-none-i0-fb-sc-le-zr-n1,pys-pl-none-i1-fb-sc-le-zr-n1,clp-pl-none-i0-fb-sc-le-zr-n1,clp-pl-none-i1-fb-sc-le-zr-n1,suf-pl-glob-i0-fb-sc-le-zr-n1,suf-pl-bloc-i0-fb-sc-le-zr-n1,clo-pl-glob-i0-fb-sc-le-zr-n1,clo-pl-bloc-i0-fb-sc-le-zr-n1,pys-pl-glob-i0-fb-sc-le-zr-n1,pys-pl-bl…
+  ≈0.880（348 格）：full-py-none-i0-f1-sc-le-zr-n1,full-py-none-i0-fy-sc-le-zr-n1,full-py-none-i1-fg-sc-le-zr-n1,full-py-none-i1-f1-sc-le-zr-n1,full-py-none-i1-fy-sc-le-zr-n1,full-py-glob-i0-fg-sc-le-zr-n1,full-py-glob-i0-f1-sc-le-zr-n1,full-py-glob-i0-fy-sc-le-zr-n1,full-py-bloc-i0-fg-sc-le-zr-n1,full-py-bloc-i0-f1-sc-le-zr-n1,full-py-bloc-i0-fy-sc-le-zr-n1,full-eq-none-i0-fg-sc-le-zr-n1,full-eq-none-i0-f1-sc-le-zr…
+
+可读性提示：用例 2 的精度只认 1.0；中间值只能用来"排除"，不能证明方向。
+本次推荐的判据不是"哪一格看着像"，而是"哪一次改动能把当前存活集合切得最碎"。

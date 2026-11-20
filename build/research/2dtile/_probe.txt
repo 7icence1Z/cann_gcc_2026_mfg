@@ -1,0 +1,8 @@
+﻿case                       col0 v325      col1 v331      col3 v327      vec?(col1)   verdict
+r0-f32-d2-n1025-same       1/8201         1/8201         1/8201         YES(set=6149) col1=col0 / col3=col0
+r0-f16-d2-n1025-same       1/8201         1/8201         1/8201         YES(set=1024) col1=col0 / col3=col0
+r0-f16-d3-n4097-same       1/32777        1/32777        1/32777        YES(set=1024) col1=col0 / col3=col0
+r0-f16-d2-n1023-same-k32   1/65473        1/65473        1/65473        YES(set=1024) col1=col0 / col3=col0
+r0-f16-d2-n4097-m40        1/641          1/641          1/641          YES(set=1024) col1=col0 / col3=col0
+r0-f16-d3-n1025-m257       1/4113         1/4113         1/4113         YES(set=1024) col1=col0 / col3=col0
+

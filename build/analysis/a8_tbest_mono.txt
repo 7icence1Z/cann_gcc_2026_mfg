@@ -1,0 +1,150 @@
+======================================================================================================================
+Q3 硬判据：tbest（历史最快）是否出现过『回升』= 变慢
+数据源: data/hist/tbest.json  history[*].snaps[*].tc[{l,v}]（v 为该用例该时刻的官方 tbest，单位 µs）
+======================================================================================================================
+题(aw#+op)                  用例      采样数    有效   下降   回升 首→末 / 最大一次回升
+----------------------------------------------------------------------------------------------------------------------
+aw#1  ballquery              TP1     297   296   23    0     8.2300->3.8167    
+aw#1  ballquery              TP2     297   296   21    0     5.0333->3.5100    
+aw#1  ballquery              TP3     297   296   33    0    93.5100->5.1167    
+aw#1  ballquery              TP4     297   296   22    0    44.3600->4.4333    
+aw#1  ballquery              TP5     297   296   32    0   291.9400->6.7767    
+aw#1  ballquery              TP6     297   296   39    0   323.8567->3.9767    
+aw#1  ballquery              TP7     297   296   23    0     5.4867->3.4933    
+aw#1  ballquery              TP8     297   296   19    0    15.6667->4.1767    
+aw#2  furthestpointsample    TP1     126   124    9    0     7.8800->4.8667    
+aw#2  furthestpointsample    TP2     126   124   17    0     7.9233->3.9167    
+aw#2  furthestpointsample    TP3     126   124   14    0    30.4977->17.8900   
+aw#2  furthestpointsample    TP4     126   124   17    0    13.2033->8.1467    
+aw#2  furthestpointsample    TP5     126   124   16    0    72.6258->39.6878   
+aw#2  furthestpointsample    TP6     126   124   15    0    17.5367->9.7367    
+aw#2  furthestpointsample    TP7     126   124   10    0     8.1500->5.1100    
+aw#2  furthestpointsample    TP8     126   124   13    0    10.9600->7.3233    
+aw#3  gridcluster            TP1     125   124    9    0     6.4033->4.2700    
+aw#3  gridcluster            TP2     125   124    5    0     4.2533->3.8533    
+aw#3  gridcluster            TP3     125   124   13    0    37.7933->6.2400    
+aw#3  gridcluster            TP4     125   124   10    0    21.8200->4.8033    
+aw#3  gridcluster            TP5     125   124   22    0   516.5133->19.6067   
+aw#3  gridcluster            TP6     125   124   12    0   208.0840->10.4233   
+aw#3  gridcluster            TP7     125   124   12    0    29.0900->5.5833    
+aw#3  gridcluster            TP8     125   124   13    0    37.7900->6.1000    
+aw#4  radius                 TP1     114   102    0    0     9.1633->9.1633    
+aw#4  radius                 TP2     114   102    4    0     8.6167->6.5667    
+aw#4  radius                 TP3     114   102   16    0   121.2687->59.3643   
+aw#4  radius                 TP4     114   102   21    0  2886.2403->586.7215  
+aw#4  radius                 TP5     114   102   19    0  2132.9188->284.7352  
+aw#4  radius                 TP6     114   102    5    0   356.4270->237.6642  
+aw#4  radius                 TP7     114   102    0    0     9.1667->9.1667    
+aw#4  radius                 TP8     114   102    5    0     8.6600->6.2233    
+aw#10 cylinderquery          TP1     136   135    4    0     7.7033->4.5600    
+aw#10 cylinderquery          TP2     136   135    7    0     5.1300->4.1833    
+aw#10 cylinderquery          TP3     136   135    8    0    64.8290->6.8867    
+aw#10 cylinderquery          TP4     136   135    3    0    24.0275->5.2667    
+aw#10 cylinderquery          TP5     136   135    5    0   159.9427->9.8400    
+aw#10 cylinderquery          TP6     136   135   12    0   231.0923->5.7333    
+aw#10 cylinderquery          TP7     136   135    7    0     5.4300->4.1867    
+aw#10 cylinderquery          TP8     136   135    7    0    14.9400->5.4800    
+aw#11 gathercoo              TP1     169   168   13    0     9.1367->3.8833    
+aw#11 gathercoo              TP2     169   168    8    0    19.2100->4.4400    
+aw#11 gathercoo              TP3     169   168    9    0   665.1763->12.2967   
+aw#11 gathercoo              TP4     169   168   14    0    69.2843->6.9833    
+aw#11 gathercoo              TP5     169   168   11    0  2529.0067->54.6143   
+aw#11 gathercoo              TP6     169   168    7    0  3806.8427->43.0943   
+aw#11 gathercoo              TP7     169   168   12    0     9.5533->4.0400    
+aw#11 gathercoo              TP8     169   168    6    0    19.1233->4.6367    
+aw#13 segmentmincsr          TP1     221   218    5    0     5.5700->3.7100    
+aw#13 segmentmincsr          TP2     221   218    9    0     5.7100->3.9333    
+aw#13 segmentmincsr          TP3     221   218   24    0 26588.8710->464.0957  
+aw#13 segmentmincsr          TP4     221   218   28    0 30322.4187->998.8025  
+aw#13 segmentmincsr          TP5     221   218   35    0 2229077.8467->1459.8225 
+aw#13 segmentmincsr          TP6     221   218   31    0 286565.6818->1554.1708 
+aw#13 segmentmincsr          TP7     221   218   14    0   571.0343->13.4300   
+aw#13 segmentmincsr          TP8     221   218   22    0    86.5582->10.5033   
+aw#12 randomwalk             TP1     119   118    5    0     5.6667->4.3100    
+aw#12 randomwalk             TP2     119   118    6    0     4.5133->3.8567    
+aw#12 randomwalk             TP3     119   118   12    0    11.1700->7.6967    
+aw#12 randomwalk             TP4     119   118   19    0  1771.2717->69.5823   
+aw#12 randomwalk             TP5     119   118    8    0    10.7467->8.3467    
+aw#12 randomwalk             TP6     119   118   10    0 2479347.9902->2626.6753 
+aw#12 randomwalk             TP7     119   118    7    0     9.9900->7.7433    
+aw#12 randomwalk             TP8     119   118    7    0    21.0800->10.6667   
+aw#14 spmmsum                TP1     202   202   20    0    42.9415->6.5567    
+aw#14 spmmsum                TP2     202   202   18    0    64.3787->9.9300    
+aw#14 spmmsum                TP3     202   202   22    0 23117.4840->1015.3000 
+aw#14 spmmsum                TP4     202   202   16    0   672.2967->124.4745  
+aw#14 spmmsum                TP5     202   202   27    0 511606.6640->13924.1513
+aw#14 spmmsum                TP6     202   202   17    0 82532.5533->11083.0643
+aw#14 spmmsum                TP7     202   202   24    0    39.5278->6.6400    
+aw#14 spmmsum                TP8     202   202   18    0    49.3485->9.4800    
+aw#15 spspmm                 TP1     220   217   21    0  1615.5483->21.0367   
+aw#15 spspmm                 TP2     220   217   20    0  3743.2973->23.2307   
+aw#15 spspmm                 TP3     220   217   37    0 34671.3687->111.8920  
+aw#15 spspmm                 TP4     220   217   33    0 36530.6198->103.4687  
+aw#15 spspmm                 TP5     220   217   39    0 347336.3460->188.1302  
+aw#15 spspmm                 TP6     220   217   33    0 182530.4230->167.2363  
+aw#15 spspmm                 TP7     220   217   28    0  1614.7413->22.5167   
+aw#15 spspmm                 TP8     220   217   26    0  4222.6807->21.4538   
+aw#15 spspmm                 TP9      44     0    0    0  (全程 null)
+aw#15 spspmm                 TP10     44     0    0    0  (全程 null)
+aw#15 spspmm                 TP11     44     0    0    0  (全程 null)
+aw#15 spspmm                 TP12     44     0    0    0  (全程 null)
+aw#15 spspmm                 TP13     44     0    0    0  (全程 null)
+aw#15 spspmm                 TP14     44     0    0    0  (全程 null)
+aw#15 spspmm                 TP15     44     0    0    0  (全程 null)
+aw#5  complexabs             TP1     212   212   14    0     3.9033->3.2700    
+aw#5  complexabs             TP2     212   212    9    0     5.4733->3.5267    
+aw#5  complexabs             TP3     212   212   14    0    15.2703->3.6200    
+aw#5  complexabs             TP4     212   212   12    0    15.4168->3.7367    
+aw#5  complexabs             TP5     212   212   13    0    18.3433->4.4900    
+aw#5  complexabs             TP6     212   212   18    0    20.9770->6.5267    
+aw#5  complexabs             TP7     212   212   14    0    23.9242->9.1200    
+aw#5  complexabs             TP8     212   212   16    0    23.9038->9.1133    
+aw#6  complexdiv             TP1     182   181   16    0    13.5700->3.4867    
+aw#6  complexdiv             TP2     182   181    8    0    16.8767->4.2067    
+aw#6  complexdiv             TP3     182   181   29    0 15262.0732->5.4700    
+aw#6  complexdiv             TP4     182   181   28    0 57355.4260->6.6900    
+aw#6  complexdiv             TP5     182   181   13    0 484478.0688->15.9402   
+aw#6  complexdiv             TP6     182   181   14    0 2901888.7802->48.6177   
+aw#6  complexdiv             TP7     182   181   14    0    19.6067->3.4433    
+aw#6  complexdiv             TP8     182   181    8    0    26.4242->4.0867    
+aw#--  complexexp             TP1      52    51    1    0     9.1067->3.9633    
+aw#--  complexexp             TP2      52    51    5    0    24.6300->6.0177    
+aw#--  complexexp             TP3      52    51    8    0 11807.8923->18.2233   
+aw#--  complexexp             TP4      52    51    5    0 11419.7213->18.2200   
+aw#--  complexexp             TP5      52    51    3    0     8.0500->3.9433    
+aw#--  complexexp             TP6      52    51    8    0    22.2467->6.9415    
+aw#--  complexexp             TP7      52    51    7    0 13354.1598->24.3275   
+aw#--  complexexp             TP8      52    51    9    0 12965.0290->23.6885   
+aw#8  fouriertransform2d     TP1     152   151   11    0    28.1010->4.5867    
+aw#8  fouriertransform2d     TP2     152   151    6    0     5.5533->3.3700    
+aw#8  fouriertransform2d     TP3     152   151   12    0    32.1277->4.9067    
+aw#8  fouriertransform2d     TP4     152   151   16    0   266.5700->5.9900    
+aw#8  fouriertransform2d     TP5     152   151   19    0   509.3000->8.7233    
+aw#8  fouriertransform2d     TP6     152   151   18    0 12280.8738->27.7967   
+aw#8  fouriertransform2d     TP7     152   151   12    0  5903.4255->28.1943   
+aw#8  fouriertransform2d     TP8     152   151   23    0 103159.2170->38.3270   
+aw#9  fusedpropstep          TP1     153   152   24    0   765.6750->4.8033    
+aw#9  fusedpropstep          TP2     153   152   23    0  1280.0150->8.1433    
+aw#9  fusedpropstep          TP3     153   152   24    0 17075.5238->73.3910   
+aw#9  fusedpropstep          TP4     153   152   23    0 309196.7443->316.5418  
+aw#9  fusedpropstep          TP5     153   152   23    0 312327.6568->1209.3395 
+aw#9  fusedpropstep          TP6     153   152   22    0 1335219.4202->1620.1217 
+aw#9  fusedpropstep          TP7     153   152   21    0  1239.9777->4.7033    
+aw#9  fusedpropstep          TP8     153   152   26    0  1604.5713->8.2200    
+aw#7  complexexp__v2         TP1      95    94    6    0     3.8433->3.3300    
+aw#7  complexexp__v2         TP2      95    94    3    0     3.9167->3.5300    
+aw#7  complexexp__v2         TP3      95    94   11    0    11.8267->4.7533    
+aw#7  complexexp__v2         TP4      95    94    8    0    20.0367->6.8267    
+aw#7  complexexp__v2         TP5      95    94   17    0    54.2510->14.7000   
+aw#7  complexexp__v2         TP6      95    94   16    0    54.3410->14.7800   
+aw#7  complexexp__v2         TP7      95    94    5    0     3.7200->3.3333    
+aw#7  complexexp__v2         TP8      95    94    4    0     3.9133->3.5233    
+----------------------------------------------------------------------------------------------------------------------
+合计: 下降事件 1922 次，回升事件 0 次
+
+结论: 在 16 题 × 8 用例 × 全部已存快照里，tbest 从未回升过一次（严格单调不增）。
+
+======================================================================================================================
+补充：radius 的 12 个全量快照（13:10–19:48，build/analysis/hist/radius_series.json）
+======================================================================================================================
+  12 快照内：下降 1 次，回升 0 次

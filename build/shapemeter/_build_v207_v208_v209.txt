@@ -1,0 +1,28 @@
+尺子装配（底座 v202-faithful，kernel md5=747c4f980c3046aff3a94e1daa0fb836）
+====================================================================================
+  op_kernel/radius.cpp                16175 B  md5=39639eec160b6e61e9ead94d873650a0  crlf=0
+  op_kernel/radius_tiling.h             975 B  md5=500da3238c8f7e409d1be9a6f48967da  crlf=0
+  op_kernel/tiling_key_radius.h         322 B  md5=617ecda0a215f355f7493123eb2fefc3  crlf=0
+  op_host/radius.cpp                   6165 B  md5=f7c2757b5fd9bf91af56f943f950f74e  crlf=0
+  == v207-jmeter：kernel 16175 B  md5=39639eec160b6e61e9ead94d873650a0
+  == upload 合计 23637 B（底座 D:\cann_gcc_2026_mfg\ops\radius\v202-faithful 的 kernel md5=747c4f980c3046aff3a94e1daa0fb836）
+  == 版本头：// Kernel侧核函数实现
+  == numstat vs v202：22 / 8
+====================================================================================
+  op_kernel/radius.cpp                15994 B  md5=1e8c08df18ead8a3fe530d1fa72c009b  crlf=0
+  op_kernel/radius_tiling.h             975 B  md5=500da3238c8f7e409d1be9a6f48967da  crlf=0
+  op_kernel/tiling_key_radius.h         322 B  md5=617ecda0a215f355f7493123eb2fefc3  crlf=0
+  op_host/radius.cpp                   6165 B  md5=f7c2757b5fd9bf91af56f943f950f74e  crlf=0
+  == v208-jmeter-local：kernel 15994 B  md5=1e8c08df18ead8a3fe530d1fa72c009b
+  == upload 合计 23456 B（底座 D:\cann_gcc_2026_mfg\ops\radius\v202-faithful 的 kernel md5=747c4f980c3046aff3a94e1daa0fb836）
+  == 版本头：// Kernel侧核函数实现
+  == numstat vs v202：24 / 13
+====================================================================================
+  op_kernel/radius.cpp                16270 B  md5=14f69cbf083019de2d44b036ddcd1dcd  crlf=0
+  op_kernel/radius_tiling.h             975 B  md5=500da3238c8f7e409d1be9a6f48967da  crlf=0
+  op_kernel/tiling_key_radius.h         322 B  md5=617ecda0a215f355f7493123eb2fefc3  crlf=0
+  op_host/radius.cpp                   6165 B  md5=f7c2757b5fd9bf91af56f943f950f74e  crlf=0
+  == v209-row0probe：kernel 16270 B  md5=14f69cbf083019de2d44b036ddcd1dcd
+  == upload 合计 23732 B（底座 D:\cann_gcc_2026_mfg\ops\radius\v202-faithful 的 kernel md5=747c4f980c3046aff3a94e1daa0fb836）
+  == 版本头：// Kernel侧核函数实现
+  == numstat vs v202：21 / 6

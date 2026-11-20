@@ -1,0 +1,17 @@
+[v327-halfdecode] A/B 逐字节对拍  base=v325-multiplex  new=v327-halfdecode
+hostsim: D:\cann_gcc_2026_mfg\tools\radius_hostsim.py
+
+=== A 段：hostsim 内置用例（519 条驱动）===
+CORE md5: base=f6b22e41d65840dce77609830533304d new=ceb4dbd2948bf549912069200c7bfc29
+  seg=0 qblk=0: 比对 1924 个输出文件，失败 0（base rc=1 new rc=1）
+  seg=0 qblk=8: 比对 1924 个输出文件，失败 0（base rc=1 new rc=1）
+  seg=1 qblk=0: 比对 1924 个输出文件，失败 0（base rc=1 new rc=1）
+  seg=1 qblk=8: 比对 1924 个输出文件，失败 0（base rc=1 new rc=1）
+A 段小结：7696 组，失败 0
+
+=== B 段：自造 fp16 边界用例（IO 模式，输出 int64 逐字节）===
+用例 55 条（fp16 43 / fp32 12）
+B 段小结：545 组，失败 0
+
+合计：8241 组比对，失败 0
+RESULT: PASS 新旧 CORE 输出逐字节全等

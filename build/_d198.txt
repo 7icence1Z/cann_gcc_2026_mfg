@@ -1,0 +1,29 @@
+diff --git a/ops/radius/v115-suffixlocal/op_kernel/radius.cpp b/ops/radius/v198-localj/op_kernel/radius.cpp
+index aca6353..a49425a 100644
+--- a/ops/radius/v115-suffixlocal/op_kernel/radius.cpp
++++ b/ops/radius/v198-localj/op_kernel/radius.cpp
+@@ -134,3 +134,3 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+                     o0[slot + cnt] = i;
+-                    o1[slot + cnt] = j + 0;
++                    o1[slot + cnt] = j + 0 - xb;   // [v198] row1 用批内局部号 j - px[b]
+                     ++cnt;
+@@ -142,3 +142,3 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+                     o0[slot + cnt] = i;
+-                    o1[slot + cnt] = j + 1;
++                    o1[slot + cnt] = j + 1 - xb;   // [v198] 局部号
+                     ++cnt;
+@@ -150,3 +150,3 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+                     o0[slot + cnt] = i;
+-                    o1[slot + cnt] = j + 2;
++                    o1[slot + cnt] = j + 2 - xb;   // [v198] 局部号
+                     ++cnt;
+@@ -158,3 +158,3 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+                     o0[slot + cnt] = i;
+-                    o1[slot + cnt] = j + 3;
++                    o1[slot + cnt] = j + 3 - xb;   // [v198] 局部号
+                     ++cnt;
+@@ -169,3 +169,3 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+                     o0[slot + cnt] = i;
+-                    o1[slot + cnt] = j;
++                    o1[slot + cnt] = j - xb;       // [v198] 局部号
+                     ++cnt;

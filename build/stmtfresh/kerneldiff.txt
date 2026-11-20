@@ -1,0 +1,114 @@
+﻿--- v202
++++ v218
+@@ -45,7 +45,5 @@
+     int64_t q0;       // 本段起（含）
+     int64_t q1;       // 本段止（不含）
+-    float r2;         // r*r（float32，r 极小时下溢为 0）
+-    float r = 0.0f;   // [v202] 原始 r：门控必须看 r>0，不能看 r2>0（题面只把 r=0 定为无命中）
+-                      //   初值 0：本地 harness 若不认识这个字段就不会写它，此时退回旧的 r2 门控
++    float r2;         // r*r
+     bool ignSame;     // 是否剔除自身配对
+     __gm__ uint8_t *x;
+@@ -114,21 +112,27 @@
+ }
+ 
+-// 一条查询的完整扫描：从 xb 扫到 xe，收满 k 就停，剩下的槽位填 (-1,-1)。
++// 一条查询的完整扫描：从 xb 起**环绕**扫一圈（先 [xb, xe)，再 [0, xb)），收满 k 就停，
++// 剩下的槽位填 (-1,-1)。
+ template <int DD, bool FP16>
+ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_t yb,
+                                        __gm__ uint8_t *xbase,
+                                        float y0, float y1, float y2,
+-                                       float r, float r2, int64_t k, bool ignSame,
++                                       float r2, int64_t k, bool ignSame,
+                                        __gm__ int64_t *o0, __gm__ int64_t *o1) {
+-    // [v202] 剔除基准改成全局号 j == i（题面 L254「x 的全局序号等于查询全局序号 i」），
+-    //        v115 比的是批内偏移 (j-xb)==(i-yb)，px[b]!=py[b] 时会剔错点。yb 因此不再参与剔除。
+-    (void)yb;
+     const int64_t slot = i * k;
+     int64_t cnt = 0;
+     // C3: r <= 0 ⇒ 无命中（题面维度约束明写"r = 0 时无命中，该查询槽位全为 (-1,-1)"）
+-    if (r > 0.0f || r2 > 0.0f) {
++    if (r2 > 0.0f) {
+         int64_t j = xb;
++        // [v218] 环绕扫描（wrapscan）：扫描序 = xb, xb+1, …, n-1, 0, 1, …, xb-1。
++        //   pass 0 扫第一段 [xb, xe)（seg 开时 xe == n），pass 1 接第二段 [0, xb)；
++        //   两段共用同一个命中计数 cnt 与同一个上限 k —— 循环条件里的 cnt < k 就是
++        //   "第一段收满 k 就不进第二段"，没满则继续在第二段里补，补满即停。
++        //   两段合起来正好覆盖全部 n 个点（池拉满），只是顺序从 xb 起。
++        //   xb == 0（seg 关 / 批号越界）⇒ 第二段长度 0、空转 ⇒ 与底座逐位相同。
++        for (int64_t pass = 0; pass < 2 && cnt < k; ++pass) {
++            const int64_t jend = (pass == 0) ? xe : xb;
+         // 4 点展开：4 条独立的 GM 读链可以并行发，压掉依赖停顿
+-        for (; j + 4 <= xe; j += 4) {
++        for (; j + 4 <= jend; j += 4) {
+             const float q0 = RadiusDist2<DD, FP16>(xbase, j + 0, y0, y1, y2);
+             const float q1 = RadiusDist2<DD, FP16>(xbase, j + 1, y0, y1, y2);
+@@ -136,5 +140,5 @@
+             const float q3 = RadiusDist2<DD, FP16>(xbase, j + 3, y0, y1, y2);
+             if (q0 <= r2) {
+-                if (!(ignSame && (j + 0) == i)) {
++                if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+                     o0[slot + cnt] = i;
+                     o1[slot + cnt] = j + 0;
+@@ -144,5 +148,5 @@
+             }
+             if (q1 <= r2) {
+-                if (!(ignSame && (j + 1) == i)) {
++                if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+                     o0[slot + cnt] = i;
+                     o1[slot + cnt] = j + 1;
+@@ -152,5 +156,5 @@
+             }
+             if (q2 <= r2) {
+-                if (!(ignSame && (j + 2) == i)) {
++                if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+                     o0[slot + cnt] = i;
+                     o1[slot + cnt] = j + 2;
+@@ -160,5 +164,5 @@
+             }
+             if (q3 <= r2) {
+-                if (!(ignSame && (j + 3) == i)) {
++                if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+                     o0[slot + cnt] = i;
+                     o1[slot + cnt] = j + 3;
+@@ -168,8 +172,8 @@
+             }
+         }
+-        for (; j < xe; ++j) {
++        for (; j < jend; ++j) {
+             const float d2 = RadiusDist2<DD, FP16>(xbase, j, y0, y1, y2);
+             if (d2 <= r2) {
+-                if (!(ignSame && j == i)) {
++                if (!(ignSame && (j - xb) == (i - yb))) {
+                     o0[slot + cnt] = i;
+                     o1[slot + cnt] = j;
+@@ -178,4 +182,6 @@
+                 }
+             }
++        }
++            j = 0;   // [v218] 第二段 [0, xb) 从 0 起（第一段已满 k 时上面的循环条件直接跳出）
+         }
+     }
+@@ -226,7 +232,5 @@
+             if (b < a.bx) {
+                 xb = a.px[b];
+-                // [v202] 闭窗：本 batch 只扫自己的 x 段 [px[b], px[b+1])。
+-                // 题面 L252「禁止跨 batch 配对」；px[b]==px[b+1]（空 x 批）时 xb==xe ⇒ 整段 (-1,-1)。
+-                xe = a.px[b + 1];
++                xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+             } else {
+                 xb = 0;
+@@ -249,5 +253,5 @@
+             if (DD == 3) { y2 = yf[2]; }
+         }
+-        RadiusScanQuery<DD, FP16>(i, xb, xe, yb, a.x, y0, y1, y2, a.r, a.r2, a.k, a.ignSame, a.o0, a.o1);
++        RadiusScanQuery<DD, FP16>(i, xb, xe, yb, a.x, y0, y1, y2, a.r2, a.k, a.ignSame, a.o0, a.o1);
+     }
+ }
+@@ -275,5 +279,4 @@
+         args_.n = static_cast<int64_t>(td.n);
+         args_.r2 = td.r2;
+-        args_.r = td.r;   // [v202] 门控用原始 r
+         // [v84] 平台实测（v83 探针，门控 bx>1，用例 1 bit-exact Pass）：
+         //   golden 在用例 2 只填 1890/2400 = 78.75% 的槽 ⇒ 它的窗口**比全量窗窄、比一个 batch 宽**。

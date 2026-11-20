@@ -1,0 +1,1454 @@
+{
+ "contest": "gcc_2026_mfg",
+ "fetchedAt": 1795164415108,
+ "problems": [
+  {
+   "problem": "ballquery",
+   "problemNumber": 1,
+   "problemId": "6af1c92b6bd0f9be3798a712",
+   "title": "点云计算：BallQuery",
+   "monitorId": "ad1f3316-2630-4f60-97d3-3006d7ef4712",
+   "capturedAt": 1795163823611,
+   "labels": [
+    "TP1",
+    "TP2",
+    "TP3",
+    "TP4",
+    "TP5",
+    "TP6",
+    "TP7",
+    "TP8"
+   ],
+   "testcaseIds": [
+    "6af1c92b6bd0f9be3798a71a",
+    "6af1c92b6bd0f9be3798a721",
+    "6af1c92b6bd0f9be3798a728",
+    "6af1c92b6bd0f9be3798a72f",
+    "6af1c92b6bd0f9be3798a737",
+    "6af1c92b6bd0f9be3798a73e",
+    "6af1c92b6bd0f9be3798a745",
+    "6af1c92b6bd0f9be3798a74f"
+   ],
+   "tbest": [
+    3.6333333333333333,
+    3.07,
+    4.806666666666667,
+    4.32,
+    6.05,
+    3.1433333333333335,
+    3.026666666666667,
+    3.9066666666666667
+   ],
+   "leader": {
+    "name": "尼古",
+    "rank": 1,
+    "score": 88.49,
+    "recomputed": 88.48751581528713,
+    "times": [
+     3.6933333333333334,
+     3.38,
+     4.963333333333333,
+     4.38,
+     6.233333333333333,
+     3.533333333333333,
+     3.4366666666666665,
+     3.9966666666666666
+    ]
+   },
+   "rows": 54,
+   "frontier": {
+    "score": 95.80873546300377,
+    "times": [
+     3.6933333333333334,
+     3.1666666666666665,
+     4.86,
+     4.36,
+     6.193333333333333,
+     3.19,
+     3.07,
+     3.9966666666666666
+    ],
+    "holders": [
+     "尼古",
+     "尊这个字吧",
+     "gcw_OTnEiQgj 的队伍",
+     "gcw_OTnEiQgj 的队伍",
+     "gcw_OTnEiQgj 的队伍",
+     "咕噜噜转",
+     "chuaiyize 的队伍",
+     "尼古"
+    ]
+   },
+   "holes": [],
+   "activity24h": 0,
+   "window_h": 4.07,
+   "covered_h": 4.07,
+   "drops_all": 0,
+   "score_24h_ago": null,
+   "score_48h_ago": null,
+   "snapshots": 14
+  },
+  {
+   "problem": "furthestpointsample",
+   "problemNumber": 2,
+   "problemId": "6af1c8736bd0f9be37971169",
+   "title": "点云计算：FurthestPointSample",
+   "monitorId": "7d4a85aa-427f-4013-a887-67829618f93d",
+   "capturedAt": 1795163764886,
+   "labels": [
+    "TP1",
+    "TP2",
+    "TP3",
+    "TP4",
+    "TP5",
+    "TP6",
+    "TP7",
+    "TP8"
+   ],
+   "testcaseIds": [
+    "6af1c8736bd0f9be3797116e",
+    "6af1c8736bd0f9be37971172",
+    "6af1c8736bd0f9be37971176",
+    "6af1c8736bd0f9be3797117a",
+    "6af1c8736bd0f9be3797117e",
+    "6af1c8736bd0f9be37971182",
+    "6af1c8736bd0f9be37971186",
+    "6af1c8736bd0f9be3797118a"
+   ],
+   "tbest": [
+    4.4366666666666665,
+    3.6801666666666666,
+    12.146666666666667,
+    6.55,
+    27.01,
+    8.32,
+    4.736666666666666,
+    5.66
+   ],
+   "leader": {
+    "name": "尼古",
+    "rank": 1,
+    "score": 99.5,
+    "recomputed": 99.50358913402849,
+    "times": [
+     4.4366666666666665,
+     3.73,
+     12.17,
+     6.55,
+     27.01,
+     8.32,
+     4.736666666666666,
+     5.666666666666667
+    ]
+   },
+   "rows": 29,
+   "frontier": {
+    "score": 99.76852222752395,
+    "times": [
+     4.4366666666666665,
+     3.6966666666666668,
+     12.17,
+     6.55,
+     27.01,
+     8.32,
+     4.736666666666666,
+     5.666666666666667
+    ],
+    "holders": [
+     "尼古",
+     "gcw_XvA2Helk 的队伍",
+     "尼古",
+     "尼古",
+     "尼古",
+     "尼古",
+     "尼古",
+     "尼古"
+    ]
+   },
+   "holes": [],
+   "activity24h": 11,
+   "window_h": 5.5,
+   "covered_h": 5.5,
+   "drops_all": 11,
+   "score_24h_ago": null,
+   "score_48h_ago": null,
+   "snapshots": 4
+  },
+  {
+   "problem": "gridcluster",
+   "problemNumber": 3,
+   "problemId": "6af1cab46bd0f9be379bc6c6",
+   "title": "点云计算：GridCluster",
+   "monitorId": "e285f94d-031f-4b8c-a0ad-5c64537fa86a",
+   "capturedAt": 1795156388600,
+   "labels": [
+    "TP1",
+    "TP2",
+    "TP3",
+    "TP4",
+    "TP5",
+    "TP6",
+    "TP7",
+    "TP8"
+   ],
+   "testcaseIds": [
+    "6af1cab46bd0f9be379bc6cb",
+    "6af1cab46bd0f9be379bc6cf",
+    "6af1cab46bd0f9be379bc6d3",
+    "6af1cab46bd0f9be379bc6db",
+    "6af1cab46bd0f9be379bc6eb",
+    "6af1cab46bd0f9be379bc6fe",
+    "6af1cab46bd0f9be379bc70f",
+    "6af1cab46bd0f9be379bc71e"
+   ],
+   "tbest": [
+    3.8666666666666667,
+    3.473333333333333,
+    5.293333333333333,
+    4.583333333333333,
+    13.736666666666666,
+    9.298333333333334,
+    5.206666666666667,
+    5.303333333333334
+   ],
+   "leader": {
+    "name": "sow 的队伍",
+    "rank": 1,
+    "score": 93.34,
+    "recomputed": 93.33745775403067,
+    "times": [
+     3.8766666666666665,
+     3.56,
+     5.316666666666666,
+     4.776666666666666,
+     13.736666666666666,
+     11.46,
+     5.263333333333334,
+     5.303333333333334
+    ]
+   },
+   "rows": 34,
+   "frontier": {
+    "score": 98.74543852586505,
+    "times": [
+     3.8766666666666665,
+     3.56,
+     5.316666666666666,
+     4.583333333333333,
+     13.736666666666666,
+     9.298333333333334,
+     5.263333333333334,
+     5.303333333333334
+    ],
+    "holders": [
+     "sow 的队伍",
+     "sow 的队伍",
+     "sow 的队伍",
+     "其实是蓝色大肥鱼",
+     "sow 的队伍",
+     "算子爱算数",
+     "sow 的队伍",
+     "sow 的队伍"
+    ]
+   },
+   "holes": [
+    {
+     "case": "TP6",
+     "leader_us": 11.46,
+     "tbest_us": 9.298333333333334,
+     "ratio": 1.2324789388779351
+    }
+   ],
+   "activity24h": 4,
+   "window_h": 9.23,
+   "covered_h": 9.23,
+   "drops_all": 4,
+   "score_24h_ago": null,
+   "score_48h_ago": null,
+   "snapshots": 6
+  },
+  {
+   "problem": "radius",
+   "problemNumber": 4,
+   "problemId": "6af1ca066bd0f9be379a6c84",
+   "title": "点云计算：Radius",
+   "monitorId": "b5e16059-73cf-494b-bfa6-17a87472d9ea",
+   "capturedAt": 1795160291041,
+   "labels": [
+    "TP1",
+    "TP2",
+    "TP3",
+    "TP4",
+    "TP5",
+    "TP6",
+    "TP7",
+    "TP8"
+   ],
+   "testcaseIds": [
+    "6af1ca066bd0f9be379a6c89",
+    "6af1ca076bd0f9be379a6c8d",
+    "6af1ca076bd0f9be379a6c91",
+    "6af1ca076bd0f9be379a6c95",
+    "6af1ca076bd0f9be379a6c99",
+    "6af1ca076bd0f9be379a6c9d",
+    "6af1ca076bd0f9be379a6ca1",
+    "6af1ca076bd0f9be379a6ca5"
+   ],
+   "tbest": [
+    7.086666666666667,
+    5.35,
+    50.4485,
+    203.30133333333333,
+    125.51883333333333,
+    107.554,
+    7.1066666666666665,
+    5.176666666666667
+   ],
+   "leader": {
+    "name": "尼古",
+    "rank": 1,
+    "score": 75.09,
+    "recomputed": 75.08944748203959,
+    "times": [
+     7.346666666666667,
+     5.64,
+     59.321,
+     288.192,
+     125.51883333333333,
+     421.328,
+     7.3966666666666665,
+     5.683333333333334
+    ]
+   },
+   "rows": 15,
+   "frontier": {
+    "score": 96.89861988465883,
+    "times": [
+     7.346666666666667,
+     5.38,
+     50.4485,
+     203.30133333333333,
+     125.51883333333333,
+     107.554,
+     7.3966666666666665,
+     5.32
+    ],
+    "holders": [
+     "尼古",
+     "sow 的队伍",
+     "sow 的队伍",
+     "无根",
+     "尼古",
+     "无根",
+     "尼古",
+     "sow 的队伍"
+    ]
+   },
+   "holes": [
+    {
+     "case": "TP3",
+     "leader_us": 59.321,
+     "tbest_us": 50.4485,
+     "ratio": 1.1758724243535486
+    },
+    {
+     "case": "TP4",
+     "leader_us": 288.192,
+     "tbest_us": 203.30133333333333,
+     "ratio": 1.4175607964532124
+    },
+    {
+     "case": "TP6",
+     "leader_us": 421.328,
+     "tbest_us": 107.554,
+     "ratio": 3.917362441192331
+    }
+   ],
+   "activity24h": 2,
+   "window_h": 3.2,
+   "covered_h": 3.2,
+   "drops_all": 2,
+   "score_24h_ago": null,
+   "score_48h_ago": null,
+   "snapshots": 5
+  },
+  {
+   "problem": "cylinderquery",
+   "problemNumber": 10,
+   "problemId": "6af1c67a6bd0f9be3792fb4a",
+   "title": "机器人抓取：CylinderQuery",
+   "monitorId": "ae5b2cf7-211a-4bd7-9151-031ff907ca5b",
+   "capturedAt": 1795163583537,
+   "labels": [
+    "TP1",
+    "TP2",
+    "TP3",
+    "TP4",
+    "TP5",
+    "TP6",
+    "TP7",
+    "TP8"
+   ],
+   "testcaseIds": [
+    "6af1c67a6bd0f9be3792fb54",
+    "6af1c67a6bd0f9be3792fb5b",
+    "6af1c67a6bd0f9be3792fb61",
+    "6af1c67a6bd0f9be3792fb68",
+    "6af1c67a6bd0f9be3792fb6f",
+    "6af1c67a6bd0f9be3792fb76",
+    "6af1c67a6bd0f9be3792fb7e",
+    "6af1c67a6bd0f9be3792fb87"
+   ],
+   "tbest": [
+    3.77,
+    3.276666666666667,
+    5.503333333333333,
+    4.533333333333333,
+    7.703333333333333,
+    3.7866666666666666,
+    3.5966666666666667,
+    4.373333333333333
+   ],
+   "leader": {
+    "name": "gcw_OTnEiQgj 的队伍",
+    "rank": 1,
+    "score": 95.31,
+    "recomputed": 95.31425596024322,
+    "times": [
+     3.973333333333333,
+     3.3266666666666667,
+     5.533333333333333,
+     4.693333333333333,
+     7.8533333333333335,
+     3.85,
+     3.67,
+     4.373333333333333
+    ]
+   },
+   "rows": 31,
+   "frontier": {
+    "score": 97.83307582518944,
+    "times": [
+     3.79,
+     3.3266666666666667,
+     5.533333333333333,
+     4.596666666666667,
+     7.763333333333334,
+     3.85,
+     3.6266666666666665,
+     4.373333333333333
+    ],
+    "holders": [
+     "尼古",
+     "gcw_OTnEiQgj 的队伍",
+     "gcw_OTnEiQgj 的队伍",
+     "尼古",
+     "尼古",
+     "gcw_OTnEiQgj 的队伍",
+     "尼古",
+     "gcw_OTnEiQgj 的队伍"
+    ]
+   },
+   "holes": [],
+   "activity24h": 2,
+   "window_h": 4.27,
+   "covered_h": 4.27,
+   "drops_all": 2,
+   "score_24h_ago": null,
+   "score_48h_ago": null,
+   "snapshots": 8
+  },
+  {
+   "problem": "gathercoo",
+   "problemNumber": 11,
+   "problemId": "6af1cbe56bd0f9be379e1c23",
+   "title": "图计算：GatherCoo",
+   "monitorId": "a2c485c9-36f9-4cc0-82ed-b4f86f7b64ec",
+   "capturedAt": 1795164013821,
+   "labels": [
+    "TP1",
+    "TP2",
+    "TP3",
+    "TP4",
+    "TP5",
+    "TP6",
+    "TP7",
+    "TP8"
+   ],
+   "testcaseIds": [
+    "6af1cbe56bd0f9be379e1c28",
+    "6af1cbe56bd0f9be379e1c2c",
+    "6af1cbe56bd0f9be379e1c30",
+    "6af1cbe56bd0f9be379e1c34",
+    "6af1cbe56bd0f9be379e1c38",
+    "6af1cbe56bd0f9be379e1c3c",
+    "6af1cbe56bd0f9be379e1c40",
+    "6af1cbe56bd0f9be379e1c44"
+   ],
+   "tbest": [
+    3.5766666666666667,
+    3.83,
+    11.753333333333334,
+    6.386666666666667,
+    51.663333333333334,
+    40.427,
+    3.9366666666666665,
+    3.776666666666667
+   ],
+   "leader": {
+    "name": "对的，对的",
+    "rank": 1,
+    "score": 91.05,
+    "recomputed": 91.04505001721333,
+    "times": [
+     3.73,
+     3.9633333333333334,
+     12.406666666666666,
+     7.19,
+     52.5785,
+     40.754333333333335,
+     4.076666666666667,
+     3.8766666666666665
+    ]
+   },
+   "rows": 43,
+   "frontier": {
+    "score": 96.24738824959003,
+    "times": [
+     3.73,
+     3.9633333333333334,
+     11.753333333333334,
+     6.386666666666667,
+     52.0985,
+     40.754333333333335,
+     3.9833333333333334,
+     3.8766666666666665
+    ],
+    "holders": [
+     "对的，对的",
+     "对的，对的",
+     "和光",
+     "和光",
+     "lonesomex 的队伍",
+     "对的，对的",
+     "和光",
+     "对的，对的"
+    ]
+   },
+   "holes": [],
+   "activity24h": 2,
+   "window_h": 5.9,
+   "covered_h": 5.9,
+   "drops_all": 2,
+   "score_24h_ago": null,
+   "score_48h_ago": null,
+   "snapshots": 5
+  },
+  {
+   "problem": "segmentmincsr",
+   "problemNumber": 13,
+   "problemId": "6af1cdaa6bd0f9be37a1afe1",
+   "title": "图计算：SegmentMinCsr",
+   "monitorId": "4448109c-bee7-4be6-a66d-fdfb7e86ae36",
+   "capturedAt": 1795163343689,
+   "labels": [
+    "TP1",
+    "TP2",
+    "TP3",
+    "TP4",
+    "TP5",
+    "TP6",
+    "TP7",
+    "TP8"
+   ],
+   "testcaseIds": [
+    "6af1cdaa6bd0f9be37a1afea",
+    "6af1cdaa6bd0f9be37a1aff1",
+    "6af1cdaa6bd0f9be37a1affa",
+    "6af1cdaa6bd0f9be37a1b005",
+    "6af1cdaa6bd0f9be37a1b00b",
+    "6af1cdaa6bd0f9be37a1b011",
+    "6af1cdaa6bd0f9be37a1b019",
+    "6af1cdaa6bd0f9be37a1b01d"
+   ],
+   "tbest": [
+    3.47,
+    3.55,
+    39.58016666666666,
+    60.431,
+    86.50966666666666,
+    133.04216666666667,
+    6.2,
+    5.753333333333333
+   ],
+   "leader": {
+    "name": "gcw_OTnEiQgj 的队伍",
+    "rank": 1,
+    "score": 93.23,
+    "recomputed": 93.22814415669677,
+    "times": [
+     3.57,
+     3.5866666666666664,
+     39.58016666666666,
+     63.611,
+     88.02166666666666,
+     135.199,
+     7.15,
+     5.753333333333333
+    ]
+   },
+   "rows": 40,
+   "frontier": {
+    "score": 96.64792421143325,
+    "times": [
+     3.57,
+     3.5866666666666664,
+     39.58016666666666,
+     63.474333333333334,
+     88.02166666666666,
+     134.505,
+     6.206666666666667,
+     5.753333333333333
+    ],
+    "holders": [
+     "gcw_OTnEiQgj 的队伍",
+     "gcw_OTnEiQgj 的队伍",
+     "gcw_OTnEiQgj 的队伍",
+     "元莲仙尊",
+     "gcw_OTnEiQgj 的队伍",
+     "cannlab611 的队伍",
+     "元莲仙尊",
+     "gcw_OTnEiQgj 的队伍"
+    ]
+   },
+   "holes": [
+    {
+     "case": "TP7",
+     "leader_us": 7.15,
+     "tbest_us": 6.2,
+     "ratio": 1.153225806451613
+    }
+   ],
+   "activity24h": 1,
+   "window_h": 3.97,
+   "covered_h": 3.97,
+   "drops_all": 1,
+   "score_24h_ago": null,
+   "score_48h_ago": null,
+   "snapshots": 17
+  },
+  {
+   "problem": "randomwalk",
+   "problemNumber": 12,
+   "problemId": "6af277846bd0f9be37a6755a",
+   "title": "图计算：RandomWalk",
+   "monitorId": "a82edf22-ac1d-46f7-bde9-97554097c695",
+   "capturedAt": 1795162806563,
+   "labels": [
+    "TP1",
+    "TP2",
+    "TP3",
+    "TP4",
+    "TP5",
+    "TP6",
+    "TP7",
+    "TP8"
+   ],
+   "testcaseIds": [
+    "6af277846bd0f9be37a6755f",
+    "6af277846bd0f9be37a67563",
+    "6af277846bd0f9be37a67567",
+    "6af277846bd0f9be37a6756b",
+    "6af277846bd0f9be37a6756f",
+    "6af277846bd0f9be37a67573",
+    "6af277846bd0f9be37a67577",
+    "6af277846bd0f9be37a6757b"
+   ],
+   "tbest": [
+    4.153666666666667,
+    3.8433333333333333,
+    6.996666666666667,
+    42.6545,
+    7.52,
+    122.40866666666666,
+    6.676666666666667,
+    6.703333333333333
+   ],
+   "leader": {
+    "name": "元莲仙尊",
+    "rank": 1,
+    "score": 91.61,
+    "recomputed": 91.60660223523251,
+    "times": [
+     4.3533333333333335,
+     3.88,
+     7.183333333333334,
+     46.755,
+     7.913333333333333,
+     124.96466666666667,
+     6.786666666666667,
+     7.013333333333334
+    ]
+   },
+   "rows": 25,
+   "frontier": {
+    "score": 91.73894661906286,
+    "times": [
+     4.3533333333333335,
+     3.88,
+     7.183333333333334,
+     46.755,
+     7.913333333333333,
+     124.96466666666667,
+     6.786666666666667,
+     6.976666666666667
+    ],
+    "holders": [
+     "元莲仙尊",
+     "元莲仙尊",
+     "元莲仙尊",
+     "元莲仙尊",
+     "元莲仙尊",
+     "元莲仙尊",
+     "元莲仙尊",
+     "吃白饭不白干"
+    ]
+   },
+   "holes": [],
+   "activity24h": 0,
+   "window_h": 6.26,
+   "covered_h": 6.26,
+   "drops_all": 0,
+   "score_24h_ago": null,
+   "score_48h_ago": null,
+   "snapshots": 4
+  },
+  {
+   "problem": "spmmsum",
+   "problemNumber": 14,
+   "problemId": "6af275c16bd0f9be37a3bbd5",
+   "title": "图计算：SpmmSum",
+   "monitorId": "9db4d2f7-a188-4c33-afbd-0dd183e368e3",
+   "capturedAt": 1795162381797,
+   "labels": [
+    "TP1",
+    "TP2",
+    "TP3",
+    "TP4",
+    "TP5",
+    "TP6",
+    "TP7",
+    "TP8"
+   ],
+   "testcaseIds": [
+    "6af275c16bd0f9be37a3bbdd",
+    "6af275c16bd0f9be37a3bbe4",
+    "6af275c16bd0f9be37a3bbeb",
+    "6af275c16bd0f9be37a3bbf3",
+    "6af275c16bd0f9be37a3bbfd",
+    "6af275c16bd0f9be37a3bc06",
+    "6af275c16bd0f9be37a3bc0d",
+    "6af275c16bd0f9be37a3bc14"
+   ],
+   "tbest": [
+    5.056666666666667,
+    6.203333333333333,
+    134.49166666666667,
+    50.311,
+    1316.6018333333334,
+    1218.5581666666667,
+    5.11,
+    6.383333333333334
+   ],
+   "leader": {
+    "name": "赏金猎人",
+    "rank": 1,
+    "score": 85.36,
+    "recomputed": 85.3590568225731,
+    "times": [
+     5.263333333333334,
+     6.3566666666666665,
+     139.96516666666668,
+     51.775333333333336,
+     3798.324833333333,
+     1218.5581666666667,
+     5.3,
+     6.56
+    ]
+   },
+   "rows": 46,
+   "frontier": {
+    "score": 95.36912106009392,
+    "times": [
+     5.263333333333334,
+     6.3566666666666665,
+     139.96516666666668,
+     51.775333333333336,
+     1319.2993333333334,
+     1218.5581666666667,
+     5.11,
+     6.56
+    ],
+    "holders": [
+     "赏金猎人",
+     "赏金猎人",
+     "赏金猎人",
+     "赏金猎人",
+     "Polaris",
+     "赏金猎人",
+     "蒜子特化才能不烧心",
+     "赏金猎人"
+    ]
+   },
+   "holes": [
+    {
+     "case": "TP5",
+     "leader_us": 3798.324833333333,
+     "tbest_us": 1316.6018333333334,
+     "ratio": 2.8849457270744088
+    }
+   ],
+   "activity24h": 3,
+   "window_h": 3.73,
+   "covered_h": 3.73,
+   "drops_all": 3,
+   "score_24h_ago": null,
+   "score_48h_ago": null,
+   "snapshots": 8
+  },
+  {
+   "problem": "spspmm",
+   "problemNumber": 15,
+   "problemId": "6af276736bd0f9be37a4cb08",
+   "title": "图计算：Spspmm",
+   "monitorId": "16784d74-dbe1-442a-b90c-56547a5652c0",
+   "capturedAt": 1795160530934,
+   "labels": [
+    "TP1",
+    "TP2",
+    "TP3",
+    "TP4",
+    "TP5",
+    "TP6",
+    "TP7",
+    "TP8"
+   ],
+   "testcaseIds": [
+    "6af276736bd0f9be37a4cb0d",
+    "6af276736bd0f9be37a4cb11",
+    "6af276736bd0f9be37a4cb15",
+    "6af276736bd0f9be37a4cb19",
+    "6af276736bd0f9be37a4cb1d",
+    "6af276736bd0f9be37a4cb21",
+    "6af276736bd0f9be37a4cb27",
+    "6af276736bd0f9be37a4cb32"
+   ],
+   "tbest": [
+    11.556666666666667,
+    5.533333333333333,
+    54.336666666666666,
+    53.30533333333333,
+    80.94,
+    83.52666666666667,
+    11.676666666666666,
+    5.486666666666666
+   ],
+   "leader": {
+    "name": "元莲仙尊",
+    "rank": 1,
+    "score": 81.19,
+    "recomputed": 81.19480982563881,
+    "times": [
+     13.13,
+     7.246666666666667,
+     54.336666666666666,
+     57.43333333333333,
+     81.00666666666666,
+     87.13666666666667,
+     13.093333333333334,
+     7.136666666666667
+    ]
+   },
+   "rows": 24,
+   "frontier": {
+    "score": 90.95300765304282,
+    "times": [
+     12.45,
+     5.763333333333334,
+     54.336666666666666,
+     53.58433333333333,
+     81.00666666666666,
+     87.13666666666667,
+     13.093333333333334,
+     5.886666666666667
+    ],
+    "holders": [
+     "m0_73862320 的队伍",
+     "m0_73862320 的队伍",
+     "元莲仙尊",
+     "tifuen",
+     "元莲仙尊",
+     "元莲仙尊",
+     "元莲仙尊",
+     "m0_73862320 的队伍"
+    ]
+   },
+   "holes": [
+    {
+     "case": "TP2",
+     "leader_us": 7.246666666666667,
+     "tbest_us": 5.533333333333333,
+     "ratio": 1.3096385542168676
+    },
+    {
+     "case": "TP8",
+     "leader_us": 7.136666666666667,
+     "tbest_us": 5.486666666666666,
+     "ratio": 1.3007290400972054
+    }
+   ],
+   "activity24h": 7,
+   "window_h": 3.24,
+   "covered_h": 3.24,
+   "drops_all": 7,
+   "score_24h_ago": null,
+   "score_48h_ago": null,
+   "snapshots": 13
+  },
+  {
+   "problem": "complexabs",
+   "problemNumber": 5,
+   "problemId": "6af2d3706bd0f9be375466ed",
+   "title": "仿真计算：ComplexAbs",
+   "monitorId": "81b0002c-dba6-490e-aba2-215941e2b3ac",
+   "capturedAt": 1795160230173,
+   "labels": [
+    "TP1",
+    "TP2",
+    "TP3",
+    "TP4",
+    "TP5",
+    "TP6",
+    "TP7",
+    "TP8"
+   ],
+   "testcaseIds": [
+    "6af2d3706bd0f9be375466f2",
+    "6af2d3706bd0f9be375466f6",
+    "6af2d3706bd0f9be375466fa",
+    "6af2d3706bd0f9be375466fe",
+    "6af2d3706bd0f9be37546702",
+    "6af2d3706bd0f9be37546706",
+    "6af2d3706bd0f9be3754670a",
+    "6af2d3706bd0f9be3754670e"
+   ],
+   "tbest": [
+    3.27,
+    3.513333333333333,
+    3.6,
+    3.6966666666666668,
+    4.49,
+    6.483333333333333,
+    9.073333333333334,
+    9.113333333333333
+   ],
+   "leader": {
+    "name": "拿国一她就会回来对不",
+    "rank": 1,
+    "score": 96.02,
+    "recomputed": 96.01869498753429,
+    "times": [
+     3.27,
+     3.57,
+     3.6333333333333333,
+     3.8066666666666666,
+     4.526666666666666,
+     6.6433333333333335,
+     9.306666666666667,
+     9.333333333333334
+    ]
+   },
+   "rows": 51,
+   "frontier": {
+    "score": 98.7561305862991,
+    "times": [
+     3.27,
+     3.513333333333333,
+     3.6,
+     3.8,
+     4.526666666666666,
+     6.5,
+     9.093333333333334,
+     9.13
+    ],
+    "holders": [
+     "拿国一她就会回来对不",
+     "吃白饭不白干",
+     "谷谷歌歌hey饿啊",
+     "对的，对的",
+     "拿国一她就会回来对不",
+     "拿国一她也不会回来",
+     "拿国一她也不会回来",
+     "拿国一她也不会回来"
+    ]
+   },
+   "holes": [],
+   "activity24h": 2,
+   "window_h": 2.97,
+   "covered_h": 2.97,
+   "drops_all": 2,
+   "score_24h_ago": null,
+   "score_48h_ago": null,
+   "snapshots": 8
+  },
+  {
+   "problem": "complexdiv",
+   "problemNumber": 6,
+   "problemId": "6af2d43a6bd0f9be3756251e",
+   "title": "仿真计算：ComplexDiv",
+   "monitorId": "68c95dcf-641f-496c-b566-4f4bf058cd4a",
+   "capturedAt": 1795163285729,
+   "labels": [
+    "TP1",
+    "TP2",
+    "TP3",
+    "TP4",
+    "TP5",
+    "TP6",
+    "TP7",
+    "TP8"
+   ],
+   "testcaseIds": [
+    "6af2d43a6bd0f9be37562523",
+    "6af2d43a6bd0f9be37562527",
+    "6af2d43a6bd0f9be3756252b",
+    "6af2d43a6bd0f9be3756252f",
+    "6af2d43a6bd0f9be37562533",
+    "6af2d43a6bd0f9be37562537",
+    "6af2d43a6bd0f9be3756253c",
+    "6af2d43b6bd0f9be37562540"
+   ],
+   "tbest": [
+    3.2866666666666666,
+    3.4833333333333334,
+    4.523333333333333,
+    5.153333333333333,
+    15.053333333333333,
+    47.907666666666664,
+    3.3066666666666666,
+    3.5566666666666666
+   ],
+   "leader": {
+    "name": "NSJLoop",
+    "rank": 1,
+    "score": 94.22,
+    "recomputed": 94.21680096750035,
+    "times": [
+     3.3433333333333333,
+     3.4833333333333334,
+     4.69,
+     5.3133333333333335,
+     15.47,
+     48.007333333333335,
+     3.4166666666666665,
+     3.7733333333333334
+    ]
+   },
+   "rows": 35,
+   "frontier": {
+    "score": 95.90668704119145,
+    "times": [
+     3.3433333333333333,
+     3.4833333333333334,
+     4.69,
+     5.3133333333333335,
+     15.453333333333333,
+     48.007333333333335,
+     3.36,
+     3.6033333333333335
+    ],
+    "holders": [
+     "NSJLoop",
+     "NSJLoop",
+     "NSJLoop",
+     "NSJLoop",
+     "lzg_sd 的队伍",
+     "NSJLoop",
+     "lzg_sd 的队伍",
+     "lzg_sd 的队伍"
+    ]
+   },
+   "holes": [],
+   "activity24h": 3,
+   "window_h": 4.17,
+   "covered_h": 4.17,
+   "drops_all": 3,
+   "score_24h_ago": null,
+   "score_48h_ago": null,
+   "snapshots": 6
+  },
+  {
+   "problem": "complexexp",
+   "problemNumber": null,
+   "problemId": "6af2d4f76bd0f9be3757be81",
+   "title": "仿真计算：ComplexExp",
+   "monitorId": "2bef17fd-5369-469a-85ef-ac6ac427b250",
+   "capturedAt": 1794558790976,
+   "labels": [
+    "TP1",
+    "TP2",
+    "TP3",
+    "TP4",
+    "TP5",
+    "TP6",
+    "TP7",
+    "TP8"
+   ],
+   "testcaseIds": [
+    "6af2d4f76bd0f9be3757be86",
+    "6af2d4f76bd0f9be3757be8a",
+    "6af2d4f76bd0f9be3757be8e",
+    "6af2d4f76bd0f9be3757be92",
+    "6af2d4f76bd0f9be3757be99",
+    "6af2d4f76bd0f9be3757be9f",
+    "6af2d4f76bd0f9be3757bea4",
+    "6af2d4f76bd0f9be3757bea8"
+   ],
+   "tbest": [
+    3.9633333333333334,
+    6.017666666666667,
+    18.223333333333333,
+    18.22,
+    3.9433333333333334,
+    6.9415,
+    24.3275,
+    23.6885
+   ],
+   "leader": {
+    "name": "amu_dong 的队伍",
+    "rank": 1,
+    "score": 92.92,
+    "recomputed": 92.9241307622418,
+    "times": [
+     3.9766666666666666,
+     6.017666666666667,
+     19.667833333333334,
+     19.724,
+     4.107,
+     6.9415,
+     26.0555,
+     23.6885
+    ]
+   },
+   "rows": 10,
+   "frontier": {
+    "score": 96.36601243179005,
+    "times": [
+     3.9766666666666666,
+     6.017666666666667,
+     19.486833333333333,
+     19.1235,
+     4,
+     6.9415,
+     24.3275,
+     23.6885
+    ],
+    "holders": [
+     "amu_dong 的队伍",
+     "amu_dong 的队伍",
+     "咕噜噜转",
+     "balbala 的队伍",
+     "balbala 的队伍",
+     "amu_dong 的队伍",
+     "balbala 的队伍",
+     "amu_dong 的队伍"
+    ]
+   },
+   "holes": [],
+   "activity24h": 3,
+   "window_h": 5.5,
+   "covered_h": 5.5,
+   "drops_all": 3,
+   "score_24h_ago": null,
+   "score_48h_ago": null,
+   "snapshots": 4
+  },
+  {
+   "problem": "fouriertransform2d",
+   "problemNumber": 8,
+   "problemId": "6af2d6646bd0f9be375ab041",
+   "title": "仿真计算：FourierTransform2D",
+   "monitorId": "dbfbbffd-a50d-493c-a7ac-b8780df6083c",
+   "capturedAt": 1795135450927,
+   "labels": [
+    "TP1",
+    "TP2",
+    "TP3",
+    "TP4",
+    "TP5",
+    "TP6",
+    "TP7",
+    "TP8"
+   ],
+   "testcaseIds": [
+    "6af2d6646bd0f9be375ab046",
+    "6af2d6646bd0f9be375ab04a",
+    "6af2d6646bd0f9be375ab04e",
+    "6af2d6646bd0f9be375ab052",
+    "6af2d6646bd0f9be375ab056",
+    "6af2d6646bd0f9be375ab05a",
+    "6af2d6646bd0f9be375ab05e",
+    "6af2d6646bd0f9be375ab062"
+   ],
+   "tbest": [
+    4.023333333333333,
+    3.25,
+    4.116666666666666,
+    4.3,
+    6.476666666666667,
+    10.39,
+    8.98,
+    26.65
+   ],
+   "leader": {
+    "name": "apx_6 的队伍",
+    "rank": 1,
+    "score": 93.03,
+    "recomputed": 93.03158228699198,
+    "times": [
+     4.306666666666667,
+     3.47,
+     4.35,
+     4.3,
+     6.976666666666667,
+     10.39,
+     8.98,
+     26.65
+    ]
+   },
+   "rows": 31,
+   "frontier": {
+    "score": 96.25650879500937,
+    "times": [
+     4.08,
+     3.42,
+     4.1466666666666665,
+     4.3,
+     6.906666666666666,
+     10.39,
+     8.98,
+     26.65
+    ],
+    "holders": [
+     "南工喵喵",
+     "南工喵喵",
+     "南工喵喵",
+     "apx_6 的队伍",
+     "南工喵喵",
+     "apx_6 的队伍",
+     "apx_6 的队伍",
+     "apx_6 的队伍"
+    ]
+   },
+   "holes": [],
+   "activity24h": 0,
+   "window_h": 0.0,
+   "covered_h": 0.0,
+   "drops_all": 0,
+   "score_24h_ago": null,
+   "score_48h_ago": null,
+   "snapshots": 1
+  },
+  {
+   "problem": "fusedpropstep",
+   "problemNumber": 9,
+   "problemId": "6af2d5b76bd0f9be3759446c",
+   "title": "仿真计算：FusedPropStep",
+   "monitorId": "219ae7b0-497c-4321-a9fc-ff0b2e68541d",
+   "capturedAt": 1795163825247,
+   "labels": [
+    "TP1",
+    "TP2",
+    "TP3",
+    "TP4",
+    "TP5",
+    "TP6",
+    "TP7",
+    "TP8"
+   ],
+   "testcaseIds": [
+    "6af2d5b76bd0f9be37594471",
+    "6af2d5b76bd0f9be37594475",
+    "6af2d5b76bd0f9be37594479",
+    "6af2d5b76bd0f9be3759447d",
+    "6af2d5b76bd0f9be37594481",
+    "6af2d5b76bd0f9be37594485",
+    "6af2d5b76bd0f9be37594489",
+    "6af2d5b76bd0f9be3759448d"
+   ],
+   "tbest": [
+    4.1066666666666665,
+    5.3933333333333335,
+    28.251,
+    134.2215,
+    357.0265,
+    415.4045,
+    4.0633333333333335,
+    5.26
+   ],
+   "leader": {
+    "name": "tifuen",
+    "rank": 1,
+    "score": 79.08,
+    "recomputed": 79.08476076209395,
+    "times": [
+     4.34,
+     6.68,
+     43.844,
+     140.50533333333334,
+     360.0636666666667,
+     415.4045,
+     4.48,
+     6.6866666666666665
+    ]
+   },
+   "rows": 33,
+   "frontier": {
+    "score": 99.7441977859173,
+    "times": [
+     4.1066666666666665,
+     5.3933333333333335,
+     28.251,
+     134.2215,
+     360.0636666666667,
+     415.4045,
+     4.0633333333333335,
+     5.26
+    ],
+    "holders": [
+     "apx_6 的队伍",
+     "apx_6 的队伍",
+     "无根",
+     "天才交易员久留美",
+     "tifuen",
+     "tifuen",
+     "apx_6 的队伍",
+     "apx_6 的队伍"
+    ]
+   },
+   "holes": [
+    {
+     "case": "TP2",
+     "leader_us": 6.68,
+     "tbest_us": 5.3933333333333335,
+     "ratio": 1.238566131025958
+    },
+    {
+     "case": "TP3",
+     "leader_us": 43.844,
+     "tbest_us": 28.251,
+     "ratio": 1.5519450638915437
+    },
+    {
+     "case": "TP8",
+     "leader_us": 6.6866666666666665,
+     "tbest_us": 5.26,
+     "ratio": 1.2712294043092522
+    }
+   ],
+   "activity24h": 4,
+   "window_h": 4.1,
+   "covered_h": 4.1,
+   "drops_all": 4,
+   "score_24h_ago": null,
+   "score_48h_ago": null,
+   "snapshots": 5
+  },
+  {
+   "problem": "complexexp__v2",
+   "problemNumber": 7,
+   "problemId": "6af6cbd36bd0f9be37ba0aae",
+   "title": "仿真计算：ComplexExp",
+   "monitorId": "5ea82200-da5a-40d4-b426-3a834fbf76c6",
+   "capturedAt": 1795158370693,
+   "labels": [
+    "TP1",
+    "TP2",
+    "TP3",
+    "TP4",
+    "TP5",
+    "TP6",
+    "TP7",
+    "TP8"
+   ],
+   "testcaseIds": [
+    "6af6cbd36bd0f9be37ba0ab2",
+    "6af6cbd36bd0f9be37ba0ab8",
+    "6af6cbd36bd0f9be37ba0abf",
+    "6af6cbd36bd0f9be37ba0ac6",
+    "6af6cbd36bd0f9be37ba0ad2",
+    "6af6cbd36bd0f9be37ba0ad6",
+    "6af6cbd36bd0f9be37ba0ada",
+    "6af6cbd36bd0f9be37ba0ae1"
+   ],
+   "tbest": [
+    3.2666666666666666,
+    3.453333333333333,
+    4.56,
+    6.496666666666667,
+    14.233333333333333,
+    14.23,
+    3.263333333333333,
+    3.4433333333333334
+   ],
+   "leader": {
+    "name": "chuaiyize 的队伍",
+    "rank": 1,
+    "score": 93.77,
+    "recomputed": 93.77040718382737,
+    "times": [
+     3.32,
+     3.493333333333333,
+     4.836666666666667,
+     6.65,
+     14.943333333333333,
+     14.78,
+     3.29,
+     3.5
+    ]
+   },
+   "rows": 31,
+   "frontier": {
+    "score": 97.42770397556738,
+    "times": [
+     3.27,
+     3.4833333333333334,
+     4.72,
+     6.65,
+     14.233333333333333,
+     14.23,
+     3.29,
+     3.486666666666667
+    ],
+    "holders": [
+     "balbala 的队伍",
+     "balbala 的队伍",
+     "balbala 的队伍",
+     "chuaiyize 的队伍",
+     "jackgan 的队伍",
+     "jackgan 的队伍",
+     "chuaiyize 的队伍",
+     "对的，对的"
+    ]
+   },
+   "holes": [],
+   "activity24h": 0,
+   "window_h": 4.3,
+   "covered_h": 4.3,
+   "drops_all": 0,
+   "score_24h_ago": null,
+   "score_48h_ago": null,
+   "snapshots": 8
+  }
+ ]
+}

@@ -1,0 +1,93 @@
+﻿=== fuzz202: v202-faithful random differential test ===
+time            : 2026-11-18 10:47:21
+kernel          : ops\radius\v202-faithful\op_kernel\radius.cpp
+kernel md5      : 747C4F980C3046AFF3A94E1DAA0FB836
+hostsim         : tools\radius_hostsim.py  md5=F4F99CBFB0B6487509D80886DB162AD6
+ref (golden)    : build\fuzz202\ref_x.py  md5=A654C4CFFB2F2ED3898D5C3D168FBC5A
+ref (IO only)   : tools\radius_ref.py  md5=7451A646E7C85C8993F1444273626FF2
+fresh_ref (X-chk): build\stmtfresh\fresh_ref.py  md5=0584EF4C9274E4DE3DF8DFE701C01083
+env             : RADIUS_SEG=1 RADIUS_BXMODE=1 RADIUS_POLICY=suffixlocal
+
+PASS T1 statement example == [[0,0],[0,1]]  [[0, 0], [0, 1]]
+PASS T2 bx=2,by=1: both queries scan x-batch 0 = [0,2)  [[0, 0, -1, -1, -1, -1, -1, -1, 1, 1, -1, -1, -1, -1, -1, -1], [0, 1, -1, -1, -1, -1, -1, -1, 0, 1, -1, -1, -1, -1, -1, -1]]
+PASS T2 unfilled tail is (-1,-1)
+PASS T3 bx=1,by=2: beyond=clamp -> full array for query 1  [[0, 0, -1, -1, 1, 1, -1, -1], [0, 1, -1, -1, 0, 1, -1, -1]]
+PASS T3 bx=1,by=2: beyond=empty -> (-1,-1) for query 1  [[0, 0, -1, -1, -1, -1, -1, -1], [0, 1, -1, -1, -1, -1, -1, -1]]
+PASS T4 first-K scan order picks j=0  [[0], [0]]
+PASS T5 d2 == r*r is a HIT  [[0, -1, -1, -1], [0, -1, -1, -1]]
+PASS T6 r=0 contract reading -> all (-1,-1)  [[-1, -1, -1, -1], [-1, -1, -1, -1]]
+PASS T6 r=0 pure-L254 reading -> one hit (documented T8 conflict)  [[0, -1, -1, -1], [0, -1, -1, -1]]
+PASS T7 single batch ign: never collects j == i  [[0, 0, -1, -1, -1, -1, -1, -1, 1, 1, -1, -1, -1, -1, -1, -1, 2, 2, -1, -1, -1, -1, -1, -1], [1, 2, -1, -1, -1, -1, -1, -1, 0, 2, -1, -1, -1, -1, -1, -1, 0, 1, -1, -1, -1, -1, -1, -1]]
+PASS T8 empty x-batch 0: query 0 gets all (-1,-1)  [[-1, -1, 1, -1], [-1, -1, 1, -1]]
+PASS T8 query 1 (x-batch 1) sees j=1  [[-1, -1, 1, -1], [-1, -1, 1, -1]]
+PASS T9 loop == vec on 60 random cases
+---
+FAILS = 0 []
+[ref_x selftest] return=0
+
+[grid] 3518 cases
+[build] exe = build\fuzz202\io\v202\build\radius_io.exe  md5=D6FE582D87BE0D9312B11EEAF00DBF79
+[build] src = build\fuzz202\io\v202\build\radius_io.cpp  md5=67409E372FB082A4293A60168DDF2082  (contains '[v202]': OK)
+[build] compile cmd (verbatim):
+    RADIUS_SEG=1 RADIUS_BXMODE=1 RADIUS_POLICY=suffixlocal \
+      python tools/radius_hostsim.py --kernel ops/radius/v202-faithful/op_kernel/radius.cpp \
+        --io-case <first case> --io-out <tmp> --io-bn 1 --keep
+[build] per-case run cmd (verbatim):
+    build\fuzz202\io\v202\build\radius_io.exe <case.txt> <out.txt> <bn>
+
+  ... 0/3518  A1_000
+  ... 97/3518  A1_097
+  ... 194/3518  A1_194
+  ... 291/3518  A2_041
+  ... 388/3518  A2_138
+  ... 485/3518  A3_045
+  ... 582/3518  A3_142
+  ... 679/3518  A4_079
+  ... 776/3518  A5_046
+  ... 873/3518  A7_013
+  ... 970/3518  A7_110
+  ... 1067/3518  B11_067
+  ... 1164/3518  B21_044
+  ... 1261/3518  B31_021
+  ... 1358/3518  B32_018
+  ... 1455/3518  B32_115
+  ... 1552/3518  B42_082
+  ... 1649/3518  B53_069
+  ... 1746/3518  B72_066
+  ... 1843/3518  B74_063
+  ... 1940/3518  B41_060
+  ... 2037/3518  C12_067
+  ... 2134/3518  C17_034
+  ... 2231/3518  C23_041
+  ... 2328/3518  C25_008
+  ... 2425/3518  C34_005
+  ... 2522/3518  C37_002
+  ... 2619/3518  C37_099
+  ... 3492/3518  S9_kgtn_32
+[run] 3518 cases in 143.2 s (40.7 ms/case)
+
+[V] spec-defined families (A,B,C,S): 2798 cases, 0 with any mismatch
+[P] probe families (D,E,F):          720 cases, 239 with any mismatch
+  A_bxeqby           n=1000  bad=0    OK
+  B_bxgtby           n=970   bad=0    OK
+  C_bxltby_defined   n=740   bad=0    OK
+  D_bxltby_beyond    n=300   bad=53   MISMATCH
+  E_bx1_bygt1        n=320   bad=174  MISMATCH
+  F_ptr0_offspec     n=100   bad=12   MISMATCH
+  S_special          n=88    bad=0    OK
+
+[X] golden loop == golden vec : 3518/3518 cases agree
+[X] ref_x == stmtfresh/fresh_ref : 1649/1649 (domain bx>=by, r>0)
+[X] bn sweep {1,3,7,40} : 207/207 identical
+
+---- no mismatch in the spec-defined families ----
+
+---- probe families (spec-undetermined, measured not judged) ----
+  D_bxltby_beyond    n=300   kernel==golden(empty)=247/300  kernel==golden(clamp)=252/300
+  E_bx1_bygt1        n=320   kernel==golden(empty)=146/320  kernel==golden(clamp)=320/320
+  F_ptr0_offspec     n=100   kernel==golden(empty)=n/a   kernel==golden(clamp)=n/a 
+  (D = bx<by with a query that owns no x batch; E = bx==1,by>1;
+   F = ptr_x[0]>0 which the statement forbids)
+
+[log]     build\fuzz202\fuzz202.log
+[report]  build\fuzz202\REPORT.md

@@ -1,0 +1,8 @@
+{
+  echo "--- PWD/cwd of run.sh ---"
+  grep -n "out/\|cd \|WORK\|BUILD" /mnt/workspace/radius_ut/run.sh | head -20
+  echo "--- find out.txt ---"
+  find /mnt/workspace/radius_ut -maxdepth 4 -name "*.out.txt" 2>/dev/null | head -5
+  find /mnt/workspace/radius_ut -maxdepth 4 -type d -name out 2>/dev/null | head -5
+} > /tmp/diag294.log 2>&1
+echo DIAGDONE

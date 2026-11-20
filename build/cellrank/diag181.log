@@ -1,0 +1,28 @@
+﻿px = [ 0 20 40]  py = [ 0  5 10 15 20]  n= 40  m= 20  k= 4
+
+i   ref(v115规则)                  kernel v115                  ref(v181规则)                  kernel v181                 
+0   [np.int64(1), np.int64(2), np.int64(3), np.int64(4)] [np.int64(1), np.int64(2), np.int64(3), np.int64(4)] [np.int64(1), np.int64(2), np.int64(3), np.int64(4)] [np.int64(1), np.int64(2), np.int64(3), np.int64(4)]
+1   [np.int64(1), np.int64(2), np.int64(3), np.int64(4)] [np.int64(1), np.int64(2), np.int64(3), np.int64(4)] [np.int64(1), np.int64(2), np.int64(3), np.int64(4)] [np.int64(1), np.int64(2), np.int64(3), np.int64(4)]
+2   [np.int64(1), np.int64(3), np.int64(7), np.int64(10)] [np.int64(1), np.int64(3), np.int64(7), np.int64(10)] [np.int64(1), np.int64(3), np.int64(7), np.int64(10)] [np.int64(1), np.int64(3), np.int64(7), np.int64(10)]
+3   [np.int64(2), np.int64(3), np.int64(4), np.int64(5)] [np.int64(2), np.int64(3), np.int64(4), np.int64(5)] [np.int64(2), np.int64(3), np.int64(4), np.int64(5)] [np.int64(2), np.int64(3), np.int64(4), np.int64(5)]
+4   [np.int64(2), np.int64(3), np.int64(4), np.int64(7)] [np.int64(2), np.int64(3), np.int64(4), np.int64(7)] [np.int64(2), np.int64(3), np.int64(4), np.int64(7)] [np.int64(2), np.int64(3), np.int64(4), np.int64(7)]
+5   [np.int64(20), np.int64(21), np.int64(22), np.int64(26)] [np.int64(20), np.int64(21), np.int64(22), np.int64(26)] [np.int64(1), np.int64(3), np.int64(7), np.int64(8)] [np.int64(1), np.int64(3), np.int64(7), np.int64(8)]
+6   [np.int64(21), np.int64(22), np.int64(24), np.int64(29)] [np.int64(21), np.int64(22), np.int64(24), np.int64(29)] [np.int64(2), np.int64(4), np.int64(7), np.int64(9)] [np.int64(2), np.int64(4), np.int64(7), np.int64(9)]
+7   [np.int64(20), np.int64(21), np.int64(22), np.int64(23)] [np.int64(20), np.int64(21), np.int64(22), np.int64(23)] [np.int64(2), np.int64(3), np.int64(4), np.int64(5)] [np.int64(2), np.int64(3), np.int64(4), np.int64(5)]
+8   [np.int64(20), np.int64(21), np.int64(23), np.int64(24)] [np.int64(20), np.int64(21), np.int64(23), np.int64(24)] [np.int64(2), np.int64(3), np.int64(4), np.int64(7)] [np.int64(2), np.int64(3), np.int64(4), np.int64(7)]
+9   [np.int64(20), np.int64(21), np.int64(22), np.int64(24)] [np.int64(20), np.int64(21), np.int64(22), np.int64(24)] [np.int64(2), np.int64(3), np.int64(4), np.int64(7)] [np.int64(2), np.int64(3), np.int64(4), np.int64(7)]
+10  [np.int64(-1), np.int64(-1), np.int64(-1), np.int64(-1)] [np.int64(20), np.int64(26), np.int64(27), np.int64(34)] [np.int64(-1), np.int64(-1), np.int64(-1), np.int64(-1)] [np.int64(1), np.int64(3), np.int64(6), np.int64(8)]
+11  [np.int64(-1), np.int64(-1), np.int64(-1), np.int64(-1)] [np.int64(20), np.int64(21), np.int64(22), np.int64(28)] [np.int64(-1), np.int64(-1), np.int64(-1), np.int64(-1)] [np.int64(7), np.int64(10), np.int64(13), np.int64(14)]
+12  [np.int64(-1), np.int64(-1), np.int64(-1), np.int64(-1)] [np.int64(20), np.int64(26), np.int64(27), np.int64(29)] [np.int64(-1), np.int64(-1), np.int64(-1), np.int64(-1)] [np.int64(1), np.int64(3), np.int64(6), np.int64(8)]
+13  [np.int64(-1), np.int64(-1), np.int64(-1), np.int64(-1)] [np.int64(20), np.int64(23), np.int64(26), np.int64(27)] [np.int64(-1), np.int64(-1), np.int64(-1), np.int64(-1)] [np.int64(0), np.int64(1), np.int64(3), np.int64(4)]
+14  [np.int64(-1), np.int64(-1), np.int64(-1), np.int64(-1)] [np.int64(20), np.int64(22), np.int64(26), np.int64(28)] [np.int64(-1), np.int64(-1), np.int64(-1), np.int64(-1)] [np.int64(1), np.int64(3), np.int64(7), np.int64(8)]
+15  [np.int64(-1), np.int64(-1), np.int64(-1), np.int64(-1)] [np.int64(21), np.int64(23), np.int64(24), np.int64(25)] [np.int64(-1), np.int64(-1), np.int64(-1), np.int64(-1)] [np.int64(0), np.int64(2), np.int64(3), np.int64(4)]
+16  [np.int64(-1), np.int64(-1), np.int64(-1), np.int64(-1)] [np.int64(20), np.int64(26), np.int64(27), np.int64(34)] [np.int64(-1), np.int64(-1), np.int64(-1), np.int64(-1)] [np.int64(1), np.int64(3), np.int64(8), np.int64(11)]
+17  [np.int64(-1), np.int64(-1), np.int64(-1), np.int64(-1)] [np.int64(20), np.int64(21), np.int64(22), np.int64(28)] [np.int64(-1), np.int64(-1), np.int64(-1), np.int64(-1)] [np.int64(7), np.int64(10), np.int64(13), np.int64(14)]
+18  [np.int64(-1), np.int64(-1), np.int64(-1), np.int64(-1)] [np.int64(21), np.int64(24), np.int64(31), np.int64(33)] [np.int64(-1), np.int64(-1), np.int64(-1), np.int64(-1)] [np.int64(2), np.int64(7), np.int64(13), np.int64(16)]
+19  [np.int64(-1), np.int64(-1), np.int64(-1), np.int64(-1)] [np.int64(22), np.int64(28), np.int64(30), np.int64(36)] [np.int64(-1), np.int64(-1), np.int64(-1), np.int64(-1)] [np.int64(10), np.int64(13), np.int64(14), np.int64(15)]
+
+ref(v115) vs kernel(v115) 不同元素 = 80
+ref(v181) vs kernel(v181) 不同元素 = 80
+ref(v115) vs ref(v181)   不同元素 = 20
+kernel(v115) vs kernel(v181) 不同元素 = 60

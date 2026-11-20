@@ -1,0 +1,34 @@
+diff --git "a/ops/radius/v218-wrapscan\\op_kernel/radius.cpp" "b/ops/radius/v230-wrapexcl\\op_kernel/radius.cpp"
+index 592b9b0..3ba9ea5 100644
+--- "a/ops/radius/v218-wrapscan\\op_kernel/radius.cpp"
++++ "b/ops/radius/v230-wrapexcl\\op_kernel/radius.cpp"
+@@ -2,0 +3,7 @@
++// [v230] = v218-wrapscan + 唯一一处语义改动：ignore_same_index 的剔除判据从"批内号相等"
++//   ((j - xb) == (i - yb)) 改成题面 L279 的"全局号相等" (j == i)，共 5 处（4 点展开各 1 处
++//   + 尾循环 1 处）。位置不动：仍在"累加计数之前"，与参照 golden 的"先剔除、后截断"顺序一致。
++//   * ptr_x == ptr_y ⇒ xb == yb ⇒ 两式恒等 ⇒ 与 v218 逐字节相同；
++//   * ignoreSame == 0 ⇒ 整个剔除分支短路 ⇒ 同样与 v218 逐字节相同（构造性安全）。
++//   窗 / 环绕顺序 / 取前 K / (-1,-1) / d2 <= r*r / b 的二分，全部不动。
++//
+@@ -9,0 +17,2 @@
++//     [v230] 本包起代码与这句一致：判据就是 j == i（题面 L279）。v218 及更早的包装的是
++//     批内号 (j - xb) == (i - yb)，只在 ptr_x[b] == ptr_y[b] 时才等价于 j == i。
+@@ -121,0 +131,3 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
++    // [v230] 剔除改用全局号 j == i 后，批内基数 yb 不再入判据；保留变量与入参合法，
++    //        这里显式消 unused-parameter 告警（不删变量、不动调用点）。
++    (void)yb;
+@@ -142 +154 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+-                if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
++                if (!(ignSame && (j + 0) == i)) {
+@@ -150 +162 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+-                if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
++                if (!(ignSame && (j + 1) == i)) {
+@@ -158 +170 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+-                if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
++                if (!(ignSame && (j + 2) == i)) {
+@@ -166 +178 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+-                if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
++                if (!(ignSame && (j + 3) == i)) {
+@@ -177 +189 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+-                if (!(ignSame && (j - xb) == (i - yb))) {
++                if (!(ignSame && j == i)) {

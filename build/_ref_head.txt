@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""radius_ref.py -- fully independent numpy reference implementation and
+semantics-matrix engine for the CANN competition problem "04 Radius"
+(problem name = radius, i.e. PointNet++ style ball query).
+
+RESEARCH-ONLY ARTIFACT.  Nothing here is uploaded, submitted, or networked.
+It exists so that candidate goldens can be compared against a measured
+output *locally*, without spending submission quota.
+
+Statement semantics (data/statements.md lines 242-309, verbatim reading)
+-----------------------------------------------------------------------
+For every query point y[i] (i ascending):
+
+    d2 = ||x[j] - y[i]||^2                computed in float32, one dimension
+                                          at a time (sequential fp32 adds)
+    hit iff d2 <= r*r  (float32)  and the pair is not dropped by
+          ignore_same_index
+    the hits of query i are collected in scan order (j ascending) and the
+    collection stops once max_num_neighbors (K) hits have been taken --
+    first-K by scan order, NOT the K nearest neighbours.
+    The pairs are written to the query's private slot range
+    [i*K, (i+1)*K); slots that stay empty are (-1, -1).
+
+Returned array is int64 with shape (2, M*K):
+
+    row0 = global query index i for filled slots, -1 for empty slots
+    row1 = reference index (global j, or j - ptr_x[b] when the cell's
+           ``jframe`` is 'local'), -1 for empty slots
+
+r <= 0 forces the whole query segment to (-1, -1) (statement: "r = 0 时无命中");
+the comparison itself is d2 <= r*r with float32 arithmetic.
+
+The four orthogonal switches of the semantics matrix
+----------------------------------------------------
+window : 'full'   -> [0, N)                      (ptr_x unused entirely)
+         'suffix' -> [ptr_x[b], N)               (b from ptr_y)
+         'closed' -> [ptr_x[b], ptr_x[b+1])
+excl   : 'none'   -> keep every hit
+         'global' -> drop j == i              (global indices)
+         'local'  -> drop (j-ptr_x[b]) == (i-ptr_y[b])
+                     (extension, not required by the task) 'attr' -> apply the
+                     'global' form iff case.ignore_same else 'none', i.e. the
+                     statement-literal "honour ignore_same_index" golden.
+jframe : 'global' -> row1 = j
+         'local'  -> row1 = j - ptr_x[b]
+order  : 'scan'   -> hits in ascending j                       (first K by scan)
+         'dist'   -> hits sorted by (d2 ascending, j ascending) (K nearest,
+                     emitted in distance order -- the 18 grid 'dist' cells)
+         'distidx'-> the K nearest by d2 (stable, ties -> ascending j) but
+                     emitted in ascending j, i.e. "select by distance, report
+                     by index".  Dedicated cell:
+                     'suffix-attrlocal-global-dist' (v195 hypothesis).
+batch  : 'py'     -> which batch owns query i = last b with ptr_y[b] <= i
+                     (np.searchsorted on ptr_y; the natural / statement rule)
+         'equal'  -> the M queries are split into By equal chunks:
+                     b = (i * By) // M  (ptr_y is used ONLY for the local
+                     exclusion offset py[b]; it does not choose the scan
+                     window).  b >= Bx leaves the whole query segment (-1,-1).
+                     Dedicated cell: 'suffix-equalbatch-globalj'.
+
+Two more independent items (not part of the orthogonal grid):
+    * 'fill' is always -1 (the problem fixes (-1,-1) for empty slots)
+    * 'ptr_y_beyond_bx': what happens when ptr_y has more batches than ptr_x
+      (b >= Bx).  'empty' -> the whole query segment is (-1,-1);
+      'clamp_last' -> keep using the last x batch (ptr_x[Bx-1]).
+All MATRIX cells are total: they produce an output for *any* case, including
+by > bx.
+
+Case file format -- exactly 7 LF terminated lines
+-------------------------------------------------
+  1: <N> <M> <D> <K> <IGN> <DTYPE>     IGN in {0,1}, DTYPE in {f32,f16}
+  2: <R_HEX>                           python float.hex(); C

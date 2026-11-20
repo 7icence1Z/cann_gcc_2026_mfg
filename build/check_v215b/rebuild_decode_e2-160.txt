@@ -1,0 +1,29 @@
+== v215b-case2 重设进制 ==
+   kernel      : D:\cann_gcc_2026_mfg\ops\radius\v215b-case2\op_kernel\radius.cpp
+   E₂          : 160
+   kInstrBase  : 32 -> 16
+   可解容量    : by <= 9、bx <= 15（N = 16*by+bx 最大可解 159 <= E₂=160）
+   溢出后果    : N > E₂ ⇒ 写满全槽 (i,-1) ⇒ matched = E₂ ⇒ p = 0.5（可识别的退化标志）
+   文件 md5    : d4faaaee0a2b3ec12bef163d2c420fe2（改前，CRLF 0 处）
+   已写回。文件 md5: 15a147e528cb30d9b2df8a9415b95ee1
+   复读确认    : kInstrBase = 16 OK
+   ⚠️ 改完记得 `python build/check_v215b/e2e_kernel_check.py` 重新真编译验证一遍
+
+-- 重跑第 1 步：encode_check.py --bases 16 --e2 160 --
+   [A] E∈{160,320,480,640} × base∈[16] × bx,by∈[1,12] × 11 档命中率 × 3 种子（另含 E=160,K=1 复核）：
+   [B] 极端掩码（全空 / 全命中 / 只命中未覆盖段 / 只命中覆盖段）2304 次模拟，0 处不符
+   [C] 解码唯一性（4 个 (E,base) 组合）：
+       160   16    108       36        9        12               唯一（歧义 0）
+       320   16    144       0         12       12               唯一（歧义 0）
+       480   16    144       0         12       12               唯一（歧义 0）
+       640   16    144       0         12       12               唯一（歧义 0）
+     E=160, base=16   （行 = by，列 = bx；单元 "N/p"）
+      ⇒ 可解 108 组、溢出 36 组、歧义 0 处；反向解码 N = round(p*320)⇒ by=N//16, bx=N%16
+   [D2] 其余 E × base 的摘要（可解组数 / 歧义数 / max by）：
+      E=320  base=16  可解 144 溢出 0   歧义 0  max by = 12
+      E=480  base=16  可解 144 溢出 0   歧义 0  max by = 12
+      E=640  base=16  可解 144 溢出 0   歧义 0  max by = 12
+   == 总比对：26064 次模拟 / 8363520 次逐槽 / 16727040 次逐元素；不符 0 处 ==
+   RESULT: PASS —— matched == min(base*by+bx, E) 对全部 E×base×bx×by×命中率×掩码恒成立；同一 p 无歧义
+   完整输出: D:\cann_gcc_2026_mfg\build\check_v215b\rebuild_decode_out.txt
+   encode_check 退出码 = 0

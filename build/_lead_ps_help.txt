@@ -1,0 +1,14 @@
+usage: pre_submit.py [-h] [--base BASE] [--semantics {contract,probe}]
+                     [--hostsim HOSTSIM] [--ref REF] [--cell CELL]
+                     variant
+
+positional arguments:
+  variant
+
+options:
+  -h, --help            show this help message and exit
+  --base BASE           ??????????? v12?
+  --semantics {contract,probe}
+  --hostsim HOSTSIM     ???????w0 ??????????????
+  --ref REF             ? w0 ?????index|none|coord|neark
+  --cell CELL           S6??? kernel ? tools/radius_ref.py ??????????

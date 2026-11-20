@@ -1,0 +1,62 @@
+=== ptr_cover_probe  build/v173bug/ptr_cover_probe.py
+radius_ref.py = D:\cann_gcc_2026_mfg\tools\radius_ref.py
+radius_ref.py md5 = e7134eabde819bf83979b938a0a07066
+
+=== 0. _check_ptr 的放行边界（tools/radius_ref.py:312-317）
+  312: def _check_ptr(p, length, name):
+  313:     if p.size < 2:
+  314:         return
+  315:     if int(p[0]) < 0 or int(p[-1]) != int(length) or np.any(p[1:] < p[:-1]):
+  316:         raise ValueError(f'{name} must be non-decreasing with {name}[0] >= 0 and '
+  317:                          f'{name}[-1] == {length}, got {p.tolist()}')
+  318: 
+  gold 在 L358/L359 对 ptr_x/ptr_y 各调一次 _check_ptr ⇒ 它自己就会拦。
+
+  A 头部缺失 px=[3,12]       _check_ptr: 放行
+  B 尾部缺失 px=[0,9]        _check_ptr: 拦下 -> ptr_x must be non-decreasing with ptr_x[0] >= 0 and ptr_x[-1] == 12, got [0, 9]
+  C 对照    px=[0,12]      _check_ptr: 放行
+
+=== 1. 机制验证：稀疏共线点，N=12, M=12, r=1.5, k=32（贴判题用例 1 的稀疏度：填 291/2400 槽）
+  A 头部缺失 3 点             E=384  元素差=19    槽差=11    D=2E=768
+  B 尾部缺失 3 点             E=384  元素差=16    槽差=8     D=2E=768
+       slot 258  closed=(-1,-1)  full=(8,9)
+       slot 289  closed=(-1,-1)  full=(9,9)
+       slot 290  closed=(-1,-1)  full=(9,10)
+       slot 320  closed=(-1,-1)  full=(10,9)
+       slot 321  closed=(-1,-1)  full=(10,10)
+       slot 322  closed=(-1,-1)  full=(10,11)
+       slot 352  closed=(-1,-1)  full=(11,10)
+       slot 353  closed=(-1,-1)  full=(11,11)
+  C 对照 [0,12]            E=384  元素差=0     槽差=0     D=2E=768
+
+=== 2. 密度敏感性：同一份点云改成 k=2（每查询的真实邻居 ≤3 个，仍留余量）
+  A 头部缺失 k=2             E=24   元素差=13    槽差=8     D=2E=48
+       slot 0    closed=(-1,-1)  full=(0,0)
+       slot 1    closed=(-1,-1)  full=(0,1)
+       slot 2    closed=(-1,-1)  full=(1,0)
+       slot 3    closed=(-1,-1)  full=(1,1)
+       slot 4    closed=(2,3)  full=(2,1)
+       slot 5    closed=(-1,-1)  full=(2,2)
+       slot 6    closed=(3,3)  full=(3,2)
+       slot 7    closed=(3,4)  full=(3,3)
+  B 尾部缺失 k=2             E=24   元素差=10    槽差=5     D=2E=48
+       slot 19   closed=(-1,-1)  full=(9,9)
+       slot 20   closed=(-1,-1)  full=(10,9)
+       slot 21   closed=(-1,-1)  full=(10,10)
+       slot 22   closed=(-1,-1)  full=(11,10)
+       slot 23   closed=(-1,-1)  full=(11,11)
+
+=== 3. 掉元素数算式核对
+  设查询 i 在【被切掉的那一段】里的命中个数为 h_i，该查询实际填满的槽数为 f_i（≤K）：
+    掉槽数 = Σ_i min(h_i, f_i)；每个掉槽若 golden 有命中而我们空着 ⇒ 2 元素，
+    若两边都命中但 j 不同 ⇒ 1 元素。
+  头部缺失：被切掉的一段 = [0, px0)；尾部缺失：被切掉的一段 = [px[bx], N)。
+  A 头部缺失 3 点         实测 元素差=19  槽差=11  ⇒ 平均每槽 1.73 元素（=1 ⇒ 两边都命中只是 j 不同）
+  B 尾部缺失 3 点         实测 元素差=16  槽差=8   ⇒ 平均每槽 2.00 元素（=1 ⇒ 两边都命中只是 j 不同）
+  C 对照 [0,12]        实测 0 差
+
+=== 4. 结论
+  头部缺失 A 分岔 = True（元素差 19）
+  尾部缺失 B 分岔 = True（元素差 16；注意需绕过 _check_ptr 才能算）
+  对照     C 分岔 = False（元素差 0）
+  ⇒ 两种缺失都会让闭窗与全量窗分岔，机制成立；但两者都被题面 L519/L551 显式禁止。

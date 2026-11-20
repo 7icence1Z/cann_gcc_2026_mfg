@@ -1,0 +1,32 @@
+PRELUDE = r'''
+#include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <cmath>
+#include <cstdlib>
+#include <vector>
+#include <random>
+#include <limits>
+#define __aicore__
+#define __gm__
+'''
+
+HALF_REF = r'''
+// 独立实现的 fp16->fp32（用 2 的幂缩放, 与 kernel 里的位拼装完全不同的写法）
+static float ref_half(uint16_t h) {
+    const int s = (h >> 15) & 1;
+    const int e = (h >> 10) & 0x1F;
+    const int m = h & 0x3FF;
+    double v;
+    if (e == 0) {
+        v = (double)m * std::ldexp(1.0, -24);
+    } else if (e == 31) {
+        v = (m == 0) ? std::numeric_limits<double>::infinity()
+                     : std::numeric_limits<double>::quiet_NaN();
+    } else {
+        v = (double)(1024 + m) * std::ldexp(1.0, e - 15 - 10);
+    }
+    return (float)(s ? -v : v);
+}
+'''
+

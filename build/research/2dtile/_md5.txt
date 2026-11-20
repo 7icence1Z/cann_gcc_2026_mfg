@@ -1,0 +1,19 @@
+CMakeLists.txt                       390 ->     390  crlf 0  4B962BF68579A72538511404C5EE7EBF  SAME
+  new md5                        4B962BF68579A72538511404C5EE7EBF
+README.md                            391 ->     391  crlf 0  3C478C6942438C923034115991C73624  SAME
+  new md5                        3C478C6942438C923034115991C73624
+NOTES.md                           22770 ->   33988  crlf 0  CB06134D367E58852BA7B71076AEA2B7  DIFF
+  new md5                        CB06134D367E58852BA7B71076AEA2B7
+op_host/CMakeLists.txt               599 ->     599  crlf 24  8FE847F485347A13C04F6FACA721C014  SAME
+  new md5                        8FE847F485347A13C04F6FACA721C014
+op_host/radius.cpp                  8842 ->    8842  crlf 0  8C80F94C845FDD5418C2F08B4BF946E2  SAME
+  new md5                        8C80F94C845FDD5418C2F08B4BF946E2
+op_kernel/CMakeLists.txt             293 ->     293  crlf 0  A24F638F4D4A7BCC75A0C6B287D9DC67  SAME
+  new md5                        A24F638F4D4A7BCC75A0C6B287D9DC67
+op_kernel/radius.cpp               59726 ->   62813  crlf 0  C8A0D177D1C9A7B2B9F583639722AF0C  DIFF
+  new md5                        C8A0D177D1C9A7B2B9F583639722AF0C
+op_kernel/radius_tiling.h           1562 ->    1562  crlf 0  1036A15004028CF2B3069319C56A7618  SAME
+  new md5                        1036A15004028CF2B3069319C56A7618
+op_kernel/tiling_key_radius.h        322 ->     322  crlf 0  617ECDA0A215F355F7493123EB2FEFC3  SAME
+  new md5                        617ECDA0A215F355F7493123EB2FEFC3
+upload surface = 73539 B (radius.cpp 62813 + op_host 8842 + tiling.h 1562 + tiling_key 322)

@@ -1,0 +1,23 @@
+﻿1 // ===== [v314] 补槽值统一 (-1,-1)（单变量；只动用例 4 会踩到的那一格）=====
+10 // ===== [v313] 三区探针：头 = 全局升序前 c 个命中 / 尾 = 从 px[b+1] 起回绕（只在探针口生效）=====
+20 // ===== [v307] 环绕窗 + row1 单读数（探针只改空槽的两个值）=====
+32 // ===== [v323] 门内写序：本批优先、再从 0 起（相对 v322 只动两行 `jend`）=====
+42 // ===== [v273] 多核输出归属：按**绝对** 64 B 缓存行分配（相对 v202 只改"谁写哪些槽"）=====
+104 // ======== [CORE-BEGIN] ========
+197 __aicore__ inline void RadiusPut(__gm__ int64_t *o0, __gm__ int64_t *o1, int64_t s,
+216 __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_t yb,
+343 // ================= [v325] 查询分块扫描（!seg 专用：一次读点，QB 条查询复用） =================
+356 __aicore__ inline void RadiusLoadPoint(__gm__ uint8_t *base, int64_t j,
+373 __aicore__ inline void RadiusScanBlock(const RadiusCoreArgs &a, int64_t i0, int64_t nq,
+481 __aicore__ inline void RadiusRunRangeBlocked(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+500 // ================= [v326] 向量门控扫描（fp32 · !seg · 全长升序） =================
+533 __aicore__ inline void RadiusVecGateScan(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+692 // ===== [v328] fp16 版向量门控扫描 =====
+720 __aicore__ inline void RadiusVecGateScanHalf(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+874 // ============ [v332] 网格桶分块扫描（fp32 · !seg · 全长升序） ============
+908 // ============ [v340] 内层 = 官方 L141–L169：CompareScalar 位压缩 + GatherMask 压缩下标 ============
+946 __aicore__ inline bool RadiusGridScan(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+1177 __aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+1285 __aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a) {
+1292 __aicore__ inline void RadiusRunSegs(const RadiusCoreArgs &a,
+1302 // ======== [CORE-END] ========

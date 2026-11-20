@@ -1,0 +1,41 @@
+file                                                      bytes  CRLF  CR  ctrl  enc        verdict
+build/_v224_01_copy.log                                     856     0   0  0     utf-8 OK   OK
+build/_v224_01_copy.py                                     1772     0   0  0     utf-8 OK   OK
+build/_v224_02_cell_diff.log                               4194     0   0  0     utf-8 OK   OK
+build/_v224_03_gate.log                                     576     0   0  0     utf-8 OK   OK
+build/_v224_04_abc.log                                     5658     0   0  0     utf-8 OK   OK
+build/_v224_05_diff_u0.patch                               6050     0   0  0     utf-8 OK   OK
+build/_v224_07_edge.log                                    3587     0   0  0     utf-8 OK   OK
+build/_v224_09_patch.py                                    1303     0   0  0     utf-8 OK   OK
+build/_v224_10_notes.py                                   28371     0   0  0     utf-8 OK   OK
+build/_v224_11_check.log                                   3813     0   0  0     utf-8 OK   OK
+build/_v224_11_check.py                                    4563     0   0  0     utf-8 OK   OK
+build/_v224_13_verify.py                                   4698     0   0  0     utf-8 OK   OK
+build/_v224_abc.py                                        11310     0   0  0     utf-8 OK   OK
+build/_v224_abc/case_A1.txt                                1333     0   0  0     utf-8 OK   OK
+build/_v224_abc/case_A2.txt                                1973     0   0  0     utf-8 OK   OK
+build/_v224_abc/case_A3.txt                                1077     0   0  0     utf-8 OK   OK
+build/_v224_abc/case_A4.txt                                 177     0   0  0     utf-8 OK   OK
+build/_v224_abc/case_A5.txt                                1781     0   0  0     utf-8 OK   OK
+build/_v224_abc/case_B1.txt                                1498     0   0  0     utf-8 OK   OK
+build/_v224_abc/case_B2.txt                                1498     0   0  0     utf-8 OK   OK
+build/_v224_abc/case_C1.txt                                1601     0   0  0     utf-8 OK   OK
+build/_v224_abc/case_C2.txt                                1601     0   0  0     utf-8 OK   OK
+build/_v224_edge.py                                        8185     0   0  0     utf-8 OK   OK
+build/_v224_edge/main.cpp                                 15996     0   0  0     utf-8 OK   OK
+build/_v224_hostsim.py                                      846     0   0  0     utf-8 OK   OK
+build/_v224_run_cell.py                                    1018     0   0  0     utf-8 OK   OK
+build/_v224_run_gate.py                                    1210     0   0  0     utf-8 OK   OK
+ops/radius/v224-wrapequal/CMakeLists.txt                    390     0   0  0     utf-8 OK   OK
+ops/radius/v224-wrapequal/NOTES.md                        43704     0   0  0     utf-8 OK   OK
+ops/radius/v224-wrapequal/README.md                         391     0   0  0     utf-8 OK   OK
+ops/radius/v224-wrapequal/op_host/CMakeLists.txt            599    24  24  0d    utf-8 OK   OK(底座原样 CRLF=24)
+ops/radius/v224-wrapequal/op_host/radius.cpp               6165     0   0  0     utf-8 OK   OK
+ops/radius/v224-wrapequal/op_kernel/CMakeLists.txt          293     0   0  0     utf-8 OK   OK
+ops/radius/v224-wrapequal/op_kernel/radius.cpp            16899     0   0  0     utf-8 OK   OK
+ops/radius/v224-wrapequal/op_kernel/radius_tiling.h         975     0   0  0     utf-8 OK   OK
+ops/radius/v224-wrapequal/op_kernel/tiling_key_radius.h     322     0   0  0     utf-8 OK   OK
+
+检查文件数 = 36（其中白名单 1：底座原样 CRLF）；CRLF>0 / 裸 CR>0 / 控制字符>0 / 非 UTF-8 的**非白名单**文件数 = 0
+注意：build/_v224_io_*/ 是 hostsim 生成的合并编译单元，不参与体检（也不上传）
+LF-ONLY RESULT: PASS

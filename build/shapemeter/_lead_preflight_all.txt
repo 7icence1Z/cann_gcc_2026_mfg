@@ -1,0 +1,144 @@
+==============================================================================
+?: ops/radius/v202-faithful
+  [1] ???? CRLF = 0  OK   ?????? CRLF = 24?????
+  [2] ?? 4 ???? = 22271 B??? 390*1024=399360?  md5(radius.cpp)=747c4f980c3046aff3a94e1daa0fb836
+  [3] op_host/radius.cpp                 0/0 ????
+  [3] op_kernel/radius.cpp               18	10
+  [3] op_kernel/radius_tiling.h          0/0 ????
+  [3] op_kernel/tiling_key_radius.h      0/0 ????
+  [4] ??????: OK
+  [5] workspace: OK??? 0?   size_t *currentWorkspace = context->GetWorkspaceSizes(1); | currentWorkspace[0] = 0;
+  [6] ???(PRINTF/getenv/printf): OK ?
+  [7] S6: PASS   (???=closed-attr-global-scan, 0 ?????)
+==============================================================================
+?: ops/radius/v207-jmeter
+  [1] ???? CRLF = 0  OK   ?????? CRLF = 24?????
+  [2] ?? 4 ???? = 23637 B??? 390*1024=399360?  md5(radius.cpp)=39639eec160b6e61e9ead94d873650a0
+  [3] op_host/radius.cpp                 0/0 ????
+  [3] op_kernel/radius.cpp               39	17
+  [3] op_kernel/radius_tiling.h          0/0 ????
+  [3] op_kernel/tiling_key_radius.h      0/0 ????
+  [4] ??????: OK
+  [5] workspace: OK??? 0?   size_t *currentWorkspace = context->GetWorkspaceSizes(1); | currentWorkspace[0] = 0;
+  [6] ???(PRINTF/getenv/printf): OK ?
+  [7] S6: FAIL(??=suffix-attr-global-scan, ??=932 ??)???=closed-attr-global-scan(932)
+==============================================================================
+?: ops/radius/v208-jmeter-local
+  [1] ???? CRLF = 0  OK   ?????? CRLF = 24?????
+  [2] ?? 4 ???? = 23456 B??? 390*1024=399360?  md5(radius.cpp)=1e8c08df18ead8a3fe530d1fa72c009b
+  [3] op_host/radius.cpp                 0/0 ????
+  [3] op_kernel/radius.cpp               41	22
+  [3] op_kernel/radius_tiling.h          0/0 ????
+  [3] op_kernel/tiling_key_radius.h      0/0 ????
+  [4] ??????: OK
+  [5] workspace: OK??? 0?   size_t *currentWorkspace = context->GetWorkspaceSizes(1); | currentWorkspace[0] = 0;
+  [6] ???(PRINTF/getenv/printf): OK ?
+  [7] S6: FAIL(??=suffix-attrlocal-local-scan, ??=963 ??)???=closed-attrlocal-local-scan(963)
+==============================================================================
+?: ops/radius/v204-emeter-faithful
+  [1] ???? CRLF = 0  OK   ?????? CRLF = 24?????
+  [2] ?? 4 ???? = 24861 B??? 390*1024=399360?  md5(radius.cpp)=7ed5896770bf880be95583a1b8acab91
+  [3] op_host/radius.cpp                 0/0 ????
+  [3] op_kernel/radius.cpp               50	10
+  [3] op_kernel/radius_tiling.h          0/0 ????
+  [3] op_kernel/tiling_key_radius.h      0/0 ????
+  [4] ??????: OK
+  [5] workspace: OK??? 0?   size_t *currentWorkspace = context->GetWorkspaceSizes(1); | currentWorkspace[0] = 0;
+  [6] ???(PRINTF/getenv/printf): OK ?
+  [7] S6: FAIL(??=full-attrlocal-local-scan, ??=1097 ??)???=full-attr-global-scan(1101)
+==============================================================================
+?: ops/radius/v209-row0probe
+  [1] ???? CRLF = 0  OK   ?????? CRLF = 24?????
+  [2] ?? 4 ???? = 23732 B??? 390*1024=399360?  md5(radius.cpp)=14f69cbf083019de2d44b036ddcd1dcd
+  [3] op_host/radius.cpp                 0/0 ????
+  [3] op_kernel/radius.cpp               38	15
+  [3] op_kernel/radius_tiling.h          0/0 ????
+  [3] op_kernel/tiling_key_radius.h      0/0 ????
+  [4] ??????: OK
+  [5] workspace: OK??? 0?   size_t *currentWorkspace = context->GetWorkspaceSizes(1); | currentWorkspace[0] = 0;
+  [6] ???(PRINTF/getenv/printf): OK ?
+  [7] S6: FAIL(??=closed-attr-global-scan, ??=440 ??)???=closed-attrlocal-global-scan(440)
+==============================================================================
+?: ops/radius/v205-row1local
+  [1] ???? CRLF = 0  OK   ?????? CRLF = 24?????
+  [2] ?? 4 ???? = 22363 B??? 390*1024=399360?  md5(radius.cpp)=75406b560c80b20c330dca4e0aad6761
+  [3] op_host/radius.cpp                 0/0 ????
+  [3] op_kernel/radius.cpp               23	15
+  [3] op_kernel/radius_tiling.h          0/0 ????
+  [3] op_kernel/tiling_key_radius.h      0/0 ????
+  [4] ??????: OK
+  [5] workspace: OK??? 0?   size_t *currentWorkspace = context->GetWorkspaceSizes(1); | currentWorkspace[0] = 0;
+  [6] ???(PRINTF/getenv/printf): OK ?
+  [7] S6: FAIL(??=closed-attrlocal-local-scan, ??=31 ??)???=closed-none-local-scan(63)
+==============================================================================
+?: ops/radius/v206-localboth
+  [1] ???? CRLF = 0  OK   ?????? CRLF = 24?????
+  [2] ?? 4 ???? = 22709 B??? 390*1024=399360?  md5(radius.cpp)=1106c8132865d097fc4e7ba0b786c3f2
+  [3] op_host/radius.cpp                 0/0 ????
+  [3] op_kernel/radius.cpp               27	20
+  [3] op_kernel/radius_tiling.h          0/0 ????
+  [3] op_kernel/tiling_key_radius.h      0/0 ????
+  [4] ??????: OK
+  [5] workspace: OK??? 0?   size_t *currentWorkspace = context->GetWorkspaceSizes(1); | currentWorkspace[0] = 0;
+  [6] ???(PRINTF/getenv/printf): OK ?
+  [7] S6: FAIL(??=closed-attrlocal-local-scan, ??=273 ??)???=closed-none-local-scan(305)
+==============================================================================
+?: ops/radius/v203-equalbatch
+  [1] ???? CRLF = 0  OK   ?????? CRLF = 24?????
+  [2] ?? 4 ???? = 22561 B??? 390*1024=399360?  md5(radius.cpp)=152e64c470e6787932566b82d3bda1f6
+  [3] op_host/radius.cpp                 0/0 ????
+  [3] op_kernel/radius.cpp               30	29
+  [3] op_kernel/radius_tiling.h          0/0 ????
+  [3] op_kernel/tiling_key_radius.h      0/0 ????
+  [4] ??????: OK
+  [5] workspace: OK??? 0?   size_t *currentWorkspace = context->GetWorkspaceSizes(1); | currentWorkspace[0] = 0;
+  [6] ???(PRINTF/getenv/printf): OK ?
+  [7] S6: FAIL(??=closed-attr-global-scan, ??=3 ??)???=closed-attrlocal-global-scan(34)
+==============================================================================
+?: ops/radius/v198-localj
+  [1] ???? CRLF = 0  OK   ?????? CRLF = 0?????
+  [2] ?? 4 ???? = 21742 B??? 390*1024=399360?  md5(radius.cpp)=d5401b218f185b360414247bf966f656
+  [3] op_host/radius.cpp                 0/0 ????
+  [3] op_kernel/radius.cpp               5	5
+  [3] op_kernel/radius_tiling.h          0/0 ????
+  [3] op_kernel/tiling_key_radius.h      0/0 ????
+  [4] ??????: OK
+  [5] workspace: OK??? 0?   size_t *currentWorkspace = context->GetWorkspaceSizes(1); | currentWorkspace[0] = 0;
+  [6] ???(PRINTF/getenv/printf): OK ?
+  [7] S6: PASS   (???=suffix-attrlocal-local-scan, 0 ?????)
+==============================================================================
+?: ops/radius/v200-pystart
+  [1] ???? CRLF = 0  OK   ?????? CRLF = 24?????
+  [2] ?? 4 ???? = 21671 B??? 390*1024=399360?  md5(radius.cpp)=eb30334fbaffdb10965d78f0473a0a12
+  [3] op_host/radius.cpp                 0/0 ????
+  [3] op_kernel/radius.cpp               2	1
+  [3] op_kernel/radius_tiling.h          0/0 ????
+  [3] op_kernel/tiling_key_radius.h      0/0 ????
+  [4] ??????: OK
+  [5] workspace: OK??? 0?   size_t *currentWorkspace = context->GetWorkspaceSizes(1); | currentWorkspace[0] = 0;
+  [6] ???(PRINTF/getenv/printf): OK ?
+  [7] S6: PASS   (???=suffix-attrlocal-global-pystart, 0 ?????)
+==============================================================================
+?: ops/radius/v199-localboth
+  [1] ???? CRLF = 0  OK   ?????? CRLF = 0?????
+  [2] ?? 4 ???? = 21924 B??? 390*1024=399360?  md5(radius.cpp)=0197f2feb66b3a1f6fa267bc1a7e9078
+  [3] op_host/radius.cpp                 0/0 ????
+  [3] op_kernel/radius.cpp               10	10
+  [3] op_kernel/radius_tiling.h          0/0 ????
+  [3] op_kernel/tiling_key_radius.h      0/0 ????
+  [4] ??????: OK
+  [5] workspace: OK??? 0?   size_t *currentWorkspace = context->GetWorkspaceSizes(1); | currentWorkspace[0] = 0;
+  [6] ???(PRINTF/getenv/printf): OK ?
+  [7] S6: FAIL(??=suffix-attrlocal-local-scan, ??=243 ??)???=closed-attrlocal-local-scan(284)
+==============================================================================
+?: ops/radius/v196b-emeter-end
+  [1] ???? CRLF = 0  OK   ?????? CRLF = 0?????
+  [2] ?? 4 ???? = 23613 B??? 390*1024=399360?  md5(radius.cpp)=8d6338322f29fbae6899d61dc3c3d9d0
+  [3] op_host/radius.cpp                 0/0 ????
+  [3] op_kernel/radius.cpp               26	0
+  [3] op_kernel/radius_tiling.h          0/0 ????
+  [3] op_kernel/tiling_key_radius.h      0/0 ????
+  [4] ??????: OK
+  [5] workspace: OK??? 0?   size_t *currentWorkspace = context->GetWorkspaceSizes(1); | currentWorkspace[0] = 0;
+  [6] ???(PRINTF/getenv/printf): OK ?
+  [7] S6: FAIL(??=full-attrlocal-local-scan, ??=1097 ??)???=full-attr-global-scan(1101)

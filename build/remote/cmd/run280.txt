@@ -1,0 +1,3 @@
+md5sum /mnt/workspace/radius_env1/code/v280-secondhalf/op_kernel/radius.cpp > /tmp/v280.log 2>&1
+bash /mnt/workspace/radius_ut/run.sh v280-secondhalf >> /tmp/v280.log 2>&1
+echo "RC=$?" >> /tmp/v280.log

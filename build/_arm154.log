@@ -1,0 +1,39 @@
+﻿package v360-lown -> 9 files
+kernel 93603 B  md5=21865F980E65EF1AA13EEEA83AC38EF8 want=21865F980E65EF1AA13EEEA83AC38EF8
+last shot: 2026-11-20 07:57:01  v358-gmask
+now=08:04:30 target=08:27:30
+wake=08:27:30
+已登记 6aff93f485ad43bbe06be08d -> v360-lown（接下来跑 shots.py sync）
+[submit] problem=6af1ca066bd0f9be379a6c84 dir=ops/radius/v360-lown dryRun=False
+   tiling_h         1562 B
+   tiling_key_h      322 B
+   host_cpp         8842 B
+   kernel_cpp      93603 B
+[submit] -> sid=6aff93f485ad43bbe06be08d status=None
+{"code": 0, "msg": "success", "data": {"submissionId": "6aff93f485ad43bbe06be08d"}}
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  id=6aff93f485ad43bbe06be08d  status=Pass  number=#None  score=None  verdict=None
+  case      time_us      tbest           status     prec
+  None       38.775          -             Pass        1
+  None       19.167          -             Pass        1
+  None       92.300          -             Pass        1
+  None     1577.260          -             Pass        1
+  None     1020.770          -             Pass        1
+  None      607.477          -             Pass        1
+  None       62.245          -             Pass        1
+  None       17.550          -             Pass        1
+
+exit=0

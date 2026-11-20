@@ -1,0 +1,18 @@
+ 467| **禁止事项**：禁止回退到 CPU，禁止改成按距离排序的最近邻 TopK，禁止把严格小于改成小于等于，禁止改变 first-K 顺序和填充规则，禁止在未达到 nsample 之前跳过尚未检查的参考点，禁止在 float16 下用低精度阈值比较替代 float32 语义。
+ 470| ## 04 点云计算：Radius  (name=radius, diff=3, 用例=8)
+ 479| 点云处理的基础邻域算子：PointNet++ 集合抽象层的球查询（ball query）、KPConv/3D 目标检测与分割的局部图构建都以 radius 搜索为前置步骤；也用于分子建模与物理模拟的近邻配对。对每个查询点 y[i] 收集距离 r 内的 x 邻居。本算子与 pyg_lib.ops.radius 对应（邻居成员语义一致）；输出顺序由赛题扫描序契约定义，见维度约束。
+ 491| 按 j = x 批内起始序号升序扫描，d2 = ||x[j] - y[i]||^2（float32 计算）
+ 495| 收满 max_num_neighbors 个后停止（first-K 截断；命中数超过 max_num_neighbors 时按扫描序保留前 K——不是按距离取最近 K）
+ 497| 查询 i 的索引对写入其专属槽位区间 [i·max_num_neighbors, (i+1)·max_num_neighbors)（扫描序排列）
+ 501| （定槽位输出：每查询命中数 ≤ max_num_neighbors，总槽位 M×max_num_neighbors 与数据无关）
+ 511| | 张量 | 形状 | 数据类型 | 含义 |
+ 515| | x | (N, D) | float32/float16 | 参考点集 |
+ 517| | y | (M, D) | float32/float16 | 查询点集 |
+ 523| | out | (2, E) | int64 | 定槽位索引对，E = M×max_num_neighbors（查询 i 独占槽位区间 [i·max_num_neighbors, (i+1)·max_num_neighbors)）：row 0 = 查询索引，row 1 = 参考 x 索引；未命中槽位 = (-1, -1) |
+ 527| 维度约束：N, M ∈ [1, 1000000]，M × max_num_neighbors ≤ 4000000（输出槽位上界），D ∈ {2, 3}，r ≥ 0（r = 0 时无命中，该查询槽位全为 (-1,-1)）。ptr_x/ptr_y 为必选输入，允许空 batch（ptr 相邻元素相等）；输出契约：查询 i 的命中写入其专属槽位区间、批内按 x 扫描序（升序）截断，未
+ 541| | max_num_neighbors | int | 32 | 每个查询点最多收集的邻居数 |
+ 567| 参考实现以 numpy 编写（`radius.py` 的 `impl` 函数），float32 / float16 原生支持；bfloat16 用例由测试框架以 float32 golden 做精度转换后比对。索引类输出（int64）要求与 golden 逐位一致。
+ 575| x = [[0,0],[1,0],[5,5]]，y = [[0,0]]，r = 1.5，max_num_neighbors = 2，ptr_x = [0, 3]，ptr_y = [0, 1]
+ 597| 针对不同 shape 维度，设计算子逻辑，保证算子精度正确（结果满足测试用例中规定的 atol / rtol；索引类输出需逐位一致）。
+ 601| 充分发挥系统带宽能力和并行计算能力，算子性能更优。算力压力主要在 O(M·N) 距离计算（D=3 时每对 9 次乘加），N, M ≤ 1e6 需分块复用 x/y 的片上驻留与向量化距离计算；first-K 截断允许早退；定槽位输出（每查询专属槽位区间）可按查询直接并行写，无需原子写或两段式；batch 边界要避免跨 batch 配对。
+ 608| ## 05 点云计算：GridCluster  (name=gridcluster, diff=1, 用例=8)

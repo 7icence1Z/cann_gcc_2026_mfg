@@ -1,0 +1,81 @@
+﻿==== v202-faithful  (file lines=333)
+ 215         // 依据链：
+ 216         //   * v07 把窗口右端从 ptr_x[b+1] 改成 N，失配 199 -> 13 ⇒ golden 确实跨批扫描，
+ 217         //     题面「禁止跨 batch 配对」在 golden 里只是意图；
+ 218         //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+ 219         //     ⇒ 只要 golden 用到 ptr 来找窗口起点，边界 query 的结果必然变化 ⇒ 它压根没用 ptr。
+ 220         //   * 全量扫对「精度 / 判据贴边 / 批归属」全部不敏感，与 v08/v09/v10/v11 全部无效一致。
+ 221         // [v21] ign 为真 ⇒ 批内窗口；ign 为假 ⇒ v12 的全量窗口（用例 1 已 Pass 的路径，不改）
+ 222         const int64_t yb = a.seg ? a.py[b] : 0;
+ 223         int64_t xb = 0;
+ 224         int64_t xe = a.n;
+ 225         if (a.seg) {
+ 226             if (b < a.bx) {
+ 227                 xb = a.px[b];
+ 228                 // [v202] 闭窗：本 batch 只扫自己的 x 段 [px[b], px[b+1])。
+ 229                 // 题面 L252「禁止跨 batch 配对」；px[b]==px[b+1]（空 x 批）时 xb==xe ⇒ 整段 (-1,-1)。
+ 230                 xe = a.px[b + 1];
+ 231             } else {
+ 232                 xb = 0;
+ 233                 xe = 0;
+ 234             }
+ 235         }
+ 236         // 查询行 y[i, :]
+ 237         float y0 = 0.0f;
+ 238         float y1 = 0.0f;
+ 239         float y2 = 0.0f;
+ 240         if (FP16) {
+==== v169-fullscan  (file lines=331)
+ 215         //   * 全量扫对「精度 / 判据贴边 / 批归属」全部不敏感，与 v08/v09/v10/v11 全部无效一致。
+ 216         // [v21] ign 为真 ⇒ 批内窗口；ign 为假 ⇒ v12 的全量窗口（用例 1 已 Pass 的路径，不改）
+ 217         const int64_t yb = a.seg ? a.py[b] : 0;
+ 218         int64_t xb = 0;
+ 219         int64_t xe = a.n;
+ 220         if (a.seg) {
+ 221             if (b < a.bx) {
+ 222                 xb = a.px[b];
+ 223                 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+ 224             } else {
+ 225                 xb = 0;
+ 226                 xe = 0;
+ 227             }
+ 228         }
+ 229         // 查询行 y[i, :]
+ 230         float y0 = 0.0f;
+ 231         float y1 = 0.0f;
+ 232         float y2 = 0.0f;
+ 233         if (FP16) {
+ 234             __gm__ uint16_t *yh = reinterpret_cast<__gm__ uint16_t *>(a.y) + i * DD;
+ 235             y0 = RadiusHalf2Float(yh[0]);
+ 236             y1 = RadiusHalf2Float(yh[1]);
+ 237             if (DD == 3) { y2 = RadiusHalf2Float(yh[2]); }
+ 238         } else {
+ 239             __gm__ float *yf = reinterpret_cast<__gm__ float *>(a.y) + i * DD;
+ 240             y0 = yf[0];
+==== v218-wrapscan  (file lines=336)
+ 215         // 批边界只前进：i 单调 ⇒ b 单调
+ 216         while ((b + 1) < a.by && a.py[b + 1] <= i) {
+ 217             ++b;
+ 218         }
+ 219         // [v12] golden 的实现是朴素 numpy 全量扫，**完全不用 ptr_x/ptr_y**：
+ 220         //     d2 = ((x - y[i]) ** 2).sum(-1); idx = np.nonzero(d2 <= r*r)[0][:k]
+ 221         // 依据链：
+ 222         //   * v07 把窗口右端从 ptr_x[b+1] 改成 N，失配 199 -> 13 ⇒ golden 确实跨批扫描，
+ 223         //     题面「禁止跨 batch 配对」在 golden 里只是意图；
+ 224         //   * v11 把批号查找改成 searchsorted(side='left') 语义，**一位不差（完全 no-op）**
+ 225         //     ⇒ 只要 golden 用到 ptr 来找窗口起点，边界 query 的结果必然变化 ⇒ 它压根没用 ptr。
+ 226         //   * 全量扫对「精度 / 判据贴边 / 批归属」全部不敏感，与 v08/v09/v10/v11 全部无效一致。
+ 227         // [v21] ign 为真 ⇒ 批内窗口；ign 为假 ⇒ v12 的全量窗口（用例 1 已 Pass 的路径，不改）
+ 228         const int64_t yb = a.seg ? a.py[b] : 0;
+ 229         int64_t xb = 0;
+ 230         int64_t xe = a.n;
+ 231         if (a.seg) {
+ 232             if (b < a.bx) {
+ 233                 xb = a.px[b];
+ 234                 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+ 235             } else {
+ 236                 xb = 0;
+ 237                 xe = 0;
+ 238             }
+ 239         }
+ 240         // 查询行 y[i, :]

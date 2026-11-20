@@ -1,0 +1,30 @@
+ 919| template <int DD, bool FP16>
+ 920| __aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+ 921|                                       int64_t a0, int64_t b0, int64_t a1, int64_t b1) {
+ 922|     // [v326] fp32 且单批（!seg）⇒ 走向量门控扫描（第 137 炮起的新主力路径）
+ 923|     //   门控条件全部是**编译期或可证**的：`!FP16` 编译期常量；`!a.seg` 与 ① ② 两条等价性前提
+ 924|     //   一一对应 ⇒ 其余所有格（fp16 的 c3/c5/c7、多批的 c2/c8）走的还是 v325 原路径，一个字节不动。
+ 925| #ifdef RADIUS_HAVE_VEC
+ 926|     if (!FP16 && !a.seg && a.n >= 256) {
+ 927|         RadiusVecGateScan<DD>(a, qs0, qs1, a0, b0, a1, b1);
+ 928|         return;
+ 929|     }
+ 930|     // [v328] fp16 单批（!seg）⇒ 走 fp16 版向量门控扫描（与上面 fp32 那条**同一份门控**）：
+ 931|     //   等价性前提与 fp32 完全相同（① !seg ⇒ 一条升序全长扫描；② probe 是死开关；
+ 932|     //   ③ 门是超集、复核用原函数原阈值；④ ignSame/cnt 早退/空槽/32 B 行归属原样），
+ 933|     //   再叠一条 fp16 专属的：y 解码与命中复核都调**原标量函数**，与基线逐位相同。
+ 934|     //   `a.n >= 256` 以下（极短数组）继续走 v325 原路径：搬一次块的固定开销不划算。
+ 935|     if (FP16 && !a.seg && a.n >= 256) {
+ 936|         RadiusVecGateScanHalf<DD>(a, qs0, qs1, a0, b0, a1, b1);
+ 937|         return;
+ 938|     }
+ 939| #endif  // RADIUS_HAVE_VEC
+ 940|     // [v325] 单批（!seg）且 host 下发了分块宽度 ⇒ 走倒置扫描（输出与逐查询扫描逐字节相同）
+ 941|     if (!a.seg && a.qblk > 0) {
+ 942|         RadiusRunRangeBlocked<DD, FP16>(a, qs0, qs1, a0, b0, a1, b1);
+ 943|         return;
+ 944|     }
+ 945|     int64_t b = 0;
+ 946|     // 查询 q0 落在 y 的哪个 batch：二分（B 可能到 1e6，不能线性找）
+ 947|     if (a.by > 0) {
+ 948|         int64_t lo = 0;

@@ -1,0 +1,1022 @@
+[
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 6672
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/detail",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 183,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/testcases",
+  "code": 403,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "",
+  "ctype": "text/html",
+  "bytes": 564,
+  "body_head": "<html>\r <head><title>403 Forbidden</title></head>\r <body>\r <center><h1>403 Forbidden</h1></center>\r <hr><cente"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/testcase",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 185,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/cases",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 182,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/case",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 181,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/case-append",
+  "code": 403,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 35,
+  "body_head": "{\"message\":\"无权管理此题目\"}"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/versions",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 249
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/submission-count",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 48
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/ranking",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 32423
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/judge-machines",
+  "code": 403,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 41,
+  "body_head": "{\"message\":\"仅站点管理员可访问\"}"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/theory-questions",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 30,
+  "body_head": "{\"code\":404,\"msg\":\"not found\"}"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/package",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/zip",
+  "bytes": 4442
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/template",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 8159
+ },
+ {
+  "path": "/api/problems/name/radius",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 31,
+  "body_head": "{\"message\":\"problem not found\"}"
+ },
+ {
+  "path": "/api/problems/name/radius__v1",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 31,
+  "body_head": "{\"message\":\"problem not found\"}"
+ },
+ {
+  "path": "/api/problems/contest/6aed4926a5348dcef5dd8d0c",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 78070
+ },
+ {
+  "path": "/api/problems/group/69c8ffcea2bcbfa3591f481e",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 182,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/testcases/6af1ca066bd0f9be379a6c89",
+  "code": 403,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "",
+  "ctype": "text/html",
+  "bytes": 564,
+  "body_head": "<html>\r <head><title>403 Forbidden</title></head>\r <body>\r <center><h1>403 Forbidden</h1></center>\r <hr><cente"
+ },
+ {
+  "path": "/api/testcase/6af1ca066bd0f9be379a6c89",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 176,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/cases/6af1ca066bd0f9be379a6c89",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 173,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/testcases/25193",
+  "code": 403,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "",
+  "ctype": "text/html",
+  "bytes": 564,
+  "body_head": "<html>\r <head><title>403 Forbidden</title></head>\r <body>\r <center><h1>403 Forbidden</h1></center>\r <hr><cente"
+ },
+ {
+  "path": "/api/testcase/25193",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 157,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/cases/25193",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 154,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/testcases?problem_id=6af1ca066bd0f9be379a6c84",
+  "code": 403,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "",
+  "ctype": "text/html",
+  "bytes": 564,
+  "body_head": "<html>\r <head><title>403 Forbidden</title></head>\r <body>\r <center><h1>403 Forbidden</h1></center>\r <hr><cente"
+ },
+ {
+  "path": "/api/testcases?problemId=6af1ca066bd0f9be379a6c84",
+  "code": 403,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "",
+  "ctype": "text/html",
+  "bytes": 564,
+  "body_head": "<html>\r <head><title>403 Forbidden</title></head>\r <body>\r <center><h1>403 Forbidden</h1></center>\r <hr><cente"
+ },
+ {
+  "path": "/api/cases?problem_id=6af1ca066bd0f9be379a6c84",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 148,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/testcases?page=1&size=100",
+  "code": 403,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "",
+  "ctype": "text/html",
+  "bytes": 564,
+  "body_head": "<html>\r <head><title>403 Forbidden</title></head>\r <body>\r <center><h1>403 Forbidden</h1></center>\r <hr><cente"
+ },
+ {
+  "path": "/api/submissions/6afae52e6bd0f9be37422ce2",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 47352
+ },
+ {
+  "path": "/api/submissions/6afae52e6bd0f9be37422ce2/cases",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 185,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/submissions/6afae52e6bd0f9be37422ce2/detail",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 186,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/submissions/6afae52e6bd0f9be37422ce2/testcases",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 189,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/submissions/6afae52e6bd0f9be37422ce2/result",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 186,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/submissions/6afae52e6bd0f9be37422ce2/package",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/zip",
+  "bytes": 10574
+ },
+ {
+  "path": "/api/submissions/problem/6af1ca066bd0f9be379a6c84/latest",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 194,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/submissions/problem/6af1ca066bd0f9be379a6c84",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 187,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/submissions/problem/6af1ca066bd0f9be379a6c84/ranking-submission-packages",
+  "code": 403,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 31,
+  "body_head": "{\"message\":\"permission denied\"}"
+ },
+ {
+  "path": "/api/submissions/user/6ad62e95193e507d8e3d7dd7",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 44831
+ },
+ {
+  "path": "/api/submissions/user/6ad62e95193e507d8e3d7dd7/problem/6af1ca066bd0f9be379a6c84",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 3076
+ },
+ {
+  "path": "/api/submissions/user/6ad62e95193e507d8e3d7dd7/problem-progress?problemIds=6af1ca066bd0f9be379a6c84",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 51
+ },
+ {
+  "path": "/api/users/6ad62e95193e507d8e3d7dd7",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 173,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/users/me/6ad62e95193e507d8e3d7dd7",
+  "code": 400,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 29,
+  "body_head": "{\"message\":\"invalid user id\"}"
+ },
+ {
+  "path": "/api/users/6ad62e95193e507d8e3d7dd7/submissions",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 185,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/users/object/6ad62e95193e507d8e3d7dd7",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 211
+ },
+ {
+  "path": "/api/me",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 145,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/me/overview",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 12266
+ },
+ {
+  "path": "/api/me/participated-problems",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 705
+ },
+ {
+  "path": "/api/me/problem-ranks",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 57
+ },
+ {
+  "path": "/api/me/contests",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 2375
+ },
+ {
+  "path": "/api/me/contest-ranks",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 820
+ },
+ {
+  "path": "/api/me/groups",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 57
+ },
+ {
+  "path": "/api/contests/6aed4926a5348dcef5dd8d0c",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 3300
+ },
+ {
+  "path": "/api/contests/gcc_2026_mfg",
+  "code": 400,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 32,
+  "body_head": "{\"message\":\"invalid contest id\"}"
+ },
+ {
+  "path": "/api/contests/name/gcc_2026_mfg",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 3300
+ },
+ {
+  "path": "/api/contests/6aed4926a5348dcef5dd8d0c/problem-ranking-rows",
+  "code": 403,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 31,
+  "body_head": "{\"message\":\"permission denied\"}"
+ },
+ {
+  "path": "/api/contests/6aed4926a5348dcef5dd8d0c/manage-permission",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 58
+ },
+ {
+  "path": "/api/contests/6aed4926a5348dcef5dd8d0c/team-info-rows",
+  "code": 403,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 31,
+  "body_head": "{\"message\":\"permission denied\"}"
+ },
+ {
+  "path": "/api/groups/69c8ffcea2bcbfa3591f481e",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 1209
+ },
+ {
+  "path": "/api/groups/public",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 1187
+ },
+ {
+  "path": "/api/stats/today",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 93
+ },
+ {
+  "path": "/api/stats/trend",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 541
+ },
+ {
+  "path": "/api/announcements",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 5678
+ },
+ {
+  "path": "/api/submissions/global/list?withCount=1&skip=0&limit=5",
+  "code": 403,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 31,
+  "body_head": "{\"message\":\"permission denied\"}"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/case-info",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 186,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/case-list",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 186,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/cases-info",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 187,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/case-meta",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 186,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/npu-case",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 185,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/testdata",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 185,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/data",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 181,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/export",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 183,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/download",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 185,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/tests",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 182,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/baseline",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 185,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/judge",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 182,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/case-append?revision=0",
+  "code": 403,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 35,
+  "body_head": "{\"message\":\"无权管理此题目\"}"
+ },
+ {
+  "path": "/api/testdata/6af1ca066bd0f9be379a6c89",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 176,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/test-case/6af1ca066bd0f9be379a6c89",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 177,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/test_case/6af1ca066bd0f9be379a6c89",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 177,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/problem-cases/6af1ca066bd0f9be379a6c89",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 181,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/testcases-info",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 157,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/cases-info/6af1ca066bd0f9be379a6c84",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 178,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/score-detail",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 189,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/submissions/6afae9f36bd0f9be374b1fd2",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 51104
+ },
+ {
+  "path": "/api/submissions/6afae75c6bd0f9be37464701",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/json; charset=utf-8",
+  "bytes": 48828
+ },
+ {
+  "path": "/api/config",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 149,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/v1/config",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 152,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/settings",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 151,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/next/config",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 433
+ },
+ {
+  "path": "/_next/data/config.json",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 433
+ },
+ {
+  "path": "/_next/data/6aed4926a5348dcef5dd8d0c/gcc_2026_mfg.json",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 433
+ },
+ {
+  "path": "/api/testcases",
+  "code": 403,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "",
+  "ctype": "text/html",
+  "bytes": 564,
+  "body_head": "<html>\r <head><title>403 Forbidden</title></head>\r <body>\r <center><h1>403 Forbidden</h1></center>\r <hr><cente"
+ },
+ {
+  "path": "/api/testcases/",
+  "code": 403,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "",
+  "ctype": "text/html",
+  "bytes": 564,
+  "body_head": "<html>\r <head><title>403 Forbidden</title></head>\r <body>\r <center><h1>403 Forbidden</h1></center>\r <hr><cente"
+ },
+ {
+  "path": "/api/testcases/6af1ca066bd0f9be379a6c89/",
+  "code": 403,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "",
+  "ctype": "text/html",
+  "bytes": 564,
+  "body_head": "<html>\r <head><title>403 Forbidden</title></head>\r <body>\r <center><h1>403 Forbidden</h1></center>\r <hr><cente"
+ },
+ {
+  "path": "/api/testcases/6af1ca066bd0f9be379a6c89.json",
+  "code": 403,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "",
+  "ctype": "text/html",
+  "bytes": 564,
+  "body_head": "<html>\r <head><title>403 Forbidden</title></head>\r <body>\r <center><h1>403 Forbidden</h1></center>\r <hr><cente"
+ },
+ {
+  "path": "/api/testcases/25193.json",
+  "code": 403,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "",
+  "ctype": "text/html",
+  "bytes": 564,
+  "body_head": "<html>\r <head><title>403 Forbidden</title></head>\r <body>\r <center><h1>403 Forbidden</h1></center>\r <hr><cente"
+ },
+ {
+  "path": "/api/testcases/6af1ca066bd0f9be379a6c89/npu_cases",
+  "code": 403,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "",
+  "ctype": "text/html",
+  "bytes": 564,
+  "body_head": "<html>\r <head><title>403 Forbidden</title></head>\r <body>\r <center><h1>403 Forbidden</h1></center>\r <hr><cente"
+ },
+ {
+  "path": "/api/testcases/6af1ca066bd0f9be379a6c89/impl",
+  "code": 403,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "",
+  "ctype": "text/html",
+  "bytes": 564,
+  "body_head": "<html>\r <head><title>403 Forbidden</title></head>\r <body>\r <center><h1>403 Forbidden</h1></center>\r <hr><cente"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/testcases/6af1ca066bd0f9be379a6c89",
+  "code": 403,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "",
+  "ctype": "text/html",
+  "bytes": 564,
+  "body_head": "<html>\r <head><title>403 Forbidden</title></head>\r <body>\r <center><h1>403 Forbidden</h1></center>\r <hr><cente"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/testcases/6af1ca066bd0f9be379a6c89.json",
+  "code": 403,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "",
+  "ctype": "text/html",
+  "bytes": 564,
+  "body_head": "<html>\r <head><title>403 Forbidden</title></head>\r <body>\r <center><h1>403 Forbidden</h1></center>\r <hr><cente"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/testcases/25193",
+  "code": 403,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "",
+  "ctype": "text/html",
+  "bytes": 564,
+  "body_head": "<html>\r <head><title>403 Forbidden</title></head>\r <body>\r <center><h1>403 Forbidden</h1></center>\r <hr><cente"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/testcase/6af1ca066bd0f9be379a6c89",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 210,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/case/6af1ca066bd0f9be379a6c89",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 206,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/cases/6af1ca066bd0f9be379a6c89",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 207,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/npu-cases",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 186,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/case-append/6af1ca066bd0f9be379a6c89",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 213,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/submissions",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 188,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/submissions?problemId=6af1ca066bd0f9be379a6c84&userId=6ad62e95193e507d8e3d7dd7",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 154,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/submissions?problem_id=6af1ca066bd0f9be379a6c84",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 154,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/user/6ad62e95193e507d8e3d7dd7/submissions",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 184,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/contests/6aed4926a5348dcef5dd8d0c/submissions",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 188,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/contest/6aed4926a5348dcef5dd8d0c/submissions",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 187,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/submissions/contest/6aed4926a5348dcef5dd8d0c/list",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 192,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/me/submissions",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 157,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/v1/problems/6af1ca066bd0f9be379a6c84/testcases",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 189,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/foo-not-exist",
+  "code": 404,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "text/html; charset=utf-8",
+  "bytes": 156,
+  "body_head": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot"
+ },
+ {
+  "path": "/api/problems/6af1ca066bd0f9be379a6c84/package?userId=6ad62e95193e507d8e3d7dd7",
+  "code": 200,
+  "server": "nginx/1.18.0 (Ubuntu)",
+  "xpb": "Express",
+  "ctype": "application/zip",
+  "bytes": 4442
+ }
+]

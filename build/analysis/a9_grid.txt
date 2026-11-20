@@ -1,0 +1,79 @@
+radius 用例 id: ['6af1ca066bd0f9be379a6c89', '6af1ca076bd0f9be379a6c8d', '6af1ca076bd0f9be379a6c91', '6af1ca076bd0f9be379a6c95', '6af1ca076bd0f9be379a6c99', '6af1ca076bd0f9be379a6c9d', '6af1ca076bd0f9be379a6ca1', '6af1ca076bd0f9be379a6ca5']
+
+载入 rank32: rows=32 result 条目=256
+载入 rank20: rows=20 result 条目=160
+
+================================================================================================================
+① 逐用例：所有 non-1.0 的 precision_ratio 落在多细的网格上
+================================================================================================================
+用例       样本  =1.0  <1.0   不同取值  最小分母 N   N 的分解   全在 1/160? 全在 1/4800?
+TP1      52    18    34     12      4800  2^6·3·5^2     False       True
+TP2      52    18    34      2         1                True        True
+TP3      52    18    34      2         1                True        True
+TP4      52    18    34      2         1                True        True
+TP5      52    18    34      2         1                True        True
+TP6      52    18    34      2         1                True        True
+TP7      52    18    34      2         1                True        True
+TP8      52    18    34      2         1                True        True
+
+================================================================================================================
+② 全局：把 radius 全部 non-1.0 的 precision 合在一起求最小分母
+================================================================================================================
+样本数 272，不同取值 11，全局最小分母 N = 4800 = 2^6·3·5^2
+1/160 网格: False
+1/4800 网格: True
+
+非 1.0 的取值（去重、按出现次数）：
+  0.000000000000       ×242  ×4800=    0.0000  ×160=   0.0000  = 0
+  0.000625000000       ×7    ×4800=    3.0000  ×160=   0.1000  = 1/1600
+  0.958541666667       ×5    ×4800= 4601.0000  ×160= 153.3667  = 4601/4800
+  0.938125000000       ×4    ×4800= 4503.0000  ×160= 150.1000  = 1501/1600
+  0.699791666667       ×4    ×4800= 3359.0000  ×160= 111.9667  = 3359/4800
+  0.936041666667       ×4    ×4800= 4493.0000  ×160= 149.7667  = 4493/4800
+  0.240833333333       ×2    ×4800= 1156.0000  ×160=  38.5333  = 289/1200
+  0.840208333333       ×1    ×4800= 4033.0000  ×160= 134.4333  = 4033/4800
+  0.936666666667       ×1    ×4800= 4496.0000  ×160= 149.8667  = 281/300
+  0.477083333333       ×1    ×4800= 2290.0000  ×160=  76.3333  = 229/480
+  0.901875000000       ×1    ×4800= 4329.0000  ×160= 144.3000  = 1443/1600
+
+================================================================================================================
+③ 我自己提交的 precision 读数（原始 API result[]）
+================================================================================================================
+--- p_api_submissions_6afae52e6bd0f9be37422ce2.json  status=Wrong Answer create=2026-11-16T11:12:46.569Z ---
+    keys=['ID', '__v', '_id', 'can_view_code', 'contest', 'create_time', 'files', 'group', 'host_cpp', 'judge_revision', 'kernel_cpp', 'problem', 'problem_id', 'public_only', 'result', 'status', 'theory_score', 'tiling_h', 'tiling_key_cpp', 'tiling_key_h', 'total_testcase_count', 'user', 'user_id', 'valid']
+    [0] tc=6af1ca066bd0f9be379a6c89 time=48.990833333333335 prec=0.734375 status=Wrong Answer score=0   ×4800=3525.000000
+    [1] tc=6af1ca076bd0f9be379a6c8d time=None prec=0 status=Skipped score=0 
+    [2] tc=6af1ca076bd0f9be379a6c91 time=None prec=0 status=Skipped score=0 
+    [3] tc=6af1ca076bd0f9be379a6c95 time=None prec=0 status=Skipped score=0 
+    [4] tc=6af1ca076bd0f9be379a6c99 time=None prec=0 status=Skipped score=0 
+    [5] tc=6af1ca076bd0f9be379a6c9d time=None prec=0 status=Skipped score=0 
+    [6] tc=6af1ca076bd0f9be379a6ca1 time=None prec=0 status=Skipped score=0 
+    [7] tc=6af1ca076bd0f9be379a6ca5 time=None prec=0 status=Skipped score=0 
+    score=None tbest=None
+--- p_api_submissions_6afae52e6bd0f9be37422ce2_cases.json  非 JSON（JSONDecodeError），跳过 ---
+--- p_api_submissions_6afae52e6bd0f9be37422ce2_detail.json  非 JSON（JSONDecodeError），跳过 ---
+--- p_api_submissions_6afae52e6bd0f9be37422ce2_package.json  非 JSON（UnicodeDecodeError），跳过 ---
+--- p_api_submissions_6afae52e6bd0f9be37422ce2_result.json  非 JSON（JSONDecodeError），跳过 ---
+--- p_api_submissions_6afae52e6bd0f9be37422ce2_testcases.json  非 JSON（JSONDecodeError），跳过 ---
+--- p_api_submissions_6afae75c6bd0f9be37464701.json  status=Wrong Answer create=2026-11-16T11:22:04.587Z ---
+    keys=['ID', '__v', '_id', 'can_view_code', 'contest', 'create_time', 'files', 'group', 'host_cpp', 'judge_revision', 'kernel_cpp', 'problem', 'problem_id', 'public_only', 'result', 'status', 'theory_score', 'tiling_h', 'tiling_key_cpp', 'tiling_key_h', 'total_testcase_count', 'user', 'user_id', 'valid']
+    [0] tc=6af1ca066bd0f9be379a6c89 time=43.454 prec=1 status=Pass score=0   ×4800=4800.000000
+    [1] tc=6af1ca076bd0f9be379a6c8d time=11.163333333333334 prec=0.5 status=Wrong Answer score=0   ×4800=2400.000000
+    [2] tc=6af1ca076bd0f9be379a6c91 time=None prec=0 status=Skipped score=0 
+    [3] tc=6af1ca076bd0f9be379a6c95 time=None prec=0 status=Skipped score=0 
+    [4] tc=6af1ca076bd0f9be379a6c99 time=None prec=0 status=Skipped score=0 
+    [5] tc=6af1ca076bd0f9be379a6c9d time=None prec=0 status=Skipped score=0 
+    [6] tc=6af1ca076bd0f9be379a6ca1 time=None prec=0 status=Skipped score=0 
+    [7] tc=6af1ca076bd0f9be379a6ca5 time=None prec=0 status=Skipped score=0 
+    score=None tbest=None
+--- p_api_submissions_6afae9f36bd0f9be374b1fd2.json  status=Wrong Answer create=2026-11-16T11:33:07.170Z ---
+    keys=['ID', '__v', '_id', 'can_view_code', 'contest', 'create_time', 'files', 'group', 'host_cpp', 'judge_revision', 'kernel_cpp', 'problem', 'problem_id', 'public_only', 'result', 'status', 'theory_score', 'tiling_h', 'tiling_key_cpp', 'tiling_key_h', 'total_testcase_count', 'user', 'user_id', 'valid']
+    [0] tc=6af1ca066bd0f9be379a6c89 time=42.766666666666666 prec=1 status=Pass score=0   ×4800=4800.000000
+    [1] tc=6af1ca076bd0f9be379a6c8d time=11.306666666666667 prec=0.50625 status=Wrong Answer score=0   ×4800=2430.000000
+    [2] tc=6af1ca076bd0f9be379a6c91 time=None prec=0 status=Skipped score=0 
+    [3] tc=6af1ca076bd0f9be379a6c95 time=None prec=0 status=Skipped score=0 
+    [4] tc=6af1ca076bd0f9be379a6c99 time=None prec=0 status=Skipped score=0 
+    [5] tc=6af1ca076bd0f9be379a6c9d time=None prec=0 status=Skipped score=0 
+    [6] tc=6af1ca076bd0f9be379a6ca1 time=None prec=0 status=Skipped score=0 
+    [7] tc=6af1ca076bd0f9be379a6ca5 time=None prec=0 status=Skipped score=0 
+    score=None tbest=None

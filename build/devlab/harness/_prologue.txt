@@ -1,0 +1,75 @@
+1041: 
+1042:     // ---- 索引表：A = 本地下标（GatherMask 落点直接是块内偏移）；B = 字节偏移（Gather 拆平面用）----
+1043:     // 恒等表（两路都用，int32 —— 与官方同题 kernel indexXTensor 和本仓 v344 真机形态一致）
+1044:     // [v355] **摘掉顶层 `CreateVecIndex`**：`GatherMask` 已在 v352 里摘掉 ⇒ `ixs` 没有消费者，
+1045:     //   这行是纯死代码，却是本包内层里最后一个**真机从未执行过**的 API（v332 L562 自认不敢赌、
+1046:     //   v344 的 L1370 在死分支里）。摘掉后内层只剩 v332 8/8 验过的形态 + `CompareScalar`。
+1047:     //   槽位 `oIX`（NB*4 B）保留不删：动布局会一次性改变所有槽的地址 ⇒ 多一个变数。
+1048: // ===== [v373 · 第 161 炮] 造表只造**会被读到**的项（本炮唯一变量）=====
+1049:     // 可证性：L1097-1099 `valid = min(n-nbase, NB)`、`nvu = valid` ⇒ 任何块的 nvu <= min(n, NB)；
+1050:     //   两张表的读点只有 `Gather(...,nvu)`（L1121-1123，拆平面）与 `GatherMask(...,nvu)`（L1170，命中压实）
+1051:     //   ⇒ 读到的下标恒 < min(n, NB)。n >= NB 时 ntab == NB ⇒ 与原循环界逐字相同（精确 no-op）。
+1052:     // 账单：建表在分块循环**之前**，是每核一次性开销（2 x NB 次标量 SetValue）；
+1053:     //   n < NB 的格子上少造 (NB-n) x 2 次。c8 是固定开销格，若其 n < 2048 收益显著。
+1054:     const uint32_t ntab = (uint32_t)((n < NB) ? n : NB);
+1055: 
+1056: #if !NRC_GM_PLANE
+1057:     // 字节偏移表（只给 Gather 用；**保持 uint32**，这是第 140/144 炮真机证过的形态，不并为 int32）
+1058:     for (uint32_t e = 0; e < ntab; ++e) {
+1059:         ix.SetValue(e, e * (uint32_t)(DD * 4));
+1060:     }
+1061: #endif
+1062:     PipeBarrier<PIPE_ALL>();
+1063:     // ===== [v374 · 第 163 炮] 恒等表改 CreateVecIndex 造（本炮唯一变量）=====
+1064:     // 逐元素等价：`CreateVecIndex(ixs,(int32_t)0,ntab)` 写 ixs[e] = 0 + e = e，
+1065:     //   与 v373 那行标量循环（ixs.SetValue(e,(int32_t)e)）逐位相同。
+1066:     //
+1067:     // 真机逐字签名（**CANN 9.2.1 / 910B3 实机取证**，2026-11-20，非抄文档）：
+1068:     //   asc/impl/basic_api/kernel_operator_vec_createvecindex_intf_impl.h:43
+1069:     //     template <typename T>
+1070:     //     __aicore__ inline __in_pipe__(S) __out_pipe__(V) void CreateVecIndex(
+1071:     //         LocalTensor<T>& dst, const T& firstValue, uint64_t mask,
+1072:     //         uint8_t repeatTime, uint16_t dstBlkStride, uint8_t dstRepStride);
+1073:     //   ASCENDC_ASSERT 的 SupportType<T, half, int16_t, float, int32_t> ⇒ int32_t 在白名单里。
+1074:     //   三参重载的真机用法：asc/impl/adv_api/detail/sort/topk/topk_3510_impl.h:1296
+1075:     //     CreateVecIndex(indexSrcTmp, static_cast<int32_t>(0), topKInfo.inner);
+1076:     //
+1077:     // 为什么敢放这个位置（"造表位置有罪"这条 4 连败结论本炮在证伪）：
+1078:     //   ① 它 `__in_pipe__(S)` ⇒ 走**标量管道**，不占向量管道；而炸掉的三发
+1079:     //      （第 157 炮 int32 `Muls`、第 159 炮 `Cast`、第 160 炮 `ArithProgression`）
+1080:     //      **全是 V 管道**。
+1081:     //   ② `ArithProgression` 的真身只有 `adv_api/detail/index/arithprogression/
+1082:     //      arithprogression_3510_impl.h`（`_3510_` = 新架构专用，内部是 `__simd_vf__`
+1083:     //      + `Reg::` 寄存器风格）⇒ 它在 **c220（910B3）上很可能根本不存在**，
+1084:     //      那一发的 RE 是"API 不存在"，不是"位置有毒"。
+1085:     //   ③ 三参形式在**本仓**有真机活先例：`v344-seggm-grid` L1370
+1086:     //      `CreateVecIndex(ix, (int32_t)s, al)`（在 `RadiusVecGateScan` 最内层每查询循环里，
+1087:     //      不在任何 `#if` 内）⇒ 该签名在判题机上**能编译**、在真机上**能执行**，双证。
+1088:     //
+1089:     // 越界/垃圾元素的可证性（32 B 写粒度律）：
+1090:     //   向量写按 32 B 上取整 ⇒ 实际写 ceil(ntab/8)*8 个 int32。而 ntab = min(NB,n) ≤ NB = 2048，
+1091:     //   NB 是 8 的整数倍 ⇒ ceil(ntab/8)*8 ≤ NB ⇒ **永不越出 `oIX` 槽（NB*4 B）**。
+1092:     //   表尾垃圾项恒不被读：两张表的读点只有 `Gather(...,nvu)` 与 `GatherMask(...,nvu)`，
+1093:     //   而 nvu ≤ min(n-nbase, NB) 且 nbase ≥ 0 ⇒ 读到的下标 < ntab（v373 已立此证）。
+1094:     //
+1095:     // 收益：每核省 ntab 次标量 SetValue。v373 实测两张表合计约 c1 8.6 / c7 11 / c2 15.6 µs，
+1096:     //   本炮只摘掉其中 ixs 那张 ⇒ 预期 c1/c7/c2 各减约 4.3 / 5.5 / 7.8 µs。
+1097:     CreateVecIndex(ixs, (int32_t)0, ntab);
+1098:     PipeBarrier<PIPE_ALL>();   // S 管写 UB → 后续 V 管（GatherMask 在 L1178 读它）显式定序
+1099: 
+1100:     for (int64_t qbase = qs0; qbase < qs1; qbase += QM) {
+1101:         const int64_t nq = ((qs1 - qbase) < QM) ? (qs1 - qbase) : QM;
+1102:         int64_t remain = 0;
+1103:         for (int64_t q = 0; q < nq; ++q) {
+1104:             if (FP16) {
+1105:                 // [v361] 走**原标量函数** RadiusHalf2Float（全 65536 输入与 numpy 逐位对拍过）
+1106:                 //   ⇒ y0/y1/y2 与标量基线逐位相同，也与 Cast(CAST_NONE) 逐位相同（fp16→fp32 无损）。
+1107:                 __gm__ uint16_t *yh = reinterpret_cast<__gm__ uint16_t *>(a.y) + (qbase + q) * DD;
+1108:                 qy0.SetValue((uint32_t)q, RadiusHalf2Float(yh[0]));
+1109:                 qy1.SetValue((uint32_t)q, RadiusHalf2Float(yh[1]));
+1110:                 if (DD == 3) { qy2.SetValue((uint32_t)q, RadiusHalf2Float(yh[2])); }
+1111:             } else {
+1112:                 __gm__ float *yf = reinterpret_cast<__gm__ float *>(a.y) + (qbase + q) * DD;
+1113:                 qy0.SetValue((uint32_t)q, yf[0]);
+1114:                 qy1.SetValue((uint32_t)q, yf[1]);
+1115:                 if (DD == 3) { qy2.SetValue((uint32_t)q, yf[2]); }

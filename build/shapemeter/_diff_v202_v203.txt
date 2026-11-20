@@ -1,0 +1,51 @@
+git : warning: in the working copy of 'ops\radius\v202-faithful\op_kernel\radius.cpp', LF will be replaced by CRLF the 
+next time Git touches it
+所在位置 行:3 字符: 6
++ $o = git --no-pager diff --no-index -U1 --no-color ops\radius\v202-fa ...
++      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: in the working copy of 'ops\radius\v203-equalbatch\op_kernel\radius.cpp', LF will be replaced by CRLF the next
+ time Git touches it
+diff --git "a/ops\\radius\\v202-faithful\\op_kernel\\radius.cpp" "b/ops\\radius\\v203-equalbatch\\op_kernel\\radius.cpp"
+index 08c58c6..1c97c76 100644
+--- "a/ops\\radius\\v202-faithful\\op_kernel\\radius.cpp"
++++ "b/ops\\radius\\v203-equalbatch\\op_kernel\\radius.cpp"
+@@ -189,24 +189,17 @@ radius_done:
+ 
+-// 一个核负责的查询区间 [q0, q1)：批号从二分起头，之后随 i 单调前进（O(B + 查询数)）
++// 一个核负责的查询区间 [q0, q1)
+ template <int DD, bool FP16>
+ __aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a) {
+-    int64_t b = 0;
+-    // 查询 q0 落在 y 的哪个 batch：二分（B 可能到 1e6，不能线性找）
+-    if (a.by > 0) {
+-        int64_t lo = 0;
+-        int64_t hi = a.by - 1;
+-        while (lo < hi) {
+-            const int64_t mid = (lo + hi + 1) >> 1;
+-            if (a.py[mid] <= a.q0) {
+-                lo = mid;
+-            } else {
+-                hi = mid - 1;
+-            }
+-        }
+-        b = lo;
+-    }
+     for (int64_t i = a.q0; i < a.q1; ++i) {
+-        // 批边界只前进：i 单调 ⇒ b 单调
+-        while ((b + 1) < a.by && a.py[b + 1] <= i) {
+-            ++b;
++        // ===== [v203] 本包**唯一**改动：查询 → 批号，从 searchsorted(ptr_y) 改成均分 =====
++        //   v202（底座）: b = "最后一个满足 py[b] <= i 的 b"，由上一版的两段代码（二分起头 +
++        //                 随 i 单调前进）算出。那两段只做这一件事，已随映射一起删掉。
++        //   v203        : b = min(by-1, i*by/m)，即第 b 批负责查询区间 [b*m/by, (b+1)*m/by)。
++        //   依据：题面 L254 括号「同一 batch 内即 j = i - ptr_x[b]」是拿**查询区间均分**写的式子。
++        //   除这一处，闭窗 [px[b],px[b+1]) / 全局剔除 j == i / r 门控 全部与 v202 逐字相同。
++        int64_t b = 0;
++        if (a.by > 1 && a.m > 0) {
++            b = i * a.by / a.m;
++            if (b > a.by - 1) { b = a.by - 1; }   // i < m ⇒ 恒成立，留着防越界
++            if (b < 0) { b = 0; }
+         }

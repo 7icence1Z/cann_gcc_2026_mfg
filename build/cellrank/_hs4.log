@@ -1,0 +1,60 @@
+﻿L640      }
+L641      FILE *f = fopen(argv[1], "rb");
+L642      if (!f) {
+L643          fprintf(stderr, "打不开用例文件: %s\n", argv[1]);
+L644          return 2;
+L645      }
+L646      std::vector<std::string> t;
+L647      for (int i = 0; i < 9; ++i) {
+L648          std::string tok = io_tok(f);
+L649          if (tok.empty()) {
+L650              fprintf(stderr, "用例文件在第 %d 个 token 处截断\n", i + 1);
+L651              fclose(f);
+L652              return 2;
+L653          }
+L654          t.push_back(tok);
+L655      }
+L656      CaseIn c;
+L657      c.N = atoll(t[0].c_str());
+L658      c.M = atoll(t[1].c_str());
+L659      c.D = atoll(t[2].c_str());
+L660      c.K = atoll(t[3].c_str());
+L661      c.ign = (atoll(t[4].c_str()) != 0);
+L662      c.fp16 = (t[5] == "f16");
+L663      c.r = (float)strtod(t[6].c_str(), nullptr);
+L664      const int64_t bx = atoll(t[7].c_str());
+L665      const int64_t by = atoll(t[8].c_str());
+L666      c.px.resize((size_t)bx + 1);
+L667      for (int64_t i = 0; i <= bx; ++i) c.px[(size_t)i] = atoll(io_tok(f).c_str());
+L668      c.py.resize((size_t)by + 1);
+L669      for (int64_t i = 0; i <= by; ++i) c.py[(size_t)i] = atoll(io_tok(f).c_str());
+L670      const std::string shx = io_tok(f);
+L671      const std::string shy = io_tok(f);
+L672      c.xbuf = io_unhex(shx);
+L673      c.ybuf = io_unhex(shy);
+L674      c.B = bx;
+L675      fclose(f);
+L676  
+L677      const int64_t isz = c.fp16 ? 2 : 4;
+L678      if ((int64_t)c.xbuf.size() != c.N * c.D * isz) {
+L679          fprintf(stderr, "x 字节数 %lld != N*D*isz %lld\n", (long long)c.xbuf.size(),
+L680                  (long long)(c.N * c.D * isz));
+L681          return 2;
+L682      }
+L683      if ((int64_t)c.ybuf.size() != c.M * c.D * isz) {
+L684          fprintf(stderr, "y 字节数 %lld != M*D*isz %lld\n", (long long)c.ybuf.size(),
+L685                  (long long)(c.M * c.D * isz));
+L686          return 2;
+L687      }
+L688  
+L689      int64_t bn = (argc > 3) ? atoll(argv[3]) : 1;
+L690      if (bn < 1) bn = 1;
+L691  
+L692      std::vector<int64_t> out;
+L693      if (c.D == 3) {
+L694          if (c.fp16) run_kernel<3, true>(c, out, bn);
+L695          else        run_kernel<3, false>(c, out, bn);
+L696      } else if (c.D == 2) {
+L697          if (c.fp16) run_kernel<2, true>(c, out, bn);
+L698          else        run_kernel<2, false>(c, out, bn);
+L699      } else {

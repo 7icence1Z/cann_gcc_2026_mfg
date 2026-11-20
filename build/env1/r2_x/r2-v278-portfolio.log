@@ -1,0 +1,63 @@
+Consolidate compiler generated dependencies of target cust_optiling
+[ 25%] Built target ascendc_kernels_copy_kernel_srcs
+[ 50%] Built target cust_optiling
+[ 75%] Built target ascendc_kernels_ops_info_gen_ascend910b
+[100%] Built target custom_ascendc_cust_optiling
+[ascend910b] Generating Radius_815ed7957b416541c22117a9ed885284 ...
+[ascend910b] Generating Radius_22c53a4a18159d4472122ada819cb76f ...
+Opc tool start working now, please wait for a moment.
+[ascend910b] Generating Radius_22c53a4a18159d4472122ada819cb76f Done
+Opc tool start working now, please wait for a moment.
+[ascend910b] Generating Radius_815ed7957b416541c22117a9ed885284 Done
+[100%] Built target Radius_ascend910b
+[100%] Built target ascendc_kernels_ascendc_bin_ascend910b_gen_ops_config
+[100%] Built target binary
+Consolidate compiler generated dependencies of target cust_opapi
+[ 12%] Built target ascendc_kernels_copy_kernel_srcs
+[ 25%] Built target modify_vendor
+[ 50%] Built target custom_npu_supported_ops
+[ 50%] Built target cust_optiling
+[ 62%] Built target cust_opapi
+[ 62%] Built target gen_version_info
+[ 75%] Built target ascendc_kernels_ops_info_gen_ascend910b
+[ 87%] Built target custom_ascendc_cust_optiling
+[100%] Built target custom_ascendc_cust_opapi
+[100%] Built target optiling_compat
+Run CPack packaging tool...
+CPack: Create package using External
+CPack: Install projects
+CPack: - Run preinstall target for: custom_project
+CPack: - Install project: custom_project []
+CPack: Create package
+
+About to compress 1352 KB of data...
+Adding files to archive named "custom_opp_ubuntu_aarch64.run"...
+./help.info
+./install.sh
+./packages/vendors/custom/framework/tensorflow/npu_supported_ops.json
+./packages/vendors/custom/op_api/include/aclnn_radius.h
+./packages/vendors/custom/op_api/lib/libcust_opapi.so
+./packages/vendors/custom/op_impl/ai_core/tbe/config/ascend910b/aic-ascend910b-ops-info.json
+./packages/vendors/custom/op_impl/ai_core/tbe/custom_impl/dynamic/radius.cpp
+./packages/vendors/custom/op_impl/ai_core/tbe/custom_impl/dynamic/radius.py
+./packages/vendors/custom/op_impl/ai_core/tbe/custom_impl/dynamic/radius_tiling.h
+./packages/vendors/custom/op_impl/ai_core/tbe/custom_impl/dynamic/tiling_key_radius.h
+./packages/vendors/custom/op_impl/ai_core/tbe/kernel/ascend910b/radius/Radius_22c53a4a18159d4472122ada819cb76f.json
+./packages/vendors/custom/op_impl/ai_core/tbe/kernel/ascend910b/radius/Radius_22c53a4a18159d4472122ada819cb76f.o
+./packages/vendors/custom/op_impl/ai_core/tbe/kernel/ascend910b/radius/Radius_815ed7957b416541c22117a9ed885284.json
+./packages/vendors/custom/op_impl/ai_core/tbe/kernel/ascend910b/radius/Radius_815ed7957b416541c22117a9ed885284.o
+./packages/vendors/custom/op_impl/ai_core/tbe/kernel/config/ascend910b/binary_info_config.json
+./packages/vendors/custom/op_impl/ai_core/tbe/kernel/config/ascend910b/radius.json
+./packages/vendors/custom/op_impl/ai_core/tbe/op_tiling/lib/linux/aarch64/libcust_opmaster_rt2.0.so
+./packages/vendors/custom/op_impl/ai_core/tbe/op_tiling/liboptiling.so
+./packages/vendors/custom/version.info
+./uninstall.sh
+./upgrade.sh
+CRC: 3120795951
+SHA256: 7266287c112915d215602d2b9984c6ae4c0d1b41d5c37015ea607d4ee1d7930a
+Skipping md5sum at user request
+
+Self-extractable archive "custom_opp_ubuntu_aarch64.run" successfully created.
+Copy /mnt/workspace/radius_env1/build-v278-portfolio/_CPack_Packages/Linux/External/custom_opp_ubuntu_aarch64.run/custom_opp_ubuntu_aarch64.run to /mnt/workspace/radius_env1/build-v278-portfolio/
+CPack: - package: /mnt/workspace/radius_env1/build-v278-portfolio/custom_opp_ubuntu_aarch64.run.json generated.
+CPack: - package: /mnt/workspace/radius_env1/build-v278-portfolio/custom_opp_ubuntu_aarch64.run generated.

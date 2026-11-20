@@ -1,0 +1,19 @@
+﻿== v215-bxby 端到端验证（真 kernel，非 numpy 模拟）==
+   kernel = ops\radius\v215-bxby\op_kernel\radius.cpp
+   golden 只有 jframe=global 的格（row0=i、row1=j>=0、空槽 (-1,-1)），与"已证实形态"一致
+  OK  [case1like] E=2400 bx=1 by=1 N=65   (N<E)  cell=suffix-attrlocal-global-scan     matched=65   precision=0.01354167
+        ⇒ 预期平台读数：precision = 65/4800 = 0.01354167
+  OK  [case1like] E=2400 bx=1 by=1 N=65   (N<E)  cell=full-none-global-scan            matched=65   precision=0.01354167
+        ⇒ 预期平台读数：precision = 65/4800 = 0.01354167
+  OK  [case1like] E=2400 bx=1 by=1 N=65   (N<E)  cell=closed-attrlocal-global-scan     matched=65   precision=0.01354167
+        ⇒ 预期平台读数：precision = 65/4800 = 0.01354167
+  OK  [multi] E=2400 bx=3 by=5 N=323  (N<E)  cell=suffix-attrlocal-global-scan     matched=323  precision=0.06729167
+        ⇒ 预期平台读数：precision = 323/4800 = 0.06729167
+  OK  [multi] E=2400 bx=3 by=5 N=323  (N<E)  cell=full-none-global-scan            matched=323  precision=0.06729167
+        ⇒ 预期平台读数：precision = 323/4800 = 0.06729167
+  OK  [multi] E=2400 bx=3 by=5 N=323  (N<E)  cell=closed-attrlocal-global-scan     matched=323  precision=0.06729167
+        ⇒ 预期平台读数：precision = 323/4800 = 0.06729167
+  OK  [degenerate] E=20   bx=8 by=8 N=520  (退化⇒全槽 (i,-1))  cell=suffix-attrlocal-global-scan     matched=20   precision=0.50000000
+  OK  [degenerate] E=20   bx=8 by=8 N=520  (退化⇒全槽 (i,-1))  cell=full-none-global-scan            matched=20   precision=0.50000000
+  OK  [degenerate] E=20   bx=8 by=8 N=520  (退化⇒全槽 (i,-1))  cell=closed-attrlocal-global-scan     matched=20   precision=0.50000000
+RESULT: PASS

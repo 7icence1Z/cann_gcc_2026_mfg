@@ -1,0 +1,22 @@
+diff --git "a/ops\\radius\\v218-wrapscan\\op_kernel\\radius.cpp" "b/ops\\radius\\v235-bxfallback\\op_kernel\\radius.cpp"
+index 592b9b0..f666fc5 100644
+--- "a/ops\\radius\\v218-wrapscan\\op_kernel\\radius.cpp"
++++ "b/ops\\radius\\v235-bxfallback\\op_kernel\\radius.cpp"
+@@ -230,14 +230,16 @@ __aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a) {
+         int64_t xe = a.n;
+         if (a.seg) {
+             if (b < a.bx) {
+                 xb = a.px[b];
+                 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+             } else {
++                // [v235] b >= bx（只可能来自 by > bx 的违约输入）：不再整批清空，
++                //   退回全量环绕（起点 0）。此处**不读 a.px[b]**（b 已越界）。
+                 xb = 0;
+-                xe = 0;
++                xe = a.n;
+             }
+         }
+         // 查询行 y[i, :]
+         float y0 = 0.0f;
+         float y1 = 0.0f;
+         float y2 = 0.0f;

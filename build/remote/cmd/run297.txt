@@ -1,0 +1,1 @@
+cd /mnt/workspace/radius_ut && rm -f /tmp/r297.log && (bash run.sh v297-row0localx > /tmp/r297.log 2>&1; echo "RC=$?" >> /tmp/r297.log) & sleep 2; echo STARTED

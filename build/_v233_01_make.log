@@ -1,0 +1,20 @@
+============================================================================================
+[v233] 生成 ops/radius/v233-lastk（底座 v218-wrapscan）
+============================================================================================
+文件                                       字节  md5                                对 v218
+CMakeLists.txt                          390  4B962BF68579A72538511404C5EE7EBF  同
+README.md                               391  3C478C6942438C923034115991C73624  同
+op_host/CMakeLists.txt                  599  8FE847F485347A13C04F6FACA721C014  同
+op_host/radius.cpp                     6165  F7C2757B5FD9BF91AF56F943F950F74E  同
+op_kernel/CMakeLists.txt                293  A24F638F4D4A7BCC75A0C6B287D9DC67  同
+op_kernel/radius_tiling.h               975  500DA3238C8F7E409D1BE9A6F48967DA  同
+op_kernel/tiling_key_radius.h           322  617ECDA0A215F355F7493123EB2FEFC3  同
+op_kernel/radius.cpp                  18883  B9E16E28F178717D505FA86BA14C734F  改
+
+8 个文件合计 28018 B（不含 NOTES.md）
+全部 8 个文件的 CRLF 合计 = 24
+
+diff: +61 / -0（build/_v233_01_kernel.diff）
+新 kernel 行数（内容行）= 396，字节 = 18883
+
+说明：除 op_kernel/radius.cpp 外，其余 7 个文件与 v218 逐字节相同。

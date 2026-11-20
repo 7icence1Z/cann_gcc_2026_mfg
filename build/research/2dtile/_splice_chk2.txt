@@ -1,0 +1,16 @@
+﻿undo: �Ѱ�����һ�ֲ���飨185 �У�
+undo: �Ѱ�����һ�ֲ���飨9 �У�
+python : Traceback (most recent call last):
+所在位置 行:1 字符: 154
++ ... c_2026_mfg; python -B build/research/2dtile/splice_fp16.py --check 2> ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "D:\cann_gcc_2026_mfg\build\research\2dtile\splice_fp16.py", line 111, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "D:\cann_gcc_2026_mfg\build\research\2dtile\splice_fp16.py", line 79, in main
+    assert d[i0 - 1] == '}', repr(d[i0 - 1])
+           ^^^^^^^^^^^^^^^^
+AssertionError: ''

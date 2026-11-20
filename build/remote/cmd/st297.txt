@@ -1,0 +1,1 @@
+cd /mnt/workspace/radius_ut && ls -l /tmp/r297.log 2>&1 | tail -2; tail -3 /tmp/r297.log 2>&1; ls -l build/ut 2>&1 | tail -1; ls out 2>/dev/null | wc -l; echo STATUS_OK

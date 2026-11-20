@@ -1,0 +1,21 @@
+cat > /tmp/r3a.sh <<'EOF'
+set -u
+A=/home/developer/Ascend/cann-9.0.0
+echo "== lib64/cmake =="
+ls $A/lib64/cmake | head -20
+echo "== tikicpulib/lib/cmake =="
+ls $A/toolkit/tools/tikicpulib/lib/cmake
+echo "== tikicpulib/lib =="
+ls $A/toolkit/tools/tikicpulib/lib
+echo "== simulator dav_2201 =="
+ls $A/tools/simulator/dav_2201 2>/dev/null || echo "(no dav_2201 dir)"
+echo "== simulator Ascend910B3 =="
+ls $A/tools/simulator/Ascend910B3 2>/dev/null | head -20
+echo "== Ascend910B3/lib =="
+ls $A/tools/simulator/Ascend910B3/lib 2>/dev/null | head -20
+echo "== ASCConfig =="
+ls $A/toolkit/tools/tikicpulib/lib/cmake/*.cmake 2>/dev/null
+find $A -maxdepth 4 -name 'ASCConfig.cmake' 2>/dev/null | head -3
+echo "== DONE =="
+EOF
+bash /tmp/r3a.sh > /tmp/r3a.log 2>&1; echo PASTE_CHANNEL_OK

@@ -1,0 +1,706 @@
+# v328 热路径指令数明细（口径见 asmcount.py 顶部）
+
+== -O1 DD=2 f32 old  （函数 540 行，循环 37 个）
+   循环 .L2            n_instr=14   n_cmp=1  n_br=3  内层写块: 无
+   循环 .L9            n_instr=12   n_cmp=1  n_br=2  内层写块: 无
+   循环 .L9            n_instr=18   n_cmp=1  n_br=2  内层写块: 无
+   循环 .L12           n_instr=14   n_cmp=1  n_br=3  内层写块: 无
+   循环 .L12           n_instr=18   n_cmp=1  n_br=5  内层写块: 无
+   循环 .L16           n_instr=28   n_cmp=1  n_br=8  内层写块 n_instr=14  ⇒ 零命中直线路径 ≈ 14
+   循环 .L109          n_instr=32   n_cmp=1  n_br=9  内层写块 n_instr=14  ⇒ 零命中直线路径 ≈ 18
+   循环 .L16           n_instr=31   n_cmp=1  n_br=9  内层写块 n_instr=14  ⇒ 零命中直线路径 ≈ 17
+   循环 .L11           n_instr=11   n_cmp=0  n_br=1  内层写块: 无
+   循环 .L11           n_instr=13   n_cmp=0  n_br=1  内层写块: 无
+   循环 .L21           n_instr=12   n_cmp=1  n_br=2  内层写块: 无
+   循环 .L21           n_instr=16   n_cmp=1  n_br=4  内层写块: 无
+   循环 .L25           n_instr=28   n_cmp=1  n_br=8  内层写块 n_instr=12  ⇒ 零命中直线路径 ≈ 16
+   循环 .L25           n_instr=30   n_cmp=1  n_br=9  内层写块 n_instr=12  ⇒ 零命中直线路径 ≈ 18
+   循环 .L25           n_instr=32   n_cmp=1  n_br=9  内层写块 n_instr=12  ⇒ 零命中直线路径 ≈ 20
+   循环 .L3            n_instr=152  n_cmp=3  n_br=26 内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 141
+   循环 .L3            n_instr=154  n_cmp=3  n_br=27 内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 143
+   循环 .L74           n_instr=43   n_cmp=1  n_br=12 内层写块 n_instr=12  ⇒ 零命中直线路径 ≈ 31
+   循环 .L20           n_instr=11   n_cmp=0  n_br=4  内层写块: 无
+   循环 .L27           n_instr=40   n_cmp=1  n_br=11 内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 29
+   循环 .L32           n_instr=107  n_cmp=4  n_br=26 内层写块: 无
+   循环 .L82           n_instr=125  n_cmp=4  n_br=32 内层写块 n_instr=107  ⇒ 零命中直线路径 ≈ 18
+   循环 .L82           n_instr=127  n_cmp=4  n_br=33 内层写块 n_instr=107  ⇒ 零命中直线路径 ≈ 20
+   循环 .L38           n_instr=91   n_cmp=4  n_br=21 内层写块: 无
+   循环 .L70           n_instr=108  n_cmp=4  n_br=26 内层写块 n_instr=91  ⇒ 零命中直线路径 ≈ 17
+   循环 .L54           n_instr=9    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L57           n_instr=12   n_cmp=1  n_br=2  内层写块: 无
+   循环 .L57           n_instr=16   n_cmp=1  n_br=4  内层写块: 无
+   循环 .L61           n_instr=28   n_cmp=1  n_br=8  内层写块 n_instr=12  ⇒ 零命中直线路径 ≈ 16
+   循环 .L61           n_instr=30   n_cmp=1  n_br=9  内层写块 n_instr=12  ⇒ 零命中直线路径 ≈ 18
+   循环 .L61           n_instr=33   n_cmp=1  n_br=9  内层写块 n_instr=12  ⇒ 零命中直线路径 ≈ 21
+   循环 .L63           n_instr=325  n_cmp=9  n_br=73 内层写块 n_instr=9  ⇒ 零命中直线路径 ≈ 316
+   循环 .L3            n_instr=347  n_cmp=9  n_br=75 内层写块 n_instr=9  ⇒ 零命中直线路径 ≈ 338
+   循环 .L66           n_instr=11   n_cmp=0  n_br=4  内层写块: 无
+   循环 .L113          n_instr=14   n_cmp=0  n_br=5  内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 3
+   循环 .L66           n_instr=14   n_cmp=0  n_br=5  内层写块: 无
+   循环 .L3            n_instr=364  n_cmp=9  n_br=80 内层写块 n_instr=9  ⇒ 零命中直线路径 ≈ 355
+
+== -O1 DD=2 f32 new  （函数 722 行，循环 42 个）
+   循环 .L2            n_instr=15   n_cmp=1  n_br=3  内层写块: 无
+   循环 .L9            n_instr=12   n_cmp=1  n_br=2  内层写块: 无
+   循环 .L9            n_instr=18   n_cmp=1  n_br=2  内层写块: 无
+   循环 .L12           n_instr=14   n_cmp=1  n_br=3  内层写块: 无
+   循环 .L12           n_instr=18   n_cmp=1  n_br=5  内层写块: 无
+   循环 .L16           n_instr=27   n_cmp=1  n_br=8  内层写块 n_instr=14  ⇒ 零命中直线路径 ≈ 13
+   循环 .L124          n_instr=31   n_cmp=1  n_br=9  内层写块 n_instr=14  ⇒ 零命中直线路径 ≈ 17
+   循环 .L16           n_instr=30   n_cmp=1  n_br=9  内层写块 n_instr=14  ⇒ 零命中直线路径 ≈ 16
+   循环 .L11           n_instr=12   n_cmp=0  n_br=1  内层写块: 无
+   循环 .L11           n_instr=14   n_cmp=0  n_br=1  内层写块: 无
+   循环 .L21           n_instr=12   n_cmp=1  n_br=2  内层写块: 无
+   循环 .L21           n_instr=16   n_cmp=1  n_br=4  内层写块: 无
+   循环 .L25           n_instr=27   n_cmp=1  n_br=8  内层写块 n_instr=12  ⇒ 零命中直线路径 ≈ 15
+   循环 .L25           n_instr=29   n_cmp=1  n_br=9  内层写块 n_instr=12  ⇒ 零命中直线路径 ≈ 17
+   循环 .L25           n_instr=32   n_cmp=1  n_br=9  内层写块 n_instr=12  ⇒ 零命中直线路径 ≈ 20
+   循环 .L3            n_instr=152  n_cmp=3  n_br=26 内层写块 n_instr=12  ⇒ 零命中直线路径 ≈ 140
+   循环 .L3            n_instr=154  n_cmp=3  n_br=27 内层写块 n_instr=12  ⇒ 零命中直线路径 ≈ 142
+   循环 .L84           n_instr=43   n_cmp=1  n_br=12 内层写块 n_instr=12  ⇒ 零命中直线路径 ≈ 31
+   循环 .L20           n_instr=11   n_cmp=0  n_br=4  内层写块: 无
+   循环 .L27           n_instr=40   n_cmp=1  n_br=11 内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 29
+   循环 .L36           n_instr=122  n_cmp=8  n_br=3  内层写块: 无
+   循环 .L40           n_instr=11   n_cmp=0  n_br=1  内层写块: 无
+   循环 .L43           n_instr=108  n_cmp=4  n_br=26 内层写块: 无
+   循环 .L94           n_instr=126  n_cmp=4  n_br=32 内层写块 n_instr=108  ⇒ 零命中直线路径 ≈ 18
+   循环 .L94           n_instr=128  n_cmp=4  n_br=33 内层写块 n_instr=108  ⇒ 零命中直线路径 ≈ 20
+   循环 .L79           n_instr=108  n_cmp=4  n_br=26 内层写块: 无
+   循环 .L49           n_instr=93   n_cmp=4  n_br=21 内层写块: 无
+   循环 .L42           n_instr=9    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L66           n_instr=12   n_cmp=1  n_br=2  内层写块: 无
+   循环 .L66           n_instr=16   n_cmp=1  n_br=4  内层写块: 无
+   循环 .L70           n_instr=27   n_cmp=1  n_br=8  内层写块 n_instr=12  ⇒ 零命中直线路径 ≈ 15
+   循环 .L70           n_instr=29   n_cmp=1  n_br=9  内层写块 n_instr=12  ⇒ 零命中直线路径 ≈ 17
+   循环 .L70           n_instr=32   n_cmp=1  n_br=9  内层写块 n_instr=12  ⇒ 零命中直线路径 ≈ 20
+   循环 .L3            n_instr=474  n_cmp=17 n_br=78 内层写块 n_instr=9  ⇒ 零命中直线路径 ≈ 465
+   循环 .L72           n_instr=457  n_cmp=17 n_br=77 内层写块 n_instr=9  ⇒ 零命中直线路径 ≈ 448
+   循环 .L3            n_instr=477  n_cmp=17 n_br=79 内层写块 n_instr=9  ⇒ 零命中直线路径 ≈ 468
+   循环 .L75           n_instr=11   n_cmp=0  n_br=4  内层写块: 无
+   循环 .L75           n_instr=13   n_cmp=0  n_br=5  内层写块: 无
+   循环 .L75           n_instr=15   n_cmp=0  n_br=5  内层写块: 无
+   循环 .L33           n_instr=4    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L36           n_instr=350  n_cmp=14 n_br=62 内层写块 n_instr=4  ⇒ 零命中直线路径 ≈ 346
+   循环 .L37           n_instr=20   n_cmp=0  n_br=7  内层写块: 无
+
+== -O1 DD=3 f32 old  （函数 590 行，循环 37 个）
+   循环 .L2            n_instr=17   n_cmp=1  n_br=3  内层写块: 无
+   循环 .L9            n_instr=17   n_cmp=1  n_br=2  内层写块: 无
+   循环 .L9            n_instr=23   n_cmp=1  n_br=2  内层写块: 无
+   循环 .L13           n_instr=19   n_cmp=1  n_br=3  内层写块: 无
+   循环 .L13           n_instr=23   n_cmp=1  n_br=5  内层写块: 无
+   循环 .L17           n_instr=33   n_cmp=1  n_br=8  内层写块 n_instr=19  ⇒ 零命中直线路径 ≈ 14
+   循环 .L107          n_instr=37   n_cmp=1  n_br=9  内层写块 n_instr=19  ⇒ 零命中直线路径 ≈ 18
+   循环 .L17           n_instr=36   n_cmp=1  n_br=9  内层写块 n_instr=19  ⇒ 零命中直线路径 ≈ 17
+   循环 .L12           n_instr=11   n_cmp=0  n_br=1  内层写块: 无
+   循环 .L12           n_instr=13   n_cmp=0  n_br=1  内层写块: 无
+   循环 .L22           n_instr=17   n_cmp=1  n_br=2  内层写块: 无
+   循环 .L22           n_instr=21   n_cmp=1  n_br=4  内层写块: 无
+   循环 .L26           n_instr=33   n_cmp=1  n_br=8  内层写块 n_instr=17  ⇒ 零命中直线路径 ≈ 16
+   循环 .L26           n_instr=35   n_cmp=1  n_br=9  内层写块 n_instr=17  ⇒ 零命中直线路径 ≈ 18
+   循环 .L26           n_instr=37   n_cmp=1  n_br=9  内层写块 n_instr=17  ⇒ 零命中直线路径 ≈ 20
+   循环 .L3            n_instr=166  n_cmp=3  n_br=26 内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 155
+   循环 .L3            n_instr=168  n_cmp=3  n_br=27 内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 157
+   循环 .L74           n_instr=48   n_cmp=1  n_br=12 内层写块 n_instr=17  ⇒ 零命中直线路径 ≈ 31
+   循环 .L21           n_instr=11   n_cmp=0  n_br=4  内层写块: 无
+   循环 .L28           n_instr=47   n_cmp=1  n_br=11 内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 36
+   循环 .L33           n_instr=123  n_cmp=4  n_br=26 内层写块: 无
+   循环 .L82           n_instr=141  n_cmp=4  n_br=32 内层写块 n_instr=123  ⇒ 零命中直线路径 ≈ 18
+   循环 .L82           n_instr=143  n_cmp=4  n_br=33 内层写块 n_instr=123  ⇒ 零命中直线路径 ≈ 20
+   循环 .L39           n_instr=107  n_cmp=4  n_br=21 内层写块: 无
+   循环 .L71           n_instr=124  n_cmp=4  n_br=26 内层写块 n_instr=107  ⇒ 零命中直线路径 ≈ 17
+   循环 .L55           n_instr=11   n_cmp=0  n_br=1  内层写块: 无
+   循环 .L58           n_instr=17   n_cmp=1  n_br=2  内层写块: 无
+   循环 .L58           n_instr=21   n_cmp=1  n_br=4  内层写块: 无
+   循环 .L62           n_instr=33   n_cmp=1  n_br=8  内层写块 n_instr=17  ⇒ 零命中直线路径 ≈ 16
+   循环 .L62           n_instr=35   n_cmp=1  n_br=9  内层写块 n_instr=17  ⇒ 零命中直线路径 ≈ 18
+   循环 .L62           n_instr=38   n_cmp=1  n_br=9  内层写块 n_instr=17  ⇒ 零命中直线路径 ≈ 21
+   循环 .L3            n_instr=382  n_cmp=9  n_br=74 内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 371
+   循环 .L64           n_instr=366  n_cmp=9  n_br=73 内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 355
+   循环 .L3            n_instr=385  n_cmp=9  n_br=75 内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 374
+   循环 .L67           n_instr=11   n_cmp=0  n_br=4  内层写块: 无
+   循环 .L111          n_instr=14   n_cmp=0  n_br=5  内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 3
+   循环 .L67           n_instr=14   n_cmp=0  n_br=5  内层写块: 无
+
+== -O1 DD=3 f32 new  （函数 816 行，循环 42 个）
+   循环 .L2            n_instr=19   n_cmp=1  n_br=3  内层写块: 无
+   循环 .L9            n_instr=17   n_cmp=1  n_br=2  内层写块: 无
+   循环 .L9            n_instr=23   n_cmp=1  n_br=2  内层写块: 无
+   循环 .L13           n_instr=19   n_cmp=1  n_br=3  内层写块: 无
+   循环 .L13           n_instr=23   n_cmp=1  n_br=5  内层写块: 无
+   循环 .L17           n_instr=32   n_cmp=1  n_br=8  内层写块 n_instr=19  ⇒ 零命中直线路径 ≈ 13
+   循环 .L122          n_instr=35   n_cmp=1  n_br=9  内层写块 n_instr=19  ⇒ 零命中直线路径 ≈ 16
+   循环 .L17           n_instr=35   n_cmp=1  n_br=9  内层写块 n_instr=19  ⇒ 零命中直线路径 ≈ 16
+   循环 .L12           n_instr=11   n_cmp=0  n_br=1  内层写块: 无
+   循环 .L12           n_instr=13   n_cmp=0  n_br=1  内层写块: 无
+   循环 .L22           n_instr=17   n_cmp=1  n_br=2  内层写块: 无
+   循环 .L22           n_instr=21   n_cmp=1  n_br=4  内层写块: 无
+   循环 .L26           n_instr=33   n_cmp=1  n_br=8  内层写块 n_instr=17  ⇒ 零命中直线路径 ≈ 16
+   循环 .L26           n_instr=35   n_cmp=1  n_br=9  内层写块 n_instr=17  ⇒ 零命中直线路径 ≈ 18
+   循环 .L26           n_instr=37   n_cmp=1  n_br=9  内层写块 n_instr=17  ⇒ 零命中直线路径 ≈ 20
+   循环 .L84           n_instr=48   n_cmp=1  n_br=12 内层写块 n_instr=17  ⇒ 零命中直线路径 ≈ 31
+   循环 .L21           n_instr=11   n_cmp=0  n_br=4  内层写块: 无
+   循环 .L28           n_instr=47   n_cmp=1  n_br=11 内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 36
+   循环 .L3            n_instr=181  n_cmp=3  n_br=29 内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 170
+   循环 .L37           n_instr=155  n_cmp=8  n_br=3  内层写块: 无
+   循环 .L41           n_instr=13   n_cmp=0  n_br=1  内层写块: 无
+   循环 .L44           n_instr=124  n_cmp=4  n_br=26 内层写块: 无
+   循环 .L94           n_instr=142  n_cmp=4  n_br=32 内层写块 n_instr=124  ⇒ 零命中直线路径 ≈ 18
+   循环 .L94           n_instr=144  n_cmp=4  n_br=33 内层写块 n_instr=124  ⇒ 零命中直线路径 ≈ 20
+   循环 .L80           n_instr=124  n_cmp=4  n_br=26 内层写块: 无
+   循环 .L50           n_instr=109  n_cmp=4  n_br=21 内层写块: 无
+   循环 .L43           n_instr=12   n_cmp=0  n_br=1  内层写块: 无
+   循环 .L67           n_instr=17   n_cmp=1  n_br=2  内层写块: 无
+   循环 .L67           n_instr=21   n_cmp=1  n_br=4  内层写块: 无
+   循环 .L71           n_instr=33   n_cmp=1  n_br=8  内层写块 n_instr=17  ⇒ 零命中直线路径 ≈ 16
+   循环 .L71           n_instr=35   n_cmp=1  n_br=9  内层写块 n_instr=17  ⇒ 零命中直线路径 ≈ 18
+   循环 .L71           n_instr=37   n_cmp=1  n_br=9  内层写块 n_instr=17  ⇒ 零命中直线路径 ≈ 20
+   循环 .L73           n_instr=539  n_cmp=17 n_br=77 内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 528
+   循环 .L3            n_instr=559  n_cmp=17 n_br=79 内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 548
+   循环 .L76           n_instr=11   n_cmp=0  n_br=4  内层写块: 无
+   循环 .L76           n_instr=13   n_cmp=0  n_br=5  内层写块: 无
+   循环 .L76           n_instr=15   n_cmp=0  n_br=5  内层写块: 无
+   循环 .L3            n_instr=576  n_cmp=17 n_br=84 内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 565
+   循环 .L3            n_instr=578  n_cmp=17 n_br=84 内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 567
+   循环 .L34           n_instr=4    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L37           n_instr=417  n_cmp=14 n_br=62 内层写块 n_instr=4  ⇒ 零命中直线路径 ≈ 413
+   循环 .L38           n_instr=20   n_cmp=0  n_br=7  内层写块: 无
+
+== -O1 DD=2 f16 old  （函数 1260 行，循环 71 个）
+   循环 .L2            n_instr=50   n_cmp=1  n_br=5  内层写块: 无
+   循环 .L14           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L11           n_instr=33   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 28
+   循环 .L9            n_instr=73   n_cmp=1  n_br=8  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 68
+   循环 .L11           n_instr=68   n_cmp=1  n_br=8  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 63
+   循环 .L10           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L11           n_instr=83   n_cmp=1  n_br=9  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 78
+   循环 .L15           n_instr=47   n_cmp=1  n_br=5  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 42
+   循环 .L25           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L22           n_instr=34   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 29
+   循环 .L20           n_instr=75   n_cmp=1  n_br=11 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 70
+   循环 .L22           n_instr=70   n_cmp=1  n_br=11 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 65
+   循环 .L21           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L22           n_instr=84   n_cmp=1  n_br=12 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 79
+   循环 .L26           n_instr=48   n_cmp=1  n_br=8  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 43
+   循环 .L28           n_instr=54   n_cmp=0  n_br=9  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 49
+   循环 .L19           n_instr=12   n_cmp=0  n_br=1  内层写块: 无
+   循环 .L19           n_instr=14   n_cmp=0  n_br=1  内层写块: 无
+   循环 .L42           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L39           n_instr=32   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 27
+   循环 .L37           n_instr=71   n_cmp=1  n_br=10 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 66
+   循环 .L39           n_instr=66   n_cmp=1  n_br=10 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 61
+   循环 .L38           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L39           n_instr=80   n_cmp=1  n_br=11 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 75
+   循环 .L43           n_instr=45   n_cmp=1  n_br=7  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 40
+   循环 .L45           n_instr=52   n_cmp=0  n_br=9  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 47
+   循环 .L3            n_instr=379  n_cmp=3  n_br=48 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 374
+   循环 .L3            n_instr=381  n_cmp=3  n_br=49 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 376
+   循环 .L138          n_instr=134  n_cmp=1  n_br=20 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 129
+   循环 .L36           n_instr=11   n_cmp=0  n_br=4  内层写块: 无
+   循环 .L51           n_instr=76   n_cmp=0  n_br=12 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 71
+   循环 .L61           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L58           n_instr=32   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 27
+   循环 .L65           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L62           n_instr=37   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 32
+   循环 .L69           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L66           n_instr=32   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 27
+   循环 .L73           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L70           n_instr=35   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 30
+   循环 .L77           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L74           n_instr=32   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 27
+   循环 .L81           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L78           n_instr=34   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 29
+   循环 .L85           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L82           n_instr=32   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 27
+   循环 .L86           n_instr=14   n_cmp=2  n_br=4  内层写块: 无
+   循环 .L1            n_instr=357  n_cmp=2  n_br=42 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 352
+   循环 .L1            n_instr=380  n_cmp=3  n_br=50 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 375
+   循环 .L1            n_instr=410  n_cmp=4  n_br=58 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 405
+   循环 .L1            n_instr=440  n_cmp=5  n_br=66 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 435
+   循环 .L56           n_instr=429  n_cmp=5  n_br=64 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 424
+   循环 .L58           n_instr=424  n_cmp=5  n_br=64 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 419
+   循环 .L57           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L58           n_instr=438  n_cmp=5  n_br=65 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 433
+   循环 .L110          n_instr=13   n_cmp=0  n_br=1  内层写块: 无
+   循环 .L118          n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L115          n_instr=32   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 27
+   循环 .L113          n_instr=71   n_cmp=1  n_br=10 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 66
+   循环 .L115          n_instr=66   n_cmp=1  n_br=10 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 61
+   循环 .L114          n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L115          n_instr=80   n_cmp=1  n_br=11 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 75
+   循环 .L119          n_instr=45   n_cmp=1  n_br=7  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 40
+   循环 .L121          n_instr=52   n_cmp=0  n_br=9  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 47
+   循环 .L1            n_instr=599  n_cmp=6  n_br=88 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 594
+   循环 .L127          n_instr=990  n_cmp=10 n_br=139 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 985
+   循环 .L3            n_instr=971  n_cmp=9  n_br=137 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 966
+   循环 .L1            n_instr=613  n_cmp=6  n_br=91 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 608
+   循环 .L130          n_instr=11   n_cmp=0  n_br=4  内层写块: 无
+   循环 .L240          n_instr=14   n_cmp=0  n_br=5  内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 3
+   循环 .L130          n_instr=14   n_cmp=0  n_br=5  内层写块: 无
+   循环 .L3            n_instr=988  n_cmp=9  n_br=142 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 983
+
+== -O1 DD=2 f16 new  （函数 2128 行，循环 111 个）
+   循环 .L2            n_instr=45   n_cmp=1  n_br=5  内层写块: 无
+   循环 .L14           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L11           n_instr=33   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 28
+   循环 .L9            n_instr=73   n_cmp=1  n_br=8  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 68
+   循环 .L11           n_instr=68   n_cmp=1  n_br=8  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 63
+   循环 .L10           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L11           n_instr=83   n_cmp=1  n_br=9  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 78
+   循环 .L15           n_instr=47   n_cmp=1  n_br=5  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 42
+   循环 .L25           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L22           n_instr=32   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 27
+   循环 .L20           n_instr=73   n_cmp=1  n_br=11 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 68
+   循环 .L22           n_instr=68   n_cmp=1  n_br=11 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 63
+   循环 .L21           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L22           n_instr=82   n_cmp=1  n_br=12 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 77
+   循环 .L26           n_instr=48   n_cmp=1  n_br=8  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 43
+   循环 .L28           n_instr=54   n_cmp=0  n_br=9  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 49
+   循环 .L19           n_instr=13   n_cmp=0  n_br=1  内层写块: 无
+   循环 .L19           n_instr=15   n_cmp=0  n_br=1  内层写块: 无
+   循环 .L42           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L39           n_instr=32   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 27
+   循环 .L37           n_instr=71   n_cmp=1  n_br=10 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 66
+   循环 .L39           n_instr=66   n_cmp=1  n_br=10 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 61
+   循环 .L38           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L39           n_instr=80   n_cmp=1  n_br=11 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 75
+   循环 .L43           n_instr=45   n_cmp=1  n_br=7  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 40
+   循环 .L45           n_instr=52   n_cmp=0  n_br=9  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 47
+   循环 .L3            n_instr=381  n_cmp=3  n_br=48 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 376
+   循环 .L3            n_instr=383  n_cmp=3  n_br=49 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 378
+   循环 .L212          n_instr=137  n_cmp=1  n_br=20 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 132
+   循环 .L36           n_instr=11   n_cmp=0  n_br=4  内层写块: 无
+   循环 .L51           n_instr=79   n_cmp=0  n_br=12 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 74
+   循环 .L61           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L58           n_instr=33   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 28
+   循环 .L65           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L62           n_instr=36   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 31
+   循环 .L69           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L66           n_instr=33   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 28
+   循环 .L73           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L70           n_instr=36   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 31
+   循环 .L77           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L74           n_instr=33   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 28
+   循环 .L81           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L78           n_instr=36   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 31
+   循环 .L85           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L82           n_instr=33   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 28
+   循环 .L89           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L86           n_instr=36   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 31
+   循环 .L93           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L90           n_instr=33   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 28
+   循环 .L97           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L94           n_instr=36   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 31
+   循环 .L101          n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L98           n_instr=33   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 28
+   循环 .L105          n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L102          n_instr=36   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 31
+   循环 .L109          n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L106          n_instr=33   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 28
+   循环 .L113          n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L110          n_instr=36   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 31
+   循环 .L117          n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L114          n_instr=32   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 27
+   循环 .L56           n_instr=714  n_cmp=8  n_br=65 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 709
+   循环 .L58           n_instr=709  n_cmp=8  n_br=65 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 704
+   循环 .L57           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L58           n_instr=724  n_cmp=8  n_br=66 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 719
+   循环 .L118          n_instr=94   n_cmp=8  n_br=6  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 89
+   循环 .L128          n_instr=14   n_cmp=0  n_br=1  内层写块: 无
+   循环 .L136          n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L133          n_instr=33   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 28
+   循环 .L140          n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L137          n_instr=38   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 33
+   循环 .L144          n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L141          n_instr=33   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 28
+   循环 .L148          n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L145          n_instr=37   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 32
+   循环 .L152          n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L149          n_instr=32   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 27
+   循环 .L156          n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L153          n_instr=34   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 29
+   循环 .L160          n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L157          n_instr=31   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 26
+   循环 .L161          n_instr=14   n_cmp=2  n_br=4  内层写块: 无
+   循环 .L1            n_instr=1116 n_cmp=10 n_br=110 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 1111
+   循环 .L1            n_instr=1138 n_cmp=11 n_br=118 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 1133
+   循环 .L1            n_instr=1167 n_cmp=12 n_br=126 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 1162
+   循环 .L1            n_instr=1196 n_cmp=13 n_br=134 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 1191
+   循环 .L131          n_instr=431  n_cmp=5  n_br=64 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 426
+   循环 .L133          n_instr=426  n_cmp=5  n_br=64 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 421
+   循环 .L132          n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L133          n_instr=441  n_cmp=5  n_br=65 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 436
+   循环 .L130          n_instr=11   n_cmp=0  n_br=1  内层写块: 无
+   循环 .L191          n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L188          n_instr=33   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 28
+   循环 .L186          n_instr=73   n_cmp=1  n_br=10 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 68
+   循环 .L188          n_instr=68   n_cmp=1  n_br=10 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 63
+   循环 .L187          n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L188          n_instr=83   n_cmp=1  n_br=11 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 78
+   循环 .L192          n_instr=47   n_cmp=1  n_br=7  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 42
+   循环 .L194          n_instr=53   n_cmp=0  n_br=9  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 48
+   循环 .L1            n_instr=1358 n_cmp=14 n_br=156 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 1353
+   循环 .L3            n_instr=1724 n_cmp=17 n_br=204 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 1719
+   循环 .L200          n_instr=1745 n_cmp=18 n_br=207 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 1740
+   循环 .L3            n_instr=1727 n_cmp=17 n_br=205 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 1722
+   循环 .L1            n_instr=1369 n_cmp=14 n_br=159 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 1364
+   循环 .L203          n_instr=11   n_cmp=0  n_br=4  内层写块: 无
+   循环 .L203          n_instr=13   n_cmp=0  n_br=5  内层写块: 无
+   循环 .L203          n_instr=15   n_cmp=0  n_br=5  内层写块: 无
+   循环 .L121          n_instr=4    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L1            n_instr=1401 n_cmp=14 n_br=169 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 1396
+   循环 .L124          n_instr=674  n_cmp=6  n_br=103 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 669
+   循环 .L125          n_instr=22   n_cmp=0  n_br=7  内层写块: 无
+
+== -O1 DD=3 f16 old  （函数 861 行，循环 52 个）
+   循环 .L24           n_instr=19   n_cmp=1  n_br=3  内层写块: 无
+   循环 .L31           n_instr=11   n_cmp=1  n_br=2  内层写块: 无
+   循环 .L31           n_instr=17   n_cmp=1  n_br=2  内层写块: 无
+   循环 .L34           n_instr=13   n_cmp=1  n_br=3  内层写块: 无
+   循环 .L34           n_instr=17   n_cmp=1  n_br=5  内层写块: 无
+   循环 .L38           n_instr=28   n_cmp=1  n_br=8  内层写块 n_instr=13  ⇒ 零命中直线路径 ≈ 15
+   循环 .L173          n_instr=32   n_cmp=1  n_br=9  内层写块 n_instr=13  ⇒ 零命中直线路径 ≈ 19
+   循环 .L38           n_instr=31   n_cmp=1  n_br=9  内层写块 n_instr=13  ⇒ 零命中直线路径 ≈ 18
+   循环 .L33           n_instr=13   n_cmp=0  n_br=1  内层写块: 无
+   循环 .L33           n_instr=18   n_cmp=0  n_br=1  内层写块: 无
+   循环 .L48           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L45           n_instr=32   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 27
+   循环 .L52           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L49           n_instr=35   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 30
+   循环 .L43           n_instr=114  n_cmp=1  n_br=14 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 109
+   循环 .L45           n_instr=109  n_cmp=1  n_br=14 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 104
+   循环 .L44           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L45           n_instr=123  n_cmp=1  n_br=15 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 118
+   循环 .L53           n_instr=45   n_cmp=1  n_br=7  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 40
+   循环 .L55           n_instr=53   n_cmp=0  n_br=9  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 48
+   循环 .L120          n_instr=180  n_cmp=1  n_br=24 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 175
+   循环 .L42           n_instr=11   n_cmp=0  n_br=4  内层写块: 无
+   循环 .L61           n_instr=82   n_cmp=0  n_br=12 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 77
+   循环 .L25           n_instr=328  n_cmp=3  n_br=41 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 323
+   循环 .L71           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L68           n_instr=31   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 26
+   循环 .L75           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L72           n_instr=31   n_cmp=0  n_br=3  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 26
+   循环 .L76           n_instr=14   n_cmp=2  n_br=4  内层写块: 无
+   循环 .L23           n_instr=152  n_cmp=2  n_br=22 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 147
+   循环 .L23           n_instr=175  n_cmp=3  n_br=30 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 170
+   循环 .L23           n_instr=198  n_cmp=4  n_br=38 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 193
+   循环 .L23           n_instr=232  n_cmp=5  n_br=46 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 227
+   循环 .L66           n_instr=236  n_cmp=5  n_br=44 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 231
+   循环 .L68           n_instr=231  n_cmp=5  n_br=44 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 226
+   循环 .L67           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L68           n_instr=245  n_cmp=5  n_br=45 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 240
+   循环 .L100          n_instr=11   n_cmp=0  n_br=1  内层写块: 无
+   循环 .L23           n_instr=304  n_cmp=5  n_br=52 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 299
+   循环 .L103          n_instr=11   n_cmp=1  n_br=2  内层写块: 无
+   循环 .L103          n_instr=15   n_cmp=1  n_br=4  内层写块: 无
+   循环 .L107          n_instr=28   n_cmp=1  n_br=8  内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 17
+   循环 .L107          n_instr=30   n_cmp=1  n_br=9  内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 19
+   循环 .L107          n_instr=33   n_cmp=1  n_br=9  内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 22
+   循环 .L109          n_instr=604  n_cmp=9  n_br=97 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 599
+   循环 .L25           n_instr=640  n_cmp=9  n_br=99 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 635
+   循环 .L23           n_instr=351  n_cmp=6  n_br=63 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 346
+   循环 .L112          n_instr=11   n_cmp=0  n_br=4  内层写块: 无
+   循环 .L184          n_instr=14   n_cmp=0  n_br=5  内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 3
+   循环 .L112          n_instr=14   n_cmp=0  n_br=5  内层写块: 无
+   循环 .L25           n_instr=657  n_cmp=9  n_br=104 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 652
+   循环 .L25           n_instr=661  n_cmp=9  n_br=104 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 656
+
+== -O1 DD=3 f16 new  （函数 744 行，循环 42 个）
+   循环 .L24           n_instr=16   n_cmp=1  n_br=3  内层写块: 无
+   循环 .L31           n_instr=11   n_cmp=1  n_br=2  内层写块: 无
+   循环 .L31           n_instr=17   n_cmp=1  n_br=2  内层写块: 无
+   循环 .L34           n_instr=13   n_cmp=1  n_br=3  内层写块: 无
+   循环 .L34           n_instr=17   n_cmp=1  n_br=5  内层写块: 无
+   循环 .L38           n_instr=28   n_cmp=1  n_br=8  内层写块 n_instr=13  ⇒ 零命中直线路径 ≈ 15
+   循环 .L145          n_instr=32   n_cmp=1  n_br=9  内层写块 n_instr=13  ⇒ 零命中直线路径 ≈ 19
+   循环 .L38           n_instr=31   n_cmp=1  n_br=9  内层写块 n_instr=13  ⇒ 零命中直线路径 ≈ 18
+   循环 .L33           n_instr=11   n_cmp=0  n_br=1  内层写块: 无
+   循环 .L33           n_instr=15   n_cmp=0  n_br=1  内层写块: 无
+   循环 .L43           n_instr=11   n_cmp=1  n_br=2  内层写块: 无
+   循环 .L43           n_instr=15   n_cmp=1  n_br=4  内层写块: 无
+   循环 .L47           n_instr=28   n_cmp=1  n_br=8  内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 17
+   循环 .L47           n_instr=30   n_cmp=1  n_br=9  内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 19
+   循环 .L47           n_instr=33   n_cmp=1  n_br=9  内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 22
+   循环 .L105          n_instr=48   n_cmp=1  n_br=12 内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 37
+   循环 .L42           n_instr=11   n_cmp=0  n_br=4  内层写块: 无
+   循环 .L49           n_instr=51   n_cmp=1  n_br=11 内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 40
+   循环 .L25           n_instr=185  n_cmp=3  n_br=29 内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 174
+   循环 .L58           n_instr=112  n_cmp=8  n_br=3  内层写块: 无
+   循环 .L61           n_instr=13   n_cmp=0  n_br=1  内层写块: 无
+   循环 .L64           n_instr=106  n_cmp=4  n_br=26 内层写块: 无
+   循环 .L115          n_instr=125  n_cmp=4  n_br=32 内层写块 n_instr=106  ⇒ 零命中直线路径 ≈ 19
+   循环 .L115          n_instr=127  n_cmp=4  n_br=33 内层写块 n_instr=106  ⇒ 零命中直线路径 ≈ 21
+   循环 .L100          n_instr=106  n_cmp=4  n_br=26 内层写块: 无
+   循环 .L70           n_instr=90   n_cmp=4  n_br=21 内层写块: 无
+   循环 .L63           n_instr=8    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L87           n_instr=11   n_cmp=1  n_br=2  内层写块: 无
+   循环 .L87           n_instr=15   n_cmp=1  n_br=4  内层写块: 无
+   循环 .L91           n_instr=28   n_cmp=1  n_br=8  内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 17
+   循环 .L91           n_instr=30   n_cmp=1  n_br=9  内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 19
+   循环 .L91           n_instr=33   n_cmp=1  n_br=9  内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 22
+   循环 .L25           n_instr=491  n_cmp=17 n_br=78 内层写块 n_instr=8  ⇒ 零命中直线路径 ≈ 483
+   循环 .L93           n_instr=469  n_cmp=17 n_br=77 内层写块 n_instr=8  ⇒ 零命中直线路径 ≈ 461
+   循环 .L25           n_instr=494  n_cmp=17 n_br=79 内层写块 n_instr=8  ⇒ 零命中直线路径 ≈ 486
+   循环 .L96           n_instr=11   n_cmp=0  n_br=4  内层写块: 无
+   循环 .L96           n_instr=13   n_cmp=0  n_br=5  内层写块: 无
+   循环 .L96           n_instr=15   n_cmp=0  n_br=5  内层写块: 无
+   循环 .L25           n_instr=511  n_cmp=17 n_br=84 内层写块 n_instr=8  ⇒ 零命中直线路径 ≈ 503
+   循环 .L55           n_instr=4    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L58           n_instr=349  n_cmp=14 n_br=62 内层写块 n_instr=4  ⇒ 零命中直线路径 ≈ 345
+   循环 .L59           n_instr=23   n_cmp=0  n_br=7  内层写块: 无
+
+== -O2 DD=2 f32 old  （函数 326 行，循环 18 个）
+   循环 .L64           n_instr=58   n_cmp=4  n_br=10 内层写块: 无
+   循环 .L14           n_instr=66   n_cmp=4  n_br=12 内层写块: 无
+   循环 .L27           n_instr=76   n_cmp=4  n_br=15 内层写块 n_instr=66  ⇒ 零命中直线路径 ≈ 10
+   循环 .L13           n_instr=79   n_cmp=4  n_br=16 内层写块 n_instr=66  ⇒ 零命中直线路径 ≈ 13
+   循环 .L8            n_instr=39   n_cmp=3  n_br=13 内层写块: 无
+   循环 .L62           n_instr=104  n_cmp=6  n_br=20 内层写块 n_instr=39  ⇒ 零命中直线路径 ≈ 65
+   循环 .L12           n_instr=38   n_cmp=2  n_br=8  内层写块: 无
+   循环 .L62           n_instr=107  n_cmp=6  n_br=21 内层写块 n_instr=39  ⇒ 零命中直线路径 ≈ 68
+   循环 .L33           n_instr=12   n_cmp=1  n_br=2  内层写块: 无
+   循环 .L33           n_instr=16   n_cmp=1  n_br=4  内层写块: 无
+   循环 .L1            n_instr=50   n_cmp=2  n_br=9  内层写块 n_instr=12  ⇒ 零命中直线路径 ≈ 38
+   循环 .L37           n_instr=24   n_cmp=1  n_br=6  内层写块: 无
+   循环 .L7            n_instr=174  n_cmp=9  n_br=35 内层写块 n_instr=12  ⇒ 零命中直线路径 ≈ 162
+   循环 .L5            n_instr=186  n_cmp=10 n_br=37 内层写块 n_instr=12  ⇒ 零命中直线路径 ≈ 174
+   循环 .L1            n_instr=68   n_cmp=3  n_br=13 内层写块 n_instr=12  ⇒ 零命中直线路径 ≈ 56
+   循环 .L39           n_instr=7    n_cmp=0  n_br=2  内层写块: 无
+   循环 .L1            n_instr=79   n_cmp=3  n_br=15 内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 72
+   循环 .L6            n_instr=15   n_cmp=0  n_br=3  内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 8
+
+== -O2 DD=2 f32 new  （函数 525 行，循环 22 个）
+   循环 .L83           n_instr=8    n_cmp=0  n_br=2  内层写块: 无
+   循环 .L46           n_instr=14   n_cmp=0  n_br=4  内层写块: 无
+   循环 .L12           n_instr=139  n_cmp=8  n_br=8  内层写块 n_instr=8  ⇒ 零命中直线路径 ≈ 131
+   循环 .L85           n_instr=62   n_cmp=4  n_br=10 内层写块: 无
+   循环 .L22           n_instr=72   n_cmp=4  n_br=12 内层写块: 无
+   循环 .L32           n_instr=84   n_cmp=4  n_br=15 内层写块 n_instr=72  ⇒ 零命中直线路径 ≈ 12
+   循环 .L21           n_instr=87   n_cmp=4  n_br=16 内层写块 n_instr=72  ⇒ 零命中直线路径 ≈ 15
+   循环 .L2            n_instr=270  n_cmp=16 n_br=33 内层写块 n_instr=8  ⇒ 零命中直线路径 ≈ 262
+   循环 .L43           n_instr=7    n_cmp=0  n_br=2  内层写块: 无
+   循环 .L16           n_instr=80   n_cmp=4  n_br=17 内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 73
+   循环 .L1            n_instr=31   n_cmp=0  n_br=2  内层写块: 无
+   循环 .L79           n_instr=137  n_cmp=7  n_br=24 内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 130
+   循环 .L20           n_instr=65   n_cmp=3  n_br=12 内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 58
+   循环 .L79           n_instr=140  n_cmp=7  n_br=25 内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 133
+   循环 .L36           n_instr=12   n_cmp=1  n_br=2  内层写块: 无
+   循环 .L87           n_instr=16   n_cmp=1  n_br=4  内层写块 n_instr=12  ⇒ 零命中直线路径 ≈ 4
+   循环 .L36           n_instr=22   n_cmp=1  n_br=5  内层写块: 无
+   循环 .L1            n_instr=69   n_cmp=2  n_br=11 内层写块 n_instr=12  ⇒ 零命中直线路径 ≈ 57
+   循环 .L3            n_instr=89   n_cmp=2  n_br=15 内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 82
+   循环 .L41           n_instr=354  n_cmp=18 n_br=47 内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 347
+   循环 .L13           n_instr=203  n_cmp=10 n_br=38 内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 196
+   循环 .L15           n_instr=45   n_cmp=1  n_br=8  内层写块 n_instr=12  ⇒ 零命中直线路径 ≈ 33
+
+== -O2 DD=3 f32 old  （函数 349 行，循环 17 个）
+   循环 .L64           n_instr=73   n_cmp=4  n_br=10 内层写块: 无
+   循环 .L14           n_instr=81   n_cmp=4  n_br=12 内层写块: 无
+   循环 .L27           n_instr=91   n_cmp=4  n_br=15 内层写块 n_instr=81  ⇒ 零命中直线路径 ≈ 10
+   循环 .L13           n_instr=94   n_cmp=4  n_br=16 内层写块 n_instr=81  ⇒ 零命中直线路径 ≈ 13
+   循环 .L8            n_instr=39   n_cmp=3  n_br=13 内层写块: 无
+   循环 .L62           n_instr=120  n_cmp=6  n_br=20 内层写块 n_instr=39  ⇒ 零命中直线路径 ≈ 81
+   循环 .L12           n_instr=39   n_cmp=2  n_br=8  内层写块: 无
+   循环 .L62           n_instr=123  n_cmp=6  n_br=21 内层写块 n_instr=39  ⇒ 零命中直线路径 ≈ 84
+   循环 .L33           n_instr=17   n_cmp=1  n_br=2  内层写块: 无
+   循环 .L33           n_instr=21   n_cmp=1  n_br=4  内层写块: 无
+   循环 .L1            n_instr=57   n_cmp=2  n_br=9  内层写块 n_instr=17  ⇒ 零命中直线路径 ≈ 40
+   循环 .L37           n_instr=29   n_cmp=1  n_br=6  内层写块: 无
+   循环 .L7            n_instr=197  n_cmp=9  n_br=35 内层写块 n_instr=17  ⇒ 零命中直线路径 ≈ 180
+   循环 .L5            n_instr=208  n_cmp=10 n_br=37 内层写块 n_instr=17  ⇒ 零命中直线路径 ≈ 191
+   循环 .L1            n_instr=76   n_cmp=3  n_br=13 内层写块 n_instr=17  ⇒ 零命中直线路径 ≈ 59
+   循环 .L39           n_instr=7    n_cmp=0  n_br=2  内层写块: 无
+   循环 .L1            n_instr=87   n_cmp=3  n_br=15 内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 80
+
+== -O2 DD=3 f32 new  （函数 572 行，循环 22 个）
+   循环 .L83           n_instr=8    n_cmp=0  n_br=2  内层写块: 无
+   循环 .L46           n_instr=14   n_cmp=0  n_br=4  内层写块: 无
+   循环 .L12           n_instr=172  n_cmp=8  n_br=8  内层写块 n_instr=8  ⇒ 零命中直线路径 ≈ 164
+   循环 .L85           n_instr=75   n_cmp=4  n_br=10 内层写块: 无
+   循环 .L22           n_instr=83   n_cmp=4  n_br=12 内层写块: 无
+   循环 .L32           n_instr=93   n_cmp=4  n_br=15 内层写块 n_instr=83  ⇒ 零命中直线路径 ≈ 10
+   循环 .L21           n_instr=96   n_cmp=4  n_br=16 内层写块 n_instr=83  ⇒ 零命中直线路径 ≈ 13
+   循环 .L2            n_instr=312  n_cmp=16 n_br=33 内层写块 n_instr=8  ⇒ 零命中直线路径 ≈ 304
+   循环 .L43           n_instr=7    n_cmp=0  n_br=2  内层写块: 无
+   循环 .L16           n_instr=74   n_cmp=4  n_br=17 内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 67
+   循环 .L1            n_instr=29   n_cmp=0  n_br=2  内层写块: 无
+   循环 .L79           n_instr=144  n_cmp=7  n_br=24 内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 137
+   循环 .L20           n_instr=61   n_cmp=3  n_br=12 内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 54
+   循环 .L79           n_instr=147  n_cmp=7  n_br=25 内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 140
+   循环 .L36           n_instr=17   n_cmp=1  n_br=2  内层写块: 无
+   循环 .L87           n_instr=21   n_cmp=1  n_br=4  内层写块 n_instr=17  ⇒ 零命中直线路径 ≈ 4
+   循环 .L36           n_instr=27   n_cmp=1  n_br=5  内层写块: 无
+   循环 .L1            n_instr=73   n_cmp=2  n_br=11 内层写块 n_instr=17  ⇒ 零命中直线路径 ≈ 56
+   循环 .L3            n_instr=93   n_cmp=2  n_br=15 内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 86
+   循环 .L41           n_instr=401  n_cmp=18 n_br=47 内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 394
+   循环 .L13           n_instr=216  n_cmp=10 n_br=38 内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 209
+   循环 .L15           n_instr=52   n_cmp=1  n_br=8  内层写块 n_instr=17  ⇒ 零命中直线路径 ≈ 35
+
+== -O2 DD=2 f16 old  （函数 765 行，循环 34 个）
+   循环 .L9            n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L13           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L17           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L21           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L25           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L29           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L33           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L37           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L61           n_instr=269  n_cmp=4  n_br=34 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 264
+   循环 .L46           n_instr=51   n_cmp=3  n_br=13 内层写块: 无
+   循环 .L59           n_instr=64   n_cmp=3  n_br=16 内层写块 n_instr=51  ⇒ 零命中直线路径 ≈ 13
+   循环 .L45           n_instr=67   n_cmp=3  n_br=17 内层写块 n_instr=51  ⇒ 零命中直线路径 ≈ 16
+   循环 .L38           n_instr=93   n_cmp=7  n_br=23 内层写块 n_instr=51  ⇒ 零命中直线路径 ≈ 42
+   循环 .L34           n_instr=131  n_cmp=7  n_br=26 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 126
+   循环 .L30           n_instr=172  n_cmp=7  n_br=29 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 167
+   循环 .L26           n_instr=210  n_cmp=7  n_br=32 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 205
+   循环 .L22           n_instr=252  n_cmp=7  n_br=35 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 247
+   循环 .L18           n_instr=290  n_cmp=7  n_br=38 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 285
+   循环 .L14           n_instr=332  n_cmp=7  n_br=41 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 327
+   循环 .L10           n_instr=370  n_cmp=7  n_br=44 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 365
+   循环 .L5            n_instr=420  n_cmp=8  n_br=50 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 415
+   循环 .L79           n_instr=7    n_cmp=0  n_br=2  内层写块: 无
+   循环 .L132          n_instr=180  n_cmp=6  n_br=23 内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 173
+   循环 .L44           n_instr=129  n_cmp=3  n_br=10 内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 122
+   循环 .L132          n_instr=183  n_cmp=6  n_br=24 内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 176
+   循环 .L66           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L70           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L77           n_instr=68   n_cmp=1  n_br=10 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 63
+   循环 .L6            n_instr=114  n_cmp=2  n_br=17 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 109
+   循环 .L7            n_instr=528  n_cmp=10 n_br=66 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 523
+   循环 .L71           n_instr=33   n_cmp=1  n_br=5  内层写块: 无
+   循环 .L67           n_instr=71   n_cmp=1  n_br=8  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 66
+   循环 .L73           n_instr=43   n_cmp=0  n_br=4  内层写块: 无
+   循环 .L1            n_instr=133  n_cmp=2  n_br=16 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 128
+
+== -O2 DD=2 f16 new  （函数 1650 行，循环 74 个）
+   循环 .L5            n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L9            n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L13           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L17           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L21           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L25           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L29           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L33           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L37           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L41           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L45           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L49           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L53           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L57           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L61           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L65           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L265          n_instr=8    n_cmp=0  n_br=2  内层写块: 无
+   循环 .L150          n_instr=14   n_cmp=0  n_br=4  内层写块: 无
+   循环 .L76           n_instr=549  n_cmp=8  n_br=56 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 544
+   循环 .L81           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L85           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L89           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L93           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L97           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L101          n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L105          n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L109          n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L130          n_instr=271  n_cmp=4  n_br=34 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 266
+   循环 .L66           n_instr=371  n_cmp=12 n_br=43 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 366
+   循环 .L62           n_instr=409  n_cmp=12 n_br=46 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 404
+   循环 .L58           n_instr=450  n_cmp=12 n_br=49 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 445
+   循环 .L54           n_instr=488  n_cmp=12 n_br=52 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 483
+   循环 .L50           n_instr=529  n_cmp=12 n_br=55 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 524
+   循环 .L46           n_instr=567  n_cmp=12 n_br=58 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 562
+   循环 .L42           n_instr=608  n_cmp=12 n_br=61 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 603
+   循环 .L38           n_instr=646  n_cmp=12 n_br=64 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 641
+   循环 .L34           n_instr=687  n_cmp=12 n_br=67 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 682
+   循环 .L30           n_instr=725  n_cmp=12 n_br=70 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 720
+   循环 .L26           n_instr=766  n_cmp=12 n_br=73 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 761
+   循环 .L22           n_instr=804  n_cmp=12 n_br=76 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 799
+   循环 .L18           n_instr=845  n_cmp=12 n_br=79 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 840
+   循环 .L14           n_instr=883  n_cmp=12 n_br=82 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 878
+   循环 .L10           n_instr=924  n_cmp=12 n_br=85 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 919
+   循环 .L6            n_instr=962  n_cmp=12 n_br=88 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 957
+   循环 .L2            n_instr=1013 n_cmp=13 n_br=94 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 1008
+   循环 .L147          n_instr=7    n_cmp=0  n_br=2  内层写块: 无
+   循环 .L1            n_instr=27   n_cmp=0  n_br=2  内层写块: 无
+   循环 .L1            n_instr=44   n_cmp=1  n_br=7  内层写块: 无
+   循环 .L1            n_instr=59   n_cmp=2  n_br=11 内层写块: 无
+   循环 .L118          n_instr=246  n_cmp=4  n_br=17 内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 239
+   循环 .L128          n_instr=259  n_cmp=4  n_br=20 内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 252
+   循环 .L117          n_instr=262  n_cmp=4  n_br=21 内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 255
+   循环 .L110          n_instr=288  n_cmp=8  n_br=27 内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 281
+   循环 .L106          n_instr=326  n_cmp=8  n_br=30 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 321
+   循环 .L102          n_instr=367  n_cmp=8  n_br=33 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 362
+   循环 .L98           n_instr=405  n_cmp=8  n_br=36 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 400
+   循环 .L94           n_instr=447  n_cmp=8  n_br=39 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 442
+   循环 .L90           n_instr=485  n_cmp=8  n_br=42 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 480
+   循环 .L86           n_instr=527  n_cmp=8  n_br=45 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 522
+   循环 .L82           n_instr=565  n_cmp=8  n_br=48 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 560
+   循环 .L261          n_instr=346  n_cmp=6  n_br=23 内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 339
+   循环 .L116          n_instr=100  n_cmp=2  n_br=6  内层写块: 无
+   循环 .L261          n_instr=349  n_cmp=6  n_br=24 内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 342
+   循环 .L133          n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L137          n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L144          n_instr=68   n_cmp=1  n_br=10 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 63
+   循环 .L3            n_instr=247  n_cmp=5  n_br=30 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 242
+   循环 .L145          n_instr=1255 n_cmp=18 n_br=123 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 1250
+   循环 .L138          n_instr=34   n_cmp=1  n_br=5  内层写块: 无
+   循环 .L134          n_instr=72   n_cmp=1  n_br=8  内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 67
+   循环 .L140          n_instr=44   n_cmp=0  n_br=4  内层写块: 无
+   循环 .L1            n_instr=267  n_cmp=5  n_br=29 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 262
+   循环 .L77           n_instr=725  n_cmp=10 n_br=68 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 720
+   循环 .L79           n_instr=121  n_cmp=1  n_br=14 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 116
+
+== -O2 DD=3 f16 old  （函数 617 行，循环 27 个）
+   循环 .L32           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L36           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L40           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L44           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L48           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L52           n_instr=5    n_cmp=0  n_br=1  内层写块: 无
+   循环 .L76           n_instr=225  n_cmp=4  n_br=28 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 220
+   循环 .L61           n_instr=51   n_cmp=3  n_br=13 内层写块: 无
+   循环 .L74           n_instr=64   n_cmp=3  n_br=16 内层写块 n_instr=51  ⇒ 零命中直线路径 ≈ 13
+   循环 .L60           n_instr=67   n_cmp=3  n_br=17 内层写块 n_instr=51  ⇒ 零命中直线路径 ≈ 16
+   循环 .L53           n_instr=92   n_cmp=7  n_br=23 内层写块 n_instr=51  ⇒ 零命中直线路径 ≈ 41
+   循环 .L49           n_instr=133  n_cmp=7  n_br=26 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 128
+   循环 .L45           n_instr=171  n_cmp=7  n_br=29 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 166
+   循环 .L41           n_instr=211  n_cmp=7  n_br=32 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 206
+   循环 .L37           n_instr=252  n_cmp=7  n_br=35 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 247
+   循环 .L33           n_instr=290  n_cmp=7  n_br=38 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 285
+   循环 .L28           n_instr=362  n_cmp=8  n_br=44 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 357
+   循环 .L86           n_instr=7    n_cmp=0  n_br=2  内层写块: 无
+   循环 .L127          n_instr=161  n_cmp=6  n_br=23 内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 154
+   循环 .L59           n_instr=110  n_cmp=3  n_br=10 内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 103
+   循环 .L127          n_instr=164  n_cmp=6  n_br=24 内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 157
+   循环 .L80           n_instr=11   n_cmp=1  n_br=2  内层写块: 无
+   循环 .L80           n_instr=15   n_cmp=1  n_br=4  内层写块: 无
+   循环 .L24           n_instr=54   n_cmp=2  n_br=9  内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 43
+   循环 .L84           n_instr=25   n_cmp=1  n_br=6  内层写块: 无
+   循环 .L30           n_instr=431  n_cmp=10 n_br=57 内层写块 n_instr=5  ⇒ 零命中直线路径 ≈ 426
+   循环 .L29           n_instr=82   n_cmp=2  n_br=14 内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 75
+
+== -O2 DD=3 f16 new  （函数 532 行，循环 24 个）
+   循环 .L104          n_instr=8    n_cmp=0  n_br=2  内层写块: 无
+   循环 .L68           n_instr=14   n_cmp=0  n_br=4  内层写块: 无
+   循环 .L34           n_instr=137  n_cmp=8  n_br=8  内层写块 n_instr=8  ⇒ 零命中直线路径 ≈ 129
+   循环 .L25           n_instr=160  n_cmp=9  n_br=11 内层写块 n_instr=8  ⇒ 零命中直线路径 ≈ 152
+   循环 .L65           n_instr=7    n_cmp=0  n_br=2  内层写块: 无
+   循环 .L24           n_instr=53   n_cmp=3  n_br=9  内层写块: 无
+   循环 .L106          n_instr=60   n_cmp=4  n_br=10 内层写块: 无
+   循环 .L24           n_instr=107  n_cmp=5  n_br=16 内层写块 n_instr=60  ⇒ 零命中直线路径 ≈ 47
+   循环 .L24           n_instr=122  n_cmp=6  n_br=20 内层写块 n_instr=60  ⇒ 零命中直线路径 ≈ 62
+   循环 .L44           n_instr=71   n_cmp=4  n_br=12 内层写块: 无
+   循环 .L54           n_instr=84   n_cmp=4  n_br=15 内层写块 n_instr=71  ⇒ 零命中直线路径 ≈ 13
+   循环 .L43           n_instr=87   n_cmp=4  n_br=16 内层写块 n_instr=71  ⇒ 零命中直线路径 ≈ 16
+   循环 .L38           n_instr=48   n_cmp=3  n_br=13 内层写块: 无
+   循环 .L24           n_instr=139  n_cmp=7  n_br=24 内层写块 n_instr=48  ⇒ 零命中直线路径 ≈ 91
+   循环 .L102          n_instr=103  n_cmp=6  n_br=20 内层写块 n_instr=48  ⇒ 零命中直线路径 ≈ 55
+   循环 .L42           n_instr=32   n_cmp=2  n_br=8  内层写块: 无
+   循环 .L102          n_instr=106  n_cmp=6  n_br=21 内层写块 n_instr=32  ⇒ 零命中直线路径 ≈ 74
+   循环 .L58           n_instr=11   n_cmp=1  n_br=2  内层写块: 无
+   循环 .L109          n_instr=15   n_cmp=1  n_br=4  内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 4
+   循环 .L58           n_instr=23   n_cmp=1  n_br=5  内层写块: 无
+   循环 .L24           n_instr=180  n_cmp=9  n_br=33 内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 169
+   循环 .L63           n_instr=359  n_cmp=18 n_br=47 内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 352
+   循环 .L37           n_instr=49   n_cmp=1  n_br=8  内层写块 n_instr=11  ⇒ 零命中直线路径 ≈ 38
+   循环 .L26           n_instr=209  n_cmp=9  n_br=37 内层写块 n_instr=7  ⇒ 零命中直线路径 ≈ 202
+

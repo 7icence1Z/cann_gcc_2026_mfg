@@ -1,0 +1,440 @@
+--- v328
++++ v332
+@@ -869,8 +869,423 @@
+             }
+         }
+     }
+ }
++
++// ============ [v332] 网格桶分块扫描（fp32 · !seg · 全长升序） ============
++// 三层叠加，每一层单独可证「不改语义」：
++//   ① **x 轴分块外置**：x 按 GRID_NB 点一块搬进 UB，一块服务本核**全部**查询
++//      ⇒ GM 读次数由 `qc × n`（v327 = 500 MB）降到 `n`（40 MB 全核合计）。
++//   ② **块内空间网格桶**：把本块的点按格号做一次**稳定计数排序**（格号升序、格内保序）
++//      ⇒ 一条查询只访问它的 3×3（d=2）/ 3×3×3（d=3）邻域格，候选点数从 `n_block`
++//      降到「半径邻域内的点数」。
++//   ③ **逐格多路归并**：格优先序打乱了 j，但每格内 j 仍升序 ⇒ 用「取各路表头最小」的
++//      k 路归并把命中还原成**全局 j 升序**再落写 ⇒ first-K 截断与标量路径逐槽相同。
++// 正确性三前提（NOTES §8.2 有证明，不是「应该」）：
++//   P1 块按 j 升序切、逐块升序扫描 ⇒ 每查询的「块内命中表」按 j 升序拼接 = 完整命中表
++//      ⇒ 取前 k 个 = 标量路径的 first-K；收满 k 即停（本块内 + 后续块）因而安全。
++//   P2 门是**超集**：格边 s ≥ 2r，格号 = round(clamp((v-anchor)/s, 0, NS-1))，点与查询
++//      走同一段向量算式 ⇒ 舍入完全一致 ⇒ 任何 d² ≤ r² 的点都有 |Δv| ≤ r/s ≤ 1/2
++//      ⇒ |Δ格号| ≤ 1 ⇒ 必落在窗口内。clamp 只把越界点并进边界格，而越界点离内点 > r
++//      ⇒ 只多不少。命中判据仍是同一个 `(c0-y0)²+(c1-y1)²(+ (c2-y2)²) <= a.r2`
++//      （与 RadiusDist2 同一算式、同一阈值）。
++//   P3 计数排序稳定 + 散列按 e 升序追加 ⇒ 每格内 j 严格升序 ⇒ 归并只需比各路表头。
++constexpr int64_t GRID_NB     = 2048;   // 每块点数（64 的整数倍）
++constexpr int64_t GRID_QMAX   = 512;    // 一次驻留 UB 的查询数（更多则分轮，逐轮重建网格）
++constexpr int64_t GRID_NS2    = 45;     // d=2 每轴格数 ⇒ 2025 格
++constexpr int64_t GRID_NS3    = 12;     // d=3 每轴格数 ⇒ 1728 格
++constexpr int64_t GRID_NC2    = GRID_NS2 * GRID_NS2;
++constexpr int64_t GRID_NC3    = GRID_NS3 * GRID_NS3 * GRID_NS3;
++constexpr int64_t GRID_CELMAX = 27;     // 邻域格上限（3×3×3）
++constexpr int64_t GRID_DEG_DIV = 4;     // 退化门限 = 块宽 / 4
++constexpr float   GRID_MAGIC  = 8388608.0f;   // 2^23：float32「加它再减它」= 取整（IEEE 精确）
++constexpr float   GRID_FAR    = 1.0e30f;
++
++template <int DD> struct GridDims {};
++template <> struct GridDims<2> { enum { NS = (int)GRID_NS2, NC = (int)GRID_NC2 }; };
++template <> struct GridDims<3> { enum { NS = (int)GRID_NS3, NC = (int)GRID_NC3 }; };
++
++// 逐路推进：把 ccur 推到本格内下一个**真命中**处，成功则返回 true 并给出全局 j
++//   （ccur 停在命中上，不前进；格内 j 升序 ⇒ 该路最小 j 就是第一个命中）。
++template <int DD>
++__aicore__ inline bool RadiusGridAdv(const LocalTensor<uint32_t> pm,
++                                     const LocalTensor<float> c0,
++                                     const LocalTensor<float> c1,
++                                     const LocalTensor<float> c2,
++                                     int64_t nbase, int64_t i, bool ign,
++                                     float y0, float y1, float y2, float r2,
++                                     int64_t &ccur, int64_t cend, int64_t &outJ) {
++    while (ccur < cend) {
++        const int64_t e = (int64_t)pm.GetValue((uint32_t)ccur);
++        const int64_t g = nbase + e;
++        if (!(ign && (g == i))) {
++            const float t0 = c0.GetValue((uint32_t)e) - y0;
++            const float t1 = c1.GetValue((uint32_t)e) - y1;
++            float dd = t0 * t0 + t1 * t1;
++            if (DD == 3) {
++                const float t2 = c2.GetValue((uint32_t)e) - y2;
++                dd = dd + t2 * t2;
++            }
++            if (dd <= r2) { outJ = g; return true; }
++        }
++        ++ccur;
++    }
++    return false;
++}
++
++// 邻域窗口覆盖的总点数（退化判据用；枚举口径必须与主循环一致）
++template <int DD>
++__aicore__ inline int64_t RadiusGridWinCnt(const LocalTensor<uint32_t> cst,
++                                           int64_t cx, int64_t cy, int64_t cz) {
++    const int64_t NS = (int64_t)GridDims<DD>::NS;
++    const int64_t zlo = (DD == 3) ? (cz - 1) : 0;
++    const int64_t zhi = (DD == 3) ? (cz + 1) : 0;
++    int64_t sum = 0;
++    for (int64_t z = zlo; z <= zhi; ++z) {
++        if (z < 0 || z >= ((DD == 3) ? NS : 1)) { continue; }
++        for (int64_t y = cy - 1; y <= cy + 1; ++y) {
++            if (y < 0 || y >= NS) { continue; }
++            for (int64_t x = cx - 1; x <= cx + 1; ++x) {
++                if (x < 0 || x >= NS) { continue; }
++                const int64_t cl = (DD == 3) ? ((z * NS + y) * NS + x) : (y * NS + x);
++                sum += (int64_t)cst.GetValue((uint32_t)(cl + 1)) - (int64_t)cst.GetValue((uint32_t)cl);
++            }
++        }
++    }
++    return sum;
++}
++
++// 主扫描。返回 false = 本包判定网格不划算（或不可用），调用方退回向量门控全扫。
++template <int DD>
++__aicore__ inline bool RadiusGridScan(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
++                                      int64_t a0, int64_t b0, int64_t a1, int64_t b1) {
++    const int64_t NS  = (int64_t)GridDims<DD>::NS;
++    const int64_t NC  = (int64_t)GridDims<DD>::NC;
++    const int64_t NB  = GRID_NB;
++    const int64_t QM  = GRID_QMAX;
++    const float   NSf = (float)NS;
++    const int64_t n   = a.n;
++    const int64_t kk  = a.k;
++    const bool canScan = (a.r > 0.0f) || (a.r2 > 0.0f);
++    if (n < NB) { return false; }          // 太小：网格摊销不过来，交回老路
++
++    // ---- UB 静态布局（每块起点强制 32 B 对齐 —— 真机向量/搬运按 32 B 粒度寻址）----
++    uint32_t cur = 0u;
++    const uint32_t oRaw  = cur; cur = ((cur + (uint32_t)(NB * DD * 4) + 31u) & ~31u);
++    const uint32_t oC0   = cur; cur = ((cur + (uint32_t)(NB * 4) + 31u) & ~31u);
++    const uint32_t oC1   = cur; cur = ((cur + (uint32_t)(NB * 4) + 31u) & ~31u);
++    const uint32_t oC2   = cur; cur = ((cur + (uint32_t)((DD == 3 ? NB : 1) * 4) + 31u) & ~31u);
++    const uint32_t oIDX  = cur; cur = ((cur + (uint32_t)(NB * 4) + 31u) & ~31u);
++    const uint32_t oCELL = cur; cur = ((cur + (uint32_t)(NB * 4) + 31u) & ~31u);
++    const uint32_t oSCR  = cur; cur = ((cur + (uint32_t)(NB * 4) + 31u) & ~31u);
++    const uint32_t oPM   = cur; cur = ((cur + (uint32_t)(NB * 4) + 31u) & ~31u);
++    const uint32_t oCS   = cur; cur = ((cur + (uint32_t)((NC + 1) * 4) + 31u) & ~31u);
++    const uint32_t oCP   = cur; cur = ((cur + (uint32_t)(NC * 4) + 31u) & ~31u);
++    const uint32_t oQY0  = cur; cur = ((cur + (uint32_t)(QM * 4) + 31u) & ~31u);
++    const uint32_t oQY1  = cur; cur = ((cur + (uint32_t)(QM * 4) + 31u) & ~31u);
++    const uint32_t oQY2  = cur; cur = ((cur + (uint32_t)((DD == 3 ? QM : 1) * 4) + 31u) & ~31u);
++    const uint32_t oQCL  = cur; cur = ((cur + (uint32_t)(QM * 4) + 31u) & ~31u);
++    const uint32_t oQCT  = cur; cur = ((cur + (uint32_t)(QM * 4) + 31u) & ~31u);
++    const uint32_t oQFL  = cur; cur = ((cur + (uint32_t)(QM * 4) + 31u) & ~31u);
++    const uint32_t ubEnd = cur;             // 用水量（NOTES §8.5 的口径就是这个数）
++    // 硬保险：UB 预算 192 KB，留 16 KB 给编译器的临时/对齐开销。超了就交回老路（不会发生，
++    //   d=2 ≈ 90 KB / d=3 ≈ 106 KB，这是防止改常量时越界的一道静态闸）。
++    if (ubEnd > (176u * 1024u)) { return false; }
++
++    LocalTensor<float>    raw  (TPosition::VECCALC, oRaw,  (uint32_t)(NB * DD));
++    LocalTensor<float>    c0   (TPosition::VECCALC, oC0,   (uint32_t)NB);
++    LocalTensor<float>    c1   (TPosition::VECCALC, oC1,   (uint32_t)NB);
++    LocalTensor<float>    c2   (TPosition::VECCALC, oC2,   (uint32_t)(DD == 3 ? NB : 1));
++    LocalTensor<uint32_t> bidx (TPosition::VECCALC, oIDX,  (uint32_t)NB);
++    LocalTensor<float>    cellf(TPosition::VECCALC, oCELL, (uint32_t)NB);
++    LocalTensor<float>    scr  (TPosition::VECCALC, oSCR,  (uint32_t)NB);
++    LocalTensor<uint32_t> perm (TPosition::VECCALC, oPM,   (uint32_t)NB);
++    LocalTensor<float>    permf(TPosition::VECCALC, oPM,   (uint32_t)NB);
++    LocalTensor<uint32_t> cst  (TPosition::VECCALC, oCS,   (uint32_t)(NC + 1));
++    LocalTensor<uint32_t> cps  (TPosition::VECCALC, oCP,   (uint32_t)NC);
++    LocalTensor<float>    qy0  (TPosition::VECCALC, oQY0,  (uint32_t)QM);
++    LocalTensor<float>    qy1  (TPosition::VECCALC, oQY1,  (uint32_t)QM);
++    LocalTensor<float>    qy2  (TPosition::VECCALC, oQY2,  (uint32_t)(DD == 3 ? QM : 1));
++    LocalTensor<float>    qcl  (TPosition::VECCALC, oQCL,  (uint32_t)QM);
++    LocalTensor<uint32_t> qct  (TPosition::VECCALC, oQCT,  (uint32_t)QM);
++    LocalTensor<uint32_t> qfl  (TPosition::VECCALC, oQFL,  (uint32_t)QM);
++
++    // 块内字节偏移表（Gather 的 srcOffset/srcBaseAddr 都是**字节域**；v327 同形态真机已验）
++    for (uint32_t e = 0; e < (uint32_t)NB; ++e) {
++        bidx.SetValue(e, e * (uint32_t)(DD * 4));
++    }
++    PipeBarrier<PIPE_ALL>();
++
++    __gm__ float *xgp = reinterpret_cast<__gm__ float *>(a.x);
++    GlobalTensor<float> gx;
++    gx.SetGlobalBuffer(xgp);
++
++    for (int64_t qbase = qs0; qbase < qs1; qbase += QM) {
++        const int64_t nq = ((qs1 - qbase) < QM) ? (qs1 - qbase) : QM;
++        int64_t remain = 0;
++        for (int64_t q = 0; q < nq; ++q) {
++            __gm__ float *yf = reinterpret_cast<__gm__ float *>(a.y) + (qbase + q) * DD;
++            qy0.SetValue((uint32_t)q, yf[0]);
++            qy1.SetValue((uint32_t)q, yf[1]);
++            if (DD == 3) { qy2.SetValue((uint32_t)q, yf[2]); }
++            qct.SetValue((uint32_t)q, 0u);
++            const bool fl = !canScan;
++            qfl.SetValue((uint32_t)q, fl ? 1u : 0u);
++            if (!fl) { ++remain; }
++        }
++        PipeBarrier<PIPE_ALL>();
++
++        float anc0 = 0.0f;
++        float anc1 = 0.0f;
++        float anc2 = 0.0f;
++        float invs = 1.0f;
++
++        for (int64_t nbase = 0; nbase < n && remain > 0; nbase += NB) {
++            const int64_t valid = ((n - nbase) < NB) ? (n - nbase) : NB;
++            const uint32_t nvu = (uint32_t)valid;
++            const uint32_t nf8 = (uint32_t)(((valid * DD) + 7) & ~((int64_t)7));
++            DataCopy(raw, gx[(uint32_t)(nbase * DD)], nf8);
++            SetFlag<HardEvent::MTE2_V>(0);
++            WaitFlag<HardEvent::MTE2_V>(0);
++            Duplicate(c0, GRID_FAR, (uint32_t)NB);
++            Duplicate(c1, GRID_FAR, (uint32_t)NB);
++            if (DD == 3) { Duplicate(c2, GRID_FAR, (uint32_t)NB); }
++            PipeBarrier<PIPE_V>();
++            Gather(c0, raw, bidx, 0u, nvu);
++            Gather(c1, raw, bidx, 4u, nvu);
++            if (DD == 3) { Gather(c2, raw, bidx, 8u, nvu); }
++            PipeBarrier<PIPE_V>();
++
++            if (nbase == 0) {
++                // ---- 标定：第 0 块的坐标范围 → 原点 anchor 与格边 s ----
++                SetFlag<HardEvent::V_S>(0);
++                WaitFlag<HardEvent::V_S>(0);
++                float mn0 = c0.GetValue(0);
++                float mx0 = mn0;
++                float mn1 = c1.GetValue(0);
++                float mx1 = mn1;
++                float mn2 = 0.0f;
++                float mx2 = 0.0f;
++                if (DD == 3) { mn2 = c2.GetValue(0); mx2 = mn2; }
++                for (int64_t e = 1; e < valid; ++e) {
++                    const float v0 = c0.GetValue((uint32_t)e);
++                    const float v1 = c1.GetValue((uint32_t)e);
++                    if (v0 < mn0) { mn0 = v0; } else if (v0 > mx0) { mx0 = v0; }
++                    if (v1 < mn1) { mn1 = v1; } else if (v1 > mx1) { mx1 = v1; }
++                    if (DD == 3) {
++                        const float v2 = c2.GetValue((uint32_t)e);
++                        if (v2 < mn2) { mn2 = v2; } else if (v2 > mx2) { mx2 = v2; }
++                    }
++                }
++                float ext = mx0 - mn0;
++                if ((mx1 - mn1) > ext) { ext = mx1 - mn1; }
++                if (DD == 3 && (mx2 - mn2) > ext) { ext = mx2 - mn2; }
++                // s ≥ 2r 是 P2 的前提；max(r, r2) 保证 r2 ≤ 1 与 r2 > 1 两种都覆盖到 2r 以上
++                float s = ext / NSf;
++                const float s2 = 2.0f * ((a.r > a.r2) ? a.r : a.r2);
++                if (s2 > s) { s = s2; }
++                if (!(s > 0.0f)) { s = 1.0f; }
++                invs = 1.0f / s;
++                anc0 = mn0;
++                anc1 = mn1;
++                anc2 = mn2;
++                // ---- 查询格号：与点**同一段算式**（舍入完全一致，见 P2）----
++                SetFlag<HardEvent::S_V>(0);
++                WaitFlag<HardEvent::S_V>(0);
++                Adds(scr, qy0, -anc0, (uint32_t)nq);
++                Muls(scr, scr, invs, (uint32_t)nq);
++                Maxs(scr, scr, 0.0f, (uint32_t)nq);
++                Mins(scr, scr, (float)(NS - 1), (uint32_t)nq);
++                Adds(scr, scr, GRID_MAGIC, (uint32_t)nq);
++                Adds(scr, scr, -GRID_MAGIC, (uint32_t)nq);        // scr = cx
++                Adds(cellf, qy1, -anc1, (uint32_t)nq);
++                Muls(cellf, cellf, invs, (uint32_t)nq);
++                Maxs(cellf, cellf, 0.0f, (uint32_t)nq);
++                Mins(cellf, cellf, (float)(NS - 1), (uint32_t)nq);
++                Adds(cellf, cellf, GRID_MAGIC, (uint32_t)nq);
++                Adds(cellf, cellf, -GRID_MAGIC, (uint32_t)nq);    // cellf = cy
++                PipeBarrier<PIPE_V>();
++                Muls(cellf, cellf, NSf, (uint32_t)nq);
++                Add(cellf, cellf, scr, (uint32_t)nq);             // cy*NS + cx
++                if (DD == 3) {
++                    Adds(scr, qy2, -anc2, (uint32_t)nq);
++                    Muls(scr, scr, invs, (uint32_t)nq);
++                    Maxs(scr, scr, 0.0f, (uint32_t)nq);
++                    Mins(scr, scr, (float)(NS - 1), (uint32_t)nq);
++                    Adds(scr, scr, GRID_MAGIC, (uint32_t)nq);
++                    Adds(scr, scr, -GRID_MAGIC, (uint32_t)nq);    // scr = cz
++                    PipeBarrier<PIPE_V>();
++                    Muls(cellf, cellf, NSf, (uint32_t)nq);
++                    Add(cellf, cellf, scr, (uint32_t)nq);         // (cz*NS + cy)*NS + cx
++                }
++                PipeBarrier<PIPE_V>();
++                SetFlag<HardEvent::V_S>(0);
++                WaitFlag<HardEvent::V_S>(0);
++                for (int64_t q = 0; q < nq; ++q) {
++                    qcl.SetValue((uint32_t)q, cellf.GetValue((uint32_t)q));
++                }
++                PipeBarrier<PIPE_ALL>();
++            }
++
++            // ---- 点格号平面（格优先线性号 = (cz*NS + cy)*NS + cx）----
++            PipeBarrier<PIPE_V>();
++            Adds(cellf, c0, -anc0, (uint32_t)NB);
++            Muls(cellf, cellf, invs, (uint32_t)NB);
++            Maxs(cellf, cellf, 0.0f, (uint32_t)NB);
++            Mins(cellf, cellf, (float)(NS - 1), (uint32_t)NB);
++            Adds(cellf, cellf, GRID_MAGIC, (uint32_t)NB);
++            Adds(cellf, cellf, -GRID_MAGIC, (uint32_t)NB);          // cellf = cx
++            Adds(scr, c1, -anc1, (uint32_t)NB);
++            Muls(scr, scr, invs, (uint32_t)NB);
++            Maxs(scr, scr, 0.0f, (uint32_t)NB);
++            Mins(scr, scr, (float)(NS - 1), (uint32_t)NB);
++            Adds(scr, scr, GRID_MAGIC, (uint32_t)NB);
++            Adds(scr, scr, -GRID_MAGIC, (uint32_t)NB);              // scr = cy
++            PipeBarrier<PIPE_V>();
++            Muls(scr, scr, NSf, (uint32_t)NB);
++            Add(cellf, cellf, scr, (uint32_t)NB);                   // cy*NS + cx
++            if (DD == 3) {
++                Adds(permf, c2, -anc2, (uint32_t)NB);
++                Muls(permf, permf, invs, (uint32_t)NB);
++                Maxs(permf, permf, 0.0f, (uint32_t)NB);
++                Mins(permf, permf, (float)(NS - 1), (uint32_t)NB);
++                Adds(permf, permf, GRID_MAGIC, (uint32_t)NB);
++                Adds(permf, permf, -GRID_MAGIC, (uint32_t)NB);      // permf = cz
++                PipeBarrier<PIPE_V>();
++                Muls(cellf, cellf, NSf, (uint32_t)NB);
++                Add(cellf, cellf, permf, (uint32_t)NB);             // (cz*NS + cy)*NS + cx
++            }
++            PipeBarrier<PIPE_V>();
++
++            // ---- 建网格：直方图 → 前缀 → 稳定散列（格内 j 升序，见 P3）----
++            SetFlag<HardEvent::V_S>(0);
++            WaitFlag<HardEvent::V_S>(0);
++            for (int64_t c = 0; c < NC; ++c) { cps.SetValue((uint32_t)c, 0u); }
++            PipeBarrier<PIPE_ALL>();
++            for (int64_t e = 0; e < valid; ++e) {
++                const uint32_t c = (uint32_t)(int32_t)cellf.GetValue((uint32_t)e);
++                cps.SetValue(c, cps.GetValue(c) + 1u);
++            }
++            PipeBarrier<PIPE_ALL>();
++            // 前缀：cst[c] = cps[c] = 本格**起点**；cst[NC] = 本块点数
++            uint32_t acc = 0u;
++            for (int64_t c = 0; c < NC; ++c) {
++                const uint32_t cnt = cps.GetValue((uint32_t)c);
++                cst.SetValue((uint32_t)c, acc);
++                cps.SetValue((uint32_t)c, acc);
++                acc += cnt;
++            }
++            cst.SetValue((uint32_t)NC, acc);
++            PipeBarrier<PIPE_ALL>();
++
++            // ---- 退化判据（只在块 0 判一次，且在散列之前）：平均候选数 > 块宽/4 ⇒
++            //      交回向量门控全扫。网格臂每点 ≈ 7 + 9·frac·qc 周期，门控臂 ≈ 2.65·qc
++            //      ⇒ frac > 1/4 时门控更快（算术见 NOTES §8.6）。此时**一个字节都还没写**。
++            if (nbase == 0) {
++                int64_t sumc = 0;
++                int64_t nqq = 0;
++                for (int64_t q = 0; q < nq; ++q) {
++                    if (qfl.GetValue((uint32_t)q) != 0u) { continue; }
++                    const int64_t cid = (int64_t)(int32_t)qcl.GetValue((uint32_t)q);
++                    sumc += RadiusGridWinCnt<DD>(cst, cid % NS, (cid / NS) % NS,
++                                                 (DD == 3) ? (cid / (NS * NS)) : 0);
++                    ++nqq;
++                }
++                if (nqq > 0 && sumc > nqq * (NB / GRID_DEG_DIV)) {
++                    if (qbase == qs0) { return false; }
++                }
++            }
++
++            // 稳定散列：e 升序追加到本格游标 ⇒ 每格内 j 严格升序（P3）
++            for (int64_t e = 0; e < valid; ++e) {
++                const uint32_t c = (uint32_t)(int32_t)cellf.GetValue((uint32_t)e);
++                const uint32_t p = cps.GetValue(c);
++                perm.SetValue(p, (uint32_t)e);
++                cps.SetValue(c, p + 1u);
++            }
++            PipeBarrier<PIPE_ALL>();
++
++            // ---- 逐查询：邻域窗口 → 多路归并 → 升序落写 ----
++            for (int64_t q = 0; q < nq; ++q) {
++                if (qfl.GetValue((uint32_t)q) != 0u) { continue; }
++                const int64_t i = qbase + q;
++                const float y0 = qy0.GetValue((uint32_t)q);
++                const float y1 = qy1.GetValue((uint32_t)q);
++                const float y2 = (DD == 3) ? qy2.GetValue((uint32_t)q) : 0.0f;
++                const int64_t cid = (int64_t)(int32_t)qcl.GetValue((uint32_t)q);
++                const int64_t qx = cid % NS;
++                const int64_t qy = (cid / NS) % NS;
++                const int64_t qz = (DD == 3) ? (cid / (NS * NS)) : 0;
++                int64_t cc[GRID_CELMAX];
++                int64_t ce[GRID_CELMAX];
++                int64_t hj[GRID_CELMAX];
++                int32_t nrun = 0;
++                const int64_t zlo = (DD == 3) ? (qz - 1) : 0;
++                const int64_t zhi = (DD == 3) ? (qz + 1) : 0;
++                for (int64_t z = zlo; z <= zhi; ++z) {
++                    if (z < 0 || z >= ((DD == 3) ? NS : 1)) { continue; }
++                    for (int64_t y = qy - 1; y <= qy + 1; ++y) {
++                        if (y < 0 || y >= NS) { continue; }
++                        for (int64_t x = qx - 1; x <= qx + 1; ++x) {
++                            if (x < 0 || x >= NS) { continue; }
++                            const int64_t cl = (DD == 3) ? ((z * NS + y) * NS + x) : (y * NS + x);
++                            const int64_t b = (int64_t)cst.GetValue((uint32_t)cl);
++                            const int64_t e2 = (int64_t)cst.GetValue((uint32_t)(cl + 1));
++                            if (b < e2) {
++                                cc[nrun] = b;
++                                ce[nrun] = e2;
++                                ++nrun;
++                            }
++                        }
++                    }
++                }
++                int64_t cntq = (int64_t)qct.GetValue((uint32_t)q);
++                if (nrun > 0) {
++                    for (int32_t r = 0; r < nrun; ++r) {
++                        int64_t jj = 0;
++                        hj[r] = RadiusGridAdv<DD>(perm, c0, c1, c2, nbase, i, a.ignSame,
++                                                  y0, y1, y2, a.r2, cc[r], ce[r], jj)
++                                ? jj : (-1);
++                    }
++                    const int64_t need = kk - cntq;
++                    for (int64_t t = 0; t < need; ++t) {
++                        int32_t br = -1;
++                        int64_t bj = 0;
++                        for (int32_t r = 0; r < nrun; ++r) {
++                            if (hj[r] < 0) { continue; }
++                            if (br < 0 || hj[r] < bj) { br = r; bj = hj[r]; }
++                        }
++                        if (br < 0) { break; }
++                        RadiusPut(a.o0, a.o1, i * kk + cntq, i, bj, a0, b0, a1, b1);
++                        ++cntq;
++                        ++cc[br];
++                        int64_t jj = 0;
++                        hj[br] = RadiusGridAdv<DD>(perm, c0, c1, c2, nbase, i, a.ignSame,
++                                                   y0, y1, y2, a.r2, cc[br], ce[br], jj)
++                                 ? jj : (-1);
++                    }
++                }
++                qct.SetValue((uint32_t)q, (uint32_t)cntq);
++                if (cntq >= kk) {
++                    qfl.SetValue((uint32_t)q, 1u);
++                    --remain;
++                }
++            }
++        }
++
++        // ---- 空槽收尾（与 v325/v327 同形：命中槽之外的剩余槽写 (-1,-1)）----
++        for (int64_t q = 0; q < nq; ++q) {
++            const int64_t i = qbase + q;
++            const int64_t slot = i * kk;
++            const int64_t cntq = (int64_t)qct.GetValue((uint32_t)q);
++            for (int64_t c = cntq; c < kk; ++c) {
++                RadiusPut(a.o0, a.o1, slot + c, -1, -1, a0, b0, a1, b1);
++            }
++        }
++    }
++    return true;
++}
++
+ #endif  // RADIUS_HAVE_VEC
+ 
+ // 一个核负责的查询区间 [q0, q1)：批号从二分起头，之后随 i 单调前进（O(B + 查询数)）
+ template <int DD, bool FP16>
+@@ -880,8 +1295,13 @@
+     //   门控条件全部是**编译期或可证**的：`!FP16` 编译期常量；`!a.seg` 与 ① ② 两条等价性前提
+     //   一一对应 ⇒ 其余所有格（fp16 的 c3/c5/c7、多批的 c2/c8）走的还是 v325 原路径，一个字节不动。
+ #ifdef RADIUS_HAVE_VEC
+     if (!FP16 && !a.seg && a.n >= 256) {
++        // [v332] 先试网格桶分块扫描（fp32 · 单批 · n ≥ 2048）；它自判"不划算"就交回门控全扫。
++        //   门控（n ≥ 2048）之外的一切输入 —— fp16 / 多批 / 小 n —— 走的还是 v327 原路，一个字不动。
++        if (a.n >= GRID_NB) {
++            if (RadiusGridScan<DD>(a, qs0, qs1, a0, b0, a1, b1)) { return; }
++        }
+         RadiusVecGateScan<DD>(a, qs0, qs1, a0, b0, a1, b1);
+         return;
+     }
+     // [v328] fp16 单批（!seg）⇒ 走 fp16 版向量门控扫描（与上面 fp32 那条**同一份门控**）：

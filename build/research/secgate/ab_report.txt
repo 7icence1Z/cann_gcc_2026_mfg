@@ -1,0 +1,118 @@
+======================================================================================
+[secgate] A/B：v333-secgate（seg 向量门控） vs v328-vecgate-fp16（出厂标量）
+======================================================================================
+  src ops/radius/v328-vecgate-fp16/op_kernel/radius.cpp  72323 B
+  src ops/radius/v333-secgate/op_kernel/radius.cpp  91672 B
+  src build/research/fp16gate/shim_fp16.h  11876 B
+  src build/research/fp16gate/sim_driver.cpp  7559 B
+
+-- 编译五份 TU --
+  base      -> _base.exe
+  novec     -> _novec.exe
+  vec_land8 -> _vec_land8.exe
+  vec_land2 -> _vec_land2.exe
+  vec_flush -> _vec_flush.exe
+
+-- A/B（五列必须逐字节相同；31 用例 x 6 host 组合）--
+case                           n    m   bx  by   k    D  result
+f32-d3-k128-bx2-dense       2048   16    2   1 128    3  OK
+f32-d3-k64-bx3-far          2048   16    3   2  64    3  OK
+f32-d2-k32-bx7-dense        2100   24    7   3  32    2  OK
+f32-d3-k32-bx3-dup          1536   12    3   2  32    3  OK
+f32-d3-k4-bx2-dense         2048   16    2   1   4    3  OK
+f32-d2-k8-bx3-dense         2048   20    3   2   8    2  OK
+f32-d3-k32-n1025-bx2        1025   12    2   1  32    3  OK
+f32-d3-k32-n1089-bx3        1089   12    3   2  32    3  OK
+f32-d3-k32-n64-bx2            64    8    2   1  32    3  OK
+f32-d3-k32-n255-bx2          255    8    2   1  32    3  OK
+f32-d3-k32-n256-bx2          256    8    2   1  32    3  OK
+f32-d3-k32-n300-bx2          300    8    2   1  32    3  OK
+f16-d3-k8-bx2-dense         2048   16    2   1   8    3  OK
+f16-d3-k128-bx3-far         2048   16    3   2 128    3  OK
+f16-d2-k32-bx7-dense        2100   24    7   3  32    2  OK
+f16-d3-k32-bx2-self         1024   20    2   1  32    3  OK
+f16-d2-k16-bx2-self         1024   20    2   1  16    2  OK
+f16-d3-k8-subnormal         1024   12    2   1   8    3  OK
+f16-d3-k8-r0                1024   12    2   1   8    3  OK
+f32-d3-k8-r0                1024   12    2   1   8    3  OK
+f32-d3-k32-bx3-emptyb1      1536   12    3   2  32    3  OK
+f16-d3-k32-bx2-emptyb0      1024   12    2   2  32    3  OK
+f32-d3-k32-bx2-by4          1024   12    2   4  32    3  OK
+f16-d3-k32-bx2-by4          1024   12    2   4  32    3  OK
+f32-d3-k8-bx1-by2           1024    8    1   2   8    3  OK
+f32-d3-k32-bx3-by1          1536   12    3   1  32    3  OK
+f32-d3-k16-bx2-perquery     1024   12    2  12  16    3  OK
+f32-d3-k8-n63                 63    6    2   1   8    3  OK
+f32-d3-k8-n17-bx3             17    6    3   2   8    3  OK
+f32-d3-k64-bx2-m40          2048   40    2   3  64    3  OK
+f16-d2-k32-bx2-m40          2048   40    2   3  32    2  OK
+
+  对拍点 744 个（31 用例 x 6 组合 x 4 列）；DIFF 用例 0 个
+
+-- 门控开合 + 搬运量（本地桩唯一能读；真机读不到）--
+case                          A_tot    A_pos   open%   qchunk    chunks    visits    x_elems
+f32-d3-k128-bx2-dense           640      613   95.8%       40        19     27569      58368
+f32-d3-k64-bx3-far              896        0    0.0%       56        25     32768      76800
+f32-d2-k32-bx7-dense            480      480  100.0%       30        11      5782      22528
+f32-d3-k32-bx3-dup              192      192  100.0%       12         7       384      21504
+f32-d3-k4-bx2-dense             256      256  100.0%       16         7       534      21504
+f32-d2-k8-bx3-dense             320      320  100.0%       20         7       594      14336
+f32-d3-k32-n1025-bx2            384      356   92.7%       24        14     10018      43008
+f32-d3-k32-n1089-bx3            400      350   87.5%       25        15     10348      43208
+f32-d3-k32-n64-bx2                0        0    0.0%        0         0       512          0
+f32-d3-k32-n255-bx2               0        0    0.0%        0         0      2040          0
+f32-d3-k32-n256-bx2             256       54   21.1%       16        14      2048      10752
+f32-d3-k32-n300-bx2             256       68   26.6%       16        14      2400      12656
+f16-d3-k8-bx2-dense             256      232   90.6%       16         7      3569      21504
+f16-d3-k128-bx3-far             896        0    0.0%       56        25     32768      76800
+f16-d2-k32-bx7-dense            464      464  100.0%       29        10      5829      20480
+f16-d3-k32-bx2-self             640      556   86.9%       40        14     18520      43008
+f16-d2-k16-bx2-self             320      320  100.0%       20         7      1333      14336
+f16-d3-k8-subnormal             192      192  100.0%       12         7      2032      21504
+f16-d3-k8-r0                      0        0    0.0%        0         0         0          0
+f32-d3-k8-r0                      0        0    0.0%        0         0         0          0
+f32-d3-k32-bx3-emptyb1          336      266   79.2%       21        14     10553      38400
+f16-d3-k32-bx2-emptyb0          224      194   86.6%       14         9      9787      27648
+f32-d3-k32-bx2-by4              352      317   90.1%       22        13      8512      39936
+f16-d3-k32-bx2-by4              384      340   88.5%       24        14     10465      43008
+f32-d3-k8-bx1-by2               128      114   89.1%        8         7      1850      21504
+f32-d3-k32-bx3-by1              384      362   94.3%       24        14     10179      43008
+f32-d3-k16-bx2-perquery         304      264   86.8%       19        12      5602      36864
+f32-d3-k8-n63                     0        0    0.0%        0         0       378          0
+f32-d3-k8-n17-bx3                 0        0    0.0%        0         0       102          0
+f32-d3-k64-bx2-m40             1344     1242   92.4%       84        18     61742      55296
+f16-d2-k32-bx2-m40              640      639   99.8%       40         8      9648      16384
+
+-- 成本模型（cycles；300 = 标量 GM 依赖链/点【v331 实测】、3 = 门控层每点【v331 折算】）--
+case                         base_cyc    new_cyc      ratio  verdict
+f32-d3-k128-bx2-dense         8270700    8329068       1.01     SAME
+f32-d3-k64-bx3-far            9830400      76800       0.01   FASTER
+f32-d2-k32-bx7-dense          1734600    1768392       1.02     SAME
+f32-d3-k32-bx3-dup             115200     136704       1.19   SLOWER
+f32-d3-k4-bx2-dense            160200     181704       1.13   SLOWER
+f32-d2-k8-bx3-dense            178200     199704       1.12   SLOWER
+f32-d3-k32-n1025-bx2          3005400    3048408       1.01     SAME
+f32-d3-k32-n1089-bx3          3104400    3147606       1.01     SAME
+f32-d3-k32-n64-bx2             153600          0       0.00   FASTER
+f32-d3-k32-n255-bx2            612000          0       0.00   FASTER
+f32-d3-k32-n256-bx2            614400     625152       1.02     SAME
+f32-d3-k32-n300-bx2            720000     732654       1.02     SAME
+f16-d3-k8-bx2-dense           1070700    1092204       1.02     SAME
+f16-d3-k128-bx3-far           9830400      76800       0.01   FASTER
+f16-d2-k32-bx7-dense          1748700    1779420       1.02     SAME
+f16-d3-k32-bx2-self           5556000    5599008       1.01     SAME
+f16-d2-k16-bx2-self            399900     421404       1.05   SLOWER
+f16-d3-k8-subnormal            609600     631104       1.04     SAME
+f32-d3-k32-bx3-emptyb1        3165900    3204300       1.01     SAME
+f16-d3-k32-bx2-emptyb0        2936100    2963748       1.01     SAME
+f32-d3-k32-bx2-by4            2553600    2593536       1.02     SAME
+f16-d3-k32-bx2-by4            3139500    3182508       1.01     SAME
+f32-d3-k8-bx1-by2              555000     576504       1.04     SAME
+f32-d3-k32-bx3-by1            3053700    3096708       1.01     SAME
+f32-d3-k16-bx2-perquery       1680600    1717464       1.02     SAME
+f32-d3-k8-n63                  113400          0       0.00   FASTER
+f32-d3-k8-n17-bx3               30600          0       0.00   FASTER
+f32-d3-k64-bx2-m40           18522600   18577896       1.00     SAME
+f16-d2-k32-bx2-m40            2894400    2918976       1.01     SAME
+
+RESULT: PASS  seg 向量路径与出厂标量逐字节相同（5 列 = 4 种桩语义 + 标量自比，6 host 组合）

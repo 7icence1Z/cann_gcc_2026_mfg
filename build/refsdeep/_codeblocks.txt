@@ -1,0 +1,371 @@
+####################################################################################################
+## FILE: L4585_KuaaMU_design.md   (320 lines)
+####################################################################################################
+
+--- block 1: doc lines 82-86 (fence '```') ---
+  83| edge_index 中所有满足下式的点对 (i, j)：
+  84|     j ∈ [ptr_x[b], ptr_x[b+1])
+  85|     dist2 = Σ_d (x[j,d] - y[i,d])²  <=  r²
+  86|     且 (ignore_same_index == false 或 j != i)
+
+--- block 2: doc lines 143-155 (fence '```') ---
+ 144| radius_npu(x, y, ptr_x, ptr_y, r, max_num_neighbors, num_workers, ignore_same_index)
+ 145|   ├─ 1. 校验：device(PrivateUse1)/contiguous/2D/F 一致/dtype 合法/r>0
+ 146|   ├─ 2. 空输入早退（x.numel()==0 || y.numel()==0 → [2,0] long）
+ 147|   ├─ 3. L2 路径：dtype==float64 → Python 层已回退 CPU（host 断言兜底）
+ 148|   ├─ 4. 构造 ptr（None → [0, N]/[0, M]；否则取传入 ptr，校验 sorted、numel 一致）
+ 149|   ├─ 5. 计算 tiling：模式选择、分核、tile 大小、grid 参数
+ 150|   ├─ 6. 分配设备中间缓冲（counts[m]、out_row0[m*K]、out_row1[m*K]）
+ 151|   ├─ 7. 按需启动"网格构建流水"（Device 侧 BuildGridDevice：min/max、cell、sort、
+ 152|   │      index_select、offsets 全在 NPU 执行）
+ 153|   ├─ 8. 启动"SIMT 搜索核"
+ 154|   ├─ 9. 输出压缩（device 侧 repeat_interleave + masked_select → [2, E]）
+ 155|   └─ 10. D2H 拷贝压缩结果，返回 edge_index [2, E]
+
+--- block 3: doc lines 188-198 (fence '```cpp') ---
+ 189| __simt_vf__ __aicore__ LAUNCH_BOUND(1024) void RadiusSearchKernelSimt(...) {
+ 190|     uint32_t blockIdx  = AscendC::Simt::GetBlockIdx();
+ 191|     uint32_t blockNum  = AscendC::Simt::GetBlockNum();
+ 192|     uint32_t threadIdx = AscendC::Simt::GetThreadIdx();
+ 193|     uint32_t threadNum = AscendC::Simt::GetThreadNum();
+ 194|     ...
+ 195| }
+ 196| __attribute__((aiv)) __global__ __aicore__ void RadiusSearchKernel(...) {
+ 197|     AscendC::Simt::VF_CALL<RadiusSearchKernelSimt>(AscendC::Simt::Dim3{THREADS}, ...);
+ 198| }
+
+== 3 blocks in L4585_KuaaMU_design.md ==
+
+####################################################################################################
+## FILE: L4586_gcw_design.md   (547 lines)
+####################################################################################################
+
+--- block 1: doc lines 80-84 (fence '```') ---
+  81| edge_index 中所有满足下式的点对 (i, j)：
+  82|     j ∈ [ptr_x[b], ptr_x[b+1])
+  83|     ‖x_j - y_i‖² = Σ_{d=0}^{F-1} (x[j,d] - y[i,d])²  <  r²
+  84|     且 (ignore_same_index == false 或 j != i)
+
+--- block 2: doc lines 115-117 (fence '```') ---
+ 116| edge_index = [ [i0, i1, ...],      ← 查询点 y 索引（row）
+ 117|                [j0, j1, ...] ]     ← 邻居 x 索引（col）
+
+--- block 3: doc lines 150-167 (fence '```') ---
+ 151| ops-gnn/
+ 152| ├── python/ops_gnn/
+ 153| │   ├── radius.py                      # Python 层 radius()/radius_graph()（host 逻辑与参考一致）
+ 154| │   └── __init__.py                    # 导出 radius / radius_graph
+ 155| ├── csrc/
+ 156| │   ├── pybind.cpp                     # 扩展绑定入口
+ 157| │   └── npu/
+ 158| │       ├── host/radius/
+ 159| │       │   ├── radius.cpp             # Host 入口：校验、tiling、内存规划、Launch、压缩组装
+ 160| │       │   ├── radius.h
+ 161| │       │   └── radius_tiling.h        # TilingData 结构
+ 162| │       └── kernel/radius/
+ 163| │           ├── radius_kernel.cpp      # SIMT 搜索核 + 网格构建核 + 压缩核（kernel 侧）
+ 164| │           └── radius_kernel.h
+ 165| └── test/
+ 166|     ├── test_radius.py                 # 功能/精度用例（TC-01~TC-07）
+ 167|     └── test_radius_perf.py            # 性能用例
+
+--- block 4: doc lines 174-182 (fence '```cpp') ---
+ 175| // csrc/npu/host/radius/radius.cpp
+ 176| TORCH_LIBRARY(torch_cluster, m) {
+ 177|     m.def("radius(Tensor x, Tensor y, Tensor? ptr_x, Tensor? ptr_y, float r,"
+ 178|           " int max_num_neighbors, int num_workers, bool ignore_same_index) -> Tensor");
+ 179| }
+ 180| TORCH_LIBRARY_IMPL(torch_cluster, PrivateUse1, m) {
+ 181|     m.impl("radius", radius_npu);   // NPU 设备分发
+ 182| }
+
+--- block 5: doc lines 200-202 (fence '```') ---
+ 201| est_brute  = M · N_b
+ 202| est_grid   = M · min(3^F · avg_cell_pts, N_b)
+
+--- block 6: doc lines 211-223 (fence '```') ---
+ 212| radius_npu(x, y, ptr_x, ptr_y, r, max_num_neighbors, num_workers, ignore_same_index)
+ 213|   ├─ 1. 校验：device(PrivateUse1)/contiguous/2D/F 一致/dtype 合法/r>0
+ 214|   ├─ 2. 空输入早退（x.numel()==0 || y.numel()==0 → [2,0] long）
+ 215|   ├─ 3. L2 路径：dtype==float64 → Python 层已回退 CPU（host 断言兜底）
+ 216|   ├─ 4. 构造 ptr（None → [0, N]/[0, M]；否则取传入 ptr，校验 sorted、numel 一致）
+ 217|   ├─ 5. 计算 tiling：模式选择、分核、tile 大小、grid 参数、PRNG seed
+ 218|   ├─ 6. 分配设备中间缓冲（见内存规划）
+ 219|   ├─ 7. 按需启动"网格构建流水"（Tier 2）：
+ 220|   │      cellID+直方图核 → 前缀和核 → x 按 cell 重排核
+ 221|   ├─ 8. 启动"SIMT 搜索核"（计数 + 写入候选 + 蓄水池采样）
+ 222|   ├─ 9. 启动"压缩核"（count 前缀和 → 按偏移 scatter → edge_index）
+ 223|   └─ 10. 释放临时缓冲，返回 edge_index [2, E]
+
+--- block 7: doc lines 261-292 (fence '```cpp') ---
+ 262| // csrc/npu/kernel/radius/radius_tiling.h
+ 263| struct RadiusTilingData {
+ 264|     uint32_t numX;             // N
+ 265|     uint32_t numY;             // M
+ 266|     uint32_t dim;              // F
+ 267|     uint32_t numExamples;      // ptr 段数
+ 268|     float    radiusSquared;    // r²（fp32）
+ 269|     uint32_t maxNumNeighbors;  // 每查询点上限
+ 270|     uint32_t ignoreSameIndex;  // 0/1
+ 271|     uint32_t useGrid;          // 0: Tier1 暴力; 1: Tier2 网格
+ 272|     uint32_t useReservoir;     // 0: 确定性截断; 1: 蓄水池采样
+ 273|     uint32_t coreNum;          // 分核数
+ 274|     uint32_t queriesPerCore;   // 每核查询点数
+ 275|     uint32_t queriesTail;      // 尾核余量
+ 276|     uint32_t queriesPerBlock;  // UB 内查询点批大小
+ 277|     uint32_t xTileSize;        // x 候选分块大小
+ 278|     uint32_t seed;             // PRNG 种子
+ 279|     // Tier 2（useGrid=1）：
+ 280|     int32_t  gridExtents[3];   // 各维 cell 数
+ 281|     float    invCellSize;      // 1/r
+ 282|     uint32_t cellsPerBatch;    // 单 batch 网格 cell 总数
+ 283|     // GM 指针（运行时填充）：
+ 284|     __gm__ uint8_t* x;         // 原始或按 cell 重排后的 x
+ 285|     __gm__ uint8_t* y;
+ 286|     __gm__ int64_t* ptrX;
+ 287|     __gm__ int64_t* ptrY;
+ 288|     __gm__ int64_t* cellOffsets; // [B × cellsPerBatch + 1]（Tier2）
+ 289|     __gm__ int64_t* counts;
+ 290|     __gm__ int64_t* candRow;
+ 291|     __gm__ int64_t* candCol;
+ 292| };
+
+--- block 8: doc lines 301-312 (fence '```cpp') ---
+ 302| __simt_vf__ __aicore__ LAUNCH_BOUND(1024) void RadiusSearchKernelSimt(...) {
+ 303|     uint32_t blockIdx  = AscendC::Simt::GetBlockIdx();
+ 304|     uint32_t blockNum  = AscendC::Simt::GetBlockNum();
+ 305|     uint32_t threadIdx = AscendC::Simt::GetThreadIdx();
+ 306|     uint32_t threadNum = AscendC::Simt::GetThreadNum();
+ 307|     ...
+ 308| }
+ 309| __attribute__((aiv)) __global__ __aicore__ void RadiusSearchKernel(...) {
+ 310|     AscendC::Simt::VF_CALL<RadiusSearchKernelSimt>(AscendC::Simt::Dim3{THREADS}, ...);
+ 311| }
+ 312| // host: RadiusSearchKernel<<<coreNum, nullptr, stream>>>(...)
+
+--- block 9: doc lines 319-342 (fence '```text') ---
+ 320| RadiusSearchKernelSimt(x, y, ptrX, ptrY, r2, maxK, ignoreSame, counts, candRow, candCol, tiling)
+ 321|   i = 全局线程号映射的查询点
+ 322|   if i >= M: return
+ 323|   b = 由 ptrY 二分/顺序定位 i 所属 example
+ 324|   yPtr = y + i*F          // 查询点坐标
+ 325|   count = 0
+ 326|   prng  = InitPrng(hash(seed, i, b))          // 仅 useReservoir 时启用
+ 327|   for j in [ptrX[b], ptrX[b+1]):
+ 328|       xPtr = x + j*F
+ 329|       dist2 = 0
+ 330|       for d in 0..F-1:                        // 展开 + 向量化（fp32 累加）
+ 331|           diff  = (fp32)xPtr[d] - (fp32)yPtr[d]
+ 332|           dist2 += diff * diff
+ 333|       if dist2 < r2 and !(ignoreSame && j == i):
+ 334|           if count < maxK:
+ 335|               candRow[count] = i;  candCol[count] = j;  count++
+ 336|           else if useReservoir:
+ 337|               k = count + 1
+ 338|               if PrngFloat(prng) < (float)maxK / k:      // 概率 maxK/k 替换
+ 339|                   s = PrngInt(prng) % maxK               // 均匀选槽位
+ 340|                   candRow[s] = i;  candCol[s] = j
+ 341|               count++
+ 342|   counts[i] = count                          // 供压缩阶段使用
+
+--- block 10: doc lines 351-359 (fence '```') ---
+ 352| ① CellBuildKernel    对 x：cell = 由局部坐标 floor((coord - min) * invCellSize) 编码为
+ 353|                      cellId（多维 → 一维，stride 乘积）；对每 batch 做 cell 计数（直方图）
+ 354| ② CellOffsetKernel   每 batch 内对 cell 计数做前缀和 → cellOffsets，并求总点数
+ 355| ③ CellReorderKernel  按 (batch, cellId) 稳定重排 x 坐标 → xSorted（perm 数组写入 candRow 暂存）
+ 356| ④ RadiusSearchKernel 对查询点 i：cell_q = 由 y_i 局部坐标计算
+ 357|                       for 相邻 3^F 个 cell（含自身，坐标为 cell_q ± 1）：
+ 358|                           for j in [cellOffsets[b][c], cellOffsets[b][c+1]):
+ 359|                               恢复原始 x 索引（perm）→ 距离判定（同 Tier 1）
+
+--- block 11: doc lines 376-382 (fence '```') ---
+ 377| CompactKernel(counts, candRow, candCol, offsets, edgeIndex, tiling)
+ 378|   ① 对 counts 求前缀和（SIMT 并行：块内扫 + 块间偏移链）→ offsets，E = offsets[M]
+ 379|   ② 每查询点 i 的有效条数 k = min(counts[i], maxK)
+ 380|      目标写入区间 [offsets[i-1], offsets[i-1] + k)
+ 381|      逐条 edgeIndex[0][t] = candRow[i*maxK + s]
+ 382|                edgeIndex[1][t] = candCol[i*maxK + s]   // 原始 x 索引
+
+--- block 12: doc lines 440-462 (fence '```python') ---
+ 441| def radius(
+ 442|     x: torch.Tensor,
+ 443|     y: torch.Tensor,
+ 444|     r: float,
+ 445|     batch_x: Optional[torch.Tensor] = None,
+ 446|     batch_y: Optional[torch.Tensor] = None,
+ 447|     max_num_neighbors: int = 32,
+ 448|     num_workers: int = 1,
+ 449|     batch_size: Optional[int] = None,
+ 450|     ignore_same_index: bool = False,
+ 451| ) -> torch.Tensor: ...
+ 452| 
+ 453| def radius_graph(
+ 454|     x: torch.Tensor,
+ 455|     r: float,
+ 456|     batch: Optional[torch.Tensor] = None,
+ 457|     loop: bool = False,
+ 458|     max_num_neighbors: int = 32,
+ 459|     flow: str = 'source_to_target',
+ 460|     num_workers: int = 1,
+ 461|     batch_size: Optional[int] = None,
+ 462| ) -> torch.Tensor: ...
+
+--- block 13: doc lines 469-471 (fence '```') ---
+ 470| radius(Tensor x, Tensor y, Tensor? ptr_x, Tensor? ptr_y, float r,
+ 471|        int max_num_neighbors, int num_workers, bool ignore_same_index) -> Tensor
+
+== 13 blocks in L4586_gcw_design.md ==
+
+####################################################################################################
+## FILE: L4587_ty1202_design.md   (478 lines)
+####################################################################################################
+
+--- block 1: doc lines 167-179 (fence '```mermaid') ---
+ 168| flowchart TD
+ 169|     A[Python radius/radius_graph] --> B[参数校验与 contiguous]
+ 170|     B --> C{空输入或 K=0?}
+ 171|     C -- 是 --> D[返回 2×0 INT64]
+ 172|     C -- 否 --> E{FP64?}
+ 173|     E -- 是 --> F[CPU torch_cluster 回退并返回 NPU]
+ 174|     E -- 否 --> G[构造 ptr_x/ptr_y 与 Tiling]
+ 175|     G --> H[预分配 row/col: M×K]
+ 176|     H --> I[Ascend C SIMT Radius Kernel]
+ 177|     I --> J[row != -1 生成有效掩码]
+ 178|     J --> K[NPU masked_select + stack]
+ 179|     K --> L[edge_index: 2×E]
+
+--- block 2: doc lines 290-292 (fence '```text') ---
+ 291| xBegin = ptr_x[b]
+ 292| xEnd   = ptr_x[b + 1]
+
+--- block 3: doc lines 301-305 (fence '```text') ---
+ 302| dx = fp32(x[i,0]) - fp32(y[j,0])
+ 303| dy = fp32(x[i,1]) - fp32(y[j,1])
+ 304| dz = fp32(x[i,2]) - fp32(y[j,2])
+ 305| dist2 = dx*dx + dy*dy + dz*dz
+
+--- block 4: doc lines 316-322 (fence '```text') ---
+ 317| if (dist2 < r2 && !(ignoreSameIndex && i == j)) {
+ 318|     rowBuffer[j * K + count] = j;
+ 319|     colBuffer[j * K + count] = i;
+ 320|     ++count;
+ 321| }
+ 322| if (count == K) break;
+
+--- block 5: doc lines 341-351 (fence '```python') ---
+ 342| edge_index = radius(
+ 343|     x, x, r, batch, batch,
+ 344|     max_num_neighbors=max_num_neighbors,
+ 345|     num_workers=num_workers,
+ 346|     batch_size=batch_size,
+ 347|     ignore_same_index=not loop,
+ 348| )
+ 349| if flow == "source_to_target":
+ 350|     edge_index = edge_index.flip(0)
+ 351| return edge_index
+
+== 5 blocks in L4587_ty1202_design.md ==
+
+####################################################################################################
+## FILE: L4588_zhouzirui_design.md   (747 lines)
+####################################################################################################
+
+--- block 1: doc lines 38-42 (fence '```text') ---
+  39| radius Python -> 参数/batch ptr -> torch.ops.torch_cluster.radius
+  40|   ├─ CPU：pytorch_cluster CPU reference
+  41|   └─ NPU：本任务 PrivateUse1 kernel
+  42| radius_graph -> radius(x,x,...,ignore_same_index=not loop) -> 按 flow 交换两行
+
+--- block 2: doc lines 125-129 (fence '```python') ---
+ 126| def radius(x, y, r, batch_x=None, batch_y=None, max_num_neighbors=32,
+ 127|            num_workers=1, batch_size=None, ignore_same_index=False): ...
+ 128| def radius_graph(x, r, batch=None, loop=False, max_num_neighbors=32,
+ 129|                  flow='source_to_target', num_workers=1, batch_size=None): ...
+
+--- block 3: doc lines 232-235 (fence '```bash') ---
+ 233| source /usr/local/Ascend/cann-9.1.0-beta.1/bin/setenv.bash
+ 234| cd ops-gnn
+ 235| ./scripts/build.sh all --npu-arch dav-3510
+
+--- block 4: doc lines 238-242 (fence '```python') ---
+ 239| import ops_gnn
+ 240| edge = ops_gnn.radius(x, y, r=0.3, max_num_neighbors=32)
+ 241| graph = ops_gnn.radius_graph(x, r=0.3, loop=False,
+ 242|                              flow='source_to_target')
+
+--- block 5: doc lines 250-263 (fence '```mermaid') ---
+ 251| flowchart TD
+ 252|  A[Python radius] --> B[参数和 ptr]
+ 253|  B --> C{路径}
+ 254|  C -->|空/K=0| D[2x0]
+ 255|  C -->|float64| E[CPU reference]
+ 256|  C -->|NPU 小规模/F大/安全回退| F[SIMT brute-force]
+ 257|  C -->|NPU F=1/2/3| G[BuildHashGrid]
+ 258|  G --> H[扫描相邻 cells]
+ 259|  F --> I[精确距离+随机 top-K]
+ 260|  H --> I
+ 261|  I --> J[Padded row/col/mask]
+ 262|  J --> K[NPU masked_select+stack]
+ 263|  K --> L[2xE]
+
+--- block 6: doc lines 294-297 (fence '```cpp') ---
+ 295| TORCH_LIBRARY_IMPL(torch_cluster, PrivateUse1, m) {
+ 296|     m.impl("radius", TORCH_FN(radius_npu));
+ 297| }
+
+--- block 7: doc lines 308-327 (fence '```mermaid') ---
+ 309| sequenceDiagram
+ 310|  participant P as Python API
+ 311|  participant D as Torch Dispatcher
+ 312|  participant H as Radius Host
+ 313|  participant K as Ascend C Kernel
+ 314|  participant C as NPU Compaction
+ 315|  P->>P: normalize/check/build ptr
+ 316|  P->>D: torch_cluster::radius
+ 317|  D->>H: PrivateUse1 dispatch
+ 318|  H->>H: validate/key/workspace/seed
+ 319|  alt HASH_GRID
+ 320|   H->>K: BuildHashGrid
+ 321|   H->>K: QueryHashGrid
+ 322|  else BRUTE_FORCE
+ 323|   H->>K: QueryBruteForce
+ 324|  end
+ 325|  K-->>H: padded row/col/mask
+ 326|  H->>C: masked_select + stack
+ 327|  C-->>P: LongTensor[2,E]
+
+--- block 8: doc lines 434-446 (fence '```text') ---
+ 435| j = global_thread_id
+ 436| while j < M:
+ 437|     b = locate_batch(ptr_y, j)
+ 438|     topk = empty max-heap ordered by (priority, i)
+ 439|     for i in [ptr_x[b], ptr_x[b + 1]):
+ 440|         if ignore_same_index and i == j: continue
+ 441|         dist2 = fp32_sum_f((x[i,f] - y[j,f])^2)
+ 442|         if isfinite(dist2) and dist2 < radius2:
+ 443|             insert_or_replace_largest(topk, priority(seed, offset, j, i))
+ 444|     sort_selected_by_priority(topk)
+ 445|     write padded slots j*K ... (j+1)*K
+ 446|     j += global_thread_count
+
+--- block 9: doc lines 504-514 (fence '```mermaid') ---
+ 505| flowchart LR
+ 506|  A[Init/Tiling] --> B{Key}
+ 507|  B -->|HASH| C[Build bucket chains]
+ 508|  B -->|BRUTE| D[Batch scan]
+ 509|  C --> E[Neighbor cells]
+ 510|  E --> F[Tuple+dist2]
+ 511|  D --> F
+ 512|  F --> G[Priority top-K]
+ 513|  G --> H[Padded output]
+ 514|  H --> I[NPU compaction]
+
+--- block 10: doc lines 529-532 (fence '```text') ---
+ 530| row[j*K+t]   = j
+ 531| col[j*K+t]   = i
+ 532| mask[j*K+t]  = true
+
+--- block 11: doc lines 732-733 (fence '```text') ---
+ 733| 04_tasks/01_community-task-2026/tasklist/20260801-radius/zhouzirui/docs/design.md
+
+== 11 blocks in L4588_zhouzirui_design.md ==

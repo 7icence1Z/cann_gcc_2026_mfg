@@ -1,0 +1,63 @@
+  30| import hashlib
+  31| import io
+  32| import importlib.util
+  33| import os
+  34| import subprocess
+  35| import sys
+  41| import numpy as np
+  51| def _load(path, name):
+  55|     return mod
+  61| GXX = r'C:\mingw64\bin\g++.exe'
+  75| def log(s=''):
+  80| def compose(col, land, ga_off, gb_off):
+ 110|     return exe
+ 116| def exe_for(col, land=8, ga_off=False, gb_off=False):
+ 120|     return EXE[key]
+ 123| def run(exe, case, out, bn=1, qblk=0, probe=0, bhead=0):
+ 132|     return raw, err
+ 135| def parse_stat(err):
+ 143|     return d
+ 146| def cloud(rng, m, d, half=400, step=0.5):
+ 151|     return (rng.integers(-half, half + 1, size=(m, d)) * step).astype(np.float32)
+ 154| def toks(raw):
+ 155|     return raw.split()
+ 158| def cmp_bytes(a, b):
+ 165|     return 'OK' if bad == 0 else 'DIFF %d tok' % bad
+ 168| def case_of(name, n, m, d, k, r, ign=False, dtype='f32', seed=1, nohit=False,
+ 190|     return (name, c)
+ 193| def main():
+ 212|             cases.append(case_of('n%d-d%d-k8-m40' % (n, d), n, 40, d, 8, R, seed=100 + n + d))
+ 214|         cases.append(case_of('k%d-d2-n4097-m40' % k, 4097, 40, 2, k, R, seed=200 + k))
+ 216|         cases.append(case_of('m%d-d2-n4097-k16' % m, 4097, m, 2, 16, R, seed=300 + m))
+ 218|     cases.append(case_of('dense-d2-n4097-m33', 4097, 33, 2, 8, 2.0, half=4, seed=350))
+ 219|     cases.append(case_of('dense-d3-n1025-m257', 1025, 257, 3, 8, 2.0, half=4, seed=351))
+ 220|     cases.append(case_of('ign-on-d2-n4097', 4097, 4097, 2, 16, R, ign=True, same=True, seed=401))
+ 221|     cases.append(case_of('ign-off-d2-n4097', 4097, 4097, 2, 16, R, ign=False, same=True, seed=401))
+ 222|     cases.append(case_of('ign-on-d3-n1025', 1025, 1025, 3, 8, R, ign=True, same=True, seed=402))
+ 223|     cases.append(case_of('ign-on-d3-n4097-m257', 4097, 257, 3, 8, R, ign=True, seed=403))
+ 224|     cases.append(case_of('nohit-d2-n4097-m257', 4097, 257, 2, 8, 0.5, nohit=True, seed=501))
+ 225|     cases.append(case_of('nohit-d3-n1025-m33', 1025, 33, 3, 8, 0.5, nohit=True, seed=502))
+ 226|     cases.append(case_of('full-k8-d2-n4097', 4097, 4097, 2, 8, 100.0, same=True, half=4, seed=601))
+ 227|     cases.append(case_of('full-k128-d3-n4097', 4097, 4097, 3, 128, 100.0, same=True, half=4, seed=602))
+ 228|     cases.append(case_of('full-k128-d2-n1025-m33', 1025, 33, 2, 128, 100.0, half=4, seed=603))
+ 229|     cases.append(case_of('r0-d2-n4097-m40', 4097, 40, 2, 8, 0.0, seed=701))
+ 230|     cases.append(case_of('r0-d3-n1025-m257', 1025, 257, 3, 8, 0.0, seed=702))
+ 231|     cases.append(case_of('n16385-d2-k32-m33', 16385, 33, 2, 32, R, seed=801))
+ 232|     cases.append(case_of('n16385-d3-k4-m520', 16385, 520, 3, 4, R, seed=802))
+ 233|     cases.append(case_of('n256-d2-m33', 256, 33, 2, 8, R, seed=803))
+ 234|     cases.append(case_of('n257-d3-k32-m300', 257, 300, 3, 32, R, seed=804))
+ 235|     cases.append(case_of('n4500-d2-k32-m33', 4500, 33, 2, 32, R, seed=805))
+ 236|     cases.append(case_of('tailhit-d2-n1025', 1025, 33, 2, 8, R, tailhit=True, seed=806))
+ 237|     cases.append(case_of('tailhit-d3-n4097', 4097, 33, 3, 8, R, tailhit=True, seed=807))
+ 239|     cases.append(case_of('fp16-d2-n4097-m40', 4097, 40, 2, 8, R, dtype='f16', seed=901))
+ 240|     cases.append(case_of('fp16-d3-n1025-m33', 1025, 33, 3, 8, R, dtype='f16', seed=902))
+ 243|     cases.append(case_of('fp16-d3-n1025-k32-m257-ign', 1025, 257, 3, 32, R, ign=True, dtype='f16', seed=906))
+ 244|     cases.append(case_of('fp16-d2-n1024-m33-k4', 1024, 33, 2, 4, R, dtype='f16', seed=907))
+ 245|     cases.append(case_of('fp16-d3-n4097-m520-k8', 4097, 520, 3, 8, R, dtype='f16', seed=908))
+ 246|     cases.append(case_of('fp16-d2-n4500-k128-dense', 4500, 33, 2, 128, 2.0, dtype='f16', half=4, seed=909))
+ 247|     cases.append(case_of('seg-d2-bx2by2-n4097', 4097, 40, 2, 8, R, bx=2, by=2, seed=903))
+ 248|     cases.append(case_of('seg-d2-bx3by2-n1025', 1025, 40, 2, 8, R, bx=3, by=2, seed=904))
+ 249|     cases.append(case_of('n128-d2-m33', 128, 33, 2, 8, R, seed=905))
+ 251|     ex_b, ex_n, ex_o = exe_for(0), exe_for(1), exe_for(3)
+ 335|             ex = exe_for(1, land, ga, gb)
+ 382|     return 0 if (bad_total == 0 and bad_hedge == 0 and inv == 0) else 1

@@ -1,0 +1,23 @@
+== 提交前门禁: ops/radius/v331-2dtile-fp32 (contract 语义, 驱动 tools/radius_hostsim.py) ==
+  OK   [S1] pack_gate PASS（--strict-warn）
+  OK   [S2] 8 文件齐备，合计 75212 B
+  OK   [S3] 相对 v325-multiplex 变化 2 个文件: .../NOTES.md", op_kernel/radius.cpp"
+  OK   [S6] 实现语义 = wrap-attr-global-scan-beyondclamp
+  OK   [S4] 本地字面参考分歧 64/519 项，但 kernel 已逐元素精确等于语义格 wrap-attr-global-scan-beyondclamp ⇒ 分歧源自参考内置的题面字面窗假设，不阻断；语义证据以 S6 为准
+RESULT: PASS 可以提交
+
+=== log tail ===
+8     on    on    OK 8/8    82541       82541       同字节
+8     on    off   OK 8/8    82541       82541       同字节
+8     off   on    OK 8/8    82541       82541       同字节
+
+归约计数一致性（**注意**：`*_OFF` 只跳过 `dst.p[r*LAND]=m` 那一句，不跳过归约调用 ⇒
+  这一项必然一致，它只证明"归约照常跑"；真正的判据是上面那张表的**逐字节**一列）：不一致 0 处
+  例 n1025-d2-k8-m40：LAND=8 双开 A_pos=26 B_pos=26
+  例 n4097-d3-k8-m40：LAND=8 双开 A_pos=4 B_pos=4
+  （nohit 那格 A_pos=B_pos=0 是**正确行为**：确实一个命中都没有 ⇒ 门本该全关）
+
+汇总：主矩阵反例 0 条；门控对冲反例 0 条；不变量不一致 0 处。
+边界（老实说）：本脚本证明的是**算法与写入序与标量路径逐字节等价**；
+  它**不**证明真机 API 名字/语义一定对（伪 API 是我抄的形态），也**不**给出 µs。
+

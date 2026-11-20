@@ -1,0 +1,1 @@
+cat /mnt/workspace/radius_ut/run.sh; echo RUNSH_OK; ls -la /mnt/workspace/radius_ut/out 2>/dev/null | head -12; echo OUT_OK

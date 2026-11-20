@@ -1,0 +1,7 @@
+usage: cannjudge.py [-h] {template,me,submit,query,latest,rank} ...
+
+positional arguments:
+  {template,me,submit,query,latest,rank}
+
+options:
+  -h, --help            show this help message and exit

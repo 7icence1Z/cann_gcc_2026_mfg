@@ -1,0 +1,38 @@
+[
+ {
+  "path": "/api/config",
+  "code": 404,
+  "bytes": 149,
+  "ctype": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/api/v1/config",
+  "code": 404,
+  "bytes": 152,
+  "ctype": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/api/settings",
+  "code": 404,
+  "bytes": 151,
+  "ctype": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/next/config",
+  "code": 200,
+  "bytes": 433,
+  "ctype": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/_next/data/config.json",
+  "code": 200,
+  "bytes": 433,
+  "ctype": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/_next/data/6aed4926a5348dcef5dd8d0c/gcc_2026_mfg.json",
+  "code": 200,
+  "bytes": 433,
+  "ctype": "text/html; charset=utf-8"
+ }
+]

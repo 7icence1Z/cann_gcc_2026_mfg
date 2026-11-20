@@ -1,0 +1,58 @@
+== v228-ycand 本地亲测（真 kernel 核心，私有 BUILD）==
+hostsim = radius_hostsim.py  md5=F4F99CBFB0B6487509D80886DB162AD6
+ref     = radius_ref.py  md5=06145A6678880E0653F7366274499986（只读；本脚本只用它的 CASE/gen_case/dump_case/load_case/load_out 与 wrap 老格，不依赖它的字节 md5）
+v218 kernel md5 = B2B1D4F8AA337BFDFD45E0F6627F824A  15040 B
+v228 kernel md5 = 2FE6E485A61BAF6400BA48109ADABD10  16320 B
+env: RADIUS_SEG=1 RADIUS_BXMODE=1 RADIUS_POLICY=suffixlocal（照抄 build/_v222_ab.py）
+
+[build] v218  exe = build\_v228_io\v218\build\radius_io.exe   md5(kernel)=B2B1D4F8AA337BFDFD45E0F6627F824A
+[build] v228  exe = build\_v228_io\v228\build\radius_io.exe   md5(kernel)=2FE6E485A61BAF6400BA48109ADABD10
+私有 exe：build\_v228_io\v218\build\radius_io.exe / build\_v228_io\v228\build\radius_io.exe
+（共享 build/radius_io.exe 未被本脚本读写）
+
+---- A：x == y（n == m、逐点相同、ptr_x == ptr_y）⇒ v228 必须与 v218 逐字节相同 ----
+case              bx  by  D   k    n    m      r | same(bytes) | vs218格  vs228=y格
+A1_same_bx1        1   1  2   8   60   60      1 | True  | eq(0)   eq(0)
+A2_same_bx3        3   3  3   4   60   60      1 | True  | eq(0)   eq(0)
+A3_same_KgtN       1   1  2  32   12   12      5 | True  | eq(0)   eq(0)
+A4_same_r0         2   2  2   6   40   40      0 | True  | eq(0)   eq(0)
+A5_same_sparse     4   4  2  16   80   80   0.15 | True  | eq(0)   eq(0)
+A6_same_f16        2   2  3   4   64   64      1 | True  | eq(0)   eq(0)
+A7_same_emptyB     5   5  2   8   50   50      1 | True  | eq(0)   eq(0)
+A8_same_k1         1   1  2   1   30   30      2 | True  | eq(0)   eq(0)
+A9_same_tailEmpty   2   2  2   6   40   40      1 | True  | eq(0)   eq(0)
+[A] 逐字节相同 9/9；且两边各自 = 老格 wrap-attrlocal-global-scan（0 差）
+
+---- B：x != y ⇒ 必须真分岔；v228 = 自写 y-cand 参考，v218 = 老格 ----
+case              bx  by  D   k    n    m      r   ign | same | v218错 v228vs老格 v228vsY格
+B1_xy_bx3          3   3  2   4   80   24      1     0 | False | 0      67        0       
+    q=6   b=0 px[b]=0    py[b]=0    v218: 候选=x[0,1,2,3,4,5...] 池=n=80  v228: 候选=y[0,1,2,3,4,5...] 池=m=24 起点=0%24=0
+          槽 25: v218=(6,1) v228=(6,2)
+    q=8   b=1 px[b]=27   py[b]=8    v218: 候选=x[27,28,29,30,31,32...] 池=n=80  v228: 候选=y[3,4,5,6,7,8...] 池=m=24 起点=27%24=3
+          槽 32: v218=(8,27) v228=(8,3)
+    q=9   b=1 px[b]=27   py[b]=8    v218: 候选=x[27,28,29,30,31,32...] 池=n=80  v228: 候选=y[3,4,5,6,7,8...] 池=m=24 起点=27%24=3
+          槽 36: v218=(9,27) v228=(9,3)
+B2_xy_bx2_ign      2   2  3   8   60   40      1     1 | False | 0      103       0       
+    q=0   b=0 px[b]=0    py[b]=0    v218: 候选=x[0,1,2,3,4,5...] 池=n=60  v228: 候选=y[0,1,2,3,4,5...] 池=m=40 起点=0%40=0
+          槽 4: v218=(0,6) v228=(0,5)
+    q=1   b=0 px[b]=0    py[b]=0    v218: 候选=x[0,1,2,3,4,5...] 池=n=60  v228: 候选=y[0,1,2,3,4,5...] 池=m=40 起点=0%40=0
+          槽 13: v218=(1,7) v228=(1,6)
+    q=3   b=0 px[b]=0    py[b]=0    v218: 候选=x[0,1,2,3,4,5...] 池=n=60  v228: 候选=y[0,1,2,3,4,5...] 池=m=40 起点=0%40=0
+          槽 28: v218=(3,7) v228=(3,5)
+B3_xy_bx4_k2       4   4  2   2   50   18    1.5     0 | False | 0      16        0       
+    q=10  b=2 px[b]=26   py[b]=10   v218: 候选=x[26,27,28,29,30,31...] 池=n=50  v228: 候选=y[8,9,10,11,12,13...] 池=m=18 起点=26%18=8
+          槽 20: v218=(10,26) v228=(10,8)
+    q=11  b=2 px[b]=26   py[b]=10   v218: 候选=x[26,27,28,29,30,31...] 池=n=50  v228: 候选=y[8,9,10,11,12,13...] 池=m=18 起点=26%18=8
+          槽 22: v218=(11,26) v228=(11,8)
+    q=12  b=2 px[b]=26   py[b]=10   v218: 候选=x[26,27,28,29,30,31...] 池=n=50  v228: 候选=y[8,9,10,11,12,13...] 池=m=18 起点=26%18=8
+          槽 24: v218=(12,26) v228=(12,8)
+B4_xy_KgtM         5   5  2  32  100    8    1.2     0 | False | 0      432       0       
+    q=0   b=0 px[b]=0    py[b]=0    v218: 候选=x[0,1,2,3,4,5...] 池=n=100  v228: 候选=y[0,1,2,3,4,5...] 池=m=8 起点=0%8=0
+          槽 8: v218=(0,8) v228=(-1,-1)
+    q=1   b=0 px[b]=0    py[b]=0    v218: 候选=x[0,1,2,3,4,5...] 池=n=100  v228: 候选=y[0,1,2,3,4,5...] 池=m=8 起点=0%8=0
+          槽 40: v218=(1,8) v228=(-1,-1)
+    q=2   b=1 px[b]=20   py[b]=2    v218: 候选=x[20,21,22,23,24,25...] 池=n=100  v228: 候选=y[4,5,6,7,0,1...] 池=m=8 起点=20%8=4
+          槽 72: v218=(2,28) v228=(-1,-1)
+[B] 真分岔且 v228 = y-cand 参考 4/4（v218 仍 = 老格）
+
+RESULT: ALL PASS

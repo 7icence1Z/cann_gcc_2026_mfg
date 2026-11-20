@@ -1,0 +1,140 @@
+########## RADIUS ENV DUMP ##########
+boot_utc=2026-11-18T15:12:26Z  local=Wed 18 Nov 2026 11:12:26 PM CST
+HOME=/home/developer  PWD=/mnt/workspace
+=== 1. 机器 / 镜像 ===
+--- $ uname -a; nproc; free -g | head -2; df -h /mnt/workspace 2>/dev/null | tail -1
+Linux 9bab8314818248729777790bc6fd4441 5.10.0-182.0.0.95.r3582_286.hce2.aarch64 #1 SMP Fri Jul 17 10:14:56 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
+16
+              total        used        free      shared  buff/cache   available
+Mem:             30           2           0           0          27          27
+/dev/sda        196G  244K  196G   1% /mnt/workspace
+  [rc=0]
+--- $ cat /home/developer/image-version.txt 2>/dev/null | head -10
+py3.11-a5-arm-20261106
+2026-11-06T09:52:43Z
+py3.11-A5-arm-20261106
+  [rc=0]
+=== 2. 昇腾 toolchain ===
+FOUND_DIR=/home/developer/Ascend
+FOUND_SET_ENV=/home/developer/Ascend/ascend-toolkit/set_env.sh
+FOUND_SET_ENV=/home/developer/Ascend/ascend-toolkit/set_env.sh
+--- $ cat /home/developer/Ascend/ascend-toolkit/latest/version.cfg 2>/dev/null | head -8
+  [rc=0]
+--- $ ls /home/developer/Ascend/ascend-toolkit/latest 2>/dev/null | head -20
+aarch64-linux
+arm64-linux
+asc
+bin
+cann_uninstall.sh
+combo_script
+compat
+compiler
+conf
+devlib
+fwkacllib
+include
+lib64
+opp
+ops_uninstall.sh
+pkg_inc
+python
+runtime
+set_env.sh
+share
+  [rc=0]
+--- $ source /home/developer/Ascend/ascend-toolkit/set_env.sh 2>/dev/null || source /usr/local/Ascend/ascend-toolkit/set_env.sh 2>/dev/null; echo ASCEND_HOME_PATH=${ASCEND_HOME_PATH:-<unset>}
+ASCEND_HOME_PATH=/home/developer/Ascend/cann-9.0.0
+  [rc=0]
+--- $ command -v ccec bisheng cmake python3 npu-smi msopgen msopprof g++ 2>&1
+/home/developer/Ascend/cann-9.0.0/bin/ccec
+/home/developer/Ascend/cann-9.0.0/bin/bisheng
+/usr/local/bin/cmake
+/opt/buildtools/Python-3.11.4/bin/python3
+/home/developer/Ascend/cann-9.0.0/bin/msopgen
+/home/developer/Ascend/cann-9.0.0/bin/msopprof
+/usr/bin/g++
+  [rc=0]
+--- $ cmake --version 2>&1 | head -1; g++ --version 2>&1 | head -1
+cmake version 3.20.5
+g++ (Ubuntu 9.4.0-1ubuntu1~20.04.2) 9.4.0
+  [rc=0]
+--- $ npu-smi info 2>&1 | head -20
+bash: npu-smi: command not found
+  [rc=0]
+=== 3. ASC cmake 包（find_package(ASC) 靠它）===
+--- $ timeout 120 find /home/developer/Ascend -maxdepth 9 -name 'ASCConfig.cmake' 2>/dev/null | head
+  [rc=0]
+--- $ timeout 120 find /home/developer/Ascend -maxdepth 9 -name 'npu_op_package*.cmake' 2>/dev/null | head -3
+  [rc=0]
+--- $ timeout 120 find /home/developer/Ascend -maxdepth 10 -name 'tikicpulib.h' 2>/dev/null | head
+/home/developer/Ascend/cann-9.0.0/tools/tikicpulib/lib/include/tikicpulib.h
+  [rc=0]
+=== 4. 仿真器（CPU 环境最值钱的能力）===
+--- $ ls ${ASCEND_HOME_PATH:-/home/developer/Ascend/ascend-toolkit/latest}/tools 2>/dev/null | head -20
+aml
+ascendc_tools
+ascend_system_advisor
+bisheng_compiler
+bishengir
+ccec_compiler
+hcc
+hccl_test
+mindstudio_opgen-26.0.0-py3-none-any.whl
+mindstudio_opst-26.0.0-py3-none-any.whl
+msaicerr
+msdebug
+ms_fmk_transplt
+msmemscope
+msobjdump
+msobjdump-0.1.0-py3-none-any.whl
+msopgen
+msopprof
+mspti
+mssanitizer
+  [rc=0]
+--- $ ls ${ASCEND_HOME_PATH:-/home/developer/Ascend/ascend-toolkit/latest}/tools/simulator 2>/dev/null | head
+AS31XM1
+ascend035
+Ascend310
+Ascend310B1
+Ascend310B2
+Ascend310B3
+Ascend310B4
+Ascend310P1
+Ascend310P2
+Ascend310P3
+  [rc=0]
+--- $ ls ${ASCEND_HOME_PATH:-/home/developer/Ascend/ascend-toolkit/latest}/tools/simulator/*/lib/*.so 2>/dev/null | head -5
+/home/developer/Ascend/cann-9.0.0/tools/simulator/AS31XM1/lib/libesl_top_wrapper.so
+/home/developer/Ascend/cann-9.0.0/tools/simulator/AS31XM1/lib/libffts_model.so
+/home/developer/Ascend/cann-9.0.0/tools/simulator/AS31XM1/lib/libmcu_loop.so
+/home/developer/Ascend/cann-9.0.0/tools/simulator/AS31XM1/lib/libmcu_wrapper.so
+/home/developer/Ascend/cann-9.0.0/tools/simulator/AS31XM1/lib/libmodel_top_pv.so
+  [rc=0]
+--- $ msopprof --version 2>&1 | head -3
+2026-11-18 23:12:27 [ERROR] unexpected argument --version
+2026-11-18 23:12:27 [INFO]  Use msprof op --help or msprof op simulator --help for more details
+  [rc=0]
+=== 5. python / gtest ===
+--- $ python3 -V; python3 -c 'import numpy,sys; print("numpy", numpy.__version__)' 2>&1
+Python 3.11.4
+numpy 2.4.6
+  [rc=0]
+--- $ ls -l /usr/include/gtest/gtest.h 2>&1 | head -2
+-rw-r--r-- 1 root root 93924 Jan 26  2020 /usr/include/gtest/gtest.h
+  [rc=0]
+=== 6. 我们的包 ===
+--- $ find /mnt/workspace/radius_env1/code -maxdepth 2 | sort
+/mnt/workspace/radius_env1/code
+/mnt/workspace/radius_env1/code/v218-wrapscan
+/mnt/workspace/radius_env1/code/v218-wrapscan/CMakeLists.txt
+/mnt/workspace/radius_env1/code/v218-wrapscan/op_host
+/mnt/workspace/radius_env1/code/v218-wrapscan/op_kernel
+/mnt/workspace/radius_env1/code/v218-wrapscan/README.md
+/mnt/workspace/radius_env1/code/v278-portfolio
+/mnt/workspace/radius_env1/code/v278-portfolio/CMakeLists.txt
+/mnt/workspace/radius_env1/code/v278-portfolio/op_host
+/mnt/workspace/radius_env1/code/v278-portfolio/op_kernel
+/mnt/workspace/radius_env1/code/v278-portfolio/README.md
+  [rc=0]
+ENV_DUMP_DONE

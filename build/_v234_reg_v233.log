@@ -1,0 +1,88 @@
+$ C:\Python314\python.exe tools/cell_diff.py --kernel ops/radius/v233-lastk/op_kernel/radius.cpp --strict-on-implemented --verbose
+rc=0
+  case00 bx=1 by=1 D=2 k=8 n=60 m=20  best=wrap-attrlocal-global-scan-lastk   mism=0
+  case01 bx=1 by=1 D=3 k=8 n=60 m=20  best=wrap-attrlocal-global-scan-lastk   mism=0
+  case02 bx=2 by=2 D=2 k=4 n=80 m=24  best=wrap-attrlocal-global-scan-lastk   mism=0
+  case03 bx=3 by=3 D=2 k=4 n=80 m=24  best=wrap-attrlocal-global-scan-lastk   mism=0
+  case04 bx=2 by=3 D=2 k=4 n=50 m=18  best=wrap-attrlocal-global-scan-lastk   mism=0
+  case05 bx=3 by=2 D=2 k=4 n=50 m=18  best=wrap-attrlocal-global-scan-lastk   mism=0
+  case06 bx=4 by=4 D=2 k=2 n=3 m=5  best=wrap-attrlocal-global-scan-lastk   mism=0
+  case07 bx=2 by=2 D=2 k=32 n=12 m=6  best=wrap-attrlocal-global-scan         mism=0
+  case08 bx=2 by=2 D=2 k=6 n=40 m=10  best=full-none-global-scan              mism=0
+  case09 bx=2 by=2 D=3 k=4 n=64 m=16  best=wrap-attrlocal-global-scan-lastk   mism=0
+  case10 bx=5 by=5 D=2 k=3 n=100 m=8  best=wrap-attrlocal-global-scan-lastk   mism=0
+  case11 bx=1 by=1 D=2 k=1 n=7 m=1  best=wrap-attrlocal-global-scan-lastk   mism=0
+
+语义格比对（全 12 个用例的错元素总数，升序）
+  cell                                     mismatch
+  wrap-attrlocal-global-scan-lastk                0
+  wrap-attrlocal-global-scan                    731
+  wrap-attr-global-scan                         731
+  wrap-attrlocal-global-scan-lt                 731
+  wrap-equalbatch-global-scan                   731
+  wrap-attrlocal-local-distidx                  737
+  full-none-local-scan                          748
+  full-attrlocal-local-scan                     748
+  wrap-attrlocal-local-scanidx                  749
+  wrap-attrlocal-global-distidx                 754
+  suffix-attrlocal-global-dist                  760
+  wrap-pystart-global-scan                      763
+  full-none-global-scan                         765
+  full-attr-global-scan                         765
+  full-attrlocal-global-scan                    765
+  wrap-attrlocal-local-scan                     766
+  wrap-attrlocal-global-scanidx                 766
+  suffix-none-global-scan                       770
+  suffix-attr-global-scan                       770
+  suffix-attrlocal-global-scan                  770
+  suffix-equalbatch-globalj                     770
+  wrap-global-global-scan                       772
+  suffix-attrlocal-global-pystart               780
+  full-none-global-dist                         785
+  full-none-local-dist                          785
+  wrap-attrlocal-global-dist                    785
+  suffix-none-local-scan                        787
+  suffix-attrlocal-local-scan                   787
+  full-global-global-dist                       790
+  full-local-global-dist                        792
+  full-global-local-dist                        794
+  wrap-nextstart-global-scan                    795
+  full-local-local-dist                         797
+  full-local-local-scan                         800
+  full-global-global-scan                       801
+  full-local-global-scan                        801
+  full-global-local-scan                        802
+  wrap-pxbatch-global-distidx                   802
+  suffix-global-global-scan                     804
+  suffix-none-local-dist                        805
+  closed-none-global-scan                       809
+  beyond-empty                                  809
+  closed-attr-global-scan                       809
+  closed-attrlocal-global-scan                  809
+  wrap-pxbatch-global-scan                      809
+  closed-equalbatch-globalj                     809
+  suffix-global-local-dist                      811
+  suffix-none-global-dist                       812
+  suffix-local-local-dist                       817
+  suffix-global-global-dist                     818
+  suffix-local-global-dist                      820
+  suffix-global-local-scan                      821
+  suffix-local-global-scan                      822
+  closed-none-local-dist                        824
+  suffix-local-local-scan                       826
+  closed-none-local-scan                        826
+  closed-attrlocal-local-scan                   826
+  closed-global-global-scan                     828
+  closed-global-local-dist                      830
+  closed-none-global-dist                       834
+  closed-local-local-dist                       836
+  closed-global-global-dist                     840
+  closed-local-global-dist                      844
+  closed-global-local-scan                      845
+  closed-local-global-scan                      848
+  closed-local-local-scan                       851
+  beyond-clamp-last                             857
+  closed-pxbatch-global-scan                    874
+  wrap-attrlocal-global-scan-localslot         1283
+
+实现语义 = wrap-attrlocal-global-scan-lastk

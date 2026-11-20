@@ -1,0 +1,6 @@
+bash /mnt/workspace/radius_ut/run.sh v293-probepad > /tmp/v293.log 2>&1
+echo "RUN_RC=$?" >> /tmp/v293.log
+md5sum /mnt/workspace/radius_env1/code/v293-probepad/op_kernel/radius.cpp | cut -c1-16 >> /tmp/v293.log
+bash /tmp/chk293.sh > /tmp/v293chk.log 2>&1
+echo "CHK_RC=$?" >> /tmp/v293chk.log
+echo ALLDONE

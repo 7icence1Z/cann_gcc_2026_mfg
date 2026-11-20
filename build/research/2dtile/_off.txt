@@ -1,0 +1,106 @@
+﻿LINES 266
+  96|         ptrYLocal = ptrYBuf.Get<int32_t>();
+  97|         DataCopyParams copyParams {1, static_cast<uint16_t>(numLocalPtr * sizeof(int32_t)), 0, 0};
+  98|         DataCopyPadParams padParams{true, 0, 0, 0};
+  99|         DataCopyPad(ptrXLocal, ptrXGm[ptrAddrOffset], copyParams, padParams);
+ 100|         DataCopyPad(ptrYLocal, ptrYGm[ptrAddrOffset], copyParams, padParams);
+ 101|         PipeBarrier<PIPE_ALL>();
+ 102|     }
+ 103| 
+ 104|     __aicore__ inline void CopyInPoints(uint32_t batchIdx)
+ 105|     {
+ 106|         ptrXLeft = ptrXLocal.GetValue(batchIdx);
+ 107|         ptrYLeft = ptrYLocal.GetValue(batchIdx);
+ 108|         ptrXRight = ptrXLocal.GetValue(batchIdx + 1);
+ 109|         ptrYRight = ptrYLocal.GetValue(batchIdx + 1);
+ 110|         if (batchIdx == 0) {
+ 111|             outputGmOffsetY = ptrYLeft * maxNumNeighbors;
+ 112|             outputGmOffsetX = outputGmOffsetY + numPointsY * maxNumNeighbors;
+ 113|         }
+ 114|         numBatchPointsX = ptrXRight - ptrXLeft;
+ 115|         numBatchPointsY = ptrYRight - ptrYLeft;
+ 116|         numBatchPointsAlignedX = (numBatchPointsX + ALIGN_NUM_64) / ALIGN_NUM_64 * ALIGN_NUM_64;
+ 117|         numBatchPointsAlignedY = (numBatchPointsY + ALIGN_NUM_64) / ALIGN_NUM_64 * ALIGN_NUM_64;
+ 118|         pointsXLocal = xBuf.Get<float>();
+ 119|         pointsYLocal = yBuf.Get<float>();
+ 120|         PipeBarrier<PIPE_ALL>();
+ 121|         DataCopyParams copyParamsX {1, static_cast<uint16_t>(numBatchPointsX * sizeof(float)), 0, 0};
+ 122|         DataCopyParams copyParamsY {1, static_cast<uint16_t>(numBatchPointsY * sizeof(float)), 0, 0};
+ 123|         DataCopyPadParams padParams{true, 0, 0, 0};
+ 124|         DataCopyPad(pointsXLocal, xGm[ptrXLeft], copyParamsX, padParams);
+ 125|         DataCopyPad(pointsYLocal, yGm[ptrYLeft], copyParamsY, padParams);
+ 126|         DataCopyPad(pointsXLocal[numLocalPoints], xGm[numPointsX + ptrXLeft], copyParamsX, padParams);
+ 127|         DataCopyPad(pointsYLocal[numLocalPoints], yGm[numPointsY + ptrYLeft], copyParamsY, padParams);
+ 128|         PipeBarrier<PIPE_ALL>();
+ 129|     }
+ 130| 
+ 131|     __aicore__ inline void Compute(uint32_t batchIdx)
+ 132|     {
+ 133|         distLocal = distBuf.Get<float>();
+ 134|         tempLocal = tempBuf.Get<float>();
+ 135|         maskUint8 = maskBuf.Get<uint8_t>();
+ 136|         indexXTensor = indexXBuf.Get<int32_t>();
+ 137|         indexYTensor = indexYBuf.Get<int32_t>();
+ 138| 
+ 139|         int32_t pointIdxAbs = 0;
+ 140|         uint64_t selectCnt = 0;
+ 141|         for (int32_t pointIdx = 0; pointIdx < numBatchPointsY; pointIdx++) {
+ 142|             y1 = -1 * pointsYLocal.GetValue(pointIdx);
+ 143|             y2 = -1 * pointsYLocal.GetValue(numLocalPoints + pointIdx);
+ 144|             Adds(distLocal, pointsXLocal, y1, numBatchPointsAlignedX);
+ 145|             Adds(tempLocal, pointsXLocal[numLocalPoints], y2, numBatchPointsAlignedX);
+ 146|             PipeBarrier<PIPE_V>();
+ 147|             Mul(distLocal, distLocal, distLocal, numBatchPointsAlignedX);
+ 148|             Mul(tempLocal, tempLocal, tempLocal, numBatchPointsAlignedX);
+ 149|             PipeBarrier<PIPE_V>();
+ 150|             Add(distLocal, distLocal, tempLocal, numBatchPointsAlignedX);
+ 151|             PipeBarrier<PIPE_V>();
+ 152|             CompareScalar(maskUint8, distLocal, r, CMPMODE::LT, numBatchPointsAlignedX);
+ 153|             maskUint32 = maskUint8.ReinterpretCast<uint32_t>();
+ 154|             pointIdxAbs = pointIdx + ptrYLeft;
+ 155|             Duplicate(indexYTensor, pointIdxAbs, numBatchPointsAlignedX);
+ 156|             CreateVecIndex(indexXTensor, ptrXLeft, numBatchPointsAlignedX);
+ 157|             GatherMask(indexXTensor, indexXTensor, maskUint32, true, numBatchPointsX, {1, 1, 0, 0}, selectCnt);
+ 158| 
+ 159|             PipeBarrier<PIPE_ALL>();
+ 160|             if (selectCnt > maxNumNeighbors) {
+ 161|                 selectCnt = maxNumNeighbors;
+ 162|             }
+ 163|             PipeBarrier<PIPE_ALL>();
+ 164|             DataCopyExtParams outCopyParams {1, static_cast<uint32_t>(selectCnt * sizeof(float)), 0, 0, 0};
+ 165|             DataCopyPad(outTempGm[outputGmOffsetX + numOutputPoints], indexXTensor, outCopyParams);
+ 166|             DataCopyPad(outTempGm[outputGmOffsetY + numOutputPoints], indexYTensor, outCopyParams);
+ 167|             numOutputPoints = numOutputPoints + selectCnt;
+ 168|             PipeBarrier<PIPE_ALL>();
+ 169|         }
+ 170|     }
+ 171|     __aicore__ inline void CopyOut()
+ 172|     {
+ 173|         numNeighborsCoreTensor = numNeighborsCoreBuf.Get<int32_t>();
+ 174|         Duplicate(numNeighborsCoreTensor, numOutputPoints, usedCoreNum * ALIGN_NUM_8);
+ 175|         PipeBarrier<PIPE_ALL>();
+ 176|         SetAtomicAdd<int32_t>();
+ 177|         DataCopyParams outCopyParams {1, static_cast<uint16_t>((usedCoreNum - blockIdx) * ALIGN_NUM_8 * sizeof(int32_t)), 0, 0};
+ 178|         DataCopyPad(numNeighborsCoreGm, numNeighborsCoreTensor, outCopyParams);
+ 179|         SetAtomicNone();
+ 180|         PipeBarrier<PIPE_ALL>();
+ 181|     }
+ 182|     __aicore__ inline void DataMoveFinal()
+ 183|     {
+ 184|         numNeighborsTensor = numNeighborsBuf.Get<int32_t>();
+ 185|         DataCopyParams copyParamsNumNeighbors {1, static_cast<uint16_t>(ALIGN_NUM_8 * sizeof(int32_t)), 0, 0};
+ 186|         DataCopyPadParams padParams{true, 0, 0, 0};
+ 187|         DataCopyPad(numNeighborsTensor, numNeighborsCoreGm[(usedCoreNum - blockIdx) * ALIGN_NUM_8], copyParamsNumNeighbors, padParams);
+ 188|         PipeBarrier<PIPE_ALL>();
+ 189|         uint32_t addrsPtrY = numNeighborsTensor.GetValue(0);
+ 190|         uint32_t addrsPtrX = addrsPtrY + numPointsY * maxNumNeighbors;
+ 191|         uint32_t numIters = numOutputPoints / maxNumPointsPerIter + 1;
+ 192|         uint32_t numPointsTail = numOutputPoints % maxNumPointsPerIter;
+ 193|         numOutputPoints = numOutputPoints + addrsPtrY;
+ 194|         DataCopyParams copyParams {1, static_cast<uint16_t>(maxNumPointsPerIter * sizeof(int32_t)), 0, 0};
+ 195|         DataCopyParams outCopyParams {1, static_cast<uint16_t>(maxNumPointsPerIter * sizeof(int32_t)), 0, 0};
+ 196|         DataCopyParams copyParamsTail {1, static_cast<uint16_t>(numPointsTail * sizeof(int32_t)), 0, 0};
+ 197|         DataCopyParams outCopyParamsTail {1, static_cast<uint16_t>(numPointsTail * sizeof(int32_t)), 0, 0};
+ 198| 
+ 199|         for (int32_t i = 0; i < numIters; i++) {
+ 200|             PipeBarrier<PIPE_ALL>();

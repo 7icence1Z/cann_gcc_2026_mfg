@@ -1,0 +1,170 @@
+== ops/radius/v01 ==
+OK   [A1 ] 上传集 4 个逻辑文件齐全（各 1 个）：op_host/radius.cpp, op_kernel/radius.cpp, op_kernel/radius_tiling.h, op_kernel/tiling_key_radius.h
+OK   [A1 ] 平台固定件齐全（上传但不必改）：CMakeLists.txt, README.md, op_host/CMakeLists.txt, op_kernel/CMakeLists.txt
+OK   [A1 ] 本地文档 1 个（不在 8 文件上传集里，会被忽略、不影响判题）：NOTES.md
+OK   [A2 ] 编译面 19.1 KB / 390.0 KB（余 370.9 KB）：op_host/radius.cpp=6.0 KB, op_kernel/radius.cpp=11.8 KB, op_kernel/radius_tiling.h=1.0 KB, op_kernel/tiling_key_radius.h=0.3 KB
+OK   [A3 ] workspace = 0：op_host/radius.cpp:79 currentWorkspace[0]=0
+OK   [A4 ] 敏感串扫描干净（eyJ1c / cannjudge_auth= / gho_ / PRIVATE KEY / cookie 键值串 / 凭据文件）
+OK   [A5 ] 无 PRINTF / getenv / printf( / std::cout
+OK   [A6 ] 4 个上传文件都是 LF（无 CRLF）
+OK   [A7 ] 算子名一致（归一后都是 radius）：radius = op_host OP_ADD(Radius), op_host class Radius, op_host GetTilingData<RadiusTilingData>, op_kernel/radius.cpp, op_kernel/radius_tiling.h, struct RadiusTilingData（radius_tiling.h）, op_kernel/tiling_key_radius.h, ASCENDC_TPL_*_DECL(Radius)
+OK   [A1i] 本地相对头 4 处全部落在 8 文件上传集内：op_host/radius.cpp:13 ../op_kernel/radius_tiling.h → op_kernel/radius_tiling.h；op_host/radius.cpp:14 ../op_kernel/tiling_key_radius.h → op_kernel/tiling_key_radius.h；op_kernel/radius.cpp:32 radius_tiling.h → op_kernel/radius_tiling.h；op_kernel/radius.cpp:33 tiling_key_radius.h → op_kernel/tiling_key_radius.h（另有 CANN/系统头 5 个不计：ascendc/host_api/tiling/template_argument.h, cstdint, kernel_operator.h, register/op_def_registry.h, tiling/platform/platform_ascendc.h）
+RESULT: PASS
+
+== ops/radius/v02 ==
+OK   [A1 ] 上传集 4 个逻辑文件齐全（各 1 个）：op_host/radius.cpp, op_kernel/radius.cpp, op_kernel/radius_tiling.h, op_kernel/tiling_key_radius.h
+OK   [A1 ] 平台固定件齐全（上传但不必改）：CMakeLists.txt, README.md, op_host/CMakeLists.txt, op_kernel/CMakeLists.txt
+OK   [A1 ] 本地文档 1 个（不在 8 文件上传集里，会被忽略、不影响判题）：NOTES.md
+OK   [A2 ] 编译面 19.1 KB / 390.0 KB（余 370.9 KB）：op_host/radius.cpp=6.0 KB, op_kernel/radius.cpp=11.8 KB, op_kernel/radius_tiling.h=1.0 KB, op_kernel/tiling_key_radius.h=0.3 KB
+OK   [A3 ] workspace = 0：op_host/radius.cpp:79 currentWorkspace[0]=0
+OK   [A4 ] 敏感串扫描干净（eyJ1c / cannjudge_auth= / gho_ / PRIVATE KEY / cookie 键值串 / 凭据文件）
+OK   [A5 ] 无 PRINTF / getenv / printf( / std::cout
+OK   [A6 ] 4 个上传文件都是 LF（无 CRLF）
+OK   [A7 ] 算子名一致（归一后都是 radius）：radius = op_host OP_ADD(Radius), op_host class Radius, op_host GetTilingData<RadiusTilingData>, op_kernel/radius.cpp, op_kernel/radius_tiling.h, struct RadiusTilingData（radius_tiling.h）, op_kernel/tiling_key_radius.h, ASCENDC_TPL_*_DECL(Radius)
+OK   [A1i] 本地相对头 4 处全部落在 8 文件上传集内：op_host/radius.cpp:13 ../op_kernel/radius_tiling.h → op_kernel/radius_tiling.h；op_host/radius.cpp:14 ../op_kernel/tiling_key_radius.h → op_kernel/tiling_key_radius.h；op_kernel/radius.cpp:32 radius_tiling.h → op_kernel/radius_tiling.h；op_kernel/radius.cpp:33 tiling_key_radius.h → op_kernel/tiling_key_radius.h（另有 CANN/系统头 5 个不计：ascendc/host_api/tiling/template_argument.h, cstdint, kernel_operator.h, register/op_def_registry.h, tiling/platform/platform_ascendc.h）
+RESULT: PASS
+
+== ops/radius/v03 ==
+OK   [A1 ] 上传集 4 个逻辑文件齐全（各 1 个）：op_host/radius.cpp, op_kernel/radius.cpp, op_kernel/radius_tiling.h, op_kernel/tiling_key_radius.h
+OK   [A1 ] 平台固定件齐全（上传但不必改）：CMakeLists.txt, README.md, op_host/CMakeLists.txt, op_kernel/CMakeLists.txt
+OK   [A1 ] 本地文档 1 个（不在 8 文件上传集里，会被忽略、不影响判题）：NOTES.md
+OK   [A2 ] 编译面 19.2 KB / 390.0 KB（余 370.8 KB）：op_host/radius.cpp=6.0 KB, op_kernel/radius.cpp=11.9 KB, op_kernel/radius_tiling.h=1.0 KB, op_kernel/tiling_key_radius.h=0.3 KB
+OK   [A3 ] workspace = 0：op_host/radius.cpp:79 currentWorkspace[0]=0
+OK   [A4 ] 敏感串扫描干净（eyJ1c / cannjudge_auth= / gho_ / PRIVATE KEY / cookie 键值串 / 凭据文件）
+OK   [A5 ] 无 PRINTF / getenv / printf( / std::cout
+OK   [A6 ] 4 个上传文件都是 LF（无 CRLF）
+OK   [A7 ] 算子名一致（归一后都是 radius）：radius = op_host OP_ADD(Radius), op_host class Radius, op_host GetTilingData<RadiusTilingData>, op_kernel/radius.cpp, op_kernel/radius_tiling.h, struct RadiusTilingData（radius_tiling.h）, op_kernel/tiling_key_radius.h, ASCENDC_TPL_*_DECL(Radius)
+OK   [A1i] 本地相对头 4 处全部落在 8 文件上传集内：op_host/radius.cpp:13 ../op_kernel/radius_tiling.h → op_kernel/radius_tiling.h；op_host/radius.cpp:14 ../op_kernel/tiling_key_radius.h → op_kernel/tiling_key_radius.h；op_kernel/radius.cpp:32 radius_tiling.h → op_kernel/radius_tiling.h；op_kernel/radius.cpp:33 tiling_key_radius.h → op_kernel/tiling_key_radius.h（另有 CANN/系统头 5 个不计：ascendc/host_api/tiling/template_argument.h, cstdint, kernel_operator.h, register/op_def_registry.h, tiling/platform/platform_ascendc.h）
+RESULT: PASS
+
+== ops/radius/v04 ==
+OK   [A1 ] 上传集 4 个逻辑文件齐全（各 1 个）：op_host/radius.cpp, op_kernel/radius.cpp, op_kernel/radius_tiling.h, op_kernel/tiling_key_radius.h
+OK   [A1 ] 平台固定件齐全（上传但不必改）：CMakeLists.txt, README.md, op_host/CMakeLists.txt, op_kernel/CMakeLists.txt
+OK   [A1 ] 本地文档 1 个（不在 8 文件上传集里，会被忽略、不影响判题）：NOTES.md
+OK   [A2 ] 编译面 19.2 KB / 390.0 KB（余 370.8 KB）：op_host/radius.cpp=6.0 KB, op_kernel/radius.cpp=11.9 KB, op_kernel/radius_tiling.h=1.0 KB, op_kernel/tiling_key_radius.h=0.3 KB
+OK   [A3 ] workspace = 0：op_host/radius.cpp:79 currentWorkspace[0]=0
+OK   [A4 ] 敏感串扫描干净（eyJ1c / cannjudge_auth= / gho_ / PRIVATE KEY / cookie 键值串 / 凭据文件）
+OK   [A5 ] 无 PRINTF / getenv / printf( / std::cout
+OK   [A6 ] 4 个上传文件都是 LF（无 CRLF）
+OK   [A7 ] 算子名一致（归一后都是 radius）：radius = op_host OP_ADD(Radius), op_host class Radius, op_host GetTilingData<RadiusTilingData>, op_kernel/radius.cpp, op_kernel/radius_tiling.h, struct RadiusTilingData（radius_tiling.h）, op_kernel/tiling_key_radius.h, ASCENDC_TPL_*_DECL(Radius)
+OK   [A1i] 本地相对头 4 处全部落在 8 文件上传集内：op_host/radius.cpp:13 ../op_kernel/radius_tiling.h → op_kernel/radius_tiling.h；op_host/radius.cpp:14 ../op_kernel/tiling_key_radius.h → op_kernel/tiling_key_radius.h；op_kernel/radius.cpp:32 radius_tiling.h → op_kernel/radius_tiling.h；op_kernel/radius.cpp:33 tiling_key_radius.h → op_kernel/tiling_key_radius.h（另有 CANN/系统头 5 个不计：ascendc/host_api/tiling/template_argument.h, cstdint, kernel_operator.h, register/op_def_registry.h, tiling/platform/platform_ascendc.h）
+RESULT: PASS
+
+== ops/radius/v05 ==
+OK   [A1 ] 上传集 4 个逻辑文件齐全（各 1 个）：op_host/radius.cpp, op_kernel/radius.cpp, op_kernel/radius_tiling.h, op_kernel/tiling_key_radius.h
+OK   [A1 ] 平台固定件齐全（上传但不必改）：CMakeLists.txt, README.md, op_host/CMakeLists.txt, op_kernel/CMakeLists.txt
+OK   [A1 ] 本地文档 1 个（不在 8 文件上传集里，会被忽略、不影响判题）：NOTES.md
+OK   [A2 ] 编译面 19.3 KB / 390.0 KB（余 370.7 KB）：op_host/radius.cpp=6.0 KB, op_kernel/radius.cpp=12.0 KB, op_kernel/radius_tiling.h=1.0 KB, op_kernel/tiling_key_radius.h=0.3 KB
+OK   [A3 ] workspace = 0：op_host/radius.cpp:79 currentWorkspace[0]=0
+OK   [A4 ] 敏感串扫描干净（eyJ1c / cannjudge_auth= / gho_ / PRIVATE KEY / cookie 键值串 / 凭据文件）
+OK   [A5 ] 无 PRINTF / getenv / printf( / std::cout
+OK   [A6 ] 4 个上传文件都是 LF（无 CRLF）
+OK   [A7 ] 算子名一致（归一后都是 radius）：radius = op_host OP_ADD(Radius), op_host class Radius, op_host GetTilingData<RadiusTilingData>, op_kernel/radius.cpp, op_kernel/radius_tiling.h, struct RadiusTilingData（radius_tiling.h）, op_kernel/tiling_key_radius.h, ASCENDC_TPL_*_DECL(Radius)
+OK   [A1i] 本地相对头 4 处全部落在 8 文件上传集内：op_host/radius.cpp:13 ../op_kernel/radius_tiling.h → op_kernel/radius_tiling.h；op_host/radius.cpp:14 ../op_kernel/tiling_key_radius.h → op_kernel/tiling_key_radius.h；op_kernel/radius.cpp:32 radius_tiling.h → op_kernel/radius_tiling.h；op_kernel/radius.cpp:33 tiling_key_radius.h → op_kernel/tiling_key_radius.h（另有 CANN/系统头 5 个不计：ascendc/host_api/tiling/template_argument.h, cstdint, kernel_operator.h, register/op_def_registry.h, tiling/platform/platform_ascendc.h）
+RESULT: PASS
+
+== ops/radius/v06 ==
+OK   [A1 ] 上传集 4 个逻辑文件齐全（各 1 个）：op_host/radius.cpp, op_kernel/radius.cpp, op_kernel/radius_tiling.h, op_kernel/tiling_key_radius.h
+OK   [A1 ] 平台固定件齐全（上传但不必改）：CMakeLists.txt, README.md, op_host/CMakeLists.txt, op_kernel/CMakeLists.txt
+OK   [A1 ] 本地文档 1 个（不在 8 文件上传集里，会被忽略、不影响判题）：NOTES.md
+OK   [A2 ] 编译面 19.1 KB / 390.0 KB（余 370.9 KB）：op_host/radius.cpp=6.0 KB, op_kernel/radius.cpp=11.9 KB, op_kernel/radius_tiling.h=1.0 KB, op_kernel/tiling_key_radius.h=0.3 KB
+OK   [A3 ] workspace = 0：op_host/radius.cpp:79 currentWorkspace[0]=0
+OK   [A4 ] 敏感串扫描干净（eyJ1c / cannjudge_auth= / gho_ / PRIVATE KEY / cookie 键值串 / 凭据文件）
+OK   [A5 ] 无 PRINTF / getenv / printf( / std::cout
+OK   [A6 ] 4 个上传文件都是 LF（无 CRLF）
+OK   [A7 ] 算子名一致（归一后都是 radius）：radius = op_host OP_ADD(Radius), op_host class Radius, op_host GetTilingData<RadiusTilingData>, op_kernel/radius.cpp, op_kernel/radius_tiling.h, struct RadiusTilingData（radius_tiling.h）, op_kernel/tiling_key_radius.h, ASCENDC_TPL_*_DECL(Radius)
+OK   [A1i] 本地相对头 4 处全部落在 8 文件上传集内：op_host/radius.cpp:13 ../op_kernel/radius_tiling.h → op_kernel/radius_tiling.h；op_host/radius.cpp:14 ../op_kernel/tiling_key_radius.h → op_kernel/tiling_key_radius.h；op_kernel/radius.cpp:32 radius_tiling.h → op_kernel/radius_tiling.h；op_kernel/radius.cpp:33 tiling_key_radius.h → op_kernel/tiling_key_radius.h（另有 CANN/系统头 5 个不计：ascendc/host_api/tiling/template_argument.h, cstdint, kernel_operator.h, register/op_def_registry.h, tiling/platform/platform_ascendc.h）
+RESULT: PASS
+
+== ops/radius/v07 ==
+OK   [A1 ] 上传集 4 个逻辑文件齐全（各 1 个）：op_host/radius.cpp, op_kernel/radius.cpp, op_kernel/radius_tiling.h, op_kernel/tiling_key_radius.h
+OK   [A1 ] 平台固定件齐全（上传但不必改）：CMakeLists.txt, README.md, op_host/CMakeLists.txt, op_kernel/CMakeLists.txt
+OK   [A1 ] 本地文档 1 个（不在 8 文件上传集里，会被忽略、不影响判题）：NOTES.md
+OK   [A2 ] 编译面 19.3 KB / 390.0 KB（余 370.7 KB）：op_host/radius.cpp=6.0 KB, op_kernel/radius.cpp=12.0 KB, op_kernel/radius_tiling.h=1.0 KB, op_kernel/tiling_key_radius.h=0.3 KB
+OK   [A3 ] workspace = 0：op_host/radius.cpp:79 currentWorkspace[0]=0
+OK   [A4 ] 敏感串扫描干净（eyJ1c / cannjudge_auth= / gho_ / PRIVATE KEY / cookie 键值串 / 凭据文件）
+OK   [A5 ] 无 PRINTF / getenv / printf( / std::cout
+OK   [A6 ] 4 个上传文件都是 LF（无 CRLF）
+OK   [A7 ] 算子名一致（归一后都是 radius）：radius = op_host OP_ADD(Radius), op_host class Radius, op_host GetTilingData<RadiusTilingData>, op_kernel/radius.cpp, op_kernel/radius_tiling.h, struct RadiusTilingData（radius_tiling.h）, op_kernel/tiling_key_radius.h, ASCENDC_TPL_*_DECL(Radius)
+OK   [A1i] 本地相对头 4 处全部落在 8 文件上传集内：op_host/radius.cpp:13 ../op_kernel/radius_tiling.h → op_kernel/radius_tiling.h；op_host/radius.cpp:14 ../op_kernel/tiling_key_radius.h → op_kernel/tiling_key_radius.h；op_kernel/radius.cpp:32 radius_tiling.h → op_kernel/radius_tiling.h；op_kernel/radius.cpp:33 tiling_key_radius.h → op_kernel/tiling_key_radius.h（另有 CANN/系统头 5 个不计：ascendc/host_api/tiling/template_argument.h, cstdint, kernel_operator.h, register/op_def_registry.h, tiling/platform/platform_ascendc.h）
+RESULT: PASS
+
+== ops/radius/v08 ==
+OK   [A1 ] 上传集 4 个逻辑文件齐全（各 1 个）：op_host/radius.cpp, op_kernel/radius.cpp, op_kernel/radius_tiling.h, op_kernel/tiling_key_radius.h
+OK   [A1 ] 平台固定件齐全（上传但不必改）：CMakeLists.txt, README.md, op_host/CMakeLists.txt, op_kernel/CMakeLists.txt
+OK   [A1 ] 本地文档 1 个（不在 8 文件上传集里，会被忽略、不影响判题）：NOTES.md
+OK   [A2 ] 编译面 19.5 KB / 390.0 KB（余 370.5 KB）：op_host/radius.cpp=6.0 KB, op_kernel/radius.cpp=12.3 KB, op_kernel/radius_tiling.h=1.0 KB, op_kernel/tiling_key_radius.h=0.3 KB
+OK   [A3 ] workspace = 0：op_host/radius.cpp:79 currentWorkspace[0]=0
+OK   [A4 ] 敏感串扫描干净（eyJ1c / cannjudge_auth= / gho_ / PRIVATE KEY / cookie 键值串 / 凭据文件）
+OK   [A5 ] 无 PRINTF / getenv / printf( / std::cout
+OK   [A6 ] 4 个上传文件都是 LF（无 CRLF）
+OK   [A7 ] 算子名一致（归一后都是 radius）：radius = op_host OP_ADD(Radius), op_host class Radius, op_host GetTilingData<RadiusTilingData>, op_kernel/radius.cpp, op_kernel/radius_tiling.h, struct RadiusTilingData（radius_tiling.h）, op_kernel/tiling_key_radius.h, ASCENDC_TPL_*_DECL(Radius)
+OK   [A1i] 本地相对头 4 处全部落在 8 文件上传集内：op_host/radius.cpp:13 ../op_kernel/radius_tiling.h → op_kernel/radius_tiling.h；op_host/radius.cpp:14 ../op_kernel/tiling_key_radius.h → op_kernel/tiling_key_radius.h；op_kernel/radius.cpp:32 radius_tiling.h → op_kernel/radius_tiling.h；op_kernel/radius.cpp:33 tiling_key_radius.h → op_kernel/tiling_key_radius.h（另有 CANN/系统头 5 个不计：ascendc/host_api/tiling/template_argument.h, cstdint, kernel_operator.h, register/op_def_registry.h, tiling/platform/platform_ascendc.h）
+RESULT: PASS
+
+== ops/radius/v09 ==
+OK   [A1 ] 上传集 4 个逻辑文件齐全（各 1 个）：op_host/radius.cpp, op_kernel/radius.cpp, op_kernel/radius_tiling.h, op_kernel/tiling_key_radius.h
+OK   [A1 ] 平台固定件齐全（上传但不必改）：CMakeLists.txt, README.md, op_host/CMakeLists.txt, op_kernel/CMakeLists.txt
+OK   [A1 ] 本地文档 1 个（不在 8 文件上传集里，会被忽略、不影响判题）：NOTES.md
+OK   [A2 ] 编译面 20.8 KB / 390.0 KB（余 369.2 KB）：op_host/radius.cpp=6.0 KB, op_kernel/radius.cpp=13.5 KB, op_kernel/radius_tiling.h=1.0 KB, op_kernel/tiling_key_radius.h=0.3 KB
+OK   [A3 ] workspace = 0：op_host/radius.cpp:79 currentWorkspace[0]=0
+OK   [A4 ] 敏感串扫描干净（eyJ1c / cannjudge_auth= / gho_ / PRIVATE KEY / cookie 键值串 / 凭据文件）
+OK   [A5 ] 无 PRINTF / getenv / printf( / std::cout
+OK   [A6 ] 4 个上传文件都是 LF（无 CRLF）
+OK   [A7 ] 算子名一致（归一后都是 radius）：radius = op_host OP_ADD(Radius), op_host class Radius, op_host GetTilingData<RadiusTilingData>, op_kernel/radius.cpp, op_kernel/radius_tiling.h, struct RadiusTilingData（radius_tiling.h）, op_kernel/tiling_key_radius.h, ASCENDC_TPL_*_DECL(Radius)
+OK   [A1i] 本地相对头 4 处全部落在 8 文件上传集内：op_host/radius.cpp:13 ../op_kernel/radius_tiling.h → op_kernel/radius_tiling.h；op_host/radius.cpp:14 ../op_kernel/tiling_key_radius.h → op_kernel/tiling_key_radius.h；op_kernel/radius.cpp:32 radius_tiling.h → op_kernel/radius_tiling.h；op_kernel/radius.cpp:33 tiling_key_radius.h → op_kernel/tiling_key_radius.h（另有 CANN/系统头 5 个不计：ascendc/host_api/tiling/template_argument.h, cstdint, kernel_operator.h, register/op_def_registry.h, tiling/platform/platform_ascendc.h）
+RESULT: PASS
+
+== ops/radius/v10 ==
+OK   [A1 ] 上传集 4 个逻辑文件齐全（各 1 个）：op_host/radius.cpp, op_kernel/radius.cpp, op_kernel/radius_tiling.h, op_kernel/tiling_key_radius.h
+OK   [A1 ] 平台固定件齐全（上传但不必改）：CMakeLists.txt, README.md, op_host/CMakeLists.txt, op_kernel/CMakeLists.txt
+OK   [A1 ] 本地文档 1 个（不在 8 文件上传集里，会被忽略、不影响判题）：NOTES.md
+OK   [A2 ] 编译面 19.2 KB / 390.0 KB（余 370.8 KB）：op_host/radius.cpp=6.0 KB, op_kernel/radius.cpp=12.0 KB, op_kernel/radius_tiling.h=1.0 KB, op_kernel/tiling_key_radius.h=0.3 KB
+OK   [A3 ] workspace = 0：op_host/radius.cpp:79 currentWorkspace[0]=0
+OK   [A4 ] 敏感串扫描干净（eyJ1c / cannjudge_auth= / gho_ / PRIVATE KEY / cookie 键值串 / 凭据文件）
+OK   [A5 ] 无 PRINTF / getenv / printf( / std::cout
+OK   [A6 ] 4 个上传文件都是 LF（无 CRLF）
+OK   [A7 ] 算子名一致（归一后都是 radius）：radius = op_host OP_ADD(Radius), op_host class Radius, op_host GetTilingData<RadiusTilingData>, op_kernel/radius.cpp, op_kernel/radius_tiling.h, struct RadiusTilingData（radius_tiling.h）, op_kernel/tiling_key_radius.h, ASCENDC_TPL_*_DECL(Radius)
+OK   [A1i] 本地相对头 4 处全部落在 8 文件上传集内：op_host/radius.cpp:13 ../op_kernel/radius_tiling.h → op_kernel/radius_tiling.h；op_host/radius.cpp:14 ../op_kernel/tiling_key_radius.h → op_kernel/tiling_key_radius.h；op_kernel/radius.cpp:32 radius_tiling.h → op_kernel/radius_tiling.h；op_kernel/radius.cpp:33 tiling_key_radius.h → op_kernel/tiling_key_radius.h（另有 CANN/系统头 5 个不计：ascendc/host_api/tiling/template_argument.h, cstdint, kernel_operator.h, register/op_def_registry.h, tiling/platform/platform_ascendc.h）
+RESULT: PASS
+
+== ops/radius/v11 ==
+OK   [A1 ] 上传集 4 个逻辑文件齐全（各 1 个）：op_host/radius.cpp, op_kernel/radius.cpp, op_kernel/radius_tiling.h, op_kernel/tiling_key_radius.h
+OK   [A1 ] 平台固定件齐全（上传但不必改）：CMakeLists.txt, README.md, op_host/CMakeLists.txt, op_kernel/CMakeLists.txt
+OK   [A1 ] 本地文档 1 个（不在 8 文件上传集里，会被忽略、不影响判题）：NOTES.md
+OK   [A2 ] 编译面 19.4 KB / 390.0 KB（余 370.6 KB）：op_host/radius.cpp=6.0 KB, op_kernel/radius.cpp=12.1 KB, op_kernel/radius_tiling.h=1.0 KB, op_kernel/tiling_key_radius.h=0.3 KB
+OK   [A3 ] workspace = 0：op_host/radius.cpp:79 currentWorkspace[0]=0
+OK   [A4 ] 敏感串扫描干净（eyJ1c / cannjudge_auth= / gho_ / PRIVATE KEY / cookie 键值串 / 凭据文件）
+OK   [A5 ] 无 PRINTF / getenv / printf( / std::cout
+OK   [A6 ] 4 个上传文件都是 LF（无 CRLF）
+OK   [A7 ] 算子名一致（归一后都是 radius）：radius = op_host OP_ADD(Radius), op_host class Radius, op_host GetTilingData<RadiusTilingData>, op_kernel/radius.cpp, op_kernel/radius_tiling.h, struct RadiusTilingData（radius_tiling.h）, op_kernel/tiling_key_radius.h, ASCENDC_TPL_*_DECL(Radius)
+OK   [A1i] 本地相对头 4 处全部落在 8 文件上传集内：op_host/radius.cpp:13 ../op_kernel/radius_tiling.h → op_kernel/radius_tiling.h；op_host/radius.cpp:14 ../op_kernel/tiling_key_radius.h → op_kernel/tiling_key_radius.h；op_kernel/radius.cpp:32 radius_tiling.h → op_kernel/radius_tiling.h；op_kernel/radius.cpp:33 tiling_key_radius.h → op_kernel/tiling_key_radius.h（另有 CANN/系统头 5 个不计：ascendc/host_api/tiling/template_argument.h, cstdint, kernel_operator.h, register/op_def_registry.h, tiling/platform/platform_ascendc.h）
+RESULT: PASS
+
+== ops/radius/v12 ==
+OK   [A1 ] 上传集 4 个逻辑文件齐全（各 1 个）：op_host/radius.cpp, op_kernel/radius.cpp, op_kernel/radius_tiling.h, op_kernel/tiling_key_radius.h
+OK   [A1 ] 平台固定件齐全（上传但不必改）：CMakeLists.txt, README.md, op_host/CMakeLists.txt, op_kernel/CMakeLists.txt
+OK   [A1 ] 本地文档 1 个（不在 8 文件上传集里，会被忽略、不影响判题）：NOTES.md
+OK   [A2 ] 编译面 19.7 KB / 390.0 KB（余 370.3 KB）：op_host/radius.cpp=6.0 KB, op_kernel/radius.cpp=12.4 KB, op_kernel/radius_tiling.h=1.0 KB, op_kernel/tiling_key_radius.h=0.3 KB
+OK   [A3 ] workspace = 0：op_host/radius.cpp:79 currentWorkspace[0]=0
+OK   [A4 ] 敏感串扫描干净（eyJ1c / cannjudge_auth= / gho_ / PRIVATE KEY / cookie 键值串 / 凭据文件）
+OK   [A5 ] 无 PRINTF / getenv / printf( / std::cout
+OK   [A6 ] 4 个上传文件都是 LF（无 CRLF）
+OK   [A7 ] 算子名一致（归一后都是 radius）：radius = op_host OP_ADD(Radius), op_host class Radius, op_host GetTilingData<RadiusTilingData>, op_kernel/radius.cpp, op_kernel/radius_tiling.h, struct RadiusTilingData（radius_tiling.h）, op_kernel/tiling_key_radius.h, ASCENDC_TPL_*_DECL(Radius)
+OK   [A1i] 本地相对头 4 处全部落在 8 文件上传集内：op_host/radius.cpp:13 ../op_kernel/radius_tiling.h → op_kernel/radius_tiling.h；op_host/radius.cpp:14 ../op_kernel/tiling_key_radius.h → op_kernel/tiling_key_radius.h；op_kernel/radius.cpp:32 radius_tiling.h → op_kernel/radius_tiling.h；op_kernel/radius.cpp:33 tiling_key_radius.h → op_kernel/tiling_key_radius.h（另有 CANN/系统头 5 个不计：ascendc/host_api/tiling/template_argument.h, cstdint, kernel_operator.h, register/op_def_registry.h, tiling/platform/platform_ascendc.h）
+RESULT: PASS
+
+== ops/radius/v13 ==
+OK   [A1 ] 上传集 4 个逻辑文件齐全（各 1 个）：op_host/radius.cpp, op_kernel/radius.cpp, op_kernel/radius_tiling.h, op_kernel/tiling_key_radius.h
+OK   [A1 ] 平台固定件齐全（上传但不必改）：CMakeLists.txt, README.md, op_host/CMakeLists.txt, op_kernel/CMakeLists.txt
+OK   [A1 ] 本地文档 1 个（不在 8 文件上传集里，会被忽略、不影响判题）：NOTES.md
+OK   [A2 ] 编译面 20.6 KB / 390.0 KB（余 369.4 KB）：op_host/radius.cpp=6.0 KB, op_kernel/radius.cpp=13.3 KB, op_kernel/radius_tiling.h=1.0 KB, op_kernel/tiling_key_radius.h=0.3 KB
+OK   [A3 ] workspace = 0：op_host/radius.cpp:79 currentWorkspace[0]=0
+OK   [A4 ] 敏感串扫描干净（eyJ1c / cannjudge_auth= / gho_ / PRIVATE KEY / cookie 键值串 / 凭据文件）
+OK   [A5 ] 无 PRINTF / getenv / printf( / std::cout
+OK   [A6 ] 4 个上传文件都是 LF（无 CRLF）
+OK   [A7 ] 算子名一致（归一后都是 radius）：radius = op_host OP_ADD(Radius), op_host class Radius, op_host GetTilingData<RadiusTilingData>, op_kernel/radius.cpp, op_kernel/radius_tiling.h, struct RadiusTilingData（radius_tiling.h）, op_kernel/tiling_key_radius.h, ASCENDC_TPL_*_DECL(Radius)
+OK   [A1i] 本地相对头 4 处全部落在 8 文件上传集内：op_host/radius.cpp:13 ../op_kernel/radius_tiling.h → op_kernel/radius_tiling.h；op_host/radius.cpp:14 ../op_kernel/tiling_key_radius.h → op_kernel/tiling_key_radius.h；op_kernel/radius.cpp:32 radius_tiling.h → op_kernel/radius_tiling.h；op_kernel/radius.cpp:33 tiling_key_radius.h → op_kernel/tiling_key_radius.h（另有 CANN/系统头 5 个不计：ascendc/host_api/tiling/template_argument.h, cstdint, kernel_operator.h, register/op_def_registry.h, tiling/platform/platform_ascendc.h）
+RESULT: PASS
+
+SUMMARY: 13 个包，PASS 13，FAIL 0

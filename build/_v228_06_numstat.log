@@ -1,0 +1,7 @@
+$ git --no-pager diff --no-index --numstat ops/radius/v218-wrapscan/op_kernel/radius.cpp ops/radius/v228-ycand/op_kernel/radius.cpp
+32	19	ops/radius/{v218-wrapscan => v228-ycand}/op_kernel/radius.cpp
+(numstat 三列 = 新增行 / 删除行 / 路径；git diff --no-index 有差异时 exit=1，正常)
+git exit = 1
+[stderr] warning: in the working copy of 'ops/radius/v218-wrapscan/op_kernel/radius.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'ops/radius/v228-ycand/op_kernel/radius.cpp', LF will be replaced by CRLF the next time Git touches it
+新增 32 行，删除 19 行，净 +13 行

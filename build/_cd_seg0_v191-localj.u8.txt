@@ -1,0 +1,55 @@
+﻿
+语义格比对（全 12 个用例的错元素总数，升序）
+  cell                                     mismatch
+  suffix-attrlocal-local-scan                    48
+  closed-attrlocal-local-scan                    90
+  full-attr-global-scan                         133
+  full-attrlocal-global-scan                    133
+  suffix-none-local-scan                        142
+  closed-none-local-scan                        184
+  full-none-global-scan                         196
+  suffix-global-local-scan                      199
+  closed-global-local-scan                      220
+  suffix-local-local-scan                       227
+  full-local-global-scan                        242
+  full-global-global-scan                       248
+  closed-local-local-scan                       249
+  suffix-attr-global-scan                       291
+  suffix-attrlocal-global-scan                  291
+  suffix-equalbatch-globalj                     291
+  full-attrlocal-local-scan                     332
+  closed-attr-global-scan                       332
+  closed-attrlocal-global-scan                  332
+  suffix-none-global-scan                       354
+  beyond-clamp-last                             371
+  full-none-local-scan                          395
+  closed-none-global-scan                       395
+  beyond-empty                                  395
+  suffix-global-global-scan                     406
+  suffix-local-global-scan                      410
+  closed-global-global-scan                     427
+  closed-local-global-scan                      432
+  full-local-local-scan                         439
+  full-global-local-scan                        440
+  suffix-attrlocal-global-dist                  783
+  suffix-none-local-dist                        804
+  suffix-none-global-dist                       812
+  suffix-global-local-dist                      817
+  suffix-local-local-dist                       823
+  closed-none-local-dist                        823
+  suffix-global-global-dist                     824
+  suffix-local-global-dist                      828
+  closed-none-global-dist                       831
+  closed-global-local-dist                      833
+  closed-local-local-dist                       840
+  closed-global-global-dist                     841
+  full-none-global-dist                         845
+  closed-local-global-dist                      846
+  full-none-local-dist                          847
+  full-global-global-dist                       850
+  full-global-local-dist                        850
+  full-local-global-dist                        851
+  full-local-local-dist                         853
+
+没有任何一格逐元素全等；最接近的是 suffix-attrlocal-local-scan（错 48 个元素）
+⇒ 这颗 kernel 实现的语义不在矩阵内，或实现有 bug。

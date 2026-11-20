@@ -1,0 +1,103 @@
+ 165|                     order='scan', beyond='empty', batch='py', start='px',
+ 166|                     fill=FILL)
+ 167| _META_KEYS = ('name', 'note', 'comment', 'label')
+ 168| 
+ 169| 
+ 170| def _build_matrix():
+ 171|     """window x excl x jframe, for both orders, plus the beyond-bx items."""
+ 172|     cells = []
+ 173|     for order in ('scan', 'dist'):      # 'distidx' is a dedicated item below
+ 174|         for window in WINDOWS:
+ 175|             for excl in ('none', 'global', 'local'):
+ 176|                 for jframe in JFRAMES:
+ 177|                     cells.append(dict(name=f'{window}-{excl}-{jframe}-{order}',
+ 178|                                       window=window, excl=excl, jframe=jframe,
+ 179|                                       order=order, beyond='empty', fill=FILL))
+ 180|     base = dict(window='closed', excl='none', jframe='global', order='scan',
+ 181|                 fill=FILL)
+ 182|     cells.append(dict(name='beyond-empty', beyond='empty', **base))
+ 183|     cells.append(dict(name='beyond-clamp-last', beyond='clamp_last', **base))
+ 184|     for window in WINDOWS:
+ 185|         cells.append(dict(name=f'{window}-attr-global-scan', window=window,
+ 186|                           excl='attr', jframe='global', order='scan',
+ 187|                           beyond='empty', fill=FILL))
+ 188|         for jframe in JFRAMES:
+ 189|             cells.append(dict(name=f'{window}-attrlocal-{jframe}-scan', window=window,
+ 190|                               excl='attrlocal', jframe=jframe, order='scan',
+ 191|                               beyond='empty', fill=FILL))
+ 192|     # v192 hypothesis (item outside the orthogonal grid): suffix window with
+ 193|     # the batch label taken from the equal split b = (i*By)//M instead of
+ 194|     # ptr_y, batch-local ignore_same, row1 = global j, scan order.
+ 195|     cells.append(dict(name='suffix-equalbatch-globalj', window='suffix',
+ 196|                       excl='attrlocal', jframe='global', order='scan',
+ 197|                       beyond='empty', batch='equal', fill=FILL,
+ 198|                       note='b = (i*By)//M; b >= Bx => (-1,-1); row1 = global j'))
+ 199|     # v195 hypothesis (item outside the orthogonal grid): exactly v115's
+ 200|     # window / exclusion / row1 frame, only the K-slot selection changes to
+ 334| def golden(case, cell):
+ 335|     """Reference output for one semantics cell.
+ 336| 
+ 337|     Returns an int64 array of shape (2, M*K).  ``cell`` is a MATRIX entry, a
+ 338|     MATRIX cell name, or an equivalent dict (missing keys fall back to
+ 339|     DEFAULT_CELL).
+ 340|     """
+ 341|     c = _norm_cell(cell)
+ 342|     x, y = _as_case_arrays(case)
+ 343|     n, dim = int(x.shape[0]), int(x.shape[1])
+ 344|     m = int(y.shape[0])
+ 345|     k = int(case.k)
+ 346|     if k < 0:
+ 347|         raise ValueError('k (max_num_neighbors) must be >= 0')
+ 348|     px = np.ascontiguousarray(case.ptr_x, dtype=np.int64).reshape(-1)
+ 349|     py = np.ascontiguousarray(case.ptr_y, dtype=np.int64).reshape(-1)
+ 350|     out = np.full((2, m * k), FILL, dtype=np.int64)
+ 351|     if out.shape[1] == 0:
+ 352|         return out
+ 353|     # degenerate pointer arrays: interpret as a single batch [0, len)
+ 354|     if px.size < 2:
+ 355|         px = np.array([0, n], dtype=np.int64)
+ 356|     if py.size < 2:
+ 357|         py = np.array([0, m], dtype=np.int64)
+ 358|     _check_ptr(px, n, 'ptr_x')
+ 359|     _check_ptr(py, m, 'ptr_y')
+ 360|     bx = int(px.size) - 1
+ 361|     by = int(py.size) - 1
+ 362|     if n == 0 or k == 0:
+ 363|         return out
+ 364|     with np.errstate(over='ignore', invalid='ignore', under='ignore'):
+ 365|         r32 = np.float32(case.r)
+ 366|         if not (float(r32) > 0.0):
+ 367|             # r <= 0 (or NaN, which is invalid input anyway) -> no hits at all
+ 368|             return out
+ 369|         r2 = np.float32(r32 * r32)
+ 370| 
+ 371|     window = c['window']
+ 372|     excl = c['excl']
+ 373|     if excl == 'attr':
+ 374|         excl = 'global' if case.ignore_same else 'none'
+ 375|     elif excl == 'attrlocal':
+ 376|         excl = 'local' if case.ignore_same else 'none'
+ 377|     jframe = c['jframe']
+ 378|     order = c['order']
+ 379|     beyond = c['beyond']
+ 380|     px_last = bx - 1
+ 381| 
+ 382|     # Which y batch owns query i?
+ 383|     #   'py'    : empty y batches own no query at all; this is the natural
+ 384|     #             "last b with ptr_y[b] <= i" rule.
+ 385|     #   'equal' : the M queries are split into By equal chunks, b = i*By//M;
+ 386|     #             ptr_y is only the local-exclusion offset py[b].
+ 387|     if c['batch'] == 'equal':
+ 388|         b_of_i = (np.arange(m, dtype=np.int64) * by) // m
+ 389|     else:
+ 390|         b_of_i = np.searchsorted(py, np.arange(m, dtype=np.int64),
+ 391|                                  side='right') - 1
+ 392|         np.clip(b_of_i, 0, by - 1, out=b_of_i)
+ 393| 
+ 394|     for i in range(m):
+ 395|         b = int(b_of_i[i])
+ 396|         if b >= bx:
+ 397|             if beyond == 'empty':
+ 398|                 continue
+ 399|             b_eff = px_last
+ 400|         else:

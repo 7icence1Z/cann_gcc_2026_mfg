@@ -1,0 +1,27 @@
+differing lines: 5
+  L140
+    - o1[slot + cnt] = j + 0;
+    + o1[slot + cnt] = j + 0 - xb;
+  L148
+    - o1[slot + cnt] = j + 1;
+    + o1[slot + cnt] = j + 1 - xb;
+  L156
+    - o1[slot + cnt] = j + 2;
+    + o1[slot + cnt] = j + 2 - xb;
+  L164
+    - o1[slot + cnt] = j + 3;
+    + o1[slot + cnt] = j + 3 - xb;
+  L175
+    - o1[slot + cnt] = j;
+    + o1[slot + cnt] = j - xb;
+
+files:
+  CMakeLists.txt                        390 B  md5=4b962bf68579a72538511404c5ee7ebf  CRLF=0
+  README.md                             391 B  md5=3c478c6942438c923034115991c73624  CRLF=0
+  NOTES.md                            12003 B  md5=ac63199e4aa4fee7384655a2fc03c174  CRLF=0
+  op_host/CMakeLists.txt                599 B  md5=8fe847f485347a13c04f6faca721c014  CRLF=24
+  op_host/radius.cpp                   6165 B  md5=f7c2757b5fd9bf91af56f943f950f74e  CRLF=0
+  op_kernel/CMakeLists.txt              293 B  md5=a24f638f4d4a7bcc75a0c6b287d9dc67  CRLF=0
+  op_kernel/radius.cpp                14834 B  md5=fdfa5ef93400251f942c6d7be0f6a993  CRLF=0
+  op_kernel/radius_tiling.h             975 B  md5=500da3238c8f7e409d1be9a6f48967da  CRLF=0
+  op_kernel/tiling_key_radius.h         322 B  md5=617ecda0a215f355f7493123eb2fefc3  CRLF=0

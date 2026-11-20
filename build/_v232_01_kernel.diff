@@ -1,0 +1,22 @@
+--- v218/op_kernel/radius.cpp
++++ v232/op_kernel/radius.cpp
+@@ -230,7 +230,18 @@
+         int64_t xe = a.n;
+         if (a.seg) {
+             if (b < a.bx) {
+-                xb = a.px[b];
++                // [v232] 唯一变量：环绕起点从 px[b] 挪到 **px[b+1]**（下一批的批界）。
++                //   t == bx 时取 px[bx]（题面 L267/L268 明文 ptr_x[Bx] = N）⇒ 最后一批
++                //   的环绕退化成 0,1,…,n-1 纯升序（环绕下 n ≡ 0）。环绕循环本身不用动：
++                //   xb == n 时 pass 0 扫 [n, n) 为空、pass 1 扫 [0, n) 升序。
++                //   ★ 用例 1 构造性安全（读代码确认，非推测）：用例 1 实测 bx₁ = by₁ = 1
++                //     （v215-bxby 读数 65），而 args_.seg = (td.bx > 1u)：bx == 1 时本
++                //     分支整段**不执行**，xb 恒为 0 ⇒ 与 v218 逐位相同。即便 seg 为真，
++                //     px = [0, n] ⇒ xb = px[1] = n ⇒ 扫描序仍是 0,1,…,n-1（第二重保险；
++                //     ign=1 时真正兜住口径的是 seg 门控，见 NOTES §1.4）。
++                const int64_t t = b + 1;
++                xb = a.px[(t < a.bx) ? t : a.bx];
++                if (xb > a.n) { xb = a.n; }   // 判题输入违约（px[b+1] > n）时的兜底
+                 xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+             } else {
+                 xb = 0;

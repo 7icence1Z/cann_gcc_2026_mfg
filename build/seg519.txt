@@ -1,0 +1,12 @@
+== 519 例读数对照（生成: python build/seg519.py）==
+
+v12    seg=0 policy=spec -> 64/519 不一致, CANARY=0  (历史读数（旧驱动 + 旧 ref）)
+        失配用例标签: multi
+v12    seg=0 policy=full -> 0/519 不一致, CANARY=0  (v12 真实语义（全量窗 + ign 剔除）)
+v22    seg=0 policy=spec -> 64/519 不一致, CANARY=0  (v22 在旧驱动下的读数)
+        失配用例标签: multi
+v22    seg=1 policy=v22  -> 0/519 不一致, CANARY=0  (v22 真实语义（ign 切批 + 不剔除）)
+v25    seg=0 policy=spec -> 64/519 不一致, CANARY=0  (v25 在旧驱动下的读数（=历史 64）)
+        失配用例标签: multi
+v25    seg=1 policy=v25  -> 0/519 不一致, CANARY=0  (v25 真实语义（ign 切批，x/y 同指针才剔除）)
+v25    seg=1 policy=v22  -> 0/519 不一致, CANARY=0  (对照：本模拟器造不出 x==y ⇒ 与 v22 档应完全同结果)

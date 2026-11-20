@@ -1,0 +1,522 @@
+======================================================================
+## 1. index.jsonl 结构
+======================================================================
+记录数 = 25025
+category 分布 = {'ledger': 1, 'analysis_doc': 87, 'sync': 66, 'root_meta': 25, 'source_code': 24846}
+season 分布 = {'项目': 179, '': 33, '电力赛': 1323, '资料': 40, '官方公开': 14260, 'CANN案例': 2052, 'CANN参考库': 378, '2024冠军赛': 1920, 'S5': 2728, 'S6': 1101, 'Skill库': 1011}
+operator 分布（前 40）=  [('究', 14085), ('CANN算子优化参考库', 378), ('03-Copysign', 314), ('BitwiseLeftShift', 272), ('case_310b', 267), ('Copysign', 230), ('05-BitwiseLeftShift', 220), ('real_cases', 217), ('Hypot', 200), ('Gcd', 191), ('ascendc-mc2-best-practice', 186), ('Lcm', 184), ('Fmin', 152), ('01-GluJvp', 149), ('Logcumsumexp', 146), ('swiglu', 138), ('firecandidatedecodefusion', 125), ('官方赛题参考样例', 120), ('11-community-w8a8-fused-moe-a2-pr-13426', 118), ('02-GluGradJvp', 116), ('FractionalMaxPool3DGrad', 108), ('Trunc', 106), ('04-Lcm', 104), ('35-matmul-reduce-scatter', 101), ('FractionalMaxPool3D', 101), ('29-grouped-matmul', 100), ('04-all-gather-matmul', 95), ('ascendc-blaze-best-practice', 84), ('_其他', 83), ('GluJvp', 74), ('GluGradJvp', 71), ('ReduceLogSumExp', 69), ('57-sgl-softfp8-matmul', 68), ('32-incre-flash-attention', 67), ('67-weight-quant-batch-matmul', 65), ('34-matmul', 64), ('56-sgl-softfp8-grouped-matmul', 64), ('cmake', 64), ('03-FresnelCos', 63), ('26-flash-attention-grad', 61)]
+  sample[ledger] = {'id': 'f3b2fa8089e1', 'category': 'ledger', 'season': '项目', 'team': '', 'operator': '', 'path': '逐行对照_大佬代码\\00_阅读台账.md', 'file': '00_阅读台账.md', 'lang': 'markdown', 'lines': '715', 'bytes': '128514', 'doc_no': '0', 'summary': '[此文件曾被 k20 于 10:55 误用 > 覆盖，以下为 k20 上下文中留存的最后 20 行原文（tail -20 捕获），此前更早内容待 k21/k22/team-lead 从各自会话记录补回 —— 见文末事故说明]  **没完成（'}
+  sample[analysis_doc] = {'id': '0a5ee3c456bb', 'category': 'analysis_doc', 'season': '项目', 'team': '', 'operator': '', 'path': '逐行对照_大佬代码\\01_SZKT_SwiGLU.md', 'file': '01_SZKT_SwiGLU.md', 'lang': 'markdown', 'lines': '531', 'bytes': '25765', 'doc_no': '1', 'summary': '# 逐行对照 01｜SZKT_SZKT · SwiGLU（官方第 2 名，87.49）  读的文件（全读，无抽样）：  | 文件 | 行数 | 作用 | |---|---|---| | `op_host/swi_glu.cpp` | 245'}
+  sample[sync] = {'id': '466edea63cfe', 'category': 'sync', 'season': '项目', 'team': '', 'operator': '', 'path': '逐行对照_大佬代码\\sync_20.md', 'file': 'sync_20.md', 'lang': 'markdown', 'lines': '35', 'bytes': '4617', 'doc_no': 'None', 'summary': '# sync_20 · k20（pinv_stable.h :206-2034）待合并条目  > 出处全部为 `whu_hyosungsink/code/pinv/op_kernel/pinv_stable.h` 行号。 > 注：本段注释无'}
+  sample[root_meta] = {'id': '89b8c7fdfc70', 'category': 'root_meta', 'season': '项目', 'team': '', 'operator': '', 'path': '00_AI_总入口.md', 'file': '00_AI_总入口.md', 'lang': 'markdown', 'lines': '232', 'bytes': '15635', 'doc_no': '0', 'summary': '# 00 · AI 总入口 —— 看这个算子库的每一个 AI，从这里开始  > **这份文档写给未来所有 AI。** 它是整个算子库的唯一总入口：5 分钟读完，你就知道库里有什么、 > 前人踩过什么坑、下一步该干什么、去哪查任何东西。 > '}
+  sample[source_code] = {'id': '89b8c7fdfc70', 'category': 'source_code', 'season': '', 'team': '', 'operator': '', 'path': '00_AI_总入口.md', 'file': '00_AI_总入口.md', 'lang': 'md', 'lines': '232', 'bytes': '15635', 'summary': '# 00 · AI 总入口 —— 看这个算子库的每一个 AI，从这里开始  > **这份文档写给未来所有 AI。** 它是整个算子库的唯一总入口：5 分钟读完，你就知道库里有什么、 > 前人踩过什么坑、下一步该干什么、去哪查任何东西。 > '}
+
+======================================================================
+## 2. code_elec.jsonl 里的 eigh
+======================================================================
+[elec] 首条记录 keys = ['id', 'category', 'season', 'team', 'operator', 'path', 'file', 'lang', 'lines', 'bytes', 'content']
+[elec] 总记录 = 1396，命中 = 256
+  命中记录的字段覆盖 = {'id': 256, 'category': 256, 'season': 256, 'team': 256, 'operator': 256, 'path': 256, 'file': 256, 'lang': 256, 'lines': 256, 'bytes': 256, 'content': 256}
+  去重后提交/文件数 = 256
+  按代码长度排序前 25：
+   - key=51bbdb363b16 line=9 行数=59240 字节=1677890 记录数=1 path=_distill_raw.json
+   - key=0b65892684f9 line=817 行数=5856 字节=408429 记录数=1 path=官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/njust_njust666/code/solve/op_kernel/linalg_solve.cpp
+   - key=59f45f778363 line=391 行数=7642 字节=392782 记录数=1 path=官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/ceprei_Tnx/code/swiglu/op_kernel/swi_glu.cpp
+   - key=f11193ad59f0 line=909 行数=5089 字节=266786 记录数=1 path=官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/snnu_To_the_distant_horizon/code/pinv/op_kernel/linalg_pinv.cpp
+   - key=01d7fa4f301c line=966 行数=2982 字节=175642 记录数=1 path=官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/whu_hyosungsink/code/pinv/op_kernel/pinv_dsl_window.h
+   - key=d18a097cd745 line=1120 行数=2131 字节=152079 记录数=1 path=官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/xjtu_qingmengyaxinghe/code/treelinemindistance/op_kernel/tree_line_min_distance.cpp
+   - key=ec402e9373b7 line=748 行数=2049 字节=138500 记录数=1 path=官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/jnu_op-zxfj/code/eigh/op_kernel/linalg_eigh.cpp
+   - key=06d398ed3ebd line=1230 行数=2040 字节=130205 记录数=1 path=官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/zju_FalseShare/code/pinv/op_kernel/linalg_pinv.cpp
+   - key=31f109eae583 line=16 行数=2240 字节=142452 记录数=1 path=_基线冻结_20261117_090534/swiglu/op_kernel/swi_glu.cpp
+   - key=dac1ac43b5f3 line=1240 行数=1704 字节=114308 记录数=1 path=官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/zju_liantian/code/det/op_kernel/linalg_det.cpp
+   - key=1ada9c492c25 line=917 行数=2144 字节=139170 记录数=1 path=官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/snnu_To_the_distant_horizon/code/swiglu/op_kernel/swi_glu.cpp
+   - key=91c8705a5c24 line=772 行数=2194 字节=112487 记录数=1 path=官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/jnu_operators-selling/code/op_kernel/swi_glu.cpp
+   - key=18d6b1bb6b42 line=982 行数=1627 字节=93998 记录数=1 path=官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/xdInternet/code/LinalgEigh/op_kernel/linalg_eigh.cpp
+   - key=b13e441534ec line=1059 行数=1562 字节=92869 记录数=1 path=官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/xjtu_delicate02/code/safetybeltviolationgeometry/op_kernel/safety_belt_violation_geometry.cpp
+   - key=72c168654e3e line=883 行数=1690 字节=91731 记录数=1 path=官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/seu_fumei_Q10/code/swiglu/op_kernel/swi_glu.cpp
+   - key=f2de34b199c6 line=1068 行数=1742 字节=86121 记录数=1 path=官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/xjtu_qingmengyaxinghe/code/splineconv/op_kernel/spline_conv.cpp
+   - key=b79267cd87f3 line=389 行数=1632 字节=85030 记录数=1 path=官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/ceprei_Tnx/code/swiglu/op_host/swi_glu.cpp
+   - key=a64e84d58cd6 line=101 行数=2049 字节=82643 记录数=1 path=官方参考/elec-ops-inspection/2026_elec_operator_competition/final/submissioins/qunzhongjia/code/FusedDisconnectorKeypointSoftArgmax/op_kernel/fused_disconnector_keypoint_soft_argmax.cpp
+   - key=a20999dd4ee6 line=892 行数=1359 字节=68881 记录数=1 path=官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/shu_op-woyidingyaoyingya/code/swiglu/op_kernel/swi_glu.cpp
+   - key=81b846b8ac76 line=232 行数=1450 字节=66006 记录数=1 path=官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/SEU_seu-sage/code/treelinemindistance/op_kernel/tree_line_min_distance.cpp
+   - key=a1d9469efcb3 line=367 行数=1581 字节=66006 记录数=1 path=官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/ceprei_Tnx/code/linalgdet/op_kernel/linalg_det.cpp
+   - key=ed17f037af5a line=12 行数=816 字节=87928 记录数=1 path=_op_index_v2.tsv
+   - key=624790e5acfd line=170 行数=1031 字节=54359 记录数=1 path=官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/MARS_MuskPan/code/swiglu/op_kernel/swi_glu.cpp
+   - key=e27eb2e04c93 line=1221 行数=470 字节=41861 记录数=1 path=官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/zju_FalseShare/code/lstsq/op_kernel/lstsq_orthogonal.h
+   - key=aaed8768e968 line=1258 行数=443 字节=39280 记录数=1 path=官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/zju_littlefairy/code/solve/op_kernel/linalg_solve_normal_inverse.h
+  ---- 命中明细（前 40）----
+   * key=51bbdb363b16 team= operator= lines=59240
+       id = 51bbdb363b16
+       category = source_code
+       season = 
+       team = 
+       operator = 
+       path = _distill_raw.json
+       file = _distill_raw.json
+       lang = json
+       lines = 59240
+       bytes = 1677890
+   * key=0b65892684f9 team= operator= lines=5856
+       id = 0b65892684f9
+       category = source_code
+       season = 电力赛
+       team = 
+       operator = 
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/njust_njust666/code/solve/op_kernel/linalg_solve.cpp
+       file = linalg_solve.cpp
+       lang = cpp
+       lines = 5856
+       bytes = 408429
+   * key=59f45f778363 team=ceprei_Tnx operator=swiglu lines=7642
+       id = 59f45f778363
+       category = source_code
+       season = 电力赛
+       team = ceprei_Tnx
+       operator = swiglu
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/ceprei_Tnx/code/swiglu/op_kernel/swi_glu.cpp
+       file = swi_glu.cpp
+       lang = cpp
+       lines = 7642
+       bytes = 392782
+   * key=f11193ad59f0 team=snnu_To_the_distant_horizon operator=linalg_pinv lines=5089
+       id = f11193ad59f0
+       category = source_code
+       season = 电力赛
+       team = snnu_To_the_distant_horizon
+       operator = linalg_pinv
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/snnu_To_the_distant_horizon/code/pinv/op_kernel/linalg_pinv.cpp
+       file = linalg_pinv.cpp
+       lang = cpp
+       lines = 5089
+       bytes = 266786
+   * key=01d7fa4f301c team=whu_hyosungsink operator= lines=2982
+       id = 01d7fa4f301c
+       category = source_code
+       season = 电力赛
+       team = whu_hyosungsink
+       operator = 
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/whu_hyosungsink/code/pinv/op_kernel/pinv_dsl_window.h
+       file = pinv_dsl_window.h
+       lang = h
+       lines = 2982
+       bytes = 175642
+   * key=d18a097cd745 team= operator= lines=2131
+       id = d18a097cd745
+       category = source_code
+       season = 电力赛
+       team = 
+       operator = 
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/xjtu_qingmengyaxinghe/code/treelinemindistance/op_kernel/tree_line_min_distance.cpp
+       file = tree_line_min_distance.cpp
+       lang = cpp
+       lines = 2131
+       bytes = 152079
+   * key=ec402e9373b7 team= operator= lines=2049
+       id = ec402e9373b7
+       category = source_code
+       season = 电力赛
+       team = 
+       operator = 
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/jnu_op-zxfj/code/eigh/op_kernel/linalg_eigh.cpp
+       file = linalg_eigh.cpp
+       lang = cpp
+       lines = 2049
+       bytes = 138500
+   * key=06d398ed3ebd team= operator=linalg_pinv lines=2040
+       id = 06d398ed3ebd
+       category = source_code
+       season = 电力赛
+       team = 
+       operator = linalg_pinv
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/zju_FalseShare/code/pinv/op_kernel/linalg_pinv.cpp
+       file = linalg_pinv.cpp
+       lang = cpp
+       lines = 2040
+       bytes = 130205
+   * key=31f109eae583 team= operator= lines=2240
+       id = 31f109eae583
+       category = source_code
+       season = 
+       team = 
+       operator = 
+       path = _基线冻结_20261117_090534/swiglu/op_kernel/swi_glu.cpp
+       file = swi_glu.cpp
+       lang = cpp
+       lines = 2240
+       bytes = 142452
+   * key=dac1ac43b5f3 team= operator= lines=1704
+       id = dac1ac43b5f3
+       category = source_code
+       season = 电力赛
+       team = 
+       operator = 
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/zju_liantian/code/det/op_kernel/linalg_det.cpp
+       file = linalg_det.cpp
+       lang = cpp
+       lines = 1704
+       bytes = 114308
+   * key=1ada9c492c25 team=snnu_To_the_distant_horizon operator=swiglu lines=2144
+       id = 1ada9c492c25
+       category = source_code
+       season = 电力赛
+       team = snnu_To_the_distant_horizon
+       operator = swiglu
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/snnu_To_the_distant_horizon/code/swiglu/op_kernel/swi_glu.cpp
+       file = swi_glu.cpp
+       lang = cpp
+       lines = 2144
+       bytes = 139170
+   * key=91c8705a5c24 team= operator=swi_glu lines=2194
+       id = 91c8705a5c24
+       category = source_code
+       season = 电力赛
+       team = 
+       operator = swi_glu
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/jnu_operators-selling/code/op_kernel/swi_glu.cpp
+       file = swi_glu.cpp
+       lang = cpp
+       lines = 2194
+       bytes = 112487
+   * key=18d6b1bb6b42 team= operator= lines=1627
+       id = 18d6b1bb6b42
+       category = source_code
+       season = 电力赛
+       team = 
+       operator = 
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/xdInternet/code/LinalgEigh/op_kernel/linalg_eigh.cpp
+       file = linalg_eigh.cpp
+       lang = cpp
+       lines = 1627
+       bytes = 93998
+   * key=b13e441534ec team=xjtu_delicate02 operator= lines=1562
+       id = b13e441534ec
+       category = source_code
+       season = 电力赛
+       team = xjtu_delicate02
+       operator = 
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/xjtu_delicate02/code/safetybeltviolationgeometry/op_kernel/safety_belt_violation_geometry.cpp
+       file = safety_belt_violation_geometry.cpp
+       lang = cpp
+       lines = 1562
+       bytes = 92869
+   * key=72c168654e3e team=seu_fumei_Q10 operator=swiglu lines=1690
+       id = 72c168654e3e
+       category = source_code
+       season = 电力赛
+       team = seu_fumei_Q10
+       operator = swiglu
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/seu_fumei_Q10/code/swiglu/op_kernel/swi_glu.cpp
+       file = swi_glu.cpp
+       lang = cpp
+       lines = 1690
+       bytes = 91731
+   * key=f2de34b199c6 team= operator= lines=1742
+       id = f2de34b199c6
+       category = source_code
+       season = 电力赛
+       team = 
+       operator = 
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/xjtu_qingmengyaxinghe/code/splineconv/op_kernel/spline_conv.cpp
+       file = spline_conv.cpp
+       lang = cpp
+       lines = 1742
+       bytes = 86121
+   * key=b79267cd87f3 team=ceprei_Tnx operator=swiglu lines=1632
+       id = b79267cd87f3
+       category = source_code
+       season = 电力赛
+       team = ceprei_Tnx
+       operator = swiglu
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/ceprei_Tnx/code/swiglu/op_host/swi_glu.cpp
+       file = swi_glu.cpp
+       lang = cpp
+       lines = 1632
+       bytes = 85030
+   * key=a64e84d58cd6 team=qunzhongjia operator= lines=2049
+       id = a64e84d58cd6
+       category = source_code
+       season = 电力赛
+       team = qunzhongjia
+       operator = 
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/final/submissioins/qunzhongjia/code/FusedDisconnectorKeypointSoftArgmax/op_kernel/fused_disconnector_keypoint_soft_argmax.cpp
+       file = fused_disconnector_keypoint_soft_argmax.cpp
+       lang = cpp
+       lines = 2049
+       bytes = 82643
+   * key=a20999dd4ee6 team=shu_op-woyidingyaoyingya operator=swiglu lines=1359
+       id = a20999dd4ee6
+       category = source_code
+       season = 电力赛
+       team = shu_op-woyidingyaoyingya
+       operator = swiglu
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/shu_op-woyidingyaoyingya/code/swiglu/op_kernel/swi_glu.cpp
+       file = swi_glu.cpp
+       lang = cpp
+       lines = 1359
+       bytes = 68881
+   * key=81b846b8ac76 team= operator= lines=1450
+       id = 81b846b8ac76
+       category = source_code
+       season = 电力赛
+       team = 
+       operator = 
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/SEU_seu-sage/code/treelinemindistance/op_kernel/tree_line_min_distance.cpp
+       file = tree_line_min_distance.cpp
+       lang = cpp
+       lines = 1450
+       bytes = 66006
+   * key=a1d9469efcb3 team=ceprei_Tnx operator= lines=1581
+       id = a1d9469efcb3
+       category = source_code
+       season = 电力赛
+       team = ceprei_Tnx
+       operator = 
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/ceprei_Tnx/code/linalgdet/op_kernel/linalg_det.cpp
+       file = linalg_det.cpp
+       lang = cpp
+       lines = 1581
+       bytes = 66006
+   * key=ed17f037af5a team= operator= lines=816
+       id = ed17f037af5a
+       category = source_code
+       season = 
+       team = 
+       operator = 
+       path = _op_index_v2.tsv
+       file = _op_index_v2.tsv
+       lang = tsv
+       lines = 816
+       bytes = 87928
+   * key=624790e5acfd team=MARS_MuskPan operator=swiglu lines=1031
+       id = 624790e5acfd
+       category = source_code
+       season = 电力赛
+       team = MARS_MuskPan
+       operator = swiglu
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/MARS_MuskPan/code/swiglu/op_kernel/swi_glu.cpp
+       file = swi_glu.cpp
+       lang = cpp
+       lines = 1031
+       bytes = 54359
+   * key=e27eb2e04c93 team= operator= lines=470
+       id = e27eb2e04c93
+       category = source_code
+       season = 电力赛
+       team = 
+       operator = 
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/zju_FalseShare/code/lstsq/op_kernel/lstsq_orthogonal.h
+       file = lstsq_orthogonal.h
+       lang = h
+       lines = 470
+       bytes = 41861
+   * key=aaed8768e968 team= operator= lines=443
+       id = aaed8768e968
+       category = source_code
+       season = 电力赛
+       team = 
+       operator = 
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/zju_littlefairy/code/solve/op_kernel/linalg_solve_normal_inverse.h
+       file = linalg_solve_normal_inverse.h
+       lang = h
+       lines = 443
+       bytes = 39280
+   * key=c5587aa7566d team= operator= lines=434
+       id = c5587aa7566d
+       category = source_code
+       season = 电力赛
+       team = 
+       operator = 
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/zju_FalseShare/code/lstsq/op_kernel/lstsq_narrow_vector.h
+       file = lstsq_narrow_vector.h
+       lang = h
+       lines = 434
+       bytes = 37404
+   * key=dc81c5261e31 team= operator= lines=445
+       id = dc81c5261e31
+       category = source_code
+       season = 电力赛
+       team = 
+       operator = 
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/zju_littlefairy/code/solve/op_kernel/linalg_solve_narrow_vector.h
+       file = linalg_solve_narrow_vector.h
+       lang = h
+       lines = 445
+       bytes = 37122
+   * key=63354da7918c team= operator= lines=484
+       id = 63354da7918c
+       category = source_code
+       season = 电力赛
+       team = 
+       operator = 
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/xjtu_qingmengyaxinghe/code/treelinemindistance/op_kernel/batch/tree_batch_correct_half_endpoint_packet_ties_endpoint_encode.h
+       file = tree_batch_correct_half_endpoint_packet_ties_endpoint_encode.h
+       lang = h
+       lines = 484
+       bytes = 37024
+   * key=dafde6a1b665 team= operator= lines=468
+       id = dafde6a1b665
+       category = source_code
+       season = 电力赛
+       team = 
+       operator = 
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/hit_lasth0pe/code/eigh/op_kernel/eigh_large_stedc_c.h
+       file = eigh_large_stedc_c.h
+       lang = h
+       lines = 468
+       bytes = 36165
+   * key=852a2501dff8 team= operator= lines=468
+       id = 852a2501dff8
+       category = source_code
+       season = 电力赛
+       team = 
+       operator = 
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/xjtu_qingmengyaxinghe/code/treelinemindistance/op_kernel/batch/tree_batch_batch_few_compensated_add2.h
+       file = tree_batch_batch_few_compensated_add2.h
+       lang = h
+       lines = 468
+       bytes = 34094
+   * key=3addb569f058 team= operator=技术档案 lines=787
+       id = 3addb569f058
+       category = source_code
+       season = 资料
+       team = 
+       operator = 技术档案
+       path = 技术档案/pinv_交接文档_2026-10-27_全量.md
+       file = pinv_交接文档_2026-10-27_全量.md
+       lang = md
+       lines = 787
+       bytes = 52725
+   * key=7cd84f176c30 team= operator= lines=494
+       id = 7cd84f176c30
+       category = source_code
+       season = 电力赛
+       team = 
+       operator = 
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/hit_lasth0pe/code/eigh/op_kernel/eigh_large_block64.h
+       file = eigh_large_block64.h
+       lang = h
+       lines = 494
+       bytes = 33709
+   * key=68c70d27d466 team=xju_aodebiao operator= lines=731
+       id = 68c70d27d466
+       category = source_code
+       season = 电力赛
+       team = xju_aodebiao
+       operator = 
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/xju_aodebiao/code/splineconv/op_kernel/spline_conv.cpp
+       file = spline_conv.cpp
+       lang = cpp
+       lines = 731
+       bytes = 33691
+   * key=c1806b451c36 team= operator= lines=403
+       id = c1806b451c36
+       category = source_code
+       season = 电力赛
+       team = 
+       operator = 
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/xjtu_qingmengyaxinghe/code/treelinemindistance/op_kernel/tiny/tree_tiny_init.h
+       file = tree_tiny_init.h
+       lang = h
+       lines = 403
+       bytes = 33674
+   * key=3f3db2b0b957 team= operator= lines=472
+       id = 3f3db2b0b957
+       category = source_code
+       season = 电力赛
+       team = 
+       operator = 
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/hit_lasth0pe/code/eigh/op_kernel/eigh_large_stedc.h
+       file = eigh_large_stedc.h
+       lang = h
+       lines = 472
+       bytes = 33008
+   * key=d905779511b6 team= operator= lines=445
+       id = d905779511b6
+       category = source_code
+       season = 电力赛
+       team = 
+       operator = 
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/hit_lasth0pe/code/eigh/op_kernel/eigh_large_stedc_b.h
+       file = eigh_large_stedc_b.h
+       lang = h
+       lines = 445
+       bytes = 32126
+   * key=ea51754fbdac team= operator= lines=451
+       id = ea51754fbdac
+       category = source_code
+       season = 电力赛
+       team = 
+       operator = 
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/xjtu_qingmengyaxinghe/code/treelinemindistance/op_kernel/batch/tree_batch_prune_spatial_static_state_set_mask_norm2.h
+       file = tree_batch_prune_spatial_static_state_set_mask_norm2.h
+       lang = h
+       lines = 451
+       bytes = 32076
+   * key=e7a7e8e5db06 team= operator=swi_glu lines=676
+       id = e7a7e8e5db06
+       category = source_code
+       season = 电力赛
+       team = 
+       operator = swi_glu
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/jnu_operators-selling/code/op_host/swi_glu.cpp
+       file = swi_glu.cpp
+       lang = cpp
+       lines = 676
+       bytes = 31959
+   * key=2f3c201c6662 team= operator= lines=580
+       id = 2f3c201c6662
+       category = source_code
+       season = 电力赛
+       team = 
+       operator = 
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/jnu_op-dhltat/code/splineconv/op_host/spline_conv.cpp
+       file = spline_conv.cpp
+       lang = cpp
+       lines = 580
+       bytes = 31624
+   * key=5e43ce775016 team=xju_aodebiao operator= lines=481
+       id = 5e43ce775016
+       category = source_code
+       season = 电力赛
+       team = xju_aodebiao
+       operator = 
+       path = 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/xju_aodebiao/code/eigh/op_kernel/linalg_eigh_spectral.h
+       file = linalg_eigh_spectral.h
+       lang = h
+       lines = 481
+       bytes = 29922
+
+======================================================================
+## 3. code_cann.jsonl 里的 radius
+======================================================================
+[cann] 首条记录 keys = ['id', 'category', 'season', 'team', 'operator', 'path', 'file', 'lang', 'lines', 'bytes', 'content']
+[cann] 总记录 = 16690，命中 = 27
+  命中记录的字段覆盖 = {'id': 27, 'category': 27, 'season': 27, 'team': 27, 'operator': 27, 'path': 27, 'file': 27, 'lang': 27, 'lines': 27, 'bytes': 27, 'content': 27}
+  去重后 = 27 ；按长度前 30：
+   - key=29ec75fd005d line=7539 行数=748 字节=40899 记录数=1 path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/zhouzirui/docs/design.md team= operator=究
+   - key=00b4c587b848 line=4588 行数=748 字节=40899 记录数=1 path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/zhouzirui/docs/design.md team= operator=究
+   - key=73aa6f2d4a88 line=14587 行数=380 字节=24613 记录数=1 path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/catlass/.agents/skills/catlass-ascend950-migration/SKILL.md team= operator=究
+   - key=92dab242cc8e line=4298 行数=941 字节=35485 记录数=1 path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/07-12-GaussianBlur/2-16勇闯CANN/docs/design.md team= operator=究
+   - key=1837818dcb9e line=7249 行数=941 字节=35485 记录数=1 path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/07-12-GaussianBlur/2-16勇闯CANN/docs/design.md team= operator=究
+   - key=9fe82c95410d line=14585 行数=472 字节=22647 记录数=1 path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/catlass/.agents/skills/catlass-ascend950-migration/README.md team= operator=究
+   - key=f50b26256f34 line=4586 行数=548 字节=31048 记录数=1 path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/gcw_HFxe2py0/docs/design.md team= operator=究
+   - key=d06fd1914165 line=7537 行数=548 字节=31048 记录数=1 path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/gcw_HFxe2py0/docs/design.md team= operator=究
+   - key=836e29f0665d line=8060 行数=523 字节=33947 记录数=1 path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-static_multimap-950/Helloyouth_git/docs/design.md team= operator=究
+   - key=5222125091dc line=5109 行数=523 字节=33947 记录数=1 path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-static_multimap-950/Helloyouth_git/docs/design.md team= operator=究
+   - key=f088a2dc1627 line=4287 行数=513 字节=33019 记录数=1 path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/07-04-MatmulLayerNormMatmul/xfx321/docs/design.md team= operator=究
+   - key=8fe2388db62d line=7238 行数=513 字节=33019 记录数=1 path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/07-04-MatmulLayerNormMatmul/xfx321/docs/design.md team= operator=究
+   - key=6458186e7c51 line=4587 行数=479 字节=24555 记录数=1 path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/ty1202/docs/design.md team= operator=究
+   - key=08588fc4df49 line=7538 行数=479 字节=24555 记录数=1 path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/ty1202/docs/design.md team= operator=究
+   - key=9b502684d301 line=4585 行数=321 字节=21753 记录数=1 path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/KuaaMU/docs/design.md team= operator=究
+   - key=5cea26955c7e line=7536 行数=321 字节=21753 记录数=1 path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/KuaaMU/docs/design.md team= operator=究
+   - key=db76e783c786 line=3968 行数=322 字节=17940 记录数=1 path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/docs/README.md team= operator=究
+   - key=963bf8d02c04 line=6919 行数=322 字节=17940 记录数=1 path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/docs/README.md team= operator=究
+   - key=0f5fb6549b25 line=12392 行数=160 字节=15878 记录数=1 path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/guide/getting_started/ascend_c_overview_and_learning_path.md team= operator=究
+   - key=f52e6ffeb357 line=7139 行数=384 字节=17196 记录数=1 path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/04-1-SlidingTileAttention/我是谁/docs/design.md team= operator=究
+   - key=2def7c3fe677 line=4188 行数=384 字节=17196 记录数=1 path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/04-1-SlidingTileAttention/我是谁/docs/design.md team= operator=究
+   - key=9655a1331f4a line=4213 行数=379 字节=16253 记录数=1 path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/04-5-Polar/All in AI/docs/design.md team= operator=究
+   - key=87be4f48a9cf line=7164 行数=379 字节=16253 记录数=1 path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/04-5-Polar/All in AI/docs/design.md team= operator=究
+   - key=ce9b5f576971 line=3963 行数=177 字节=7708 记录数=1 path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/docs/202608/radius_task_doc.md team= operator=究
+   - key=6d3da01e6198 line=6914 行数=177 字节=7708 记录数=1 path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/docs/202608/radius_task_doc.md team= operator=究
+   - key=a2873a770c80 line=15616 行数=120 字节=4609 记录数=1 path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/ops-math/conversion/ball_query/README.md team= operator=究
+   - key=85ad394de516 line=15955 行数=59 字节=4203 记录数=1 path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/ops-math/conversion/stack_ball_query/README.md team= operator=究

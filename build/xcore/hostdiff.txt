@@ -1,0 +1,27 @@
+--- v218/host
++++ v247/host
+@@ -64,18 +64,18 @@
+         tiling->ignoreSame = ignore_same ? 1u : 0u;
+         tiling->r = r;
+         // [v01-fix2] 必须用 "r > 0" 判据而不是 r*r：r 为负时 r*r > 0 会让 kernel 走进扫描分支
+         //   并真的产生命中，而契约 C3 要求 r <= 0 一律无命中（题面：r = 0 时整段 (-1,-1)）。
+         tiling->r2 = (r > 0.0f) ? (r * r) : 0.0f;
+ 
+-        // 查询是唯一的并行轴 ⇒ 核数不超过查询数；查询为 0 时也要开 1 个核（框架要求 >= 1）
+-        int32_t block_dim = num_cores_aiv;
+-        if (m > 0 && m < static_cast<int64_t>(block_dim)) {
+-            block_dim = static_cast<int32_t>(m);
+-        }
+-        if (block_dim < 1) { block_dim = 1; }
++        // [v247] 单核对照：**唯一变量** = 块数。原 v218 用 min(AIV 核数, 查询数)；
++        //   本包固定 1 核，把"跨核写回 / 缓存行 / 分核边界"这一整类变量从读数里移走。
++        //   语义（扫描窗、起点、剔除、K 截断、槽位布局、workspace=0）逐字节不变。
++        //   ⚠️ 只用于定位，不作为最终包（大用例会被单核拖慢）。
++        int32_t block_dim = 1;
++        (void)num_cores_aiv;
+         context->SetBlockDim(block_dim);
+ 
+         // workspace 严格 0：本算子所有跨核通信为零，输出按查询定槽位、各核写各核的区间
+         size_t *currentWorkspace = context->GetWorkspaceSizes(1);
+         currentWorkspace[0] = 0;
+         return ge::GRAPH_SUCCESS;

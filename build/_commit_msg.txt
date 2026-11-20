@@ -1,0 +1,38 @@
+radius: 文档全面对齐最终定案（天花板口径更正 + 36–78 炮台账补齐）
+
+一、天花板数学更正（本轮最重要）
+- 通用上限改为 matched ≤ 136(row0) + 160(row1) = 296 ⇒ p_max = 296/320 = 0.925；
+  之前写的 p_max = 136/160 = 0.85 只算了 row0，只适用于「死区里连 row1 也拿不到」的包。
+- 更早的 0.845 = 0.85 × 0.99375 确认是双重扣填充率（0.85 已是活槽/总槽），全仓标红撤掉。
+- v247 的 0.81875 = 262/320 ⇒ 距通用上限差 34 个元素，其中 24 个正好是死区那 24 槽的 row0，
+  只剩 10 个（3.1%）属死区之外的损失。此句按算术记录，未当作「语义已对」的证据。
+
+二、逐包清掉已作废的推断（v254–v260 + CORRECTION_1118）
+- v254：一发读数同时定出 E₂ 与 r₀ 的设计作废（实测 0.43125 两支都没落 ⇒ 前提 row0 ≡ i 不成立）。
+- v255/v256：H_local_both 被 v256 的 0.0125 否掉；fillaudit 把「整块没跑」压到 ≤1%，
+  先验最高的一支变成「golden 在死区里的 row0 是第三种值」。
+- v257：M2 划掉、0.919 → 0.925；「前缀洞 / 散落槽」二分法作废（实为一条连续带）。
+- v258：「块覆盖不足走弱」整条推理撤回 —— 块丢在中间恰好会长成一条带，正是实测形态。
+- v259：C2 行划掉、0.0497 → 0.05（双重扣填充率）；该炮本身登记为坏点（匹配数 > 标记数），不参与推理。
+- v260：「抽签不同」与「三炮拼凑巧合」两支排除（覆盖率是结构量，跨不同抽签完全复现）。
+- CORRECTION_1118：用后缀族 21 条反解 f₀ 的整段划入历史（那是抽签量，不可跨炮反解）。
+
+三、台账与索引
+- ops/radius/SHOTS.md 的表体原停在 v253，按 tools/shots.py sync → table --md --tsv 重新生成，
+  现 78 炮全量（到 v260 13:48:09）；shotlog.tsv 同步；shots_verify.py 78/78 OK。
+- build/DOCS_INDEX.md：新增 fillaudit 为「活的正本」；SHOTS.md 改注为自动块；
+  AGENTS.md 的字节阈值写明按注入预算 65536 B 计。
+
+四、入库范围
+- 新增 ops/radius/v154…v260 共 107 个变体包（含各自 NOTES.md 三要素）、data/STATEMENT_MAP.md、
+  tools/ 下若干脚本、docs/competition.pdf（814 KB）。
+- 把 build/ 下 7 份「正本」强制入库（此前 build/ 整体在 .gitignore 里，导致 AGENTS.md 指向的正本
+  在远端不存在）：ANCHOR_REPORT.md / FIRE_1118.md / CORRECTION_1118.md / ARCHIVE_AGENTS_1118.md /
+  DOCS_INDEX.md / shotlog.tsv / fillaudit/REPORT.md，合计约 300 KB。
+- .gitignore 新增排除 refs/算子库_JSONL数据集/（单文件 154 MB，超 GitHub 100 MB 硬限，推不上去）。
+- 删掉仓库根下两个误重定向产物 1 与 $null。
+
+审计：本次入库 985 文件 / 约 5.2 MB，最大单文件 814 KB，无 >20 MB 文件，无凭据（.secret/ 仍被忽略，
+cannjudge.py 只从环境变量或本地 .secret/auth.txt 读 cookie，不落盘）。
+
+未发炮：额度 36/50，剩 14；用例 2 仍卡在「死区 + row1 语义」，下一发待定。

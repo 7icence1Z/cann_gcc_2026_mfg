@@ -1,0 +1,85 @@
+[ OK ] G5-k0-null-out         k=0 且 o0/o1=nullptr 时无写入、无崩溃
+[ OK ] D2-no-third-comp       D=2 K=4 r=1       ign=0 fp16=0 N=4 M=1 B=1 refs=agree ref=batch  (读第3分量必错)
+[ OK ] fp16-D2                D=2h K=1 r=1       ign=0 fp16=1 N=9 M=5 B=1 refs=agree ref=batch  (行长4B/6B)
+[ OK ] fp16-D2                D=2h K=4 r=1       ign=0 fp16=1 N=9 M=5 B=1 refs=agree ref=batch  (行长4B/6B)
+[ OK ] fp16-D2                D=2h K=65 r=1       ign=0 fp16=1 N=9 M=5 B=1 refs=agree ref=batch  (行长4B/6B)
+[ OK ] fp16-D3                D=3h K=1 r=1       ign=0 fp16=1 N=9 M=5 B=1 refs=agree ref=batch  (行长4B/6B)
+[ OK ] fp16-D3                D=3h K=4 r=1       ign=0 fp16=1 N=9 M=5 B=1 refs=agree ref=batch  (行长4B/6B)
+[ OK ] fp16-D3                D=3h K=65 r=1       ign=0 fp16=1 N=9 M=5 B=1 refs=agree ref=batch  (行长4B/6B)
+[ OK ] empty-mid              D=2 K=4 r=1       ign=0 fp16=0 N=5 M=5 B=4 refs=agree ref=batch
+[ OK ] empty-lead-trail       D=2 K=4 r=1       ign=1 fp16=0 N=2 M=2 B=4 refs=agree ref=batch
+[ OK ] bx-ne-by(a)            D=2 K=4 r=1       ign=0 fp16=0 N=5 M=4 B=3 refs=agree ref=batch
+[ OK ] bx-ne-by(b)            D=3 K=4 r=1       ign=1 fp16=0 N=5 M=3 B=2 refs=agree ref=batch
+[ OK ] all-empty-x            D=2 K=4 r=1       ign=0 fp16=0 N=0 M=3 B=1 refs=agree ref=batch  (N=0)
+[ OK ] all-empty-y            D=2 K=4 r=1       ign=0 fp16=0 N=5 M=0 B=1 refs=agree ref=batch  (M=0)
+[ OK ] empty-fp16             D=2h K=4 r=1       ign=1 fp16=1 N=7 M=5 B=3 refs=agree ref=batch
+[ OK ] r-edge                 D=3 K=64 r=0       ign=0 fp16=0 N=7 M=5 B=1 refs=agree ref=batch
+[ OK ] r-edge                 D=3 K=64 r=-1      ign=0 fp16=0 N=7 M=5 B=1 refs=agree ref=batch
+[ OK ] r-edge                 D=3 K=64 r=-1e-09  ign=0 fp16=0 N=7 M=5 B=1 refs=agree ref=batch
+[ OK ] r-edge                 D=3 K=64 r=1e+30   ign=0 fp16=0 N=7 M=5 B=1 refs=agree ref=batch
+[ OK ] r-edge                 D=3 K=64 r=1e-30   ign=0 fp16=0 N=7 M=5 B=1 refs=agree ref=batch
+[ OK ] r=1e30 多批(敏感)  D=2 K=4 r=1e+30   ign=0 fp16=0 N=7 M=5 B=2 refs=DIFFER ref=full   (ign=0 ⇒ 全量窗，golden 见用例1)
+[ OK ] r0-samexy              D=2h K=1 r=0       ign=1 fp16=1 N=6 M=6 B=2 refs=agree ref=batch
+[ OK ] K-boundary             D=2 K=1 r=3       ign=0 fp16=0 N=37 M=5 B=1 refs=agree ref=batch
+[ OK ] K-boundary             D=2 K=64 r=3       ign=0 fp16=0 N=37 M=5 B=1 refs=agree ref=batch
+[ OK ] K-boundary             D=2 K=65 r=3       ign=0 fp16=0 N=37 M=5 B=1 refs=agree ref=batch
+[ OK ] K-boundary             D=2 K=1024 r=3       ign=0 fp16=0 N=37 M=5 B=1 refs=agree ref=batch
+[ OK ] K=32 零命中         D=2 K=32 r=0.01    ign=0 fp16=0 N=9 M=50 B=1 refs=agree ref=batch  (全 -1)
+[ OK ] K=32 零命中+bx≠by+空批 D=3 K=32 r=0.01    ign=1 fp16=0 N=8 M=6 B=3 refs=agree ref=batch
+[ OK ] K=32 混合+bx≠by+fp16 D=2h K=32 r=1       ign=1 fp16=1 N=11 M=6 B=3 refs=agree ref=batch
+DBG 构造后 big[PAD+777000]=424242 size=8000128
+DBG 构造后 big[PAD+777000]=424242 size=8000128
+[ OK ] M*K=4e6-fill           D=2 K=4 r=0       ign=0 fp16=0 N=4 M=1000000 B=1 refs=agree ref=batch  (8e6 次 int64 写)
+UNWRITTEN 漏写 8 个槽位 E=4000000 bn=1 (前几个 t: 777000=777 777001=777 777002=777 777003=777 777004=777 777005=777 )
+UNWRITTEN 漏写 8 个槽位 E=4000000 bn=40 (前几个 t: 777000=777 777001=777 777002=777 777003=777 777004=777 777005=777 )
+[ OK ] M*K=4e6-sat            D=3h K=1000 r=1e+30   ign=0 fp16=1 N=8 M=4000 B=1 refs=agree ref=batch
+[ OK ] M=1                    D=2 K=4 r=1       ign=0 fp16=0 N=7 M=1 B=1 refs=agree ref=batch
+[ OK ] N=1                    D=3 K=4 r=1e+30   ign=0 fp16=0 N=1 M=50 B=1 refs=agree ref=batch
+[ OK ] N>>M                   D=2 K=8 r=0.001   ign=0 fp16=0 N=100000 M=2 B=1 refs=agree ref=batch
+UNWRITTEN 漏写 1 个槽位 E=100000 bn=1 (前几个 t: 777=777 )
+UNWRITTEN 漏写 1 个槽位 E=100000 bn=40 (前几个 t: 777=777 )
+[ OK ] M>>N                   D=2 K=1 r=1e+30   ign=0 fp16=0 N=2 M=100000 B=1 refs=agree ref=batch
+[ OK ] Bx=By=1                D=2 K=4 r=1       ign=0 fp16=0 N=5 M=5 B=1 refs=agree ref=batch
+[ OK ] x==y D2                D=2 K=8 r=1e+30   ign=1 fp16=0 N=10 M=10 B=1 refs=agree ref=batch  (剔除 j==i)
+[ OK ] x==y D3 fp16 多批    D=3h K=65 r=1e+30   ign=1 fp16=1 N=11 M=11 B=3 refs=DIFFER ref=batch
+[ OK ] x==y ign=false         D=2 K=4 r=1       ign=0 fp16=0 N=7 M=7 B=2 refs=agree ref=batch
+[ OK ] x!=y 同值 ign=true   D=2 K=8 r=1e+30   ign=1 fp16=0 N=5 M=5 B=1 refs=agree ref=batch  (按契约不剔除)
+       说明：x!=y 且 ign=true 时，「一律剔除」与「不剔除」相差 20 个元素
+
+多核切分（q0=m*bid/bn）：
+  [ OK ] m=1        bn=1   实开=1   覆盖和=1/=1
+  [ OK ] m=1        bn=3   实开=1   覆盖和=1/=1
+  [ OK ] m=1        bn=7   实开=1   覆盖和=1/=1
+  [ OK ] m=1        bn=40  实开=1   覆盖和=1/=1
+  [ OK ] m=2        bn=1   实开=1   覆盖和=2/=2
+  [ OK ] m=2        bn=3   实开=2   覆盖和=2/=2
+  [ OK ] m=2        bn=7   实开=2   覆盖和=2/=2
+  [ OK ] m=2        bn=40  实开=2   覆盖和=2/=2
+  [ OK ] m=3        bn=1   实开=1   覆盖和=3/=3
+  [ OK ] m=3        bn=3   实开=3   覆盖和=3/=3
+  [ OK ] m=3        bn=7   实开=3   覆盖和=3/=3
+  [ OK ] m=3        bn=40  实开=3   覆盖和=3/=3
+  [ OK ] m=39       bn=1   实开=1   覆盖和=39/=39
+  [ OK ] m=39       bn=3   实开=3   覆盖和=39/=39
+  [ OK ] m=39       bn=7   实开=7   覆盖和=39/=39
+  [ OK ] m=39       bn=40  实开=39  覆盖和=39/=39
+  [ OK ] m=40       bn=1   实开=1   覆盖和=40/=40
+  [ OK ] m=40       bn=3   实开=3   覆盖和=40/=40
+  [ OK ] m=40       bn=7   实开=7   覆盖和=40/=40
+  [ OK ] m=40       bn=40  实开=40  覆盖和=40/=40
+  [ OK ] m=41       bn=1   实开=1   覆盖和=41/=41
+  [ OK ] m=41       bn=3   实开=3   覆盖和=41/=41
+  [ OK ] m=41       bn=7   实开=7   覆盖和=41/=41
+  [ OK ] m=41       bn=40  实开=40  覆盖和=41/=41
+  [ OK ] m=75       bn=1   实开=1   覆盖和=75/=75
+  [ OK ] m=75       bn=3   实开=3   覆盖和=75/=75
+  [ OK ] m=75       bn=7   实开=7   覆盖和=75/=75
+  [ OK ] m=75       bn=40  实开=40  覆盖和=75/=75
+  [ OK ] m=1000000  bn=1   实开=1   覆盖和=1000000/=1000000
+  [ OK ] m=1000000  bn=3   实开=3   覆盖和=1000000/=1000000
+  [ OK ] m=1000000  bn=7   实开=7   覆盖和=1000000/=1000000
+  [ OK ] m=1000000  bn=40  实开=40  覆盖和=1000000/=1000000
+
+EDGE 40 用例, 4 处不一致 | 双参考分歧 2 例
+
+已写入 build/edge_dbg.txt

@@ -1,0 +1,16 @@
+== refute == 读数 × 候选 ⇒ 区间与判定
+读数：build\shotlog.tsv（42 炮 → 84 条读数；用例 1 42 条 / 用例 2 42 条）
+归属表：build\semantics_cells.tsv（41 个包；格子完整 16 个、探针 20 个、含未证维度 19 个）
+候选：c04176 ⇒ 1 格；本地族：wide（18 例）
+规则：R1 自指（格子就是该炮 ⇒ 必须 1.0）R2 补位（v180 4218/4800）R3 子区间硬界（1−1/320）R4 族内区间（不用 E₂）R5 用例 1 网格
+
+判定条数 14；被否 4（self=4）
+存活 0 / 1 格
+
+矩阵（行=候选格，列=读数；X=自指否 b=硬界否 m=族内区间否 f=补位否 o=区间内 . =自洽 - =无预测）
+候选                                         -suffix/用例1 ixlocal/用例1 ixlocal/用例2 vecsync/用例1 probe10/用例1 efilter/用例1 astxwin/用例1 astxwin/用例2 hostwin/用例1 hostwin/用例2 v115/用例1    v115/用例2   
+suf-py-bloc-i1-fg-sc-le-zr-n1              .           .           X           .           .           .           .           X           .           X           .           X          
+
+【逐个候选：谁杀了它】
+  被否 suf-py-bloc-i1-fg-sc-le-zr-n1              ⇐ v115-suffixlocal/用例2 [self]
+       该炮的格子就是这个候选 ⇒ 读数必须 1.0，实测 0.70000（另有 3 条）

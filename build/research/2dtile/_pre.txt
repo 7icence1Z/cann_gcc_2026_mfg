@@ -1,0 +1,24 @@
+ 522|'#ifdef RADIUS_HAVE_VEC'
+ 729|'#endif  // RADIUS_HAVE_VEC'
+ 738|'#ifdef RADIUS_HAVE_VEC'
+ 743|'#endif  // RADIUS_HAVE_VEC'
+--- shim ---
+half               True
+Cast               True
+RoundMode          True
+CAST_NONE          True
+LocalTensor<half>  True
+DataCopy           True
+--- shim lines ---
+  //   [fp16gate] ① `half` 类型（2 字节 POD）+ `Cast(half->float)` 与 `RoundMode` 名字；
+  //   FPGATE_FLUSH  0 | 1    1 = Cast 把 fp16 次正规数一律冲成 0（最坏猜想的**上界**行为，
+  // [fp16gate] ① RoundMode 只要一个名字（桩不模拟舍入差异：half->float 是精确扩张）
+  // [fp16gate] ① half = 2 字节 POD。真机是 __fp16/float16 标量类型；
+  //   本包里 half 只做**搬运与译码的载体**（不做任何 half 算术）⇒ 用位容器代替即可。
+  struct half {
+  // half 位型 -> float（与 CORE 段 RadiusHalf2Float 同一算法；桩在 CORE 之前，故独立实现）。
+  //   FPGATE_FLUSH=1 时把指数域为 0 的非零尾数（次正规）按 0 处理 = Cast 的最坏猜想。
+  inline float ShimHalfToFloat(uint16_t h) {
+  // [fp16gate] ① Cast：half 平面 -> float 平面（真机一手先例 pinv_dsl_half_pipeline.h:16/310）
+  inline void Cast(LocalTensor<float> dst, const LocalTensor<half> &src, RoundMode rm, int32_t count) {
+      for (int32_t i = 0; i < count; ++i) { dst.p[i] = ShimHalfToFloat(src.p[i].bits); }

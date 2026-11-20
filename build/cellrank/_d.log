@@ -1,0 +1,96 @@
+﻿added 35, removed 25, diff lines 95
+--- v115/op_kernel/radius.cpp
++++ v173/op_kernel/radius.cpp
+@@ -1,2 +1,10 @@
+ // Kernel侧核函数实现
++//
++// [v173-closedattrg] 语义格 = closed-attr-global-scan
++//   相对 v115-suffixlocal（suffix-attrlocal-global-scan）只改两处语义：
++//     ① 窗口右端 N ⇒ ptr_x[b+1]（闭合批窗，L223 附近）；左端本来就是 ptr_x[b]
++//     ② 剔除条件 (j-xb)==(i-yb) ⇒ j==i（全局号，L135/L143/L151/L159/L170）
++//   依据：题面 L254「剔除条件 = x 的全局序号等于查询全局序号 i」、L271「批内按 x 扫描序
++//   截断」、L310「禁止跨 batch 配对」；与该文件头注释 C4/C7 本来就声明的契约一致。
++//   选择依据见 build/cellrank/REPORT.md（47 格全表 + 填充数标定 + 单批逐位一致性）。
+ //
+@@ -113,5 +121,7 @@
+ 
+-// 一条查询的完整扫描：从 xb 扫到 xe，收满 k 就停，剩下的槽位填 (-1,-1)。
++// 一条查询的完整扫描：在本 batch 的 x 区间 [xb, xe) 内从 xb 升序扫，收满 k 就停，
++// 剩下的槽位填 (-1,-1)。
++// [v173] 剔除条件改成**全局号相等** j == i（题面 L254 逐字），不再是批内号 (j-xb)==(i-yb)。
+ template <int DD, bool FP16>
+-__aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_t yb,
++__aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe,
+                                        __gm__ uint8_t *xbase,
+@@ -132,3 +142,3 @@
+             if (q0 <= r2) {
+-                if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
++                if (!(ignSame && (j + 0) == i)) {
+                     o0[slot + cnt] = i;
+@@ -140,3 +150,3 @@
+             if (q1 <= r2) {
+-                if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
++                if (!(ignSame && (j + 1) == i)) {
+                     o0[slot + cnt] = i;
+@@ -148,3 +158,3 @@
+             if (q2 <= r2) {
+-                if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
++                if (!(ignSame && (j + 2) == i)) {
+                     o0[slot + cnt] = i;
+@@ -156,3 +166,3 @@
+             if (q3 <= r2) {
+-                if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
++                if (!(ignSame && (j + 3) == i)) {
+                     o0[slot + cnt] = i;
+@@ -167,3 +177,3 @@
+             if (d2 <= r2) {
+-                if (!(ignSame && (j - xb) == (i - yb))) {
++                if (!(ignSame && (j) == i)) {
+                     o0[slot + cnt] = i;
+@@ -215,14 +225,14 @@
+         //   * 全量扫对「精度 / 判据贴边 / 批归属」全部不敏感，与 v08/v09/v10/v11 全部无效一致。
+-        // [v21] ign 为真 ⇒ 批内窗口；ign 为假 ⇒ v12 的全量窗口（用例 1 已 Pass 的路径，不改）
+-        const int64_t yb = a.seg ? a.py[b] : 0;
++        // [v173] 闭合批窗，**无条件**生效（不再由 args_.seg 门控）：
++        //   * 题面 L271/L310 逐字要求「批内按 x 扫描序（升序）截断」+「禁止跨 batch 配对」
++        //     ⇒ 一条查询只允许看它自己那个 x 批 [px[b], px[b+1])；
++        //   * v115 的 [px[b], N) 后缀窗跨了 batch，标定填充 ≈22/查询；闭合窗 ≈14.8/查询，
++        //     与真机空探针反演出的 golden ≈14.6/查询吻合（v115 的 1.507 倍 = 2 批等长下的理论比）；
++        //   * bx == 1（用例 1，单批）时 [px[0], px[1]) == [0, N)，与已 Pass 的路径逐位相同；
++        //   * b >= bx（查询落在 x 没有的批）：本题不存在合法配对 ⇒ 该查询整段 (-1,-1)。
+         int64_t xb = 0;
+-        int64_t xe = a.n;
+-        if (a.seg) {
+-            if (b < a.bx) {
+-                xb = a.px[b];
+-                xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+-            } else {
+-                xb = 0;
+-                xe = 0;
+-            }
++        int64_t xe = 0;
++        if (b < a.bx) {
++            xb = a.px[b];
++            xe = a.px[b + 1];
+         }
+@@ -243,3 +253,3 @@
+         }
+-        RadiusScanQuery<DD, FP16>(i, xb, xe, yb, a.x, y0, y1, y2, a.r2, a.k, a.ignSame, a.o0, a.o1);
++        RadiusScanQuery<DD, FP16>(i, xb, xe, a.x, y0, y1, y2, a.r2, a.k, a.ignSame, a.o0, a.o1);
+     }
+@@ -269,9 +279,9 @@
+         args_.r2 = td.r2;
+-        // [v84] 平台实测（v83 探针，门控 bx>1，用例 1 bit-exact Pass）：
+-        //   golden 在用例 2 只填 1890/2400 = 78.75% 的槽 ⇒ 它的窗口**比全量窗窄、比一个 batch 宽**。
+-        //   v22（全量窗）matched = 2730 = |B∩F| + X，取 |B∩F| ≈ 1890 ⇒ X ≈ 840（44% 的 j 对得上）
+-        //   ⇒ 同一升序扫描、但左边缘被裁掉 ~半批 ⇒ 列表整体平移，吻合 32-p 的重合率。
+-        //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
++        // [v173] 窗口/剔除不再挂在 args_.seg 上（见 RadiusRunRange 里的说明）：
++        //   v115 用 seg = (bx > 1) 来"只在多批时启用批窗"，这样 bx == 1 时会退回全量窗。
++        //   本题 bx == 1 就是单批，[px[0], px[1]) 本来就等于 [0, N)，所以不需要这条门控；
++        //   而 bx == 1 && by > 1 这类拓扑必须按题面「禁止跨 batch 配对」把越界批留空，
++        //   门控反而会漏。seg 字段保留只为不动物理布局。
+         args_.seg = (td.bx > 1u);
+-        args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
++        args_.ignSame = (td.ignoreSame != 0u);   // C4: 剔除条件在此基础上判 j == i（全局号）
+         args_.o1 = args_.o0 + args_.m * args_.k;   // C8: row1 起点

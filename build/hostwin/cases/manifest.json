@@ -1,0 +1,5993 @@
+[
+ {
+  "file": "case_001.txt",
+  "tag": "grid/bx1",
+  "N": 19,
+  "M": 10,
+  "D": 2,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 0.0,
+  "bx": 1,
+  "by": 1,
+  "E": 40,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   19
+  ],
+  "y_bounds": [
+   0,
+   10
+  ]
+ },
+ {
+  "file": "case_002.txt",
+  "tag": "grid/bx1",
+  "N": 19,
+  "M": 10,
+  "D": 2,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 1,
+  "by": 1,
+  "E": 40,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   19
+  ],
+  "y_bounds": [
+   0,
+   10
+  ]
+ },
+ {
+  "file": "case_003.txt",
+  "tag": "grid/bx1",
+  "N": 19,
+  "M": 10,
+  "D": 2,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 0.0,
+  "bx": 1,
+  "by": 1,
+  "E": 40,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   19
+  ],
+  "y_bounds": [
+   0,
+   10
+  ]
+ },
+ {
+  "file": "case_004.txt",
+  "tag": "grid/bx1",
+  "N": 19,
+  "M": 10,
+  "D": 2,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 1,
+  "by": 1,
+  "E": 40,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   19
+  ],
+  "y_bounds": [
+   0,
+   10
+  ]
+ },
+ {
+  "file": "case_005.txt",
+  "tag": "grid/bxbx",
+  "N": 19,
+  "M": 12,
+  "D": 2,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 0.0,
+  "bx": 3,
+  "by": 3,
+  "E": 48,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   2,
+   17,
+   19
+  ],
+  "y_bounds": [
+   0,
+   7,
+   12,
+   12
+  ]
+ },
+ {
+  "file": "case_006.txt",
+  "tag": "grid/bxbx",
+  "N": 19,
+  "M": 12,
+  "D": 2,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 3,
+  "by": 3,
+  "E": 48,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   7,
+   11,
+   19
+  ],
+  "y_bounds": [
+   0,
+   1,
+   12,
+   12
+  ]
+ },
+ {
+  "file": "case_007.txt",
+  "tag": "grid/bxbx",
+  "N": 19,
+  "M": 12,
+  "D": 2,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 0.0,
+  "bx": 3,
+  "by": 3,
+  "E": 48,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   13,
+   13,
+   19
+  ],
+  "y_bounds": [
+   0,
+   6,
+   7,
+   12
+  ]
+ },
+ {
+  "file": "case_008.txt",
+  "tag": "grid/bxbx",
+  "N": 19,
+  "M": 12,
+  "D": 2,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 3,
+  "by": 3,
+  "E": 48,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   5,
+   13,
+   19
+  ],
+  "y_bounds": [
+   0,
+   4,
+   9,
+   12
+  ]
+ },
+ {
+  "file": "case_009.txt",
+  "tag": "grid/bybx",
+  "N": 19,
+  "M": 11,
+  "D": 2,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 0.0,
+  "bx": 2,
+  "by": 5,
+  "E": 44,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   2,
+   19
+  ],
+  "y_bounds": [
+   0,
+   6,
+   9,
+   10,
+   10,
+   11
+  ]
+ },
+ {
+  "file": "case_010.txt",
+  "tag": "grid/bybx",
+  "N": 19,
+  "M": 11,
+  "D": 2,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 2,
+  "by": 5,
+  "E": 44,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   5,
+   19
+  ],
+  "y_bounds": [
+   0,
+   3,
+   8,
+   10,
+   11,
+   11
+  ]
+ },
+ {
+  "file": "case_011.txt",
+  "tag": "grid/bybx",
+  "N": 19,
+  "M": 11,
+  "D": 2,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 0.0,
+  "bx": 2,
+  "by": 5,
+  "E": 44,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   14,
+   19
+  ],
+  "y_bounds": [
+   0,
+   0,
+   1,
+   3,
+   11,
+   11
+  ]
+ },
+ {
+  "file": "case_012.txt",
+  "tag": "grid/bybx",
+  "N": 19,
+  "M": 11,
+  "D": 2,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 2,
+  "by": 5,
+  "E": 44,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   3,
+   19
+  ],
+  "y_bounds": [
+   0,
+   0,
+   4,
+   4,
+   4,
+   11
+  ]
+ },
+ {
+  "file": "case_013.txt",
+  "tag": "grid/bx1",
+  "N": 19,
+  "M": 10,
+  "D": 2,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 0.0,
+  "bx": 1,
+  "by": 1,
+  "E": 40,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   19
+  ],
+  "y_bounds": [
+   0,
+   10
+  ]
+ },
+ {
+  "file": "case_014.txt",
+  "tag": "grid/bx1",
+  "N": 19,
+  "M": 10,
+  "D": 2,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 1,
+  "by": 1,
+  "E": 40,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   19
+  ],
+  "y_bounds": [
+   0,
+   10
+  ]
+ },
+ {
+  "file": "case_015.txt",
+  "tag": "grid/bx1",
+  "N": 19,
+  "M": 10,
+  "D": 2,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 0.0,
+  "bx": 1,
+  "by": 1,
+  "E": 40,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   19
+  ],
+  "y_bounds": [
+   0,
+   10
+  ]
+ },
+ {
+  "file": "case_016.txt",
+  "tag": "grid/bx1",
+  "N": 19,
+  "M": 10,
+  "D": 2,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 1,
+  "by": 1,
+  "E": 40,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   19
+  ],
+  "y_bounds": [
+   0,
+   10
+  ]
+ },
+ {
+  "file": "case_017.txt",
+  "tag": "grid/bxbx",
+  "N": 19,
+  "M": 12,
+  "D": 2,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 0.0,
+  "bx": 3,
+  "by": 3,
+  "E": 48,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   6,
+   10,
+   19
+  ],
+  "y_bounds": [
+   0,
+   8,
+   11,
+   12
+  ]
+ },
+ {
+  "file": "case_018.txt",
+  "tag": "grid/bxbx",
+  "N": 19,
+  "M": 12,
+  "D": 2,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 3,
+  "by": 3,
+  "E": 48,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   1,
+   2,
+   19
+  ],
+  "y_bounds": [
+   0,
+   10,
+   11,
+   12
+  ]
+ },
+ {
+  "file": "case_019.txt",
+  "tag": "grid/bxbx",
+  "N": 19,
+  "M": 12,
+  "D": 2,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 0.0,
+  "bx": 3,
+  "by": 3,
+  "E": 48,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   8,
+   14,
+   19
+  ],
+  "y_bounds": [
+   0,
+   3,
+   9,
+   12
+  ]
+ },
+ {
+  "file": "case_020.txt",
+  "tag": "grid/bxbx",
+  "N": 19,
+  "M": 12,
+  "D": 2,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 3,
+  "by": 3,
+  "E": 48,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   6,
+   18,
+   19
+  ],
+  "y_bounds": [
+   0,
+   0,
+   3,
+   12
+  ]
+ },
+ {
+  "file": "case_021.txt",
+  "tag": "grid/bybx",
+  "N": 19,
+  "M": 11,
+  "D": 2,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 0.0,
+  "bx": 2,
+  "by": 5,
+  "E": 44,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   10,
+   19
+  ],
+  "y_bounds": [
+   0,
+   0,
+   0,
+   3,
+   9,
+   11
+  ]
+ },
+ {
+  "file": "case_022.txt",
+  "tag": "grid/bybx",
+  "N": 19,
+  "M": 11,
+  "D": 2,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 2,
+  "by": 5,
+  "E": 44,
+  "empty_batch": false,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   6,
+   19
+  ],
+  "y_bounds": [
+   0,
+   3,
+   5,
+   6,
+   10,
+   11
+  ]
+ },
+ {
+  "file": "case_023.txt",
+  "tag": "grid/bybx",
+  "N": 19,
+  "M": 11,
+  "D": 2,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 0.0,
+  "bx": 2,
+  "by": 5,
+  "E": 44,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   12,
+   19
+  ],
+  "y_bounds": [
+   0,
+   4,
+   6,
+   8,
+   8,
+   11
+  ]
+ },
+ {
+  "file": "case_024.txt",
+  "tag": "grid/bybx",
+  "N": 19,
+  "M": 11,
+  "D": 2,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 2,
+  "by": 5,
+  "E": 44,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   9,
+   19
+  ],
+  "y_bounds": [
+   0,
+   1,
+   7,
+   11,
+   11,
+   11
+  ]
+ },
+ {
+  "file": "case_025.txt",
+  "tag": "grid/bx1",
+  "N": 20,
+  "M": 10,
+  "D": 3,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 0.0,
+  "bx": 1,
+  "by": 1,
+  "E": 40,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   20
+  ],
+  "y_bounds": [
+   0,
+   10
+  ]
+ },
+ {
+  "file": "case_026.txt",
+  "tag": "grid/bx1",
+  "N": 20,
+  "M": 10,
+  "D": 3,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 1,
+  "by": 1,
+  "E": 40,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   20
+  ],
+  "y_bounds": [
+   0,
+   10
+  ]
+ },
+ {
+  "file": "case_027.txt",
+  "tag": "grid/bx1",
+  "N": 20,
+  "M": 10,
+  "D": 3,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 0.0,
+  "bx": 1,
+  "by": 1,
+  "E": 40,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   20
+  ],
+  "y_bounds": [
+   0,
+   10
+  ]
+ },
+ {
+  "file": "case_028.txt",
+  "tag": "grid/bx1",
+  "N": 20,
+  "M": 10,
+  "D": 3,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 1,
+  "by": 1,
+  "E": 40,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   20
+  ],
+  "y_bounds": [
+   0,
+   10
+  ]
+ },
+ {
+  "file": "case_029.txt",
+  "tag": "grid/bxbx",
+  "N": 20,
+  "M": 12,
+  "D": 3,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 0.0,
+  "bx": 3,
+  "by": 3,
+  "E": 48,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   7,
+   10,
+   20
+  ],
+  "y_bounds": [
+   0,
+   2,
+   7,
+   12
+  ]
+ },
+ {
+  "file": "case_030.txt",
+  "tag": "grid/bxbx",
+  "N": 20,
+  "M": 12,
+  "D": 3,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 3,
+  "by": 3,
+  "E": 48,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   10,
+   13,
+   20
+  ],
+  "y_bounds": [
+   0,
+   0,
+   5,
+   12
+  ]
+ },
+ {
+  "file": "case_031.txt",
+  "tag": "grid/bxbx",
+  "N": 20,
+  "M": 12,
+  "D": 3,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 0.0,
+  "bx": 3,
+  "by": 3,
+  "E": 48,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   7,
+   9,
+   20
+  ],
+  "y_bounds": [
+   0,
+   0,
+   5,
+   12
+  ]
+ },
+ {
+  "file": "case_032.txt",
+  "tag": "grid/bxbx",
+  "N": 20,
+  "M": 12,
+  "D": 3,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 3,
+  "by": 3,
+  "E": 48,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   3,
+   20,
+   20
+  ],
+  "y_bounds": [
+   0,
+   0,
+   3,
+   12
+  ]
+ },
+ {
+  "file": "case_033.txt",
+  "tag": "grid/bybx",
+  "N": 20,
+  "M": 11,
+  "D": 3,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 0.0,
+  "bx": 2,
+  "by": 5,
+  "E": 44,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   19,
+   20
+  ],
+  "y_bounds": [
+   0,
+   1,
+   4,
+   4,
+   9,
+   11
+  ]
+ },
+ {
+  "file": "case_034.txt",
+  "tag": "grid/bybx",
+  "N": 20,
+  "M": 11,
+  "D": 3,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 2,
+  "by": 5,
+  "E": 44,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   1,
+   20
+  ],
+  "y_bounds": [
+   0,
+   0,
+   1,
+   2,
+   3,
+   11
+  ]
+ },
+ {
+  "file": "case_035.txt",
+  "tag": "grid/bybx",
+  "N": 20,
+  "M": 11,
+  "D": 3,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 0.0,
+  "bx": 2,
+  "by": 5,
+  "E": 44,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   3,
+   20
+  ],
+  "y_bounds": [
+   0,
+   0,
+   5,
+   9,
+   9,
+   11
+  ]
+ },
+ {
+  "file": "case_036.txt",
+  "tag": "grid/bybx",
+  "N": 20,
+  "M": 11,
+  "D": 3,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 2,
+  "by": 5,
+  "E": 44,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   20
+  ],
+  "y_bounds": [
+   0,
+   1,
+   7,
+   8,
+   9,
+   11
+  ]
+ },
+ {
+  "file": "case_037.txt",
+  "tag": "grid/bx1",
+  "N": 20,
+  "M": 10,
+  "D": 3,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 0.0,
+  "bx": 1,
+  "by": 1,
+  "E": 40,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   20
+  ],
+  "y_bounds": [
+   0,
+   10
+  ]
+ },
+ {
+  "file": "case_038.txt",
+  "tag": "grid/bx1",
+  "N": 20,
+  "M": 10,
+  "D": 3,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 1,
+  "by": 1,
+  "E": 40,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   20
+  ],
+  "y_bounds": [
+   0,
+   10
+  ]
+ },
+ {
+  "file": "case_039.txt",
+  "tag": "grid/bx1",
+  "N": 20,
+  "M": 10,
+  "D": 3,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 0.0,
+  "bx": 1,
+  "by": 1,
+  "E": 40,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   20
+  ],
+  "y_bounds": [
+   0,
+   10
+  ]
+ },
+ {
+  "file": "case_040.txt",
+  "tag": "grid/bx1",
+  "N": 20,
+  "M": 10,
+  "D": 3,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 1,
+  "by": 1,
+  "E": 40,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   20
+  ],
+  "y_bounds": [
+   0,
+   10
+  ]
+ },
+ {
+  "file": "case_041.txt",
+  "tag": "grid/bxbx",
+  "N": 20,
+  "M": 12,
+  "D": 3,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 0.0,
+  "bx": 3,
+  "by": 3,
+  "E": 48,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   5,
+   9,
+   20
+  ],
+  "y_bounds": [
+   0,
+   5,
+   6,
+   12
+  ]
+ },
+ {
+  "file": "case_042.txt",
+  "tag": "grid/bxbx",
+  "N": 20,
+  "M": 12,
+  "D": 3,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 3,
+  "by": 3,
+  "E": 48,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   4,
+   17,
+   20
+  ],
+  "y_bounds": [
+   0,
+   4,
+   10,
+   12
+  ]
+ },
+ {
+  "file": "case_043.txt",
+  "tag": "grid/bxbx",
+  "N": 20,
+  "M": 12,
+  "D": 3,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 0.0,
+  "bx": 3,
+  "by": 3,
+  "E": 48,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   15,
+   18,
+   20
+  ],
+  "y_bounds": [
+   0,
+   7,
+   11,
+   12
+  ]
+ },
+ {
+  "file": "case_044.txt",
+  "tag": "grid/bxbx",
+  "N": 20,
+  "M": 12,
+  "D": 3,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 3,
+  "by": 3,
+  "E": 48,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   15,
+   15,
+   20
+  ],
+  "y_bounds": [
+   0,
+   0,
+   11,
+   12
+  ]
+ },
+ {
+  "file": "case_045.txt",
+  "tag": "grid/bybx",
+  "N": 20,
+  "M": 11,
+  "D": 3,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 0.0,
+  "bx": 2,
+  "by": 5,
+  "E": 44,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   17,
+   20
+  ],
+  "y_bounds": [
+   0,
+   0,
+   0,
+   1,
+   2,
+   11
+  ]
+ },
+ {
+  "file": "case_046.txt",
+  "tag": "grid/bybx",
+  "N": 20,
+  "M": 11,
+  "D": 3,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 2,
+  "by": 5,
+  "E": 44,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   14,
+   20
+  ],
+  "y_bounds": [
+   0,
+   4,
+   9,
+   10,
+   10,
+   11
+  ]
+ },
+ {
+  "file": "case_047.txt",
+  "tag": "grid/bybx",
+  "N": 20,
+  "M": 11,
+  "D": 3,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 0.0,
+  "bx": 2,
+  "by": 5,
+  "E": 44,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   20,
+   20
+  ],
+  "y_bounds": [
+   0,
+   0,
+   2,
+   2,
+   9,
+   11
+  ]
+ },
+ {
+  "file": "case_048.txt",
+  "tag": "grid/bybx",
+  "N": 20,
+  "M": 11,
+  "D": 3,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 2,
+  "by": 5,
+  "E": 44,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   19,
+   20
+  ],
+  "y_bounds": [
+   0,
+   1,
+   2,
+   11,
+   11,
+   11
+  ]
+ },
+ {
+  "file": "case_049.txt",
+  "tag": "K=1",
+  "N": 40,
+  "M": 6,
+  "D": 2,
+  "K": 1,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 1,
+  "by": 1,
+  "E": 6,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   40
+  ],
+  "y_bounds": [
+   0,
+   6
+  ]
+ },
+ {
+  "file": "case_050.txt",
+  "tag": "K=2",
+  "N": 40,
+  "M": 6,
+  "D": 2,
+  "K": 2,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 1,
+  "by": 1,
+  "E": 12,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   40
+  ],
+  "y_bounds": [
+   0,
+   6
+  ]
+ },
+ {
+  "file": "case_051.txt",
+  "tag": "K=3",
+  "N": 40,
+  "M": 6,
+  "D": 2,
+  "K": 3,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 1,
+  "by": 1,
+  "E": 18,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   40
+  ],
+  "y_bounds": [
+   0,
+   6
+  ]
+ },
+ {
+  "file": "case_052.txt",
+  "tag": "K=7",
+  "N": 40,
+  "M": 6,
+  "D": 2,
+  "K": 7,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 1,
+  "by": 1,
+  "E": 42,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   40
+  ],
+  "y_bounds": [
+   0,
+   6
+  ]
+ },
+ {
+  "file": "case_053.txt",
+  "tag": "K=32",
+  "N": 40,
+  "M": 6,
+  "D": 2,
+  "K": 32,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 1,
+  "by": 1,
+  "E": 192,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   40
+  ],
+  "y_bounds": [
+   0,
+   6
+  ]
+ },
+ {
+  "file": "case_054.txt",
+  "tag": "K=64",
+  "N": 40,
+  "M": 6,
+  "D": 2,
+  "K": 64,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 1,
+  "by": 1,
+  "E": 384,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   40
+  ],
+  "y_bounds": [
+   0,
+   6
+  ]
+ },
+ {
+  "file": "case_055.txt",
+  "tag": "E-small",
+  "N": 1,
+  "M": 1,
+  "D": 2,
+  "K": 1,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 1,
+  "by": 1,
+  "E": 1,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   1
+  ],
+  "y_bounds": [
+   0,
+   1
+  ]
+ },
+ {
+  "file": "case_056.txt",
+  "tag": "E-large",
+  "N": 300,
+  "M": 400,
+  "D": 2,
+  "K": 64,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 0.800000011920929,
+  "bx": 1,
+  "by": 1,
+  "E": 25600,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   300
+  ],
+  "y_bounds": [
+   0,
+   400
+  ]
+ },
+ {
+  "file": "case_057.txt",
+  "tag": "E-large-f16",
+  "N": 257,
+  "M": 512,
+  "D": 3,
+  "K": 32,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 0.800000011920929,
+  "bx": 2,
+  "by": 2,
+  "E": 16384,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   228,
+   257
+  ],
+  "y_bounds": [
+   0,
+   364,
+   512
+  ]
+ },
+ {
+  "file": "case_058.txt",
+  "tag": "E-large-bigK",
+  "N": 50,
+  "M": 200,
+  "D": 2,
+  "K": 128,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 2.0,
+  "bx": 1,
+  "by": 1,
+  "E": 25600,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   50
+  ],
+  "y_bounds": [
+   0,
+   200
+  ]
+ },
+ {
+  "file": "case_059.txt",
+  "tag": "empty-middle",
+  "N": 20,
+  "M": 15,
+  "D": 2,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 4,
+  "by": 4,
+  "E": 60,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   11,
+   11,
+   13,
+   20
+  ],
+  "y_bounds": [
+   0,
+   2,
+   15,
+   15,
+   15
+  ]
+ },
+ {
+  "file": "case_060.txt",
+  "tag": "empty-head-tail",
+  "N": 20,
+  "M": 16,
+  "D": 3,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 5,
+  "by": 3,
+  "E": 64,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   15,
+   16,
+   20,
+   20
+  ],
+  "y_bounds": [
+   0,
+   0,
+   16,
+   16
+  ]
+ },
+ {
+  "file": "case_061.txt",
+  "tag": "single-point-batches",
+  "N": 12,
+  "M": 12,
+  "D": 2,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 3.0,
+  "bx": 6,
+  "by": 12,
+  "E": 48,
+  "empty_batch": false,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "y_bounds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ]
+ },
+ {
+  "file": "case_062.txt",
+  "tag": "many-batches-few-points",
+  "N": 5,
+  "M": 4,
+  "D": 2,
+  "K": 2,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 2.0,
+  "bx": 8,
+  "by": 9,
+  "E": 8,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   2,
+   2,
+   2,
+   4,
+   5,
+   5,
+   5,
+   5
+  ],
+  "y_bounds": [
+   0,
+   2,
+   2,
+   3,
+   3,
+   3,
+   3,
+   4,
+   4,
+   4
+  ]
+ },
+ {
+  "file": "case_063.txt",
+  "tag": "by-gt-bx-strong",
+  "N": 24,
+  "M": 30,
+  "D": 3,
+  "K": 8,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 2,
+  "by": 7,
+  "E": 240,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   7,
+   24
+  ],
+  "y_bounds": [
+   0,
+   3,
+   17,
+   19,
+   19,
+   22,
+   24,
+   30
+  ]
+ },
+ {
+  "file": "case_064.txt",
+  "tag": "by-gt-bx-strong-ign",
+  "N": 24,
+  "M": 30,
+  "D": 3,
+  "K": 8,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 2,
+  "by": 7,
+  "E": 240,
+  "empty_batch": false,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   17,
+   24
+  ],
+  "y_bounds": [
+   0,
+   7,
+   8,
+   10,
+   11,
+   13,
+   22,
+   30
+  ]
+ },
+ {
+  "file": "case_065.txt",
+  "tag": "by-gt-bx-many-orphan",
+  "N": 18,
+  "M": 40,
+  "D": 2,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 3,
+  "by": 10,
+  "E": 160,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   1,
+   7,
+   18
+  ],
+  "y_bounds": [
+   0,
+   2,
+   7,
+   13,
+   26,
+   26,
+   26,
+   32,
+   34,
+   35,
+   40
+  ]
+ },
+ {
+  "file": "case_066.txt",
+  "tag": "bx-gt-by",
+  "N": 30,
+  "M": 9,
+  "D": 2,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 7,
+  "by": 2,
+  "E": 36,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   6,
+   8,
+   11,
+   19,
+   26,
+   30
+  ],
+  "y_bounds": [
+   0,
+   0,
+   9
+  ]
+ },
+ {
+  "file": "case_067.txt",
+  "tag": "boundary-r1",
+  "N": 12,
+  "M": 6,
+  "D": 2,
+  "K": 8,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 1,
+  "by": 1,
+  "E": 48,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   12
+  ],
+  "y_bounds": [
+   0,
+   6
+  ]
+ },
+ {
+  "file": "case_068.txt",
+  "tag": "boundary-r2",
+  "N": 12,
+  "M": 6,
+  "D": 2,
+  "K": 8,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 2.0,
+  "bx": 1,
+  "by": 1,
+  "E": 48,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   12
+  ],
+  "y_bounds": [
+   0,
+   6
+  ]
+ },
+ {
+  "file": "case_069.txt",
+  "tag": "boundary-r1-sqrt2ish",
+  "N": 12,
+  "M": 6,
+  "D": 2,
+  "K": 8,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.5,
+  "bx": 1,
+  "by": 1,
+  "E": 48,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   12
+  ],
+  "y_bounds": [
+   0,
+   6
+  ]
+ },
+ {
+  "file": "case_070.txt",
+  "tag": "boundary-r1-batched",
+  "N": 12,
+  "M": 9,
+  "D": 2,
+  "K": 8,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 3,
+  "by": 3,
+  "E": 72,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   12,
+   12
+  ],
+  "y_bounds": [
+   0,
+   0,
+   8,
+   9
+  ]
+ },
+ {
+  "file": "case_071.txt",
+  "tag": "N=1",
+  "N": 1,
+  "M": 5,
+  "D": 2,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 1,
+  "by": 1,
+  "E": 20,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   1
+  ],
+  "y_bounds": [
+   0,
+   5
+  ]
+ },
+ {
+  "file": "case_072.txt",
+  "tag": "N=1-f16",
+  "N": 1,
+  "M": 5,
+  "D": 3,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 1,
+  "by": 1,
+  "E": 20,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   1
+  ],
+  "y_bounds": [
+   0,
+   5
+  ]
+ },
+ {
+  "file": "case_073.txt",
+  "tag": "M=0",
+  "N": 10,
+  "M": 0,
+  "D": 2,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 1,
+  "by": 1,
+  "E": 0,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   10
+  ],
+  "y_bounds": [
+   0,
+   0
+  ]
+ },
+ {
+  "file": "case_074.txt",
+  "tag": "M=0-batched",
+  "N": 10,
+  "M": 0,
+  "D": 3,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 3,
+  "by": 3,
+  "E": 0,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   2,
+   10
+  ],
+  "y_bounds": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "file": "case_075.txt",
+  "tag": "r=1e30",
+  "N": 12,
+  "M": 5,
+  "D": 3,
+  "K": 32,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.0000000150474662e+30,
+  "bx": 1,
+  "by": 1,
+  "E": 160,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   12
+  ],
+  "y_bounds": [
+   0,
+   5
+  ]
+ },
+ {
+  "file": "case_076.txt",
+  "tag": "r=1e30-f16",
+  "N": 12,
+  "M": 5,
+  "D": 2,
+  "K": 32,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.0000000150474662e+30,
+  "bx": 1,
+  "by": 1,
+  "E": 160,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   12
+  ],
+  "y_bounds": [
+   0,
+   5
+  ]
+ },
+ {
+  "file": "case_077.txt",
+  "tag": "r=1e-8",
+  "N": 40,
+  "M": 7,
+  "D": 2,
+  "K": 8,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 9.99999993922529e-09,
+  "bx": 1,
+  "by": 1,
+  "E": 56,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   40
+  ],
+  "y_bounds": [
+   0,
+   7
+  ]
+ },
+ {
+  "file": "case_078.txt",
+  "tag": "r=0-batched",
+  "N": 30,
+  "M": 20,
+  "D": 3,
+  "K": 8,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 0.0,
+  "bx": 4,
+  "by": 6,
+  "E": 160,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   7,
+   17,
+   19,
+   30
+  ],
+  "y_bounds": [
+   0,
+   7,
+   16,
+   16,
+   18,
+   18,
+   20
+  ]
+ },
+ {
+  "file": "case_079.txt",
+  "tag": "r=0-f16",
+  "N": 30,
+  "M": 20,
+  "D": 2,
+  "K": 8,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 0.0,
+  "bx": 1,
+  "by": 1,
+  "E": 160,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   30
+  ],
+  "y_bounds": [
+   0,
+   20
+  ]
+ },
+ {
+  "file": "case_080.txt",
+  "tag": "dups-tight",
+  "N": 30,
+  "M": 20,
+  "D": 2,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 0.05000000074505806,
+  "bx": 1,
+  "by": 1,
+  "E": 80,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   30
+  ],
+  "y_bounds": [
+   0,
+   20
+  ]
+ },
+ {
+  "file": "case_081.txt",
+  "tag": "dups-tight-ign",
+  "N": 30,
+  "M": 20,
+  "D": 2,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 0.05000000074505806,
+  "bx": 1,
+  "by": 1,
+  "E": 80,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   30
+  ],
+  "y_bounds": [
+   0,
+   20
+  ]
+ },
+ {
+  "file": "case_082.txt",
+  "tag": "dups-batched",
+  "N": 36,
+  "M": 24,
+  "D": 3,
+  "K": 6,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 0.05000000074505806,
+  "bx": 4,
+  "by": 4,
+  "E": 144,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   1,
+   26,
+   30,
+   36
+  ],
+  "y_bounds": [
+   0,
+   2,
+   7,
+   9,
+   24
+  ]
+ },
+ {
+  "file": "case_083.txt",
+  "tag": "all-hit",
+  "N": 10,
+  "M": 8,
+  "D": 2,
+  "K": 16,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.0000000150474662e+30,
+  "bx": 1,
+  "by": 1,
+  "E": 128,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   10
+  ],
+  "y_bounds": [
+   0,
+   8
+  ]
+ },
+ {
+  "file": "case_084.txt",
+  "tag": "all-hit-batched",
+  "N": 10,
+  "M": 8,
+  "D": 2,
+  "K": 16,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 1.0000000150474662e+30,
+  "bx": 2,
+  "by": 2,
+  "E": 128,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   9,
+   10
+  ],
+  "y_bounds": [
+   0,
+   7,
+   8
+  ]
+ },
+ {
+  "file": "case_085.txt",
+  "tag": "rand1",
+  "N": 3,
+  "M": 8,
+  "D": 2,
+  "K": 5,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 0.30000001192092896,
+  "bx": 2,
+  "by": 3,
+  "E": 40,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   3,
+   3
+  ],
+  "y_bounds": [
+   0,
+   6,
+   6,
+   8
+  ]
+ },
+ {
+  "file": "case_086.txt",
+  "tag": "rand2",
+  "N": 89,
+  "M": 34,
+  "D": 3,
+  "K": 64,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 0.30000001192092896,
+  "bx": 2,
+  "by": 4,
+  "E": 2176,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   58,
+   89
+  ],
+  "y_bounds": [
+   0,
+   18,
+   29,
+   34,
+   34
+  ]
+ },
+ {
+  "file": "case_087.txt",
+  "tag": "rand3",
+  "N": 1,
+  "M": 2,
+  "D": 2,
+  "K": 64,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 0.30000001192092896,
+  "bx": 1,
+  "by": 2,
+  "E": 128,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   1
+  ],
+  "y_bounds": [
+   0,
+   2,
+   2
+  ]
+ },
+ {
+  "file": "case_088.txt",
+  "tag": "rand4",
+  "N": 55,
+  "M": 2,
+  "D": 2,
+  "K": 8,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 3.0,
+  "bx": 1,
+  "by": 2,
+  "E": 16,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   55
+  ],
+  "y_bounds": [
+   0,
+   2,
+   2
+  ]
+ },
+ {
+  "file": "case_089.txt",
+  "tag": "rand5",
+  "N": 3,
+  "M": 8,
+  "D": 3,
+  "K": 64,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.5,
+  "bx": 3,
+  "by": 9,
+  "E": 512,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   1,
+   1,
+   3
+  ],
+  "y_bounds": [
+   0,
+   5,
+   5,
+   6,
+   6,
+   7,
+   7,
+   7,
+   7,
+   8
+  ]
+ },
+ {
+  "file": "case_090.txt",
+  "tag": "rand6",
+  "N": 5,
+  "M": 2,
+  "D": 3,
+  "K": 64,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 0.30000001192092896,
+  "bx": 2,
+  "by": 4,
+  "E": 128,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   5,
+   5
+  ],
+  "y_bounds": [
+   0,
+   0,
+   1,
+   1,
+   2
+  ]
+ },
+ {
+  "file": "case_091.txt",
+  "tag": "rand7",
+  "N": 8,
+  "M": 21,
+  "D": 3,
+  "K": 8,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 1,
+  "by": 3,
+  "E": 168,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   8
+  ],
+  "y_bounds": [
+   0,
+   13,
+   13,
+   21
+  ]
+ },
+ {
+  "file": "case_092.txt",
+  "tag": "rand8",
+  "N": 55,
+  "M": 21,
+  "D": 2,
+  "K": 2,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 2,
+  "by": 9,
+  "E": 42,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   55
+  ],
+  "y_bounds": [
+   0,
+   2,
+   2,
+   7,
+   8,
+   9,
+   10,
+   19,
+   20,
+   21
+  ]
+ },
+ {
+  "file": "case_093.txt",
+  "tag": "rand9",
+  "N": 34,
+  "M": 5,
+  "D": 3,
+  "K": 1,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 0.30000001192092896,
+  "bx": 7,
+  "by": 9,
+  "E": 5,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   3,
+   15,
+   20,
+   24,
+   30,
+   30,
+   34
+  ],
+  "y_bounds": [
+   0,
+   2,
+   3,
+   3,
+   3,
+   4,
+   4,
+   4,
+   4,
+   5
+  ]
+ },
+ {
+  "file": "case_094.txt",
+  "tag": "rand10",
+  "N": 8,
+  "M": 0,
+  "D": 2,
+  "K": 16,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 3,
+  "by": 9,
+  "E": 0,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   3,
+   3,
+   8
+  ],
+  "y_bounds": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "file": "case_095.txt",
+  "tag": "rand11",
+  "N": 1,
+  "M": 8,
+  "D": 2,
+  "K": 3,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 1,
+  "by": 2,
+  "E": 24,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   1
+  ],
+  "y_bounds": [
+   0,
+   0,
+   8
+  ]
+ },
+ {
+  "file": "case_096.txt",
+  "tag": "rand12",
+  "N": 1,
+  "M": 34,
+  "D": 2,
+  "K": 32,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 0.0,
+  "bx": 5,
+  "by": 6,
+  "E": 1088,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   0,
+   1,
+   1,
+   1
+  ],
+  "y_bounds": [
+   0,
+   12,
+   21,
+   21,
+   31,
+   31,
+   34
+  ]
+ },
+ {
+  "file": "case_097.txt",
+  "tag": "rand13",
+  "N": 1,
+  "M": 2,
+  "D": 3,
+  "K": 5,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 1.0000000150474662e+30,
+  "bx": 1,
+  "by": 5,
+  "E": 10,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   1
+  ],
+  "y_bounds": [
+   0,
+   0,
+   0,
+   0,
+   2,
+   2
+  ]
+ },
+ {
+  "file": "case_098.txt",
+  "tag": "rand14",
+  "N": 1,
+  "M": 2,
+  "D": 2,
+  "K": 2,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 5,
+  "by": 1,
+  "E": 4,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   1,
+   1,
+   1,
+   1
+  ],
+  "y_bounds": [
+   0,
+   2
+  ]
+ },
+ {
+  "file": "case_099.txt",
+  "tag": "rand15",
+  "N": 5,
+  "M": 8,
+  "D": 3,
+  "K": 5,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 3,
+  "by": 5,
+  "E": 40,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   4,
+   5
+  ],
+  "y_bounds": [
+   0,
+   1,
+   3,
+   5,
+   5,
+   8
+  ]
+ },
+ {
+  "file": "case_100.txt",
+  "tag": "rand16",
+  "N": 89,
+  "M": 21,
+  "D": 3,
+  "K": 8,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 1.0000000150474662e+30,
+  "bx": 3,
+  "by": 4,
+  "E": 168,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   88,
+   88,
+   89
+  ],
+  "y_bounds": [
+   0,
+   0,
+   1,
+   3,
+   21
+  ]
+ },
+ {
+  "file": "case_101.txt",
+  "tag": "rand17",
+  "N": 3,
+  "M": 1,
+  "D": 2,
+  "K": 2,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 0.30000001192092896,
+  "bx": 5,
+  "by": 9,
+  "E": 2,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   1,
+   2,
+   3,
+   3
+  ],
+  "y_bounds": [
+   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ {
+  "file": "case_102.txt",
+  "tag": "rand18",
+  "N": 8,
+  "M": 55,
+  "D": 2,
+  "K": 5,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 1.5,
+  "bx": 5,
+  "by": 2,
+  "E": 275,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   1,
+   5,
+   6,
+   8,
+   8
+  ],
+  "y_bounds": [
+   0,
+   0,
+   55
+  ]
+ },
+ {
+  "file": "case_103.txt",
+  "tag": "rand19",
+  "N": 3,
+  "M": 2,
+  "D": 2,
+  "K": 1,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 3,
+  "by": 2,
+  "E": 2,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "y_bounds": [
+   0,
+   2,
+   2
+  ]
+ },
+ {
+  "file": "case_104.txt",
+  "tag": "rand20",
+  "N": 1,
+  "M": 21,
+  "D": 3,
+  "K": 1,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 0.30000001192092896,
+  "bx": 4,
+  "by": 1,
+  "E": 21,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   1,
+   1,
+   1,
+   1
+  ],
+  "y_bounds": [
+   0,
+   21
+  ]
+ },
+ {
+  "file": "case_105.txt",
+  "tag": "rand21",
+  "N": 21,
+  "M": 1,
+  "D": 2,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 3,
+  "by": 4,
+  "E": 4,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   11,
+   20,
+   21
+  ],
+  "y_bounds": [
+   0,
+   0,
+   1,
+   1,
+   1
+  ]
+ },
+ {
+  "file": "case_106.txt",
+  "tag": "rand22",
+  "N": 5,
+  "M": 1,
+  "D": 3,
+  "K": 32,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.5,
+  "bx": 2,
+  "by": 2,
+  "E": 32,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   1,
+   5
+  ],
+  "y_bounds": [
+   0,
+   1,
+   1
+  ]
+ },
+ {
+  "file": "case_107.txt",
+  "tag": "rand23",
+  "N": 13,
+  "M": 21,
+  "D": 2,
+  "K": 2,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 0.30000001192092896,
+  "bx": 7,
+  "by": 1,
+  "E": 42,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   2,
+   2,
+   4,
+   4,
+   9,
+   12,
+   13
+  ],
+  "y_bounds": [
+   0,
+   21
+  ]
+ },
+ {
+  "file": "case_108.txt",
+  "tag": "rand24",
+  "N": 2,
+  "M": 8,
+  "D": 3,
+  "K": 3,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 1,
+  "by": 1,
+  "E": 24,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   2
+  ],
+  "y_bounds": [
+   0,
+   8
+  ]
+ },
+ {
+  "file": "case_109.txt",
+  "tag": "rand25",
+  "N": 89,
+  "M": 2,
+  "D": 2,
+  "K": 2,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 0.0,
+  "bx": 1,
+  "by": 9,
+  "E": 4,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   89
+  ],
+  "y_bounds": [
+   0,
+   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   2,
+   2,
+   2
+  ]
+ },
+ {
+  "file": "case_110.txt",
+  "tag": "rand26",
+  "N": 5,
+  "M": 34,
+  "D": 3,
+  "K": 5,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 3.0,
+  "bx": 2,
+  "by": 1,
+  "E": 170,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   5
+  ],
+  "y_bounds": [
+   0,
+   34
+  ]
+ },
+ {
+  "file": "case_111.txt",
+  "tag": "rand27",
+  "N": 1,
+  "M": 2,
+  "D": 3,
+  "K": 2,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 3.0,
+  "bx": 1,
+  "by": 2,
+  "E": 4,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   1
+  ],
+  "y_bounds": [
+   0,
+   2,
+   2
+  ]
+ },
+ {
+  "file": "case_112.txt",
+  "tag": "rand28",
+  "N": 34,
+  "M": 0,
+  "D": 3,
+  "K": 1,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 3.0,
+  "bx": 1,
+  "by": 1,
+  "E": 0,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   34
+  ],
+  "y_bounds": [
+   0,
+   0
+  ]
+ },
+ {
+  "file": "case_113.txt",
+  "tag": "rand29",
+  "N": 34,
+  "M": 13,
+  "D": 2,
+  "K": 2,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 3.0,
+  "bx": 4,
+  "by": 3,
+  "E": 26,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   26,
+   26,
+   28,
+   34
+  ],
+  "y_bounds": [
+   0,
+   13,
+   13,
+   13
+  ]
+ },
+ {
+  "file": "case_114.txt",
+  "tag": "rand30",
+  "N": 1,
+  "M": 1,
+  "D": 3,
+  "K": 16,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 0.0,
+  "bx": 7,
+  "by": 5,
+  "E": 16,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "y_bounds": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   1
+  ]
+ },
+ {
+  "file": "case_115.txt",
+  "tag": "rand31",
+  "N": 55,
+  "M": 13,
+  "D": 2,
+  "K": 3,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 0.0,
+  "bx": 4,
+  "by": 1,
+  "E": 39,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   8,
+   39,
+   39,
+   55
+  ],
+  "y_bounds": [
+   0,
+   13
+  ]
+ },
+ {
+  "file": "case_116.txt",
+  "tag": "rand32",
+  "N": 13,
+  "M": 3,
+  "D": 3,
+  "K": 64,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 4,
+  "by": 4,
+  "E": 192,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   3,
+   6,
+   6,
+   13
+  ],
+  "y_bounds": [
+   0,
+   0,
+   0,
+   1,
+   3
+  ]
+ },
+ {
+  "file": "case_117.txt",
+  "tag": "rand33",
+  "N": 34,
+  "M": 13,
+  "D": 2,
+  "K": 3,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 1.0000000150474662e+30,
+  "bx": 3,
+  "by": 9,
+  "E": 39,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   33,
+   33,
+   34
+  ],
+  "y_bounds": [
+   0,
+   4,
+   5,
+   10,
+   10,
+   10,
+   11,
+   11,
+   11,
+   13
+  ]
+ },
+ {
+  "file": "case_118.txt",
+  "tag": "rand34",
+  "N": 5,
+  "M": 8,
+  "D": 2,
+  "K": 8,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 0.0,
+  "bx": 2,
+  "by": 1,
+  "E": 64,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   4,
+   5
+  ],
+  "y_bounds": [
+   0,
+   8
+  ]
+ },
+ {
+  "file": "case_119.txt",
+  "tag": "rand35",
+  "N": 5,
+  "M": 55,
+  "D": 3,
+  "K": 3,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.0000000150474662e+30,
+  "bx": 5,
+  "by": 9,
+  "E": 165,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   3,
+   3,
+   5,
+   5
+  ],
+  "y_bounds": [
+   0,
+   7,
+   7,
+   12,
+   16,
+   24,
+   25,
+   38,
+   39,
+   55
+  ]
+ },
+ {
+  "file": "case_120.txt",
+  "tag": "rand36",
+  "N": 34,
+  "M": 2,
+  "D": 2,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 3,
+  "by": 4,
+  "E": 8,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   28,
+   29,
+   34
+  ],
+  "y_bounds": [
+   0,
+   0,
+   0,
+   1,
+   2
+  ]
+ },
+ {
+  "file": "case_121.txt",
+  "tag": "rand37",
+  "N": 1,
+  "M": 34,
+  "D": 3,
+  "K": 16,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 0.0,
+  "bx": 1,
+  "by": 3,
+  "E": 544,
+  "empty_batch": false,
+  "by_gt_bx": true,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   1
+  ],
+  "y_bounds": [
+   0,
+   11,
+   31,
+   34
+  ]
+ },
+ {
+  "file": "case_122.txt",
+  "tag": "rand38",
+  "N": 34,
+  "M": 34,
+  "D": 2,
+  "K": 2,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 0.0,
+  "bx": 1,
+  "by": 4,
+  "E": 68,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   34
+  ],
+  "y_bounds": [
+   0,
+   9,
+   31,
+   31,
+   34
+  ]
+ },
+ {
+  "file": "case_123.txt",
+  "tag": "rand39",
+  "N": 34,
+  "M": 8,
+  "D": 3,
+  "K": 64,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 2,
+  "by": 6,
+  "E": 512,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   8,
+   34
+  ],
+  "y_bounds": [
+   0,
+   2,
+   4,
+   4,
+   6,
+   6,
+   8
+  ]
+ },
+ {
+  "file": "case_124.txt",
+  "tag": "rand40",
+  "N": 1,
+  "M": 13,
+  "D": 2,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 0.30000001192092896,
+  "bx": 3,
+  "by": 5,
+  "E": 52,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   0,
+   1
+  ],
+  "y_bounds": [
+   0,
+   2,
+   7,
+   12,
+   13,
+   13
+  ]
+ },
+ {
+  "file": "case_125.txt",
+  "tag": "rand41",
+  "N": 13,
+  "M": 13,
+  "D": 3,
+  "K": 1,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 3.0,
+  "bx": 3,
+  "by": 1,
+  "E": 13,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   1,
+   6,
+   13
+  ],
+  "y_bounds": [
+   0,
+   13
+  ]
+ },
+ {
+  "file": "case_126.txt",
+  "tag": "rand42",
+  "N": 3,
+  "M": 1,
+  "D": 2,
+  "K": 2,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 0.0,
+  "bx": 7,
+  "by": 4,
+  "E": 2,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   2,
+   2,
+   2,
+   2,
+   2,
+   3
+  ],
+  "y_bounds": [
+   0,
+   0,
+   1,
+   1,
+   1
+  ]
+ },
+ {
+  "file": "case_127.txt",
+  "tag": "rand43",
+  "N": 34,
+  "M": 5,
+  "D": 3,
+  "K": 2,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 1,
+  "by": 9,
+  "E": 10,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   34
+  ],
+  "y_bounds": [
+   0,
+   0,
+   0,
+   1,
+   1,
+   1,
+   4,
+   4,
+   4,
+   5
+  ]
+ },
+ {
+  "file": "case_128.txt",
+  "tag": "rand44",
+  "N": 2,
+  "M": 55,
+  "D": 3,
+  "K": 5,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 5,
+  "by": 4,
+  "E": 275,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   0,
+   1,
+   2,
+   2
+  ],
+  "y_bounds": [
+   0,
+   0,
+   2,
+   39,
+   55
+  ]
+ },
+ {
+  "file": "case_129.txt",
+  "tag": "rand45",
+  "N": 5,
+  "M": 3,
+  "D": 3,
+  "K": 32,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 2,
+  "by": 4,
+  "E": 96,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   1,
+   5
+  ],
+  "y_bounds": [
+   0,
+   2,
+   3,
+   3,
+   3
+  ]
+ },
+ {
+  "file": "case_130.txt",
+  "tag": "rand46",
+  "N": 89,
+  "M": 55,
+  "D": 3,
+  "K": 16,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 1.0000000150474662e+30,
+  "bx": 7,
+  "by": 5,
+  "E": 880,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   18,
+   44,
+   54,
+   54,
+   54,
+   56,
+   89
+  ],
+  "y_bounds": [
+   0,
+   16,
+   16,
+   42,
+   54,
+   55
+  ]
+ },
+ {
+  "file": "case_131.txt",
+  "tag": "rand47",
+  "N": 13,
+  "M": 0,
+  "D": 3,
+  "K": 32,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 1,
+  "by": 2,
+  "E": 0,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   13
+  ],
+  "y_bounds": [
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "file": "case_132.txt",
+  "tag": "rand48",
+  "N": 34,
+  "M": 0,
+  "D": 2,
+  "K": 2,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.0000000150474662e+30,
+  "bx": 1,
+  "by": 4,
+  "E": 0,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   34
+  ],
+  "y_bounds": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "file": "case_133.txt",
+  "tag": "rand49",
+  "N": 1,
+  "M": 2,
+  "D": 2,
+  "K": 64,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 0.30000001192092896,
+  "bx": 3,
+  "by": 6,
+  "E": 128,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   1,
+   1,
+   1
+  ],
+  "y_bounds": [
+   0,
+   1,
+   1,
+   1,
+   2,
+   2,
+   2
+  ]
+ },
+ {
+  "file": "case_134.txt",
+  "tag": "rand50",
+  "N": 34,
+  "M": 8,
+  "D": 2,
+  "K": 5,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 3.0,
+  "bx": 2,
+  "by": 3,
+  "E": 40,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   26,
+   34
+  ],
+  "y_bounds": [
+   0,
+   8,
+   8,
+   8
+  ]
+ },
+ {
+  "file": "case_135.txt",
+  "tag": "rand51",
+  "N": 55,
+  "M": 3,
+  "D": 3,
+  "K": 64,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 1.5,
+  "bx": 2,
+  "by": 2,
+  "E": 192,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   55
+  ],
+  "y_bounds": [
+   0,
+   0,
+   3
+  ]
+ },
+ {
+  "file": "case_136.txt",
+  "tag": "rand52",
+  "N": 55,
+  "M": 8,
+  "D": 2,
+  "K": 5,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 0.0,
+  "bx": 1,
+  "by": 5,
+  "E": 40,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   55
+  ],
+  "y_bounds": [
+   0,
+   3,
+   3,
+   6,
+   7,
+   8
+  ]
+ },
+ {
+  "file": "case_137.txt",
+  "tag": "rand53",
+  "N": 2,
+  "M": 8,
+  "D": 3,
+  "K": 16,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 0.0,
+  "bx": 1,
+  "by": 3,
+  "E": 128,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   2
+  ],
+  "y_bounds": [
+   0,
+   5,
+   8,
+   8
+  ]
+ },
+ {
+  "file": "case_138.txt",
+  "tag": "rand54",
+  "N": 55,
+  "M": 2,
+  "D": 3,
+  "K": 3,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 3.0,
+  "bx": 1,
+  "by": 9,
+  "E": 6,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   55
+  ],
+  "y_bounds": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   1,
+   1,
+   2
+  ]
+ },
+ {
+  "file": "case_139.txt",
+  "tag": "rand55",
+  "N": 13,
+  "M": 0,
+  "D": 3,
+  "K": 2,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 2,
+  "by": 2,
+  "E": 0,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   5,
+   13
+  ],
+  "y_bounds": [
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "file": "case_140.txt",
+  "tag": "rand56",
+  "N": 8,
+  "M": 5,
+  "D": 2,
+  "K": 3,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.5,
+  "bx": 2,
+  "by": 5,
+  "E": 15,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   2,
+   8
+  ],
+  "y_bounds": [
+   0,
+   0,
+   0,
+   3,
+   5,
+   5
+  ]
+ },
+ {
+  "file": "case_141.txt",
+  "tag": "rand57",
+  "N": 21,
+  "M": 2,
+  "D": 3,
+  "K": 1,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.5,
+  "bx": 2,
+  "by": 4,
+  "E": 2,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   2,
+   21
+  ],
+  "y_bounds": [
+   0,
+   0,
+   0,
+   1,
+   2
+  ]
+ },
+ {
+  "file": "case_142.txt",
+  "tag": "rand58",
+  "N": 1,
+  "M": 1,
+  "D": 2,
+  "K": 8,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 3.0,
+  "bx": 2,
+  "by": 5,
+  "E": 8,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   1,
+   1
+  ],
+  "y_bounds": [
+   0,
+   1,
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ {
+  "file": "case_143.txt",
+  "tag": "rand59",
+  "N": 55,
+  "M": 0,
+  "D": 2,
+  "K": 3,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 0.0,
+  "bx": 7,
+  "by": 2,
+  "E": 0,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   13,
+   15,
+   24,
+   29,
+   32,
+   33,
+   55
+  ],
+  "y_bounds": [
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "file": "case_144.txt",
+  "tag": "rand60",
+  "N": 1,
+  "M": 13,
+  "D": 3,
+  "K": 32,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.5,
+  "bx": 1,
+  "by": 2,
+  "E": 416,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   1
+  ],
+  "y_bounds": [
+   0,
+   0,
+   13
+  ]
+ },
+ {
+  "file": "case_145.txt",
+  "tag": "rand61",
+  "N": 89,
+  "M": 55,
+  "D": 3,
+  "K": 2,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 0.30000001192092896,
+  "bx": 4,
+  "by": 6,
+  "E": 110,
+  "empty_batch": false,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   36,
+   45,
+   62,
+   89
+  ],
+  "y_bounds": [
+   0,
+   12,
+   15,
+   33,
+   38,
+   50,
+   55
+  ]
+ },
+ {
+  "file": "case_146.txt",
+  "tag": "rand62",
+  "N": 1,
+  "M": 1,
+  "D": 2,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 2,
+  "by": 6,
+  "E": 4,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   1,
+   1
+  ],
+  "y_bounds": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1
+  ]
+ },
+ {
+  "file": "case_147.txt",
+  "tag": "rand63",
+  "N": 34,
+  "M": 0,
+  "D": 2,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 1.5,
+  "bx": 7,
+  "by": 9,
+  "E": 0,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   18,
+   18,
+   18,
+   20,
+   34,
+   34,
+   34
+  ],
+  "y_bounds": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "file": "case_148.txt",
+  "tag": "rand64",
+  "N": 34,
+  "M": 2,
+  "D": 2,
+  "K": 8,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 1,
+  "by": 2,
+  "E": 16,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   34
+  ],
+  "y_bounds": [
+   0,
+   0,
+   2
+  ]
+ },
+ {
+  "file": "case_149.txt",
+  "tag": "rand65",
+  "N": 13,
+  "M": 1,
+  "D": 3,
+  "K": 8,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 5,
+  "by": 9,
+  "E": 8,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   1,
+   2,
+   8,
+   8,
+   13
+  ],
+  "y_bounds": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   1
+  ]
+ },
+ {
+  "file": "case_150.txt",
+  "tag": "rand66",
+  "N": 55,
+  "M": 3,
+  "D": 3,
+  "K": 3,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 1,
+  "by": 4,
+  "E": 9,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   55
+  ],
+  "y_bounds": [
+   0,
+   3,
+   3,
+   3,
+   3
+  ]
+ },
+ {
+  "file": "case_151.txt",
+  "tag": "rand67",
+  "N": 55,
+  "M": 5,
+  "D": 3,
+  "K": 32,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.0000000150474662e+30,
+  "bx": 1,
+  "by": 5,
+  "E": 160,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   55
+  ],
+  "y_bounds": [
+   0,
+   0,
+   0,
+   4,
+   5,
+   5
+  ]
+ },
+ {
+  "file": "case_152.txt",
+  "tag": "rand68",
+  "N": 2,
+  "M": 2,
+  "D": 2,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 5,
+  "by": 4,
+  "E": 8,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   0,
+   0,
+   1,
+   2
+  ],
+  "y_bounds": [
+   0,
+   2,
+   2,
+   2,
+   2
+  ]
+ },
+ {
+  "file": "case_153.txt",
+  "tag": "rand69",
+  "N": 1,
+  "M": 55,
+  "D": 2,
+  "K": 16,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 3,
+  "by": 3,
+  "E": 880,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   1,
+   1,
+   1
+  ],
+  "y_bounds": [
+   0,
+   0,
+   7,
+   55
+  ]
+ },
+ {
+  "file": "case_154.txt",
+  "tag": "rand70",
+  "N": 34,
+  "M": 2,
+  "D": 3,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 0.30000001192092896,
+  "bx": 2,
+  "by": 2,
+  "E": 8,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   29,
+   34
+  ],
+  "y_bounds": [
+   0,
+   2,
+   2
+  ]
+ },
+ {
+  "file": "case_155.txt",
+  "tag": "rand71",
+  "N": 5,
+  "M": 34,
+  "D": 3,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 3.0,
+  "bx": 7,
+  "by": 3,
+  "E": 136,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   3,
+   4,
+   4,
+   4,
+   4,
+   4,
+   5
+  ],
+  "y_bounds": [
+   0,
+   19,
+   26,
+   34
+  ]
+ },
+ {
+  "file": "case_156.txt",
+  "tag": "rand72",
+  "N": 2,
+  "M": 55,
+  "D": 2,
+  "K": 8,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 3.0,
+  "bx": 1,
+  "by": 2,
+  "E": 440,
+  "empty_batch": false,
+  "by_gt_bx": true,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   2
+  ],
+  "y_bounds": [
+   0,
+   48,
+   55
+  ]
+ },
+ {
+  "file": "case_157.txt",
+  "tag": "rand73",
+  "N": 55,
+  "M": 2,
+  "D": 3,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 3,
+  "by": 5,
+  "E": 8,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   1,
+   1,
+   55
+  ],
+  "y_bounds": [
+   0,
+   0,
+   2,
+   2,
+   2,
+   2
+  ]
+ },
+ {
+  "file": "case_158.txt",
+  "tag": "rand74",
+  "N": 8,
+  "M": 8,
+  "D": 2,
+  "K": 64,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 2,
+  "by": 4,
+  "E": 512,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   8
+  ],
+  "y_bounds": [
+   0,
+   1,
+   4,
+   6,
+   8
+  ]
+ },
+ {
+  "file": "case_159.txt",
+  "tag": "rand75",
+  "N": 3,
+  "M": 13,
+  "D": 3,
+  "K": 2,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 2,
+  "by": 5,
+  "E": 26,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   3,
+   3
+  ],
+  "y_bounds": [
+   0,
+   0,
+   11,
+   12,
+   13,
+   13
+  ]
+ },
+ {
+  "file": "case_160.txt",
+  "tag": "rand76",
+  "N": 1,
+  "M": 55,
+  "D": 2,
+  "K": 5,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 7,
+  "by": 2,
+  "E": 275,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "y_bounds": [
+   0,
+   55,
+   55
+  ]
+ },
+ {
+  "file": "case_161.txt",
+  "tag": "rand77",
+  "N": 8,
+  "M": 5,
+  "D": 3,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 3.0,
+  "bx": 2,
+  "by": 2,
+  "E": 20,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   6,
+   8
+  ],
+  "y_bounds": [
+   0,
+   0,
+   5
+  ]
+ },
+ {
+  "file": "case_162.txt",
+  "tag": "rand78",
+  "N": 8,
+  "M": 2,
+  "D": 2,
+  "K": 2,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 3,
+  "by": 2,
+  "E": 4,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   7,
+   8,
+   8
+  ],
+  "y_bounds": [
+   0,
+   0,
+   2
+  ]
+ },
+ {
+  "file": "case_163.txt",
+  "tag": "rand79",
+  "N": 1,
+  "M": 55,
+  "D": 2,
+  "K": 16,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 3.0,
+  "bx": 4,
+  "by": 6,
+  "E": 880,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   0,
+   0,
+   1
+  ],
+  "y_bounds": [
+   0,
+   16,
+   16,
+   29,
+   35,
+   54,
+   55
+  ]
+ },
+ {
+  "file": "case_164.txt",
+  "tag": "rand80",
+  "N": 55,
+  "M": 2,
+  "D": 3,
+  "K": 3,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 1,
+  "by": 4,
+  "E": 6,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   55
+  ],
+  "y_bounds": [
+   0,
+   0,
+   0,
+   2,
+   2
+  ]
+ },
+ {
+  "file": "case_165.txt",
+  "tag": "rand81",
+  "N": 34,
+  "M": 3,
+  "D": 3,
+  "K": 64,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 1.0000000150474662e+30,
+  "bx": 7,
+  "by": 2,
+  "E": 192,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   2,
+   3,
+   5,
+   9,
+   11,
+   23,
+   34
+  ],
+  "y_bounds": [
+   0,
+   3,
+   3
+  ]
+ },
+ {
+  "file": "case_166.txt",
+  "tag": "rand82",
+  "N": 1,
+  "M": 1,
+  "D": 2,
+  "K": 8,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 0.30000001192092896,
+  "bx": 4,
+  "by": 9,
+  "E": 8,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   0,
+   1,
+   1
+  ],
+  "y_bounds": [
+   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ {
+  "file": "case_167.txt",
+  "tag": "rand83",
+  "N": 1,
+  "M": 13,
+  "D": 2,
+  "K": 3,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 0.30000001192092896,
+  "bx": 2,
+  "by": 2,
+  "E": 39,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   1
+  ],
+  "y_bounds": [
+   0,
+   6,
+   13
+  ]
+ },
+ {
+  "file": "case_168.txt",
+  "tag": "rand84",
+  "N": 3,
+  "M": 55,
+  "D": 3,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.0000000150474662e+30,
+  "bx": 7,
+  "by": 9,
+  "E": 220,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   0,
+   1,
+   3,
+   3,
+   3,
+   3
+  ],
+  "y_bounds": [
+   0,
+   0,
+   2,
+   2,
+   9,
+   21,
+   33,
+   51,
+   55,
+   55
+  ]
+ },
+ {
+  "file": "case_169.txt",
+  "tag": "rand85",
+  "N": 2,
+  "M": 3,
+  "D": 2,
+  "K": 32,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 1.5,
+  "bx": 7,
+  "by": 9,
+  "E": 96,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   2
+  ],
+  "y_bounds": [
+   0,
+   0,
+   0,
+   0,
+   2,
+   2,
+   2,
+   3,
+   3,
+   3
+  ]
+ },
+ {
+  "file": "case_170.txt",
+  "tag": "rand86",
+  "N": 1,
+  "M": 2,
+  "D": 2,
+  "K": 64,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 0.0,
+  "bx": 2,
+  "by": 9,
+  "E": 128,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   1,
+   1
+  ],
+  "y_bounds": [
+   0,
+   0,
+   1,
+   1,
+   1,
+   1,
+   2,
+   2,
+   2,
+   2
+  ]
+ },
+ {
+  "file": "case_171.txt",
+  "tag": "rand87",
+  "N": 8,
+  "M": 3,
+  "D": 2,
+  "K": 64,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 4,
+  "by": 2,
+  "E": 192,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   2,
+   3,
+   8
+  ],
+  "y_bounds": [
+   0,
+   1,
+   3
+  ]
+ },
+ {
+  "file": "case_172.txt",
+  "tag": "rand88",
+  "N": 1,
+  "M": 55,
+  "D": 3,
+  "K": 16,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 0.0,
+  "bx": 2,
+  "by": 1,
+  "E": 880,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   1,
+   1
+  ],
+  "y_bounds": [
+   0,
+   55
+  ]
+ },
+ {
+  "file": "case_173.txt",
+  "tag": "rand89",
+  "N": 1,
+  "M": 34,
+  "D": 3,
+  "K": 2,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 0.30000001192092896,
+  "bx": 4,
+  "by": 2,
+  "E": 68,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   0,
+   0,
+   1
+  ],
+  "y_bounds": [
+   0,
+   0,
+   34
+  ]
+ },
+ {
+  "file": "case_174.txt",
+  "tag": "rand90",
+  "N": 2,
+  "M": 1,
+  "D": 3,
+  "K": 2,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 1.0000000150474662e+30,
+  "bx": 1,
+  "by": 3,
+  "E": 2,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   2
+  ],
+  "y_bounds": [
+   0,
+   1,
+   1,
+   1
+  ]
+ },
+ {
+  "file": "case_175.txt",
+  "tag": "rand91",
+  "N": 1,
+  "M": 55,
+  "D": 2,
+  "K": 5,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.0000000150474662e+30,
+  "bx": 2,
+  "by": 2,
+  "E": 275,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   1,
+   1
+  ],
+  "y_bounds": [
+   0,
+   19,
+   55
+  ]
+ },
+ {
+  "file": "case_176.txt",
+  "tag": "rand92",
+  "N": 34,
+  "M": 1,
+  "D": 3,
+  "K": 32,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.5,
+  "bx": 3,
+  "by": 1,
+  "E": 32,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   2,
+   9,
+   34
+  ],
+  "y_bounds": [
+   0,
+   1
+  ]
+ },
+ {
+  "file": "case_177.txt",
+  "tag": "rand93",
+  "N": 34,
+  "M": 8,
+  "D": 2,
+  "K": 1,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.5,
+  "bx": 7,
+  "by": 2,
+  "E": 8,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   2,
+   6,
+   13,
+   13,
+   14,
+   34
+  ],
+  "y_bounds": [
+   0,
+   8,
+   8
+  ]
+ },
+ {
+  "file": "case_178.txt",
+  "tag": "rand94",
+  "N": 55,
+  "M": 34,
+  "D": 3,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 0.0,
+  "bx": 1,
+  "by": 6,
+  "E": 136,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   55
+  ],
+  "y_bounds": [
+   0,
+   0,
+   11,
+   11,
+   33,
+   33,
+   34
+  ]
+ },
+ {
+  "file": "case_179.txt",
+  "tag": "rand95",
+  "N": 2,
+  "M": 8,
+  "D": 2,
+  "K": 32,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 1.0000000150474662e+30,
+  "bx": 7,
+  "by": 4,
+  "E": 256,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   0,
+   0,
+   1,
+   1,
+   1,
+   2
+  ],
+  "y_bounds": [
+   0,
+   0,
+   2,
+   4,
+   8
+  ]
+ },
+ {
+  "file": "case_180.txt",
+  "tag": "rand96",
+  "N": 1,
+  "M": 55,
+  "D": 2,
+  "K": 4,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 2,
+  "by": 2,
+  "E": 220,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   1
+  ],
+  "y_bounds": [
+   0,
+   55,
+   55
+  ]
+ },
+ {
+  "file": "case_181.txt",
+  "tag": "rand97",
+  "N": 21,
+  "M": 8,
+  "D": 2,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 0.30000001192092896,
+  "bx": 4,
+  "by": 6,
+  "E": 32,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   1,
+   6,
+   15,
+   21
+  ],
+  "y_bounds": [
+   0,
+   1,
+   2,
+   2,
+   2,
+   5,
+   8
+  ]
+ },
+ {
+  "file": "case_182.txt",
+  "tag": "rand98",
+  "N": 13,
+  "M": 13,
+  "D": 2,
+  "K": 1,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 0.0,
+  "bx": 2,
+  "by": 1,
+  "E": 13,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   9,
+   13
+  ],
+  "y_bounds": [
+   0,
+   13
+  ]
+ },
+ {
+  "file": "case_183.txt",
+  "tag": "rand99",
+  "N": 2,
+  "M": 1,
+  "D": 2,
+  "K": 64,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 1.0000000150474662e+30,
+  "bx": 2,
+  "by": 3,
+  "E": 64,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   2,
+   2
+  ],
+  "y_bounds": [
+   0,
+   0,
+   0,
+   1
+  ]
+ },
+ {
+  "file": "case_184.txt",
+  "tag": "rand100",
+  "N": 89,
+  "M": 3,
+  "D": 3,
+  "K": 32,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 7,
+  "by": 2,
+  "E": 96,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   7,
+   11,
+   22,
+   22,
+   58,
+   58,
+   89
+  ],
+  "y_bounds": [
+   0,
+   2,
+   3
+  ]
+ },
+ {
+  "file": "case_185.txt",
+  "tag": "rand101",
+  "N": 2,
+  "M": 1,
+  "D": 3,
+  "K": 32,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 1,
+  "by": 2,
+  "E": 32,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   2
+  ],
+  "y_bounds": [
+   0,
+   0,
+   1
+  ]
+ },
+ {
+  "file": "case_186.txt",
+  "tag": "rand102",
+  "N": 1,
+  "M": 0,
+  "D": 2,
+  "K": 3,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 3.0,
+  "bx": 4,
+  "by": 9,
+  "E": 0,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   1,
+   1,
+   1,
+   1
+  ],
+  "y_bounds": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "file": "case_187.txt",
+  "tag": "rand103",
+  "N": 55,
+  "M": 0,
+  "D": 3,
+  "K": 1,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 1,
+  "by": 4,
+  "E": 0,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   55
+  ],
+  "y_bounds": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "file": "case_188.txt",
+  "tag": "rand104",
+  "N": 8,
+  "M": 5,
+  "D": 3,
+  "K": 32,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 2,
+  "by": 1,
+  "E": 160,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   8
+  ],
+  "y_bounds": [
+   0,
+   5
+  ]
+ },
+ {
+  "file": "case_189.txt",
+  "tag": "rand105",
+  "N": 21,
+  "M": 55,
+  "D": 2,
+  "K": 5,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 1.0000000150474662e+30,
+  "bx": 3,
+  "by": 9,
+  "E": 275,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   1,
+   7,
+   21
+  ],
+  "y_bounds": [
+   0,
+   7,
+   10,
+   16,
+   20,
+   30,
+   30,
+   41,
+   50,
+   55
+  ]
+ },
+ {
+  "file": "case_190.txt",
+  "tag": "rand106",
+  "N": 55,
+  "M": 2,
+  "D": 2,
+  "K": 5,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 2,
+  "by": 2,
+  "E": 10,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   11,
+   55
+  ],
+  "y_bounds": [
+   0,
+   2,
+   2
+  ]
+ },
+ {
+  "file": "case_191.txt",
+  "tag": "rand107",
+  "N": 2,
+  "M": 0,
+  "D": 2,
+  "K": 8,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 2,
+  "by": 1,
+  "E": 0,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   2,
+   2
+  ],
+  "y_bounds": [
+   0,
+   0
+  ]
+ },
+ {
+  "file": "case_192.txt",
+  "tag": "rand108",
+  "N": 13,
+  "M": 1,
+  "D": 3,
+  "K": 8,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 3,
+  "by": 2,
+  "E": 8,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   1,
+   4,
+   13
+  ],
+  "y_bounds": [
+   0,
+   0,
+   1
+  ]
+ },
+ {
+  "file": "case_193.txt",
+  "tag": "rand109",
+  "N": 13,
+  "M": 21,
+  "D": 3,
+  "K": 16,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 3.0,
+  "bx": 1,
+  "by": 9,
+  "E": 336,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   13
+  ],
+  "y_bounds": [
+   0,
+   2,
+   8,
+   9,
+   9,
+   16,
+   16,
+   19,
+   20,
+   21
+  ]
+ },
+ {
+  "file": "case_194.txt",
+  "tag": "rand110",
+  "N": 8,
+  "M": 2,
+  "D": 2,
+  "K": 32,
+  "ign": 1,
+  "dtype": "f32",
+  "r": 1.5,
+  "bx": 5,
+  "by": 5,
+  "E": 64,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   4,
+   6,
+   7,
+   8
+  ],
+  "y_bounds": [
+   0,
+   1,
+   1,
+   2,
+   2,
+   2
+  ]
+ },
+ {
+  "file": "case_195.txt",
+  "tag": "rand111",
+  "N": 3,
+  "M": 13,
+  "D": 2,
+  "K": 2,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.0000000150474662e+30,
+  "bx": 5,
+  "by": 5,
+  "E": 26,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   1,
+   2,
+   3,
+   3,
+   3
+  ],
+  "y_bounds": [
+   0,
+   2,
+   2,
+   4,
+   13,
+   13
+  ]
+ },
+ {
+  "file": "case_196.txt",
+  "tag": "rand112",
+  "N": 5,
+  "M": 5,
+  "D": 3,
+  "K": 3,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 3.0,
+  "bx": 5,
+  "by": 6,
+  "E": 15,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   1,
+   1,
+   4,
+   5
+  ],
+  "y_bounds": [
+   0,
+   2,
+   2,
+   2,
+   3,
+   4,
+   5
+  ]
+ },
+ {
+  "file": "case_197.txt",
+  "tag": "rand113",
+  "N": 3,
+  "M": 55,
+  "D": 3,
+  "K": 8,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 1.0000000150474662e+30,
+  "bx": 2,
+  "by": 1,
+  "E": 440,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   2,
+   3
+  ],
+  "y_bounds": [
+   0,
+   55
+  ]
+ },
+ {
+  "file": "case_198.txt",
+  "tag": "rand114",
+  "N": 34,
+  "M": 5,
+  "D": 3,
+  "K": 1,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 5,
+  "by": 2,
+  "E": 5,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   1,
+   22,
+   24,
+   24,
+   34
+  ],
+  "y_bounds": [
+   0,
+   0,
+   5
+  ]
+ },
+ {
+  "file": "case_199.txt",
+  "tag": "rand115",
+  "N": 13,
+  "M": 13,
+  "D": 2,
+  "K": 1,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 0.0,
+  "bx": 3,
+  "by": 5,
+  "E": 13,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   1,
+   8,
+   13
+  ],
+  "y_bounds": [
+   0,
+   2,
+   9,
+   10,
+   10,
+   13
+  ]
+ },
+ {
+  "file": "case_200.txt",
+  "tag": "rand116",
+  "N": 3,
+  "M": 34,
+  "D": 2,
+  "K": 5,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.5,
+  "bx": 5,
+  "by": 6,
+  "E": 170,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   0,
+   0,
+   1,
+   1,
+   3
+  ],
+  "y_bounds": [
+   0,
+   7,
+   7,
+   7,
+   13,
+   34,
+   34
+  ]
+ },
+ {
+  "file": "case_201.txt",
+  "tag": "rand117",
+  "N": 2,
+  "M": 55,
+  "D": 2,
+  "K": 4,
+  "ign": 0,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 2,
+  "by": 3,
+  "E": 220,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   2,
+   2
+  ],
+  "y_bounds": [
+   0,
+   0,
+   30,
+   55
+  ]
+ },
+ {
+  "file": "case_202.txt",
+  "tag": "rand118",
+  "N": 8,
+  "M": 8,
+  "D": 2,
+  "K": 5,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 1.0,
+  "bx": 2,
+  "by": 1,
+  "E": 40,
+  "empty_batch": false,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   4,
+   8
+  ],
+  "y_bounds": [
+   0,
+   8
+  ]
+ },
+ {
+  "file": "case_203.txt",
+  "tag": "rand119",
+  "N": 21,
+  "M": 55,
+  "D": 2,
+  "K": 64,
+  "ign": 1,
+  "dtype": "f16",
+  "r": 3.0,
+  "bx": 5,
+  "by": 3,
+  "E": 3520,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   4,
+   5,
+   12,
+   19,
+   21
+  ],
+  "y_bounds": [
+   0,
+   37,
+   37,
+   55
+  ]
+ },
+ {
+  "file": "case_204.txt",
+  "tag": "rand120",
+  "N": 55,
+  "M": 5,
+  "D": 2,
+  "K": 64,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 1.0,
+  "bx": 5,
+  "by": 3,
+  "E": 320,
+  "empty_batch": true,
+  "by_gt_bx": false,
+  "bx_gt_1": true,
+  "x_bounds": [
+   0,
+   1,
+   13,
+   31,
+   31,
+   55
+  ],
+  "y_bounds": [
+   0,
+   0,
+   3,
+   5
+  ]
+ },
+ {
+  "file": "case_205.txt",
+  "tag": "rand121",
+  "N": 89,
+  "M": 55,
+  "D": 3,
+  "K": 64,
+  "ign": 0,
+  "dtype": "f32",
+  "r": 3.0,
+  "bx": 1,
+  "by": 2,
+  "E": 3520,
+  "empty_batch": true,
+  "by_gt_bx": true,
+  "bx_gt_1": false,
+  "x_bounds": [
+   0,
+   89
+  ],
+  "y_bounds": [
+   0,
+   0,
+   55
+  ]
+ }
+]

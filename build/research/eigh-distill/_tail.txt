@@ -1,0 +1,40 @@
+L325: ## B. 每队的 op_kernel 关键词画像（大 n 策略分类）
+L326: ======================================================================
+L327: team | kernel文件 | kernel总行 | 命中关键词（文件数）
+L328: - hit_lasth0pe              19    6140  DataCopy×11, 分块头文件×4, STEDC/分治×3, 双缓冲/流水×2, QL/Jacobi×1, TQue/TBuf×1
+L329: - jnu_op-zxfj                6    2498  cube/Mmad×3, 分块头文件×2, TQue/TBuf×2, GetValue/SetValue×2, Sturm二分×1, QL/Jacobi×1, DataCopy×1, workspace非0×1, 整矩阵常驻×1
+L330: - xju_aodebiao              11    2053  整矩阵常驻×7, GetValue/SetValue×6, QL/Jacobi×5, STEDC/分治×4, 分块头文件×3, DataCopy×3, workspace非0×3, TQue/TBuf×2, Sturm二分×1
+L331: 
+L332: ======================================================================
+L333: ## C. code_cann.jsonl —— radius
+L334: ======================================================================
+L335: 总记录 = 16690  含 radius 字样 = 27
+L336: 其中 lang ∈ {cpp,h,cce} = 0
+L337: ---- 全部含 radius 且是源码的记录 ----
+L338: ---- 非源码中含 radius 的（文档，前 25）----
+L339:    - key=ce9b5f576971 lang=md        lines=177    path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/docs/202608/radius_task_doc.md
+L340:    - key=db76e783c786 lang=md        lines=322    path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/docs/README.md
+L341:    - key=2def7c3fe677 lang=md        lines=384    path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/04-1-SlidingTileAttention/我是谁/docs/design.md
+L342:    - key=9655a1331f4a lang=md        lines=379    path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/04-5-Polar/All in AI/docs/design.md
+L343:    - key=f088a2dc1627 lang=md        lines=513    path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/07-04-MatmulLayerNormMatmul/xfx321/docs/design.md
+L344:    - key=92dab242cc8e lang=md        lines=941    path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/07-12-GaussianBlur/2-16勇闯CANN/docs/design.md
+L345:    - key=9b502684d301 lang=md        lines=321    path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/KuaaMU/docs/design.md
+L346:    - key=f50b26256f34 lang=md        lines=548    path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/gcw_HFxe2py0/docs/design.md
+L347:    - key=6458186e7c51 lang=md        lines=479    path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/ty1202/docs/design.md
+L348:    - key=00b4c587b848 lang=md        lines=748    path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/zhouzirui/docs/design.md
+L349:    - key=5222125091dc lang=md        lines=523    path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-static_multimap-950/Helloyouth_git/docs/design.md
+L350:    - key=6d3da01e6198 lang=md        lines=177    path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/docs/202608/radius_task_doc.md
+L351:    - key=963bf8d02c04 lang=md        lines=322    path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/docs/README.md
+L352:    - key=f52e6ffeb357 lang=md        lines=384    path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/04-1-SlidingTileAttention/我是谁/docs/design.md
+L353:    - key=87be4f48a9cf lang=md        lines=379    path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/04-5-Polar/All in AI/docs/design.md
+L354:    - key=8fe2388db62d lang=md        lines=513    path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/07-04-MatmulLayerNormMatmul/xfx321/docs/design.md
+L355:    - key=1837818dcb9e lang=md        lines=941    path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/07-12-GaussianBlur/2-16勇闯CANN/docs/design.md
+L356:    - key=5cea26955c7e lang=md        lines=321    path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/KuaaMU/docs/design.md
+L357:    - key=d06fd1914165 lang=md        lines=548    path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/gcw_HFxe2py0/docs/design.md
+L358:    - key=08588fc4df49 lang=md        lines=479    path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/ty1202/docs/design.md
+L359:    - key=29ec75fd005d lang=md        lines=748    path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/zhouzirui/docs/design.md
+L360:    - key=836e29f0665d lang=md        lines=523    path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-static_multimap-950/Helloyouth_git/docs/design.md
+L361:    - key=0f5fb6549b25 lang=md        lines=160    path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/guide/getting_started/ascend_c_overview_and_learning_path.md
+L362:    - key=9fe82c95410d lang=md        lines=472    path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/catlass/.agents/skills/catlass-ascend950-migration/README.md
+L363:    - key=73aa6f2d4a88 lang=md        lines=380    path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/catlass/.agents/skills/catlass-ascend950-migration/SKILL.md
+L364: 

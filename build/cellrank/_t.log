@@ -1,0 +1,17 @@
+﻿hostsim 模式: seg=0 policy=spec（seg=0：历史驱动，ign 分支不会被跑到）
+python : Traceback (most recent call last):
+所在位置 行:1 字符: 185
++ ... NG='utf-8'; python tools\radius_hostsim.py --io-case build\cellrank\c ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "D:\cann_gcc_2026_mfg\tools\radius_hostsim.py", line 876, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "D:\cann_gcc_2026_mfg\tools\radius_hostsim.py", line 785, in main
+    core = extract_core(KERNEL)
+  File "D:\cann_gcc_2026_mfg\tools\radius_hostsim.py", line 48, in extract_core
+    with open(path, 'r', encoding='utf-8') as f:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: 'D:\\cann_gcc_2026_mfg\\ops\\radius\\v173-closedattrg'

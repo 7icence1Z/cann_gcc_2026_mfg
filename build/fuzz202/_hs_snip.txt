@@ -1,0 +1,61 @@
+300:             }
+301:             for (int64_t t = cnt; t < c.K; ++t) {
+302:                 out[sb * c.K + t] = -1;
+303:                 out[E + sb * c.K + t] = -1;
+304:             }
+305:         }
+306:     }
+307:     return out;
+308: }
+309: 
+310: static int g_fail = 0;      // 放在 run_kernel 之前: 它要报越界
+311: static int g_cases = 0;
+312: 
+313: // 按 bn 个"核"分段跑 kernel 核心逻辑（区间划分必须与 host 一致: q0=m*bid/bn）
+314: template <int DD, bool FP16>
+315: static void run_kernel(const CaseIn& c, std::vector<int64_t>& out, int64_t bn) {
+316:     const int64_t E = c.M * c.K;
+317:     const int64_t PAD = 64;
+318:     std::vector<int64_t> big((size_t)(2 * E + 2 * PAD), 424242);  // 两端哨兵: 抓越界写
+319:     out.assign((size_t)(2 * E), 777);                             // 777 = 未写哨兵: 抓漏写
+320:     __gm__ uint8_t* xp = (__gm__ uint8_t*)c.xbuf.data();
+321:     __gm__ uint8_t* yp = (__gm__ uint8_t*)c.ybuf.data();
+322:     __gm__ int64_t* px = (__gm__ int64_t*)c.px.data();
+323:     __gm__ int64_t* py = (__gm__ int64_t*)c.py.data();
+324:     __gm__ int64_t* o0 = big.data() + PAD;
+325:     for (int64_t bid = 0; bid < bn; ++bid) {
+326:         RadiusCoreArgs a;
+327:         a.m = c.M; a.k = c.K;
+328:         // G_SEG=1 时与 op_host/radius.cpp 的 SetTiling 逐字段对齐；
+329:         // G_SEG=0 时保留旧值（bx=by=B），以便复现历史读数。
+330:         a.bx = G_SEG ? (int64_t)c.px.size() - 1 : c.B;
+331:         a.by = G_SEG ? (int64_t)c.py.size() - 1 : c.B;
+332:     if (G_POLICY == 20) a.ignSame = a.ignSame && (a.bx > 1) && (a.by > 1) && (a.bx != a.by);   // [v126] 只在多批且 bx!=by 时剔除
+333:         a.n = c.N;
+334:         a.q0 = c.M * bid / bn;
+335:         a.q1 = c.M * (bid + 1) / bn;
+336:         if (a.q0 >= a.q1) continue;
+337:         a.r2 = G_SEG ? ((c.r > 0.0f) ? (c.r * c.r) : 0.0f) : (c.r * c.r);
+338:         // host 里 ignSame = 属性 && (x 与 y 同一块 GM)；模拟器 x/y 恒为两块独立缓冲
+339:         a.ignSame = G_SEG ? (c.ign && (G_POLICY == 0 || G_POLICY == 1 || G_POLICY == 14 || G_POLICY == 15 || G_POLICY == 16 || G_POLICY == 20 || G_POLICY == 21 || G_POLICY == 28 || G_POLICY == 29 || G_POLICY == 30 || G_POLICY == 31 || G_POLICY == 23)) : c.ign;
+340:         __SEG_ASSIGN__
+341: #ifdef RADIUS_IOMODE
+342:         // [IO 模式] 与 op_host/radius.cpp 的 SetTiling 逐字段对齐：
+343:         //   ignSame = 属性原值；seg = (bx > 1)（v115 的 L275）。
+344:         a.ignSame = c.ign;
+345:         a.seg = (a.bx > 1);
+346: #endif
+347:         a.x = xp; a.y = yp; a.px = px; a.py = py;
+348:         a.o0 = o0; a.o1 = o0 + E;
+349:         RadiusRunRange<DD, FP16>(a);
+350:     }
+351:     for (int64_t t = 0; t < PAD; ++t) {
+352:         if (big[(size_t)t] != 424242 || big[(size_t)(2 * E + PAD + t)] != 424242) {
+353:             printf("CANARY 越界写 E=%lld bn=%lld\n", (long long)E, (long long)bn);
+354:             ++g_fail;
+355:             break;
+356:         }
+357:     }
+358:     for (int64_t t = 0; t < 2 * E; ++t) out[(size_t)t] = big[(size_t)(PAD + t)];
+359: }
+360: 

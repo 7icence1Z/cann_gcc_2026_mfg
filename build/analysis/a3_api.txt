@@ -1,0 +1,152 @@
+==============================================================================================================
+FILE p_api_submissions_6afae52e6bd0f9be37422ce2.json 47352
+==============================================================================================================
+root: dict(24) keys=['_id', 'ID', 'user_id', 'problem_id', 'create_time', 'status', 'judge_revision', 'public_only']
+  _id: str = '6afae52e6bd0f9be37422ce2'
+  ID: int = 1362621
+  user_id: str = '6ad62e95193e507d8e3d7dd7'
+  problem_id: str = '6af1ca066bd0f9be379a6c84'
+  create_time: str = '2026-11-16T11:12:46.569Z'
+  status: str = 'Wrong Answer'
+  judge_revision: int = 0
+  public_only: bool = False
+
+==============================================================================================================
+FILE p_api_submissions_user_6ad62e95193e507d8e3d7dd7.json 45172
+==============================================================================================================
+root: list(50)
+  root[0]: dict(11) keys=['_id', 'ID', 'user_id', 'problem_id', 'create_time', 'status', 'valid', 'problem']
+    _id: str = '6afae9f36bd0f9be374b1fd2'
+    ID: int = 1362924
+    user_id: str = '6ad62e95193e507d8e3d7dd7'
+    problem_id: str = '6af1ca066bd0f9be379a6c84'
+    create_time: str = '2026-11-16T11:33:07.170Z'
+    status: str = 'Running'
+    valid: bool = True
+    problem: dict(7) keys=['_id', 'ID', 'name', 'title', 'contest_id', 'start_time', 'end_time']
+      _id: str = '6af1ca066bd0f9be379a6c84'
+      ID: int = 3160
+      name: str = 'radius'
+      title: str = '点云计算：Radius'
+      contest_id: str = '6aed4926a5348dcef5dd8d0c'
+      start_time: NoneType = None
+      end_time: NoneType = None
+
+==============================================================================================================
+FILE p_api_problems_6af1ca066bd0f9be379a6c84_ranking.json 32496
+==============================================================================================================
+root: dict(7) keys=['total', 'pages', 'current', 'size', 'rows', 'total_testcase_count', 'testcases']
+  total: int = 34
+  pages: int = 2
+  current: int = 1
+  size: int = 20
+  rows: list(20)
+    rows[0]: dict(11) keys=['rank', 'user_id', 'user', 'submitter', 'team', 'submission_id', 'submission', 'status']
+      rank: int = 1
+      user_id: str = '6ac9102f694b590c3ccf2515'
+      user: dict(4) keys=['_id', 'nickname', 'ID', 'group_nickname']
+      submitter: dict(4) keys=['_id', 'nickname', 'ID', 'group_nickname']
+      team: dict(4) keys=['_id', 'ID', 'team_id', 'team_name']
+      submission_id: str = '6afa8f716bd0f9be37a6b455'
+      submission: dict(4) keys=['_id', 'ID', 'status', 'create_time']
+      status: str = 'Pass'
+  total_testcase_count: int = 15
+  testcases: list(8)
+    testcases[0]: dict(6) keys=['_id', 'id', 'ID', 'baseline', 'tbest', 'type']
+      _id: str = '6af1ca066bd0f9be379a6c89'
+      id: str = '6af1ca066bd0f9be379a6c89'
+      ID: int = 25193
+      baseline: NoneType = None
+      tbest: float = 9.163333333333334
+      type: str = 'default'
+
+==============================================================================================================
+FILE p_api_me_overview.json 12267
+==============================================================================================================
+root: dict(3) keys=['profile', 'stats', 'heatmap']
+  profile: dict(6) keys=['_id', 'ID', 'nickname', 'introduction', 'gender', 'createTime']
+    _id: str = '6ad62e95193e507d8e3d7dd7'
+    ID: int = 11003
+    nickname: str = 'spot_1Z'
+    introduction: str = ''
+    gender: str = ''
+    createTime: str = '2026-10-19T14:52:05.087Z'
+  stats: dict(7) keys=['solvedProblemCount', 'attemptedProblemCount', 'submissionCount', 'acceptedSubmissionCount', 'acceptRate', 'contestCount', 'joinedGroupCount']
+    solvedProblemCount: int = 1
+    attemptedProblemCount: int = 2
+    submissionCount: int = 448
+    acceptedSubmissionCount: int = 152
+    acceptRate: float = 0.3392857142857143
+    contestCount: int = 2
+    joinedGroupCount: int = 0
+  heatmap: dict(3) keys=['total', 'activeDays', 'days']
+    total: int = 448
+    activeDays: int = 19
+    days: list(371)
+      days[0]: dict(2) keys=['date', 'count']
+
+==============================================================================================================
+FILE p_api_problems_6af1ca066bd0f9be379a6c84_testcases.json 564
+==============================================================================================================
+  LOAD FAIL: JSONDecodeError Expecting value: line 1 column 1 (char 0)
+  head: b'<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx/1.18.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n<!-- a padding to disable MSIE and Chr'
+
+==============================================================================================================
+FILE p_api_problems_6af1ca066bd0f9be379a6c84_package.json 4442
+==============================================================================================================
+  LOAD FAIL: UnicodeDecodeError 'utf-8' codec can't decode byte 0x9c in position 11: invalid start byte
+  head: b"PK\x03\x04\x14\x00\x00\x00\x08\x00\x19\x9cp]\x00\x00\x00\x00\x02\x00\x00\x00\x00\x00\x00\x00\x05\x00\x00\x00code/\x03\x00PK\x03\x04\x14\x00\x00\x00\x08\x00O\xabi]\x00d\xd9\x0eU\x01\x00\x00\x87\x01\x00\x00\x0e\x00\x00\x00code/README.md5\x90\xcbN\xc2P\x10\x86\xf7}\x8aI\\\x97\xba`\xe3\xc2\x85\\b$\x02&\xe8\xba\x1cj\x03\x84\xda6m1q'\x06\x02\x85F\x8aAH\x80x\x891\xb2\x90\xb2\x12\xd0\x14|\x189\xe7\xb0\xe3\x15l\x05ws\xf9\xe6\x9f\x99\x7f\x07\xa8\xd3\xc5#\x9b\xba\x9d\xd5\xb8\xc50\xd81W/\x15\x08\x1f$\x12p\xaa(R!o\xc0^`\x17H\xad\x83+.v>\xa9Y#\x83w\xdc\xacC8\x8e\n\xe2"
+
+==============================================================================================================
+FILE p_api_problems_6af1ca066bd0f9be379a6c84_case.json 181
+==============================================================================================================
+  LOAD FAIL: JSONDecodeError Expecting value: line 1 column 1 (char 0)
+  head: b'<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot GET /api/problems/6af1ca066bd0f9be379a6c84/case</pre>\n</body>\n</html>\n'
+
+==============================================================================================================
+FILE p_api_testcases_6af1ca066bd0f9be379a6c89.json 564
+==============================================================================================================
+  LOAD FAIL: JSONDecodeError Expecting value: line 1 column 1 (char 0)
+  head: b'<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx/1.18.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n<!-- a padding to disable MSIE and Chr'
+
+==============================================================================================================
+ranking.json 完整顶层
+==============================================================================================================
+{"total": 34, "pages": 2, "current": 1, "size": 20, "rows": [{"rank": 1, "user_id": "6ac9102f694b590c3ccf2515", "user": {"_id": "6ac9102f694b590c3ccf2515", "nickname": "bewater", "ID": 9415, "group_nickname": null}, "submitter": {"_id": "6ac9102f694b590c3ccf2515", "nickname": "bewater", "ID": 9415, "group_nickname": null}, "team": {"_id": "6af16d7b6bd0f9be37e7180b", "ID": 5313, "team_id": "2119082836295544833", "team_name": "bewater114 的队伍"}, "submission_id": "6afa8f716bd0f9be37a6b455", "submission": {"_id": "6afa8f716bd0f9be37a6b455", "ID": 1357887, "status": "Pass", "create_time": "2026-11-16T05:06:57.158Z"}, "status": "Pass", "create_time": "2026-11-16T05:06:57.158Z", "score": 71.44, "result": [{"testcase_id": "6af1ca066bd0f9be379a6c89", "time": 23.58, "precision_ratio": 1, "testcase_status": "Pass", "score": 0}, {"testcase_id": "6af1ca076bd0f9be379a6c8d", "time": 7.416666666666667, "precision_ratio": 1, "testcase_status": "Pass", "score": 0}, {"testcase_id": "6af1ca076bd0f9be379a6c91", "time": 59.364333333333335, "precision_ratio": 1, "testcase_status": "Pass", "score": 0}, {"testcase_id": "6af1ca076bd0f9be379a6c95", "time": 614.9953333333333, "precision_ratio": 1, "testcase_status": "Pass", "score": 0}, {"testcase_id": "6af1ca076bd0f9be379a6c99", "time": 291.3255, "precision_ratio": 1, "testcase_status": "Pass", "score": 0}, {"testcase_id": "6af1ca076bd0f9be379a6c9d", "time": 239.91766666666666, "precision_ratio": 1, "testcase_status": "Pass", "score": 0}, {"testcase_id"
+
+rank/total: int 34
+rank/pages: int 2
+rank/current: int 1
+rank/size: int 20
+rank/rows: list(20)
+rank/rows[0]/rank: int 1
+rank/rows[0]/user_id: str '6ac9102f694b590c3ccf2515'
+rank/rows[0]/user/_id: str '6ac9102f694b590c3ccf2515'
+rank/rows[0]/user/nickname: str 'bewater'
+rank/rows[0]/user/ID: int 9415
+rank/rows[0]/user/group_nickname: NoneType None
+rank/rows[0]/submitter/_id: str '6ac9102f694b590c3ccf2515'
+rank/rows[0]/submitter/nickname: str 'bewater'
+rank/rows[0]/submitter/ID: int 9415
+rank/rows[0]/submitter/group_nickname: NoneType None
+rank/rows[0]/team/_id: str '6af16d7b6bd0f9be37e7180b'
+rank/rows[0]/team/ID: int 5313
+rank/rows[0]/team/team_id: str '2119082836295544833'
+rank/rows[0]/team/team_name: str 'bewater114 的队伍'
+rank/rows[0]/submission_id: str '6afa8f716bd0f9be37a6b455'
+rank/rows[0]/submission/_id: str '6afa8f716bd0f9be37a6b455'
+rank/rows[0]/submission/ID: int 1357887
+rank/rows[0]/submission/status: str 'Pass'
+rank/rows[0]/submission/create_time: str '2026-11-16T05:06:57.158Z'
+rank/rows[0]/status: str 'Pass'
+rank/rows[0]/create_time: str '2026-11-16T05:06:57.158Z'
+rank/rows[0]/score: float 71.44
+rank/rows[0]/result: list(8)
+rank/total_testcase_count: int 15
+rank/testcases: list(8)
+rank/testcases[0]/_id: str '6af1ca066bd0f9be379a6c89'
+rank/testcases[0]/id: str '6af1ca066bd0f9be379a6c89'
+rank/testcases[0]/ID: int 25193
+rank/testcases[0]/baseline: NoneType None
+rank/testcases[0]/tbest: float 9.163333333333334
+rank/testcases[0]/type: str 'default'

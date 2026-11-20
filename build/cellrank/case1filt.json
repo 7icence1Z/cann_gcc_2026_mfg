@@ -1,0 +1,237 @@
+{
+ "base": "suffix-attrlocal-global-scan",
+ "elements": 245760,
+ "cfgs": [
+  {
+   "bx": 2,
+   "n": 600,
+   "m": 150,
+   "d": 2,
+   "r": 1.0,
+   "ign": false
+  },
+  {
+   "bx": 3,
+   "n": 900,
+   "m": 150,
+   "d": 2,
+   "r": 1.0,
+   "ign": false
+  },
+  {
+   "bx": 4,
+   "n": 800,
+   "m": 150,
+   "d": 3,
+   "r": 0.8,
+   "ign": true
+  },
+  {
+   "bx": 2,
+   "n": 600,
+   "m": 150,
+   "d": 2,
+   "r": 1.0,
+   "ign": true
+  },
+  {
+   "bx": 2,
+   "n": 600,
+   "m": 40,
+   "d": 2,
+   "r": 1.4,
+   "ign": false
+  }
+ ],
+ "nseed": 6,
+ "rows": [
+  {
+   "cell": "suffix-attrlocal-local-scan",
+   "agree": 1.0
+  },
+  {
+   "cell": "suffix-attrlocal-global-scan",
+   "agree": 1.0
+  },
+  {
+   "cell": "suffix-attr-global-scan",
+   "agree": 1.0
+  },
+  {
+   "cell": "full-attrlocal-local-scan",
+   "agree": 1.0
+  },
+  {
+   "cell": "full-attrlocal-global-scan",
+   "agree": 1.0
+  },
+  {
+   "cell": "full-attr-global-scan",
+   "agree": 1.0
+  },
+  {
+   "cell": "closed-attrlocal-local-scan",
+   "agree": 1.0
+  },
+  {
+   "cell": "closed-attrlocal-global-scan",
+   "agree": 1.0
+  },
+  {
+   "cell": "closed-attr-global-scan",
+   "agree": 1.0
+  },
+  {
+   "cell": "suffix-none-local-scan",
+   "agree": 0.973974609375
+  },
+  {
+   "cell": "suffix-none-global-scan",
+   "agree": 0.973974609375
+  },
+  {
+   "cell": "full-none-local-scan",
+   "agree": 0.973974609375
+  },
+  {
+   "cell": "full-none-global-scan",
+   "agree": 0.973974609375
+  },
+  {
+   "cell": "closed-none-local-scan",
+   "agree": 0.973974609375
+  },
+  {
+   "cell": "closed-none-global-scan",
+   "agree": 0.973974609375
+  },
+  {
+   "cell": "beyond-empty",
+   "agree": 0.973974609375
+  },
+  {
+   "cell": "beyond-clamp-last",
+   "agree": 0.973974609375
+  },
+  {
+   "cell": "suffix-local-local-scan",
+   "agree": 0.9614176432291667
+  },
+  {
+   "cell": "suffix-local-global-scan",
+   "agree": 0.9614176432291667
+  },
+  {
+   "cell": "suffix-global-local-scan",
+   "agree": 0.9614176432291667
+  },
+  {
+   "cell": "suffix-global-global-scan",
+   "agree": 0.9614176432291667
+  },
+  {
+   "cell": "full-local-local-scan",
+   "agree": 0.9614176432291667
+  },
+  {
+   "cell": "full-local-global-scan",
+   "agree": 0.9614176432291667
+  },
+  {
+   "cell": "full-global-local-scan",
+   "agree": 0.9614176432291667
+  },
+  {
+   "cell": "full-global-global-scan",
+   "agree": 0.9614176432291667
+  },
+  {
+   "cell": "closed-local-local-scan",
+   "agree": 0.9614176432291667
+  },
+  {
+   "cell": "closed-local-global-scan",
+   "agree": 0.9614176432291667
+  },
+  {
+   "cell": "closed-global-local-scan",
+   "agree": 0.9614176432291667
+  },
+  {
+   "cell": "closed-global-global-scan",
+   "agree": 0.9614176432291667
+  },
+  {
+   "cell": "closed-none-local-dist",
+   "agree": 0.5021931966145833
+  },
+  {
+   "cell": "closed-none-global-dist",
+   "agree": 0.5021931966145833
+  },
+  {
+   "cell": "closed-local-local-dist",
+   "agree": 0.5021647135416667
+  },
+  {
+   "cell": "closed-local-global-dist",
+   "agree": 0.5021647135416667
+  },
+  {
+   "cell": "closed-global-local-dist",
+   "agree": 0.5021647135416667
+  },
+  {
+   "cell": "closed-global-global-dist",
+   "agree": 0.5021647135416667
+  },
+  {
+   "cell": "suffix-local-local-dist",
+   "agree": 0.500732421875
+  },
+  {
+   "cell": "suffix-local-global-dist",
+   "agree": 0.500732421875
+  },
+  {
+   "cell": "suffix-global-local-dist",
+   "agree": 0.500732421875
+  },
+  {
+   "cell": "suffix-global-global-dist",
+   "agree": 0.500732421875
+  },
+  {
+   "cell": "full-local-local-dist",
+   "agree": 0.500732421875
+  },
+  {
+   "cell": "full-local-global-dist",
+   "agree": 0.500732421875
+  },
+  {
+   "cell": "full-global-local-dist",
+   "agree": 0.500732421875
+  },
+  {
+   "cell": "full-global-global-dist",
+   "agree": 0.500732421875
+  },
+  {
+   "cell": "suffix-none-local-dist",
+   "agree": 0.5007283528645833
+  },
+  {
+   "cell": "suffix-none-global-dist",
+   "agree": 0.5007283528645833
+  },
+  {
+   "cell": "full-none-local-dist",
+   "agree": 0.5007283528645833
+  },
+  {
+   "cell": "full-none-global-dist",
+   "agree": 0.5007283528645833
+  }
+ ]
+}

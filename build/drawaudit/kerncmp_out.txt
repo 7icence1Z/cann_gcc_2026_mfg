@@ -1,0 +1,17 @@
+源 md5: radius_ref.py=7451a646e7c85c8993f1444273626ff2  radius_hostsim.py=f4f99cbfb0b6487509d80886db162ad6
+  kernel v218-wrapscan  md5=b2b1d4f8aa337bfdfd45e0f6627f824a
+  kernel v245-strictlt  md5=a97fcdf8e515eebe010a2a15002366cf
+  kernel v262-q2rep     md5=7d612dde73ef4f8daa5c9cd1aaea4725
+  kernel v247-onecore   md5=b2b1d4f8aa337bfdfd45e0f6627f824a
+  kernel v202-faithful  md5=747c4f980c3046aff3a94e1daa0fb836
+  kernel v253-gexcl     md5=01fbfa013d1bc86e82a62907ec6fe40a
+
+=== [B] d2 <= r*r  vs  d2 < r*r：真 kernel 单变量（v218-vs-v245，只差 5 处比较符）
+  v218-wrapscan md5(源码)=ce166ed71d   v245-strictlt md5(源码)=b39b1d2e90
+     old519     [other]  r>0 非退化  394 条 E=   51224 : 输出不同 1 条，槽 3 (0.0059% of E)，元素 5
+     pairwise178 [edge]   r>0 非退化   36 条 E=   21973 : 输出不同 35 条，槽 2665 (12.1285% of E)，元素 5330
+     pairwise178 [sat]    r>0 非退化   33 条 E=   41431 : 输出不同 0 条，槽 0 (0.0000% of E)，元素 0
+     pairwise178 [sparse] r>0 非退化   41 条 E=   86115 : 输出不同 0 条，槽 0 (0.0000% of E)，元素 0
+     full1800   [edge]   r>0 非退化  350 条 E=  402398 : 输出不同 347 条，槽 127720 (31.7397% of E)，元素 255440
+     full1800   [sat]    r>0 非退化  256 条 E=  187049 : 输出不同 0 条，槽 0 (0.0000% of E)，元素 0
+     full1800   [sparse] r>0 非退化  497 条 E=  463786 : 输出不同 0 条，槽 0 (0.0000% of E)，元素 0

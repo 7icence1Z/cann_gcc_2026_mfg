@@ -1,0 +1,39 @@
+ 172| __aicore__ inline float RadiusDist2(__gm__ uint8_t *base, int64_t j, float y0, float y1, float y2) {
+ 241|                 if (RadiusDist2<DD, FP16>(xbase, t, y0, y1, y2) <= r2) {
+ 248|                 if (RadiusDist2<DD, FP16>(xbase, t, y0, y1, y2) <= r2) {
+ 260|                     if (RadiusDist2<DD, FP16>(xbase, t, y0, y1, y2) <= r2) {
+ 281|             const float q0 = RadiusDist2<DD, FP16>(xbase, j + 0, y0, y1, y2);
+ 282|             const float q1 = RadiusDist2<DD, FP16>(xbase, j + 1, y0, y1, y2);
+ 283|             const float q2 = RadiusDist2<DD, FP16>(xbase, j + 2, y0, y1, y2);
+ 284|             const float q3 = RadiusDist2<DD, FP16>(xbase, j + 3, y0, y1, y2);
+ 315|             const float d2 = RadiusDist2<DD, FP16>(xbase, j, y0, y1, y2);
+ 502| //   用向量单元一次算 VEC_CH 个点的 d2，clamp(r2s - d2, 0, 1) 得指示向量，WholeReduceMax
+ 503| //   按 64 点规约成一个 gate；只有 gate 打开的块才回落到标量，用**同一个** RadiusDist2 精确复核。
+ 511| //      门内复核用 `RadiusDist2 <= a.r2`（与标量路径同一个函数、同一个阈值）⇒ 写出值逐位相同。
+ 513| // 门控读法（**与排布无关**）：WholeReduceMax 每次 repeat 落 2 个元素（值 + 索引位型）。
+ 522| constexpr int64_t VEC_CH  = 1024;              // 每块点数（64 的整数倍；与 v133 真机验证过的块宽一致）
+ 524| constexpr int64_t VEC_QB  = 16;                // 一批查询（共享一次解交错 + 一次跨流水排空）
+ 525| constexpr int64_t VEC_GSL = 256;               // 每条查询独占的 gate 槽：A 组 [0,128) + B 组 [128,256)
+ 529| //   ① `WholeReduceMax` 第三参是「计数形态标量」还是「位型数组」——两种都发一次（A 组 / B 组）；
+ 549|     const uint32_t oGG  = cur; cur += (uint32_t)(VEC_QB * VEC_GSL * 4);
+ 558|     LocalTensor<float>    gg (TPosition::VECCALC, oGG,  (uint32_t)(VEC_QB * VEC_GSL));
+ 574|     for (int64_t bq = qs0; bq < qs1; bq += VEC_QB) {
+ 575|         const int64_t nq = ((qs1 - bq) < VEC_QB) ? (qs1 - bq) : VEC_QB;
+ 576|         int64_t cnt[VEC_QB];
+ 577|         float   y0[VEC_QB], y1[VEC_QB], y2[VEC_QB];
+ 578|         bool    full[VEC_QB];
+ 603|             DataCopy(raw, gx[(uint32_t)(base * DD)], nf8);
+ 611|             Gather(c0, raw, idx, 0u, (uint32_t)valid);      // 第 0 分量（基址 0 B）
+ 612|             Gather(c1, raw, idx, 4u, (uint32_t)valid);      // 第 1 分量（基址 4 B）
+ 613|             if (DD == 3) { Gather(c2, raw, idx, 8u, (uint32_t)valid); }
+ 618|             // ---- 向量臂：本块内 VEC_QB 条查询一次算完，两组 gate 假设都落盘 ----
+ 640|                 const int64_t gb = q * VEC_GSL;
+ 642|                 WholeReduceMax(gg[gb], tt, uint64_t(64), (uint8_t)VEC_REP, 1, 1, 8);
+ 645|                 WholeReduceMax(gg[gb + 128], tt, m64, (int32_t)VEC_REP, 1, 1, 8);
+ 653|                 const int64_t gb = q * VEC_GSL;
+ 654|                 for (int64_t rb = 0; rb < VEC_REP; ++rb) {
+ 657|                     const float g00 = gg.GetValue((uint32_t)(gb + rb * 2));
+ 658|                     const float g08 = gg.GetValue((uint32_t)(gb + rb * 8));
+ 659|                     const float g10 = gg.GetValue((uint32_t)(gb + 128 + rb * 2));
+ 660|                     const float g18 = gg.GetValue((uint32_t)(gb + 128 + rb * 8));
+ 673|                         if (!(RadiusDist2<DD, false>(a.x, g, y0[q], y1[q], y2[q]) <= a.r2)) { continue; }

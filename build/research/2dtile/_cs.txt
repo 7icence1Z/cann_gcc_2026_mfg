@@ -1,0 +1,201 @@
+﻿  43| **ͳ�ƿھ��������ã�**����������"ȫ�ּ���"����
+  44| `Get-ChildItem -Recurse -Include *.h,*.cpp -Path refs,ops,build,docs` ? **1583 ���ļ�**��
+  45| `Select-String -AllMatches` �󰴲����������?? **��Ҫ�� DSH �� `grep` ���߸�����Щ����**��
+  46| ������ ignore ����**������ `build/**`**��ʵ��� `CMPMODE::` ���� 0 ���У��� `build/refhunt/_driving/` ����У���
+  47| ���ű���`build/research/cann-api/_check_doc.py`��У�� UTF-8 / �� CRLF / �޿����ַ� / ��A ���� / �����ļ������ԣ���
+  48| 
+  49| ---
+   ....
+  63| | 7 | `Cast` + `RoundMode` | ��һ�֡� | ��pinv��`pinv_dsl_half_pipeline.h:16-17`����eigh-jnu��L799 |
+  64| | 8 | `Adds/Muls/Add/Sub/Mul`������ʽ + ����ʽ�� | ��һ�֡� | ��pinv��L12-14����radius-official��L144-150����eigh-jnu��L778-781 |
+  65| | 9 | `Duplicate` | ��һ�֡� | ��pinv��L10����radius-official��L155��L174 |
+  66| | 10 | **`Compare` / `CompareScalar` / `Compares`** | ��һ�֡�3 ����̬ | ��radius-official��L152����eigh-jnu��L780��L800 |
+  67| | 11 | **`Gather`**��+`GatherMask`�� | ��һ�֡�ǿ | ��pinv��`pinv_compact.h:177+183`��`pinv_pipeline.h:57`����radius-official��L157 |
+  68| | 12 | `WholeReduceSum` / `BlockReduceSum` / `ReduceSum` | ��һ�֡��������� | ��pinv��`pinv_stable.h:54-55`����eigh-xd��L258-263����eigh-jnu��L193 |
+  69| | 13 | `PipeBarrier<PIPE_*>` / `SetFlag`/`WaitFlag` | ��һ�֡� | ȫ��ͳ�ƣ���7������eigh-xd��L33-47 |
+   ....
+  70| | 14 | `GetValue` / `SetValue` | ��һ�֡� | ��celu��L229��L234����pinv��`linalg_pinv.cpp:28` |
+   ....
+ 253| __aicore__ inline void hp_float(LocalTensor<float> d,LocalTensor<half> a,LocalTensor<float>,int n){Cast(d,a,RoundMode::CAST_NONE,n);}  // half �� float
+ 254| __aicore__ inline void hp_half (LocalTensor<half> d,LocalTensor<float> a,LocalTensor<half>,int n){Cast(d,a,RoundMode::CAST_NONE,n);}   // float �� half
+ 255| // ��һ��-B����eigh-jnu��L799 ���� int32 �� float ��ģ��ʽ
+ 256| Cast<float,int32_t,false>(one,negative.template ReinterpretCast<int32_t>(),RoundMode::CAST_NONE,lanes,1,UnaryRepeatParams{1,1,8,8});
+ 257| ```
+ 258| - ��һ�֡����ڳ��ֵ� `RoundMode` ֻ��������`CAST_RINT`��44 �Σ���`CAST_NONE`��31 �Σ���`CAST_FLOOR`��4 �Σ���
+ 259|   **`CAST_ROUND` / `CAST_CEIL` / `CAST_TRUNC` / `CAST_ODD` ������**��ȫ�����ɶ��ԣ���B-9����
+   ....
+ 269| 
+ 270| | ��̬ | ǩ�����ɵ��õ㷴�ƣ� | һ��֤�� |
+ 271| |---|---|---|
+ 272| | `CompareScalar` | `CompareScalar(LocalTensor<uint8_t> dst, LocalTensor<T> src, T scalar, CMPMODE, uint32_t calCount)` ���� **5 ��** | ��radius-official��L152 |
+ 273| | `Compares<T,U,isSetMask>` | `Compares(dst, src, scalar, CMPMODE, calCount/mask, repeatTimes, UnaryRepeatParams)` ���� **7 ��** | ��eigh-jnu��L780 |
+ 274| | `Compare<T,U,isSetMask>` | `Compare(dst, src0, src1, CMPMODE, calCount/mask, repeatTimes, BinaryRepeatParams)` ���� **7 ��** | ��eigh-jnu��L800 |
+ 275| 
+   ....
+ 276| ```cpp
+   ....
+ 277| // ��һ��-C����radius-official��L152-153
+   ....
+ 278| CompareScalar(maskUint8, distLocal, r, CMPMODE::LT, numBatchPointsAlignedX);
+ 279| maskUint32 = maskUint8.ReinterpretCast<uint32_t>();
+ 280| ```
+ 281| ```cpp
+   ....
+ 282| // ��һ��-B����eigh-jnu��L780�������Ƚϣ�7 ��ģ��ʽ��
+   ....
+ 283| Compares<float,uint8_t,false>(activeMask, scratch, tolerance, CMPMODE::GT, len, 1, UnaryRepeatParams{1,1,8,8});
+ 284| PipeBarrier<PIPE_V>();
+ 285| // ��һ��-B����eigh-jnu��L800�������Ƚϣ�
+ 286| Compare<float,uint8_t,false>(mask, one, rank, CMPMODE::LE, len, 1, BinaryRepeatParams{1,1,1,8,8,8});
+   ....
+ 287| PipeBarrier<PIPE_V>();
+ 288| ```
+ 289| - ��һ�֡�**dst ������ `uint8_t`���� `int8_t`��**����������֤�� ���� `LocalTensor<uint8_t> maskUint8;`����radius-official��L239����
+   ....
+ 290|   `pack[6*Stride()].template ReinterpretCast<uint8_t>()`����eigh-jnu��L771����ģ��ڶ�����ʽд `uint8_t`��L780/L800����
+ 291|   ������-va��L186 ͬ���ۣ���ע���֣���
+ 292| - ��һ�֡�**������λѹ����**��`maskUint8.ReinterpretCast<uint32_t>()`��L153��֮����ι `GatherMask` ��
+ 293|   `src1Pattern`��L157��? **һ�� `uint32_t` ���� 32 ��Ԫ�صıȽϽ��**������ 1 �ֽ� 1 ��Ԫ�ء�
+   ....
+ 294| - ��һ�֡�**`CMPMODE` ����ֻ���� `LT` / `LE` / `GT`**��ȫ�ּ�����`LE` 4 �Ρ�`GT` 2 �Ρ�`LT` 1 �Σ�
+ 295|   `CompareScalar` �õ��� `LT`��`Compares` �õ��� `GT`��`Compare` �õ��� `LE`����
+   ....
+ 296|   **`EQ` / `NE` / `GE` ������** ? ��Ҫ����/����ʱҪ�Լ��� `LT`+`GT` �� `Select` ƴ����B-8����
+ 297| - ��һ�֡�**`isSetMask=false` �ĺ���**�����÷����ƣ����� 5 ���� `calCount`��Ԫ������������λͼ��
+   ....
+ 298|   ��� `repeatTimes` �Զ��� repeat����eigh-jnu��L780 �� `len` + `1`��L782 �� `SetVectorMask<float>(lanes)`����
+   ....
+ 299| 
+ 300| ### 4.2 ?? `CompareScalar` �� 256 B ���루**�����ײȵ�һ��**��
+ 301| 
+ 302| ```cpp
+ 303| // ��һ��-C����radius-official��L15 (��������) / L116 (ʹ��)
+   ....
+ 304| constexpr int32_t ALIGN_NUM_64 = 64;   // CompareScalar function requires 256B alignment.
+ 305| numBatchPointsAlignedX = (numBatchPointsX + ALIGN_NUM_64) / ALIGN_NUM_64 * ALIGN_NUM_64;
+ 306| ```
+ 307| - 64 �� fp32 = **256 B**���ٷ� kernel **�Ȱ� `calCount` ���� 64 �ı���**�ŵ� `CompareScalar`��
+   ....
+ 308| - **���׷�ʽ**�����㣨`Adds/Mul/Add`������ `AlignedX` �ϣ�����β�������㣬����Խ UB����
+ 309|   ��**��������ʱ�þ�ȷ�� `numBatchPointsX`**��L157 `GatherMask(..., maskUint32, true, numBatchPointsX, ...)`��**�ճ�����ֹ���**
+ 310| - ���ޡ�**"���� 256 B ����"�Ĺٷ�ԭ��**ֻ��ע���û���ĵ����� ? �����ǵ� `calCount` ���� 64 �ı�����
+   ....
+ 311|   ���������� / ��Ĭ�� / Խ��д��**δ֪** ? ��B-3��
+ 312| 
+   ....
+ 325| 
+ 326| ### 4.4 λ��LSB-first�������� **ֻ�м��֤��**
+ 327| 
+ 328| - ��һ�֡���ӡ�`GatherMask` ���û��Զ��� pattern �� `(1<<n)-1` ѡ��**ǰ n ��Ԫ��**��
+ 329|   ��pinv��`pinv_compact.h:266-267`
+ 330|   `pattern.SetValue(0, (uint32_t(1) << n) - 1); for (uint32_t i = 1; i < 8; ++i) pattern.SetValue(i, 0);`
+ 331|   ���� pattern ������� L271-272 ι�� `GatherMask`����`bit 0` ��Ӧ�� 0 ��Ԫ�� ? **LSB-first**��
+   ....
+ 332| - ��һ�֡���ӡ���pinv��`pinv_dsl_common.h:27`
+ 333|   `pv_mask_init`��`uint64_t bits = n==64?~0:(1<<n)-1; d.SetValue(0,uint32_t(bits)); d.SetValue(1,uint32_t(bits>>32));`
+ 334|   ? **�� 32 λ��Ӧǰ 32 ��Ԫ�ء��� 32 λ��Ӧ�� 32 ��**��ͬһ�� 64 Ԫ�� lane �����룩��
+   ....
+ 338| 
+ 339| ---
+ 340| 
+ 341| ## ��5 `Gather`��+ `GatherMask` / `Gatherb`��
+ 342| 
+ 343| ### 5.1 ǩ���뵥λ��**`srcOffsetLocal` �� `srcBaseAddr` �����ֽ�**��
+ 344| 
+   ....
+ 371|   `r8 = (t.rows+7)/8*8; k8 = (t.cols+7)/8*8;`������ Gather ������������ `k8/r8` ���� 8 ���������ϣ���
+ 372| - ���ޡ�**`src`/`dst` ���� 32 B �����ԭ��**��������-va��L315/L413 �У�����֣�? ��B-5��
+ 373| 
+ 374| ### 5.2 `GatherMask`��ѹ����`Compare` ���� �� ���������
+ 375| 
+ 376| ```cpp
+ 377| // ��һ��-C����radius-official��L157 ���� 6 �� + GatherMaskParams + selectCnt
+   ....
+ 378| GatherMask(indexXTensor, indexXTensor, maskUint32, true, numBatchPointsX, {1, 1, 0, 0}, selectCnt);
+ 379| // ��һ��-B��pinv_compact.h:271-272 ���� �û��Զ��� pattern��7 �Σ�
+ 380| GatherMask(packed, matrix[r8], pattern, false, 0, {1, uint8_t(n), uint16_t(stride/8), 0}, retained);
+   ....
+ 381| // ��һ��-B��pinv_dsl_common.h:43 ���� �ڽ� pattern ģʽ���� 3 ���� uint8_t ��������
+   ....
+ 382| uint64_t kept=0; GatherMask(d,a,uint8_t(7),true,rows,{1,uint8_t(rows),uint16_t(pitch/8),0},kept);
+ 383| ```
+   ....
+ 384| - `GatherMaskParams` ������ **4 ���ֶΣ�˳�� = `{src0BlockStride, repeatTimes, src0RepeatStride, src1RepeatStride}`**
+ 385|   ��һ�֡�����������һ�£�������-va��L184 ͬ���ۡ�`src0RepeatStride` �� `pitch/8`��`stride/8` ? **32 B �鵥λ**��
+   ....
+ 386| - �� 5 �Σ�`numBatchPointsX` / `0` / `rows`����**Ԫ����**�Ĳ���Ԫ�������ٷ� L157 �þ�ȷֵ `numBatchPointsX`����
+ 387| - ���һ���� **`uint64_t &`�����Σ��������Ԫ�ظ�����** ���� ��������ȫ������ֵ��������**����ű���������**��L160 `if (selectCnt > ...)`��
+   ....
+ 388|   ? ����֮ǰ���� `PipeBarrier<PIPE_ALL>()`���ٷ� L159/L163 ������ôд�ģ���
+ 389| - ��һ�֡�**`Compare` �� `uint8` ������� `ReinterpretCast<uint32_t>()` ����ι `src1Pattern`**��L153������ `Gather` ϵ�в�������ת����
+ 390| 
+ 391| ### 5.3 `Gatherb`
+ 392| 
+   ....
+ 526| // ��һ��-C����radius-official��L142 ���� �� float ��ȡ��
+ 527| y1 = -1 * pointsYLocal.GetValue(pointIdx);
+ 528| // ��һ��-B��pinv_dsl_half_pipeline.h:24 ���� half tensor ������Ҫ��ʽת int32��? ���ص���Ԫ�����ͣ�
+ 529| position=int32_t(d.ReinterpretCast<uint16_t>().GetValue(offset));
+ 530| ```
+ 531| - ��һ�֡�**����/������� = ������Ԫ������**��`T GetValue(idx)` / `void SetValue(idx, T)`����
+ 532|   `half`/`uint8`/`int32`/`float` �����Լ��������ߣ�**������ʽ����**��L24 ����ʽ cast ����֤�ݣ���
+   ....
+ 533| - ���ӡ�**ÿ��һ�α�������һ����ˮ��ͬ��**��������-va��L82 ˵ `SetValue` �йٷ����ܾ��棨���֣���
+ 534|   ��һ�֡�**����Ҫ�� `SetValue` ѭ����������**��`Gather` �� `srcOffset` ����ǵ����ܺ���������
+ 535|   �ٷ� kernel �� `CreateVecIndex(indexXTensor, ptrXLeft, numBatchPointsAlignedX);`����radius-official��L156����
+ 536|   ��eigh-jnu��L775 �� `for(...) rank.SetValue(r, ...)` ��**ֻ�� setup �׶�һ��**��ѭ������û�У���
+ 537| - ��һ�֡�**������ UB ֮ǰ���� `VS()`**��`SetFlag/WaitFlag<HardEvent::V_S>`���� `PipeBarrier<PIPE_ALL>()`��
+ 538|   **����д UB ֮����� `SV()`**����һ���ڡ�pinv��������ϰٴΣ���Ӳ��ء�
+   ....
+ 651| 
+ 652|             // �� Compare��dst ������ uint8��calCount ���� 64 Ԫ�ض��루radius-official L152��
+ 653|             LocalTensor<uint8_t> mk = maskBuf.Get<uint8_t>();
+ 654|             CompareScalar(mk, d, r2, CMPMODE::LT, n64);
+ 655|             PipeBarrier<PIPE_V>();
+ 656|             SetFlag<HardEvent::V_S>(0); WaitFlag<HardEvent::V_S>(0);   // ����д�� �� ������
+ 657| 
+   ....
+ 658|             // �� ��������߲飺λѹ����һ�� uint32 װ 32 ��Ԫ�أ�?? λ��δ֤���� ��B-1��
+ 659|             LocalTensor<int32_t> o = oBuf.Get<int32_t>();
+ 660|             Duplicate(o, -1, n64);                                 // [E] �Ȱ���Լ�� (-1)
+ 661|             LocalTensor<uint32_t> mw = mk.ReinterpretCast<uint32_t>();
+ 662|             int32_t slot = 0;
+ 663|             for (uint32_t i = 0; i < n; ++i) {
+ 664|                 const uint32_t word = mw.GetValue(i >> 5);
+   ....
+ 697| 0. **û�� `DataCopy`��count ��ʽ��**�����Ǽܵ�ÿ�ο�����㶼����֤ 32 B ���� ? һ���� `DataCopyPad`��
+ 698|    ����ȷ�� `Ԫ���±� * sizeof(T) % 32 == 0` ֮�󣬲ſɰ���celu��L554-561 �� `if (offset % blockElems == 0 ...)` ������ `DataCopy`�����죩��
+ 699| 
+ 700| 1. `��` �ı����߲��� **O(n) �� `GetValue` + `SetValue`**�����ܼ��������Ӧ���� `GatherMask` ѹ������5.2��
+ 701|    ��"`Duplicate` + `Select` + `ReduceSum` �ֿ����"��
+ 702| 2. `��` �� `Muls(yc, yc, 1.0f, n64)` ��ռλ����ʵ�� `Mul(yc, yc, yc, n64)` �� `Add`����**û���Ż�**��
+ 703| 3. �����Լ�� `int64` �ҿղ�д `(-1,-1)`��`AGENTS.md` ��6�����Ǽ�Ϊʡ���� `int32` ���С�
+   ....
+ 710| 
+ 711| | # | �� | ����֤�� | Ϊʲô���ܱ����� | ��С̽�� | ��ʲô / �о� |
+ 712| |---|---|---|---|---|---|
+ 713| | **B-1** | **`Compare` ����λ��**��LSB-first���� | ֻ�м�ӣ���4.4�� | û�б�����/ģ������λ����Ӳ������ | 512 Ԫ�أ�**ֻ��Ԫ�� 0 ����**��`Compare(x, 0.0f, CMPMODE::GT)` ��ֻ�� `x[0]>0`������ `mk.ReinterpretCast<uint32_t>()` �� `GetValue(0)` д�� GM | ���� `1` ? LSB-first ?������ `0x80000000` ? MSB-first�����������������߼���Ҫ������˳���ٲ�Ԫ�� 31��`0x80000000`��Ԫ�� 32���� 2 �� `1` |
+ 714| | **B-2** | **���뻺����С�ߴ�**��`calCount/8` �������� | ֻ�й������䣨��4.3�� | ���˻��д���ڽ� UB�������޶���/Խ���� | �����ܣ���`maskBuf` ֻ�� `calCount/8`���ڿ� `calCount/8 + 32` ����������ȫͬ | �� ������� �� ��Ԫ��һ�� ? ��ȷ�ߴ���ã���һ�� ? ����������ٷ� 1 B/Ԫ�أ� |
+ 715| | **B-3** | **`CompareScalar` �� 64 Ԫ��/256 B ������ӲԼ����** | ֻ��ע�ͣ���4.2�� | �Ƕ�����δ֪�������/��Ĭ/Խ�磩 | `calCount = 100`���� 64 ��������һ�Σ��� `calCount = 128` �Ľ���ȶ�ǰ 100 ������λ | �������ǰ 100 λ��ȷ ? ��Լ��������ʧ��/��λ ? ӲԼ�������벹�� 64 |
+ 716| | **B-4** | **`Gather` �� `srcOffset`/`srcBaseAddr` ��λ** | һ��ǿָ�ֽڣ���5.1������**�޹ٷ�ԭ��** | ��λ�� = ��Ĭȡ��Ԫ�� | 8 �� float �� `src`��`idx[i]=4*i`���ֽڣ��� `idx[i]=i`��Ԫ�أ�����һ�Σ�`base=0` | ��һ·ȡ�� `src[i]` ? ��һ·����ȷ��λ���ٲ� `base = 4` �Ƿ�ȼ���"�ӵ� 2 ��Ԫ����" |
+   ....
+ 717| | **B-5** | **`Gather` �� `src`/`dst` ����Ҫ��** | ���ޡ���ֻ�ж��֣� | ��� 507035 ֻ��Ӳ����ը | `src` ��ַ����ƫ 4 B��`srcBuf.Get<float>()[1]`����һ�� | RE/507035 ? ���� 32 B ���룻���� ? ֻҪ��Ԫ�ض��� |
+ 718| | **B-6** | **`BlockReduceSum` �� dst Ԫ���� = `repeatTimes*8`** | ֻ��һ��������루��6.2�� | Խ��д���� UB�������޸� | `repeatTimes=2`��`dst` �� 16 ��Ԫ�أ����ڱ� `-1` ���� | `dst[0..15]` ȫ�������� ? 16 �� ?��ֻ�� `dst[0]` �� ? ÿ repeat ֻ�� 1 ������֪Ҫ�ģ� |
+   ....
+ 719| | **B-7** | **`Gatherb` �Ƿ����/����** | ���ޡ�0 ���� | �޷����� | ֻ `#include "kernel_operator.h"` ������ `Gatherb(d, a, idx, n)` ��̽��� | ����� ? ���ڣ��ٲ�ǩ������`no member` ? �����ã���滮����· |
+ 720| | **B-8** | **`CMPMODE` ȫ��**��`EQ`/`NE`/`GE` �Ƿ���ڣ� | ֻ�� `LT/LE/GT` | �޷����� | ̽�����д `CMPMODE::EQ` �ȸ�һ�� | ��� ? ���ڣ����� ? ֻ���� `LT/LE/GT` ��ϣ�`a>=b` = `LE(b,a)`�� |
+ 721| | **B-9** | **`RoundMode` ȫ��** | ֻ�� `CAST_NONE/CAST_RINT/CAST_FLOOR` | ͬ�� | ̽���ö�� `CAST_ROUND/CAST_CEIL/CAST_TRUNC/CAST_ODD` | ������Ǽ������ã�`CAST_NONE` �� f32��f16 �ϵȼ�����һ������ `CAST_RINT` �Ա� 1/2048 ������ half �߽�ֵ |
+ 722| | **B-10** | **`Cast` f32��f16 �� `CAST_NONE` ����** | ֻ���÷�����3.2�� | half �߽�� tie ��ΪӲ���� | ȡ `x = 1+2^-11`��ǡ�� half �� tie �ϣ��� 8 ���߽�ֵ��`Cast` �� `GetValue` д�� | �� `CAST_RINT`/`CAST_FLOOR` ���߱ȶԣ�ȷ�� tie ���� |
+ 723| | **B-11** | **�ɴ� `DataCopyPad` + `DataCopyParams` �� stride ��λ** | ����ʾ�� stride �� 0����2.2�� | ��ԭ�� | ��**�´�** `DataCopyExtParams` дһ�ݷ��� stride �� GM��UB����ɴ�ͬ�������� | �������һ�� ? �ɴ� stride Ҳ���ֽڣ���һ�� ? �ɴ��� 32 B ��/��ģ��Ǿ�ͳһ���´��� |
+   ....
+ 730| 
+ 731| ## ��C �� lead ��ժҪ
+ 732| 1. ��һ��֤�ݡ�**���ճ���״**��`TBuf/TQue/InitBuffer/AllocTensor/EnQue/DeQue/FreeTensor`��`DataCopy` ����̬��`DataCopyPad` ����˫�����ء�
+ 733|    `Cast`��`Adds/Muls/Add/Sub/Mul/Duplicate`��`Compare/Compares/CompareScalar`��`Gather`/`GatherMask`��
+ 734|    `ReduceSum/WholeReduceSum/BlockReduceSum`��`PipeBarrier`+`HardEvent`��`GetValue/SetValue`��`GetBlockNum/GetBlockIdx/GetCoreMemSize`��
+ 735| 2. **������֤�ݡ��������̽��**������**λ��**������ӣ������뻺����Сֵ��`Gatherb` ���ޡ�`CMPMODE` ���� `EQ/GE/NE`��
+ 736|    `RoundMode` ȫ����`Gather` �� 32 B ���롢�ɴ� `DataCopyPad` �� stride ��λ��`ReduceSum` �� `workLocal` ��С�ߴ磨��B �� 15 ����ÿ�����оݣ���
+   ....
+ 737| 3. **��Σ�յĵ�һ�ӣ�`blockLen`/`srcStride` �ĵ�λ�桸���á��䡢���桸�ṹ�塹��** ���� `DataCopy(��,DataCopyParams)` �� **32 B ��**
+ 738|    ��fp32 `/8`��fp16 `/16`����pinv��L17 + `pinv_dsl_half_pipeline.h:15` ˫֤������ `DataCopyPad(��,DataCopyParams)` �� **�ֽ�**����radius-official��L121��?
+   ....

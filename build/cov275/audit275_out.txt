@@ -1,0 +1,100 @@
+cases = 12, bn sweep = [1, 2, 3, 4, 5, 6, 7, 8, 11, 13, 20, 21, 39, 40, 41, 64, 101]
+==============================================================================
+kernel v218   selfcheck(instrument live) = True   cells = 204
+case            E   bn_total  unw_bad  can_bad  bn_mismatch  A/E(vs oracle)
+tp2_cand_k8     160    17        0        0        0          0.8313  OK
+tp2_cand_k16    320    17        0        0        0          0.7219  OK
+trap_40_4       160    17        0        0        0          0.9500  OK
+tp1_shape      2400    17        0        0        0          0.6567  OK
+odd_m7          224    17        0        0        0          0.6696  OK
+tiny_m3          24    17        0        0        0          0.9583  OK
+bxby_2x3         54    17        0        0        0          1.0000  OK
+bxby_3x2        168    17        0        0        0          0.6488  OK
+bx2_by1         160    17        0        0        0          0.9437  OK
+single_batch    160    17        0        0        0          1.0000  OK
+fp16            160    17        0        0        0          0.7750  OK
+ign_same        160    17        0        0        0          0.6062  OK
+verdict(v218): PASS
+==============================================================================
+kernel v274   selfcheck(instrument live) = True   cells = 204
+case            E   bn_total  unw_bad  can_bad  bn_mismatch  A/E(vs oracle)
+tp2_cand_k8     160    17        0        0        0          0.8313  OK
+tp2_cand_k16    320    17        0        0        0          0.7219  OK
+trap_40_4       160    17        0        0        0          0.9500  OK
+tp1_shape      2400    17        0        0        0          0.6567  OK
+odd_m7          224    17        0        0        0          0.6696  OK
+tiny_m3          24    17        0        0        0          0.9583  OK
+bxby_2x3         54    17        0        0        0          1.0000  OK
+bxby_3x2        168    17        0        0        0          0.6488  OK
+bx2_by1         160    17        0        0        0          0.9437  OK
+single_batch    160    17        0        0        0          1.0000  OK
+fp16            160    17        0        0        0          0.7750  OK
+ign_same        160    17        0        0        0          0.6062  OK
+verdict(v274): PASS
+==============================================================================
+kernel v255   selfcheck(instrument live) = True   cells = 204
+case            E   bn_total  unw_bad  can_bad  bn_mismatch  A/E(vs oracle)
+tp2_cand_k8     160    17        0        0        0          0.8125  OK
+tp2_cand_k16    320    17        0        0        0          0.6844  OK
+trap_40_4       160    17        0        0        0          0.9375  OK
+tp1_shape      2400    17        0        0        0          0.4775  OK
+odd_m7          224    17        0        0        0          0.3080  OK
+tiny_m3          24    17        0        0        0          0.2500  OK
+bxby_2x3         54    17        0        0        0          0.6667  OK
+bxby_3x2        168    17        0        0        0          0.6250  OK
+bx2_by1         160    17        0        0        0          0.9437  OK
+single_batch    160    17        0        0        0          0.9938  OK
+fp16            160    17        0        0        0          0.7562  OK
+ign_same        160    17        0        0        0          0.5437  OK
+verdict(v255): PASS
+==============================================================================
+kernel v256   selfcheck(instrument live) = True   cells = 204
+case            E   bn_total  unw_bad  can_bad  bn_mismatch  A/E(vs oracle)
+tp2_cand_k8     160    17        0        0        0          0.3937  OK
+tp2_cand_k16    320    17        0        0        0          0.3281  OK
+trap_40_4       160    17        0        0        0          0.4875  OK
+tp1_shape      2400    17        0        0        0          0.2350  OK
+odd_m7          224    17        0        0        0          0.1741  OK
+tiny_m3          24    17        0        0        0          0.2083  OK
+bxby_2x3         54    17        0        0        0          0.3333  OK
+bxby_3x2        168    17        0        0        0          0.3631  OK
+bx2_by1         160    17        0        0        0          0.9437  OK
+single_batch    160    17        0        0        0          0.9938  OK
+fp16            160    17        0        0        0          0.4125  OK
+ign_same        160    17        0        0        0          0.2000  OK
+verdict(v256): PASS
+==============================================================================
+kernel v202   selfcheck(instrument live) = True   cells = 204
+case            E   bn_total  unw_bad  can_bad  bn_mismatch  A/E(vs oracle)
+tp2_cand_k8     160    17        0        0        0          1.0000  OK
+tp2_cand_k16    320    17        0        0        0          1.0000  OK
+trap_40_4       160    17        0        0        0          1.0000  OK
+tp1_shape      2400    17        0        0        0          1.0000  OK
+odd_m7          224    17        0        0        0          1.0000  OK
+tiny_m3          24    17        0        0        0          1.0000  OK
+bxby_2x3         54    17        0        0        0          1.0000  OK
+bxby_3x2        168    17        0        0        0          1.0000  OK
+bx2_by1         160    17        0        0        0          1.0000  OK
+single_batch    160    17        0        0        0          1.0000  OK
+fp16            160    17        0        0        0          1.0000  OK
+ign_same        160    17        0        0        0          1.0000  OK
+verdict(v202): PASS
+==============================================================================
+kernel v169   selfcheck(instrument live) = True   cells = 204
+case            E   bn_total  unw_bad  can_bad  bn_mismatch  A/E(vs oracle)
+tp2_cand_k8     160    17        0        0        0          0.8313  OK
+tp2_cand_k16    320    17        0        0        0          0.7219  OK
+trap_40_4       160    17        0        0        0          0.9500  OK
+tp1_shape      2400    17        0        0        0          0.6567  OK
+odd_m7          224    17        0        0        0          0.6696  OK
+tiny_m3          24    17        0        0        0          0.9583  OK
+bxby_2x3         54    17        0        0        0          0.6667  OK
+bxby_3x2        168    17        0        0        0          0.6488  OK
+bx2_by1         160    17        0        0        0          0.9437  OK
+single_batch    160    17        0        0        0          1.0000  OK
+fp16            160    17        0        0        0          0.7750  OK
+ign_same        160    17        0        0        0          0.6062  OK
+verdict(v169): PASS
+
+#2 槽覆盖（UNW==0 且 CAN==0，全 shape × 全 bn）: PASS
+#7 输出确定性（同输入不同 bn 逐元素相同）      : PASS

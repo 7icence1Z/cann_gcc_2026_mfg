@@ -1,0 +1,11 @@
+CE-0  v236 通用D块 verbatim 插入：110 行
+CE-2  Generic 模板 bool FP16 -> uint32_t DT（3 处）+ bf16 解码分支 + elem
+CE-3  v235 兜底 verbatim x2（模板路径 + Generic 路径）
+CE-1  dispatch 合成：dt(0/1/2) x D(2/3/other) 共 9 个分支
+COPY  op_kernel/radius_tiling.h        <- v241-bf16 (verbatim)
+COPY  op_kernel/tiling_key_radius.h    <- v241-bf16 (verbatim)
+COPY  op_host/radius.cpp               <- v241-bf16 (verbatim)
+COPY  CMakeLists.txt                   <- v218-wrapscan (verbatim)
+COPY  README.md                        <- v218-wrapscan (verbatim)
+COPY  op_kernel/CMakeLists.txt         <- v218-wrapscan (verbatim)
+COPY  op_host/CMakeLists.txt           <- v241-bf16 (内容同 v218，但 LF)

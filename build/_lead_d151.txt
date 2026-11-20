@@ -1,0 +1,69 @@
+diff --git a/ops/radius/v169-fullscan/op_kernel/radius.cpp b/ops/radius/v151-closedby/op_kernel/radius.cpp
+index 964decd..36d29c3 100644
+--- a/ops/radius/v169-fullscan/op_kernel/radius.cpp
++++ b/ops/radius/v151-closedby/op_kernel/radius.cpp
+@@ -131,5 +131,5 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+             const float q3 = RadiusDist2<DD, FP16>(xbase, j + 3, y0, y1, y2);
+             if (q0 <= r2) {
+-                if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
++                if (!(ignSame && (j + 0) == i)) {
+                     o0[slot + cnt] = i;
+                     o1[slot + cnt] = j + 0;
+@@ -139,5 +139,5 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+             }
+             if (q1 <= r2) {
+-                if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
++                if (!(ignSame && (j + 1) == i)) {
+                     o0[slot + cnt] = i;
+                     o1[slot + cnt] = j + 1;
+@@ -147,5 +147,5 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+             }
+             if (q2 <= r2) {
+-                if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
++                if (!(ignSame && (j + 2) == i)) {
+                     o0[slot + cnt] = i;
+                     o1[slot + cnt] = j + 2;
+@@ -155,5 +155,5 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+             }
+             if (q3 <= r2) {
+-                if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
++                if (!(ignSame && (j + 3) == i)) {
+                     o0[slot + cnt] = i;
+                     o1[slot + cnt] = j + 3;
+@@ -166,5 +166,5 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+             const float d2 = RadiusDist2<DD, FP16>(xbase, j, y0, y1, y2);
+             if (d2 <= r2) {
+-                if (!(ignSame && (j - xb) == (i - yb))) {
++                if (!(ignSame && j == i)) {
+                     o0[slot + cnt] = i;
+                     o1[slot + cnt] = j;
+@@ -221,5 +221,5 @@ __aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a) {
+             if (b < a.bx) {
+                 xb = a.px[b];
+-                xe = a.n;          // [v84] ?????? batch ????????
++                xe = a.px[b + 1];
+             } else {
+                 xb = 0;
+@@ -268,17 +268,9 @@ public:
+         args_.n = static_cast<int64_t>(td.n);
+         args_.r2 = td.r2;
+-        // [v84] ?????v83 ????? bx>1??? 1 bit-exact Pass??
+-        //   golden ??? 2 ?? 1890/2400 = 78.75% ?? ? ????**????????? batch ?**?
+-        //   v22?????matched = 2730 = |B?F| + X?? |B?F| ? 1890 ? X ? 840?44% ? j ????
+-        //   ? ?????????????? ~?? ? ????????? 32-p ?????
+-        //   ????????????????bx==1 ???? [0,N) ??? 1 ?????????? [px[b], N)?
+-            // [v169] ????????????? [0,n) + ???? yb=0
+-        //   ??????? (j - 0) == (i - 0) ? j == i ?? ?????????
+-        //   ???? L208 ?? naive numpy ???
+-        //       d2 = ((x - y[i])**2).sum(-1); idx = np.nonzero(d2 <= r*r)[0]
+-        //       if ign: idx = idx[idx != i];  take idx[:k]
+-        //   ????????????????? seg ?????
+-        args_.seg = false;
+-        args_.ignSame = (td.ignoreSame != 0u);   // [v115] ?? v84 ????????????
++        args_.ignSame = (td.ignoreSame != 0u);
++    // [v21] ign ?????
++    args_.seg = (td.by > 1u);   // [v151] ?????by==1 ???????? 1 ?????
++    // [v22] ?????**???**??????????
++    args_.ignSame = (td.ignoreSame != 0u);   // [v125] ?????????
+         args_.o1 = args_.o0 + args_.m * args_.k;   // C8: row1 ??
+     }

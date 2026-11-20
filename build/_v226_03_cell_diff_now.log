@@ -1,0 +1,101 @@
+== v226-pxbatch cell_diff（当前 ref；持 build/.gate.lock，等锁 0.0s）==
+时间 = 2026-11-18 10:34:50
+命令 = python tools/cell_diff.py --kernel ops/radius/v226-pxbatch/op_kernel/radius.cpp --strict-on-implemented --verbose
+跑之前 md5：
+  tools/cell_diff.py                             7a8a31cdfcd09adb479a368b35b1131f
+  tools/radius_ref.py                            7451a646e7c85c8993f1444273626ff2
+  tools/radius_hostsim.py                        f4f99cbfb0b6487509d80886db162ad6
+  ops/radius/v226-pxbatch/op_kernel/radius.cpp   ee7d1329983569369743e44cdbfb07b3
+ref 格数 = 69   目标格 wrap-pxbatch-global-scan 存在 = True
+目标格定义 = {'name': 'wrap-pxbatch-global-scan', 'window': 'wrap', 'excl': 'attrlocal', 'jframe': 'global', 'order': 'scan', 'beyond': 'empty', 'batch': 'px', 'start': 'px', 'fill': -1, 'note': 'query batch mapped with ptr_x (L254 parenthesis)'}
+
+---- stdout/stderr 逐字 ----
+  case00 bx=1 by=1 D=2 k=8 n=60 m=20  best=full-none-global-scan              mism=0
+  case01 bx=1 by=1 D=3 k=8 n=60 m=20  best=full-global-global-scan            mism=0
+  case02 bx=2 by=2 D=2 k=4 n=80 m=24  best=full-none-global-scan              mism=0
+  case03 bx=3 by=3 D=2 k=4 n=80 m=24  best=full-global-global-scan            mism=0
+  case04 bx=2 by=3 D=2 k=4 n=50 m=18  best=wrap-pxbatch-global-scan           mism=0
+  case05 bx=3 by=2 D=2 k=4 n=50 m=18  best=wrap-pxbatch-global-scan           mism=0
+  case06 bx=4 by=4 D=2 k=2 n=3 m=5  best=wrap-pxbatch-global-scan           mism=0
+  case07 bx=2 by=2 D=2 k=32 n=12 m=6  best=full-none-global-scan              mism=0
+  case08 bx=2 by=2 D=2 k=6 n=40 m=10  best=full-none-global-scan              mism=0
+  case09 bx=2 by=2 D=3 k=4 n=64 m=16  best=full-global-global-scan            mism=0
+  case10 bx=5 by=5 D=2 k=3 n=100 m=8  best=full-none-global-scan              mism=0
+  case11 bx=1 by=1 D=2 k=1 n=7 m=1  best=full-none-global-scan              mism=0
+
+语义格比对（全 12 个用例的错元素总数，升序）
+  cell                                     mismatch
+  wrap-pxbatch-global-scan                        0
+  full-attr-global-scan                          56
+  full-attrlocal-global-scan                     56
+  closed-pxbatch-global-scan                     86
+  full-none-global-scan                         119
+  wrap-attrlocal-local-scan                     120
+  wrap-attrlocal-local-scanidx                  139
+  suffix-attrlocal-local-scan                   141
+  closed-attrlocal-local-scan                   181
+  full-local-global-scan                        186
+  full-global-global-scan                       196
+  suffix-none-local-scan                        198
+  closed-none-local-scan                        238
+  suffix-global-local-scan                      248
+  closed-global-local-scan                      270
+  wrap-attrlocal-global-scanidx                 271
+  wrap-attrlocal-global-scan                    308
+  wrap-pystart-global-scan                      308
+  wrap-attr-global-scan                         308
+  wrap-attrlocal-global-scan-lt                 308
+  wrap-equalbatch-global-scan                   308
+  full-attrlocal-local-scan                     313
+  suffix-local-local-scan                       316
+  suffix-attrlocal-global-pystart               327
+  suffix-attr-global-scan                       331
+  suffix-attrlocal-global-scan                  331
+  suffix-equalbatch-globalj                     331
+  closed-local-local-scan                       339
+  wrap-nextstart-global-scan                    347
+  closed-attr-global-scan                       371
+  closed-attrlocal-global-scan                  371
+  closed-equalbatch-globalj                     371
+  full-none-local-scan                          376
+  suffix-none-global-scan                       394
+  beyond-clamp-last                             410
+  wrap-global-global-scan                       426
+  full-global-local-scan                        428
+  full-local-local-scan                         429
+  closed-none-global-scan                       434
+  beyond-empty                                  434
+  suffix-local-global-scan                      447
+  suffix-global-global-scan                     448
+  closed-global-global-scan                     470
+  closed-local-global-scan                      471
+  wrap-pxbatch-global-distidx                   737
+  wrap-attrlocal-global-distidx                 761
+  wrap-attrlocal-local-distidx                  796
+  wrap-attrlocal-global-scan-lastk              809
+  full-none-global-dist                         821
+  wrap-attrlocal-global-dist                    821
+  suffix-attrlocal-global-dist                  823
+  full-none-local-dist                          828
+  full-global-global-dist                       835
+  full-local-global-dist                        838
+  full-global-local-dist                        839
+  full-local-local-dist                         843
+  suffix-none-local-dist                        850
+  suffix-none-global-dist                       855
+  suffix-global-local-dist                      861
+  suffix-local-local-dist                       865
+  suffix-global-global-dist                     866
+  closed-none-local-dist                        868
+  suffix-local-global-dist                      869
+  closed-none-global-dist                       874
+  closed-global-local-dist                      878
+  closed-local-local-dist                       883
+  closed-global-global-dist                     884
+  closed-local-global-dist                      889
+  wrap-attrlocal-global-scan-localslot         1008
+
+实现语义 = wrap-pxbatch-global-scan
+---- 逐字结束 ----
+跑之后 md5 漂移的文件 = 无
+cell_diff rc = 0

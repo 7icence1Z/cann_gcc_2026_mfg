@@ -1,0 +1,109 @@
+## §1 设计
+
+**一句话语义**：一条查询的扫描序 = `xb, xb+1, …, n-1, 0, 1, …, xb-1`（即先扫 `[xb, n)`、再扫 `[0, xb)`），
+两段**共用一个命中计数 `cnt` 与同一个上限 `K`**，按这个顺序取**前 K** 个命中；于是候选池 = 全部 `n` 个点，
+而顺序从 `xb` 起。等价写法是 `for t in 0..n-1: j = xb + t; if (j >= n) j -= n;`——本实现用两段循环代替取模，
+逐位等价，且原始全局号 `j` 一路不被改写（`row1 = j` 因此天然是全局号）。
+
+**相对底座改了什么（只有扫描窗口）**：
+
+| | 底座 v115 | 本包 v218 |
+|---|---|---|
+| 第一段 | `[xb, xe)`（`seg` 开时 `xe = n`） | `[xb, xe)`（不变） |
+| 第二段 | 无 | `[0, xb)`，**接在第一段之后** |
+| 池 | `xb..n-1`（后缀） | `0..n-1`（**全部点**，覆盖拉满） |
+| 命中计数 | `cnt` 从 0 起，满 `k` 即停 | `cnt` **跨两段连续**，满 `k` 即停 |
+
+**为什么"第一段收满就不进第二段、没满就在第二段补"是同一件事**：
+外层 `for (int64_t pass = 0; pass < 2 && cnt < k; ++pass)` 的循环条件里带 `cnt < k`——
+`cnt` 是两段共用的同一个变量、`k` 是同一个上限，所以"第一段收满 `K`"会让第二段**整段不执行**，
+而"第一段没收满"会让第二段接着用**同一个 `cnt`** 往上补、补满立刻 `goto radius_done`。
+这就是题面"按扫描序取前 K"在窗口上的实现，两段之间不清零、不重置、不重复计数。
+
+**退化与安全性（谁都不受伤）**：
+
+* `xb == 0`（`seg == false`，或 `b >= bx`）⇒ 第二段长度 0 ⇒ 空转 ⇒ **与底座逐位相同**。
+  这正是要求 4 的退化情形（`seg == false` ⇒ `xb = 0` ⇒ 第二段长度 0 ⇒ 不需要任何特判）。
+* `b >= bx`（`xe == 0`）⇒ 两段都空 ⇒ 仍然与底座逐位相同（`k` 个槽全 `(-1,-1)`）。
+* `xb == 0` 时"第一段 = `[0, n)` 全量扫 + 第二段空"= `v169-fullscan` 的语义（见 §2 末的只读论证）；
+  用例 1 实测 `bx₁ = by₁ = 1`、题面 L267/L268 又钉死单批 `ptr_x = [0, N]` ⇒ `px[0] = 0` ⇒ `xb = 0`
+  ⇒ **用例 1 上本包与 `v169-fullscan`（已 Pass）逐位相同**。
+
+**自剔除保持原样、并按单变量原则记录其后果**：
+自剔除仍是字面式 `(j - xb) == (i - yb)`（**一个字都没改**）。第二段里 `j - xb < 0` 而 `i - yb >= 0`，
+这条等式在第二段**永不成立** ⇒ 环绕补进来的点不做自剔除。
+这是"只改扫描窗口"这一个变量的**忠实后果**，在此记录，**不"顺手修正"**（否则就同时改了两个变量，读数不可归因）。
+
+**一个字都没动的**：`row0 = i`、`row1 = j`（全局号）、`d2 <= r*r`、`K` 的取值、槽布局 `slot = i*k`、
+`(-1,-1)` 填充、4 点展开、tiling、host、`seg` 的判据 `(td.bx > 1u)`。
+
+---
+
+## §2 与底座 `v115-suffixlocal` 的差异
+
+`git diff --no-index --unified=0 ops/radius/v115-suffixlocal/op_kernel/radius.cpp ops/radius/v218-wrapscan/op_kernel/radius.cpp`
+（逐字，stdout 原文；git 那条 "LF will be replaced by CRLF" 是 PowerShell 的 stderr 格式化噪声，不属于 diff）：
+
+```
+diff --git a/ops/radius/v115-suffixlocal/op_kernel/radius.cpp b/ops/radius/v218-wrapscan/op_kernel/radius.cpp
+index aca6353..592b9b0 100644
+--- a/ops/radius/v115-suffixlocal/op_kernel/radius.cpp
++++ b/ops/radius/v218-wrapscan/op_kernel/radius.cpp
+@@ -114 +114,2 @@ __aicore__ inline float RadiusDist2(__gm__ uint8_t *base, int64_t j, float y0, f
+-// 一条查询的完整扫描：从 xb 扫到 xe，收满 k 就停，剩下的槽位填 (-1,-1)。
++// 一条查询的完整扫描：从 xb 起**环绕**扫一圈（先 [xb, xe)，再 [0, xb)），收满 k 就停，
++// 剩下的槽位填 (-1,-1)。
+@@ -125,0 +127,8 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
++        // [v218] 环绕扫描（wrapscan）：扫描序 = xb, xb+1, …, n-1, 0, 1, …, xb-1。
++        //   pass 0 扫第一段 [xb, xe)（seg 开时 xe == n），pass 1 接第二段 [0, xb)；
++        //   两段共用同一个命中计数 cnt 与同一个上限 k —— 循环条件里的 cnt < k 就是
++        //   "第一段收满 k 就不进第二段"，没满则继续在第二段里补，补满即停。
++        //   两段合起来正好覆盖全部 n 个点（池拉满），只是顺序从 xb 起。
++        //   xb == 0（seg 关 / 批号越界）⇒ 第二段长度 0、空转 ⇒ 与底座逐位相同。
++        for (int64_t pass = 0; pass < 2 && cnt < k; ++pass) {
++            const int64_t jend = (pass == 0) ? xe : xb;
+@@ -127 +136 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+-        for (; j + 4 <= xe; j += 4) {
++        for (; j + 4 <= jend; j += 4) {
+@@ -165 +174 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+-        for (; j < xe; ++j) {
++        for (; j < jend; ++j) {
+@@ -175,0 +185,2 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
++            j = 0;   // [v218] 第二段 [0, xb) 从 0 起（第一段已满 k 时上面的循环条件直接跳出）
++        }
+```
+
+**共 5 个 hunk**，其中真正改代码的只有 3 类：
+
+| # | hunk | 内容 | 性质 |
+|---|---|---|---|
+| 1 | `@@ -114 +114,2 @@` | 函数头注释改写（"从 xb 扫到 xe" → "从 xb 起环绕扫一圈"） | 注释 |
+| 2 | `@@ -125,0 +127,8 @@` | 插入 6 行说明 + `for (pass …; cnt < k; …)` + `const int64_t jend = (pass == 0) ? xe : xb;` | **代码** |
+| 3 | `@@ -127 +136 @@` | 4 点展开循环界 `xe` → `jend` | **代码** |
+| 4 | `@@ -165 +174 @@` | 尾部循环界 `xe` → `jend` | **代码** |
+| 5 | `@@ -175,0 +185,2 @@` | 插入第二段起点 `j = 0;` + 外层"两段"壳的收尾大括号 | **代码** |
+
+即：**循环体内部（4 点展开的 4 个 `if`、自剔除式、`goto radius_done`、尾部循环体）一行未动**，
+只在它外面套了一层"两段"的壳（`jend` 决定每一段的右端点，段与段之间 `j = 0`）。
+
+### 与 `v169-fullscan` 的只读等价性论证（`bx == 1` 时**逐位相同**，未跑 diff，纯读码）
+
+已核实：`ops/radius/v169-fullscan/op_kernel/radius.cpp` 与底座 `v115` 相对
+`git diff --no-index --unified=0` **只有 1 个 hunk**（`@@ -275 +275,7 @@`），即
+`-        args_.seg = (td.bx > 1u);` 被换成若干注释行 + `+        args_.seg = false;`——**没有任何别的实质差异**
+（`row0/row1`、自剔除式、`d2 <= r*r`、`K`、槽布局、4 点展开、补 `(-1,-1)` 全部逐字相同）。
+
+于是当 `bx == 1` 时：
+
+* `seg = (bx > 1) = false` ⇒ `xb = 0`、`xe = n`（两个包都一样，`v169` 是恒 `false`、本包是 `false`）；
+* 本包 pass 0 = `[xb, xe) = [0, n)` = **`v169` 的整段扫描**；pass 1 = `[0, xb) = [0, 0)` = **空**；
+  且 `pass = 0` 结束时若 `cnt == k` 则循环条件 `cnt < k` 直接跳出、根本不会进入 pass 1；
+* 剩余逻辑（`row0 = i`、`row1 = j`、`(j - xb) == (i - yb)`、`d2 <= r*r`、`goto radius_done`、补 `(-1,-1)`）
+  与 `v169` 逐字相同。
+
+⇒ **`bx == 1` 时本包与 `v169-fullscan` 是同一段代码执行同一件事，逐位相同**。
+`bx == 1` 之外（`bx > 1` 且 `b >= 1`）本包才会真的多扫一段 `[0, xb)`。
+用例 1 实测 `bx₁ = by₁ = 1`（`v215-bxby` 读 `matched = 65`）⇒ 用例 1 上这条等价链是闭合的。
+
+---
+

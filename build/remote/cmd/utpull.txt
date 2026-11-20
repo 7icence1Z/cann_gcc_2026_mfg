@@ -1,0 +1,1 @@
+cd /mnt/workspace/radius_ut && tar czf /tmp/ut1.tgz out && base64 -w 200 /tmp/ut1.tgz > /tmp/ut1.b64 && wc -c /tmp/ut1.tgz /tmp/ut1.b64

@@ -1,0 +1,18 @@
+﻿usage: radius_hostsim.py [-h] [--half] [--all] [--keep] [--seg]
+                         [--policy {spec,full,v25,v22,v12,bjlocal,suffix,pxquery,pywin,suffixcap,clast,bclamp,localj,selfpair,pxwin,suffixskip,suffixlocal,localgate,closedg,capfill,suffixlj,ring,yframe,closedlocal,closedlocalfull,closedlocalclamp,prefixg,prefixnone,pyslice,hparith}]
+                         [--kernel KERNEL] [--io-case IO_CASE]
+                         [--io-out IO_OUT] [--io-bn IO_BN]
+
+options:
+  -h, --help            show this help message and exit
+  --half
+  --all
+  --keep
+  --seg                 �� host SetTiling ���� args_.seg/ignSame/bx/by/r2��v21+ ����
+                        seg �ֶΣ�
+  --policy {spec,full,v25,v22,v12,bjlocal,suffix,pxquery,pywin,suffixcap,clast,bclamp,localj,selfpair,pxwin,suffixskip,suffixlocal,localgate,closedg,capfill,suffixlj,ring,yframe,closedlocal,closedlocalfull,closedlocalclamp,prefixg,prefixnone,pyslice,hparith}
+                        ref_run �Ĵ���/�޳����ԣ�Ĭ�� spec��=����Ϊ�����ڴ�+ign �޳���
+  --kernel KERNEL       Ҫ�� CORE �ε� kernel Դ�ļ� (Ĭ�� v01)
+  --io-case IO_CASE     IO ģʽ���������ļ��� kernel ���Ĳ�д�������ʽ�� tools/radius_ref.py��
+  --io-out IO_OUT       IO ģʽ������ļ���ʡ����� stdout
+  --io-bn IO_BN         IO ģʽģ��ĺ�����Ĭ�� 1��

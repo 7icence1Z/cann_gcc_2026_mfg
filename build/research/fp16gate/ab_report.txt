@@ -1,0 +1,64 @@
+==============================================================================
+[fp16gate] A/B：v328-vecgate-fp16（向量） vs v325-multiplex（出厂标量）
+==============================================================================
+  src ops/radius/v325-multiplex/op_kernel/radius.cpp  45761 B
+  src ops/radius/v328-vecgate-fp16/op_kernel/radius.cpp  72323 B
+  src build/research/fp16gate/shim_fp16.h  11876 B
+  src build/research/fp16gate/sim_driver.cpp  7559 B
+
+-- 编译四份 TU --
+  base      -> _base.exe
+  vec_land8 -> _vec_land8.exe
+  vec_land2 -> _vec_land2.exe
+  vec_flush -> _vec_flush.exe
+
+-- fp16 A/B（四列必须逐字节相同；含 host 组合 {bn}x{qblk}x{probe}x{bhead}）--
+case                       n     m     k    D       r  result
+c7f-k8-d3                300   300     8    3    1.50  OK
+c7f-k4-d3-ign1           600   600     4    3    1.50  OK
+n255-d3-k8               255    20     8    3    2.00  OK
+n256-d3-k8               256    20     8    3    2.00  OK
+n1023-d3-k8             1023    17     8    3    2.00  OK
+n1024-d3-k8             1024    17     8    3    2.00  OK
+n1025-d3-k8             1025    17     8    3    2.00  OK
+big-d3-k32-ign1         4096    24    32    3    2.50  OK
+big-d3-k1               2048    16     1    3    2.00  OK
+big-d2-k64              3000    12    64    2    2.20  OK
+big-d2-k8-r0            1500     9     8    2    0.00  OK
+dense-d3-k8-r99         1200    10     8    3   99.00  OK
+sparse-d3-k8-r01        2000    12     8    3    0.10  OK
+same-d3-k4               700     7     4    3    0.00  OK
+seg-f16-d3-k8            400    12     8    3    2.00  OK
+seg-f16-d2-k4-ign1       400    12     4    2    1.50  OK
+huge-d3-k32             8192    64    32    3    2.50  OK
+
+  fp16: 17 用例 x 4 host 组合 = 68 对拍点，DIFF 用例 0 个
+
+-- 门控开合统计（本地桩唯一能读；真机读不到）--
+case                     A_tot   A_pos   B_tot   B_pos    nan  f=A_pos/A_tot
+c7f-k8-d3                 4800    1058    4800    1058      0  0.2204
+c7f-k4-d3-ign1            9600    4070    9600    4070      0  0.4240
+n255-d3-k8                   0       0       0       0      0  0.0000
+n256-d3-k8                 320      70     320      70      0  0.2188
+n1023-d3-k8                272     244     272     244      0  0.8971
+n1024-d3-k8                272     237     272     237      0  0.8713
+n1025-d3-k8                272     237     272     237      0  0.8713
+big-d3-k32-ign1            400     393     400     393      0  0.9825
+big-d3-k1                  256     232     256     232      0  0.9062
+big-d2-k64                 192     192     192     192      0  1.0000
+big-d2-k8-r0                 0       0       0       0      0  0.0000
+dense-d3-k8-r99            160     160     160     160      0  1.0000
+sparse-d3-k8-r01           384       5     384       5      0  0.0130
+same-d3-k4                   0       0       0       0      0  0.0000
+seg-f16-d3-k8                0       0       0       0      0  0.0000
+seg-f16-d2-k4-ign1           0       0       0       0      0  0.0000
+huge-d3-k32               1040    1020    1040    1020      0  0.9808
+
+-- fp32 !seg 对照（v327 的向量函数，本发一字未改）--
+   ⚠️ 这一段**不是**本包的验收项：它读的是 v327 遗留的 `tt` 跨查询过滤器缺陷。
+case                       n     m    D  result
+f32-d3-k4               2000    12    3  OK(与基线同)
+f32-d3-k8-ign1          3000    20    3  OK(与基线同)
+f32-d2-k16              2500    16    2  OK(与基线同)
+
+RESULT: PASS  fp16 向量路径与出厂标量逐字节相同（4 种桩语义 x 4 种 host 组合）

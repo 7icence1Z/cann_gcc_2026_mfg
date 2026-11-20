@@ -1,0 +1,74 @@
+============================================================================================================
+v230-wrapexcl 8 文件清单（v218 → v230）
+============================================================================================================
+file                             v218 md5 / B / L                   v230 md5 / B / L                   same
+CMakeLists.txt                   4B962BF6… 390 21                   4B962BF6… 390 21                   YES
+                                   CR=0  CRLF=0      CR=0  CRLF=0
+NOTES.md                         AD9125E6… 19922 317                FA05AFEC… 29242 441                NO(改动)
+                                   CR=0  CRLF=0      CR=0  CRLF=0
+README.md                        3C478C69… 391 12                   3C478C69… 391 12                   YES
+                                   CR=0  CRLF=0      CR=0  CRLF=0
+op_host/CMakeLists.txt           8FE847F4… 599 24                   8FE847F4… 599 24                   YES
+                                   CR=24  CRLF=24      CR=24  CRLF=24
+op_host/radius.cpp               F7C2757B… 6165 128                 F7C2757B… 6165 128                 YES
+                                   CR=0  CRLF=0      CR=0  CRLF=0
+op_kernel/CMakeLists.txt         A24F638F… 293 14                   A24F638F… 293 14                   YES
+                                   CR=0  CRLF=0      CR=0  CRLF=0
+op_kernel/radius.cpp             B2B1D4F8… 15040 335                806B617F… 16039 347                NO(改动)
+                                   CR=0  CRLF=0      CR=0  CRLF=0
+op_kernel/radius_tiling.h        500DA323… 975 20                   500DA323… 975 20                   YES
+                                   CR=0  CRLF=0      CR=0  CRLF=0
+op_kernel/tiling_key_radius.h    617ECDA0… 322 13                   617ECDA0… 322 13                   YES
+                                   CR=0  CRLF=0      CR=0  CRLF=0
+
+逐字节相同 = 7 / 9
+kernel: md5=806B617FA8055A20656217B9742A5924  16039 B  347 行  CR=0  CRLF=0
+
+============================================================================================================
+最小 diff（git --no-pager diff --no-index --unified=0  v218/op_kernel/radius.cpp  v230/op_kernel/radius.cpp）
+============================================================================================================
+diff --git "a/ops/radius/v218-wrapscan\\op_kernel/radius.cpp" "b/ops/radius/v230-wrapexcl\\op_kernel/radius.cpp"
+index 592b9b0..3ba9ea5 100644
+--- "a/ops/radius/v218-wrapscan\\op_kernel/radius.cpp"
++++ "b/ops/radius/v230-wrapexcl\\op_kernel/radius.cpp"
+@@ -2,0 +3,7 @@
++// [v230] = v218-wrapscan + 唯一一处语义改动：ignore_same_index 的剔除判据从"批内号相等"
++//   ((j - xb) == (i - yb)) 改成题面 L279 的"全局号相等" (j == i)，共 5 处（4 点展开各 1 处
++//   + 尾循环 1 处）。位置不动：仍在"累加计数之前"，与参照 golden 的"先剔除、后截断"顺序一致。
++//   * ptr_x == ptr_y ⇒ xb == yb ⇒ 两式恒等 ⇒ 与 v218 逐字节相同；
++//   * ignoreSame == 0 ⇒ 整个剔除分支短路 ⇒ 同样与 v218 逐字节相同（构造性安全）。
++//   窗 / 环绕顺序 / 取前 K / (-1,-1) / d2 <= r*r / b 的二分，全部不动。
++//
+@@ -9,0 +17,2 @@
++//     [v230] 本包起代码与这句一致：判据就是 j == i（题面 L279）。v218 及更早的包装的是
++//     批内号 (j - xb) == (i - yb)，只在 ptr_x[b] == ptr_y[b] 时才等价于 j == i。
+@@ -121,0 +131,3 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
++    // [v230] 剔除改用全局号 j == i 后，批内基数 yb 不再入判据；保留变量与入参合法，
++    //        这里显式消 unused-parameter 告警（不删变量、不动调用点）。
++    (void)yb;
+@@ -142 +154 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+-                if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
++                if (!(ignSame && (j + 0) == i)) {
+@@ -150 +162 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+-                if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
++                if (!(ignSame && (j + 1) == i)) {
+@@ -158 +170 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+-                if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
++                if (!(ignSame && (j + 2) == i)) {
+@@ -166 +178 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+-                if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
++                if (!(ignSame && (j + 3) == i)) {
+@@ -177 +189 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+-                if (!(ignSame && (j - xb) == (i - yb))) {
++                if (!(ignSame && j == i)) {
+
+--numstat:
+17	5	"ops/radius/v218-wrapscan\\op_kernel/radius.cpp" => "ops/radius/v230-wrapexcl\\op_kernel/radius.cpp"
+合计: +17 / -5
+
+============================================================================================================
+ref 仪器版本
+============================================================================================================
+tools/radius_ref.py md5=4228BC78D18DB5A2A9985C7C0AE80AFA  86443 B  1825 行
+tools/ref_api.py      md5=9BE27D0277C2EB583386BD3321C8E118
+tools/radius_hostsim.py md5=F4F99CBFB0B6487509D80886DB162AD6

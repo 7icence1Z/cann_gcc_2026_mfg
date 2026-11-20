@@ -1,0 +1,363 @@
+======================================================================
+## A. code_elec.jsonl —— eigh 提交（按队伍聚合）
+======================================================================
+eigh 提交队伍数 = 31
+
+### team = (unknown)   文件数 = 20   总行数 = 66672   总字节 = 2246843
+   - _distill_raw.json                                          lines=59240  bytes=1677890  key=51bbdb363b16
+   - _基线冻结_20261117_090534/swiglu/op_kernel/swi_glu.cpp         lines=2240   bytes=142452   key=31f109eae583
+   - _op_index_v2.tsv                                           lines=816    bytes=87928    key=ed17f037af5a
+   - 技术档案/pinv_交接文档_2026-10-27_全量.md                            lines=787    bytes=52725    key=3addb569f058
+   - 情报/champion_study/CASE_05_08_09_community.md               lines=165    bytes=41798    key=6ca0cec1a2b2
+   - 01_AI_完整阅读文档.md                                            lines=642    bytes=38544    key=33046e0ac9e2
+   - 情报/champion_study/CASE_52_24_softmax_quant.md              lines=160    bytes=33773    key=8fd10d286c8c
+   - 情报/champion_study/CASE_60_65_tcuscan.md                    lines=78     bytes=31796    key=098b95c54103
+   - 技术档案/SwiGLU_算子全历程与技术演进全景总结.md                              lines=342    bytes=29323    key=854c133a882c
+   - 案例库_算子踩坑映射.md                                              lines=408    bytes=22706    key=1e4f046bc91b
+   - 对照报告_好代码好在哪_20261117.md                                    lines=376    bytes=17129    key=e564fc6a80fc
+   - 00_AI_总入口.md                                               lines=232    bytes=15635    key=89b8c7fdfc70
+   - 工具与判题/给pinv_自动提交工具包/cannjudge_submit_generic.py            lines=361    bytes=15153    key=da50bc7b817f
+   - 对照报告_全算子_20261117.md                                       lines=283    bytes=13044    key=fa86fab61f1f
+   - _基线冻结_20261117_090534/swiglu/op_host/swi_glu.cpp           lines=185    bytes=10840    key=d2f6528d9038
+   - 实战信条_群聊蒸馏.md                                               lines=177    bytes=7141     key=4e6481ec29b8
+   - 官方参考/elec-ops-inspection/.agents/skills/electric-inspection-operator-catalog/SKILL.md lines=98     bytes=4835     key=31cdd422df0c
+   - _基线冻结_20261117_090534/swiglu/op_kernel/swi_glu_tiling.h    lines=24     bytes=1731     key=788b91c8c2f8
+   - 官方参考/elec-ops-inspection/2026_elec_operator_competition/preliminary/submissioins/xdInternet/README.md lines=31     bytes=1385     key=bd677d66eaa5
+   - 官方参考/elec-ops-inspection/.agents/knowledge/projects/elec-ops-inspection/decisions.md lines=27     bytes=1015     key=1aab8e2e9160
+
+### team = gcw_OTnEiQgj   文件数 = 8   总行数 = 1806   总字节 = 78001
+   - fuseddisconnectorkeypointsoftargmax/op_kernel/kpt_p7.h     lines=489    bytes=23711    key=5d995efe08a8
+   - fuseddisconnectorkeypointsoftargmax/op_kernel/kpt_p9.h     lines=484    bytes=22108    key=caeda346e2bc
+   - fuseddisconnectorkeypointsoftargmax/op_kernel/kpt_p3.h     lines=249    bytes=10536    key=a0737ffdbaf7
+   - fuseddisconnectorkeypointsoftargmax/op_kernel/kpt_p8.h     lines=228    bytes=10070    key=edf0f98825b7
+   - fuseddisconnectorkeypointsoftargmax/op_host/fused_disconnector_keypoint_soft_argmax.cpp lines=222    bytes=7097     key=55475ed74ea9
+   - fuseddisconnectorkeypointsoftargmax/op_kernel/fused_disconnector_keypoint_soft_argmax.cpp lines=51     bytes=1833     key=901386ec8eb7
+   - lstsq/op_kernel/linalg_lstsq_tiling.h                      lines=54     bytes=1828     key=fa81818d5582
+   - fuseddisconnectorkeypointsoftargmax/op_kernel/fused_disconnector_keypoint_soft_argmax_tiling.h lines=29     bytes=818      key=579a3b2e9c82
+
+### team = qunzhongjia   文件数 = 19   总行数 = 7898   总字节 = 347554
+   - FusedDisconnectorKeypointSoftArgmax/op_kernel/fused_disconnector_keypoint_soft_argmax.cpp lines=2049   bytes=82643    key=a64e84d58cd6
+   - swiglu/op_kernel/double_buffered_pair_cube_impl_2.h        lines=489    bytes=22859    key=36e0611761c2
+   - swiglu/op_kernel/pipelined_cube_swi_glu_impl_2.h           lines=486    bytes=22162    key=1088f427dde5
+   - swiglu/op_kernel/kernel_swi_glu.h                          lines=412    bytes=22149    key=97f2d438bc4e
+   - swiglu/op_kernel/swi_glu_dispatch_impl_1.h                 lines=436    bytes=20750    key=797a28cd7e61
+   - swiglu/op_kernel/double_buffered_pair_cube_impl_1.h        lines=479    bytes=20114    key=dc6c69ac1364
+   - swiglu/op_kernel/swi_glu_cube_impl.h                       lines=398    bytes=18171    key=378ef7bc9ae0
+   - swiglu/op_kernel/pair_cube_common.h                        lines=365    bytes=17885    key=81d7b883e4db
+   - swiglu/op_kernel/swi_glu_common.h                          lines=440    bytes=16794    key=cc867da9778e
+   - swiglu/op_kernel/pipelined_cube_swi_glu_impl_1.h           lines=376    bytes=15740    key=ad02e04bb5a7
+   - swiglu/op_kernel/swi_glu_common_2.h                        lines=343    bytes=14950    key=ee2c039adc6b
+   - swiglu/op_kernel/double_buffered_pair_cube.h               lines=200    bytes=13303    key=65222fa918ad
+   - swiglu/op_kernel/slim_direct_cube.h                        lines=269    bytes=12166    key=a445f90a77d6
+   - swiglu/op_kernel/tiny_vector_swi_glu.h                     lines=194    bytes=10397    key=29605ebcf29b
+   - swiglu/op_host/swi_glu.cpp                                 lines=296    bytes=10322    key=fd5fa2b9fca2
+   - FusedDisconnectorKeypointSoftArgmax/op_host/fused_disconnector_keypoint_soft_argmax.cpp lines=294    bytes=8389     key=fcd24acfdcee
+   - swiglu/op_kernel/swi_glu_dispatch.h                        lines=104    bytes=8172     key=ff56c858a2c1
+   - swiglu/op_kernel/direct_pair_cube.h                        lines=173    bytes=6930     key=d2d7406d82cb
+   - swiglu/op_kernel/swi_glu.cpp                               lines=95     bytes=3658     key=56beece7be3f
+
+### team = xdInternet   文件数 = 29   总行数 = 9679   总字节 = 507383
+   - LinalgEigh/op_kernel/linalg_eigh.cpp                       lines=1627   bytes=93998    key=18d6b1bb6b42
+   - LinalgEigh/op_kernel/linalg_eigh_invvec_s1.h               lines=387    bytes=27783    key=c870986ce5e4
+   - LinalgEigh/op_kernel/linalg_eigh_tridiag_s3.h              lines=430    bytes=26533    key=9a7fba41e3d7
+   - LinalgEigh/op_kernel/linalg_eigh_tridiag_s1.h              lines=422    bytes=26228    key=9fce2049c5df
+   - LinalgEigh/op_kernel/linalg_eigh_base_s2.h                 lines=423    bytes=25791    key=426bb979355d
+   - LinalgEigh/op_kernel/linalg_eigh_tridiag_s4.h              lines=417    bytes=25540    key=54e39c2362a4
+   - LinalgEigh/op_kernel/linalg_eigh_base_s4.h                 lines=438    bytes=25169    key=d6ff473dcf0f
+   - LinalgEigh/op_kernel/linalg_eigh_tridiag_s2.h              lines=417    bytes=24757    key=0414b080f255
+   - LinalgEigh/op_kernel/linalg_eigh_base_s1.h                 lines=429    bytes=24416    key=2e1b6578d579
+   - LinalgEigh/op_kernel/linalg_eigh_base_s3.h                 lines=425    bytes=23395    key=cf1e881f791b
+   - LinalgEigh/op_kernel/linalg_eigh_base_s5.h                 lines=388    bytes=21489    key=744ba976b700
+   - LinalgEigh/op_kernel/linalg_eigh_tridiag_s5.h              lines=358    bytes=21377    key=5941d55585a2
+   - FusedDisconnectorKeypointSoftArgmax/op_kernel/keypoint_common.h lines=489    bytes=19165    key=58c28a9facc6
+   - FusedDisconnectorKeypointSoftArgmax/op_host/fused_disconnector_keypoint_soft_argmax.cpp lines=536    bytes=18255    key=19f6b411d35d
+   - FusedDisconnectorKeypointSoftArgmax/op_kernel/keypoint_stripe_conv.h lines=367    bytes=16143    key=e5650f3f1439
+   - FusedDisconnectorKeypointSoftArgmax/op_kernel/keypoint_mode4_strip_exec.h lines=368    bytes=15488    key=6383ca493547
+   - FusedDisconnectorKeypointSoftArgmax/op_kernel/keypoint_stripe_reduce.h lines=330    bytes=15032    key=a2d44d7aa8b7
+   - FusedDisconnectorKeypointSoftArgmax/op_kernel/keypoint_plane_fast.h lines=306    bytes=13435    key=7530d1872a24
+   - FusedDisconnectorKeypointSoftArgmax/op_kernel/keypoint_mode4_strip_init.h lines=283    bytes=12476    key=aa3a9a8b4fc4
+   - LinalgEigh/op_host/linalg_eigh.cpp                         lines=322    bytes=11218    key=cba433522749
+   - FusedDisconnectorKeypointSoftArgmax/op_kernel/keypoint_mode2_general.h lines=243    bytes=10905    key=25f720e10673
+   - FusedDisconnectorKeypointSoftArgmax/op_kernel/fused_disconnector_keypoint_soft_argmax.cpp lines=105    bytes=4059     key=89b351d20324
+   - FusedDisconnectorKeypointSoftArgmax/op_kernel/fused_disconnector_keypoint_soft_argmax_tiling.h lines=40     bytes=1119     key=7107ebbe0b85
+   - LinalgEigh/op_kernel/tiling_key_linalg_eigh.h              lines=30     bytes=1078     key=dbf6362bdc4f
+   - LinalgEigh/op_kernel/linalg_eigh_tiling.h                  lines=24     bytes=885      key=18d17fb134ff
+   - LinalgEigh/op_host/CMakeLists.txt                          lines=25     bytes=575      key=aca786a49f31
+   - LinalgEigh/README.md                                       lines=13     bytes=391      key=1f82c0046be7
+   - LinalgEigh/CMakeLists.txt                                  lines=22     bytes=390      key=6d10ef10120d
+   - LinalgEigh/op_kernel/CMakeLists.txt                        lines=15     bytes=293      key=7ccd835a85d9
+
+### team = GNU_MuskPan   文件数 = 2   总行数 = 765   总字节 = 34878
+   - swiglu/op_kernel/swi_glu.cpp                               lines=639    bytes=30156    key=c3edad0a55ac
+   - swiglu/op_host/swi_glu.cpp                                 lines=126    bytes=4722     key=bc63050cdb00
+
+### team = MARS_MuskPan   文件数 = 2   总行数 = 1194   总字节 = 61745
+   - swiglu/op_kernel/swi_glu.cpp                               lines=1031   bytes=54359    key=624790e5acfd
+   - swiglu/op_host/swi_glu.cpp                                 lines=163    bytes=7386     key=e1e43c8a8f71
+
+### team = NCEPU_jiejiejie   文件数 = 4   总行数 = 1104   总字节 = 61704
+   - det/op_kernel/det_cube_static.h                            lines=297    bytes=18589    key=2c257b6b54cd
+   - det/op_kernel/det_cube_lu.h                                lines=362    bytes=18047    key=c6a5aed155c6
+   - det/op_kernel/det_coop64_direct_diag.h                     lines=240    bytes=13481    key=95737a5e7601
+   - det/op_kernel/det_coop64.h                                 lines=205    bytes=11587    key=573569feabf8
+
+### team = NJPJI_NJPJI_ELEC   文件数 = 2   总行数 = 533   总字节 = 21058
+   - splineconv/op_kernel/spline_conv.cpp                       lines=323    bytes=12368    key=15ad1d84070d
+   - splineconv/op_host/spline_conv.cpp                         lines=210    bytes=8690     key=62602e94e191
+
+### team = SEU_seu-sage   文件数 = 2   总行数 = 1643   总字节 = 73517
+   - treelinemindistance/op_kernel/tree_line_min_distance.cpp   lines=1450   bytes=66006    key=81b846b8ac76
+   - treelinemindistance/op_host/tree_line_min_distance.cpp     lines=193    bytes=7511     key=cd312f6c4817
+
+### team = SZKT_SZKT   文件数 = 6   总行数 = 1744   总字节 = 82492
+   - swiglu/op_kernel/swi_glu_generic.h                         lines=500    bytes=22368    key=5b9f5325f0f5
+   - swiglu/op_kernel/swi_glu_vector.h                          lines=402    bytes=21414    key=61eda7c22f20
+   - swiglu/op_kernel/swi_glu_resident.h                        lines=267    bytes=12065    key=eee76735c0e6
+   - swiglu/op_host/swi_glu.cpp                                 lines=246    bytes=10926    key=c5db29c055bc
+   - swiglu/op_kernel/swi_glu_cube.h                            lines=175    bytes=8535     key=9859123c861d
+   - swiglu/op_kernel/swi_glu.cpp                               lines=154    bytes=7184     key=e3cdfcb96948
+
+### team = XDU_XDU-BTD   文件数 = 4   总行数 = 1056   总字节 = 40334
+   - lstsq/op_kernel/square/lstsq_generic_square.h              lines=359    bytes=11954    key=b88f243650e1
+   - lstsq/op_kernel/square/lstsq_generic_square_residual_refine_small_single64.h lines=278    bytes=10963    key=8c9a4adddcee
+   - lstsq/op_kernel/packed/lstsq_fast64_compute.h              lines=198    bytes=9025     key=f3dc8ea44af1
+   - lstsq/op_kernel/square/lstsq_generic_square_transport.h    lines=221    bytes=8392     key=25eef85f1bb3
+
+### team = ceprei_Tnx   文件数 = 8   总行数 = 12187   总字节 = 603370
+   - swiglu/op_kernel/swi_glu.cpp                               lines=7642   bytes=392782   key=59f45f778363
+   - swiglu/op_host/swi_glu.cpp                                 lines=1632   bytes=85030    key=b79267cd87f3
+   - linalgdet/op_kernel/linalg_det.cpp                         lines=1581   bytes=66006    key=a1d9469efcb3
+   - splineconv/op_kernel/spline_conv.cpp                       lines=686    bytes=30890    key=79ae12aa519c
+   - splineconv/op_host/spline_conv.cpp                         lines=406    bytes=17181    key=10bdc0d32c1e
+   - swiglu/op_kernel/tiling_key_swi_glu.h                      lines=96     bytes=5883     key=00358c8964ad
+   - splineconv/op_kernel/spline_conv_tiling.h                  lines=112    bytes=4443     key=b9c1e2425a9c
+   - safetybeltviolationgeometry/op_kernel/safety_belt_violation_geometry_tiling.h lines=32     bytes=1155     key=e240d3c257a6
+
+### team = cuhksz_op-Lesem   文件数 = 8   总行数 = 3071   总字节 = 152739
+   - swiglu/op_host/swi_glu.cpp                                 lines=614    bytes=28692    key=dbdb89cced05
+   - swiglu/op_kernel/swiglu_k256_cube.h                        lines=464    bytes=24162    key=e53a4184affd
+   - swiglu/op_kernel/swiglu_compact_vector.h                   lines=354    bytes=20366    key=a77deb63cfb2
+   - swiglu/op_kernel/swiglu_resident_vector.h                  lines=415    bytes=20018    key=972b239eee62
+   - swiglu/op_kernel/swiglu_short_cube.h                       lines=404    bytes=18055    key=ffc04471b617
+   - swiglu/op_kernel/swiglu_wide_cube.h                        lines=287    bytes=14723    key=e560e4a5a00b
+   - swiglu/op_kernel/swiglu_small_vector.h                     lines=265    bytes=13617    key=7743cb158c50
+   - swiglu/op_kernel/swiglu_short_vector.h                     lines=268    bytes=13106    key=672f88a09260
+
+### team = ecjtu_dihidao   文件数 = 4   总行数 = 625   总字节 = 35307
+   - det/op_kernel/detail/shared/panels/ld_ldet_shared_operations_m07.h lines=386    bytes=20814    key=a33b3176efac
+   - det/op_kernel/detail/classes/cyclicrowlumedium/ld_cyclic_rowlu_medium.h lines=104    bytes=7126     key=32613d74c925
+   - det/op_kernel/detail/classes/cyclicrowlu/ld_cyclic_rowlu.h lines=75     bytes=4405     key=8b10968914ff
+   - det/op_kernel/detail/classes/cyclicn256reusefirsttail/ld_cyclicn256_reuse_first_tail.h lines=60     bytes=2962     key=3efd16ff60d2
+
+### team = hfnu_Twilight-Fanyi   文件数 = 3   总行数 = 1097   总字节 = 55689
+   - det/op_kernel/kernel_linalg_det_local.h                    lines=416    bytes=20157    key=85b807cc7b71
+   - det/op_kernel/kernel_linalg_det_packed.h                   lines=344    bytes=18872    key=ed484e718695
+   - det/op_kernel/kernel_linalg_det_memory.h                   lines=337    bytes=16660    key=d885ee9821e0
+
+### team = hit_lasth0pe   文件数 = 24   总行数 = 6585   总字节 = 362273
+   - eigh/op_kernel/eigh_large_stedc_c.h                        lines=468    bytes=36165    key=dafde6a1b665
+   - eigh/op_kernel/eigh_large_block64.h                        lines=494    bytes=33709    key=7cd84f176c30
+   - eigh/op_kernel/eigh_large_stedc.h                          lines=472    bytes=33008    key=3f3db2b0b957
+   - eigh/op_kernel/eigh_large_stedc_b.h                        lines=445    bytes=32126    key=d905779511b6
+   - eigh/op_kernel/eigh_medium_coop_b.h                        lines=411    bytes=26489    key=b233d8d557f2
+   - eigh/op_kernel/eigh_medium_coop_c.h                        lines=374    bytes=25697    key=2afb1dd7d009
+   - eigh/op_kernel/eigh_medium_coop.h                          lines=443    bytes=23604    key=684219dbd61c
+   - eigh/op_kernel/eigh_large_tridiag.h                        lines=351    bytes=23241    key=17fcc4d857d5
+   - eigh/op_kernel/eigh_large_tridiag_b.h                      lines=330    bytes=20591    key=a11b1d6c631f
+   - eigh/op_kernel/eigh_leaf_small_b.h                         lines=384    bytes=17793    key=a4063aecba70
+   - eigh/op_kernel/eigh_leaf_small.h                           lines=446    bytes=16634    key=b8ef17c8b5e5
+   - eigh/op_kernel/eigh_secular_common_b.h                     lines=349    bytes=15830    key=c74ef42c333e
+   - eigh/op_kernel/eigh_secular_common.h                       lines=432    bytes=15806    key=6f9c87aa5426
+   - eigh/op_kernel/eigh_general_fallback.h                     lines=377    bytes=12245    key=ae284a2aa5c2
+   - eigh/op_host/linalg_eigh.cpp                               lines=247    bytes=8056     key=d2e3c985560b
+   - eigh/op_host/eigh_host_plan.h                              lines=143    bytes=7773     key=618ad9302488
+   - eigh/op_kernel/linalg_eigh.cpp                             lines=250    bytes=7216     key=da8f19211b4e
+   - eigh/README.md                                             lines=10     bytes=1602     key=6d53ac848c14
+   - eigh/op_kernel/eigh_case_traits.h                          lines=40     bytes=1369     key=e7bc8c505a4b
+   - eigh/op_kernel/linalg_eigh_tiling.h                        lines=32     bytes=1096     key=92520b441740
+   - eigh/op_kernel/tiling_key_linalg_eigh.h                    lines=27     bytes=1030     key=a39d434c17d5
+   - eigh/op_host/CMakeLists.txt                                lines=24     bytes=540      key=c4c068a9c3ef
+   - eigh/CMakeLists.txt                                        lines=21     bytes=360      key=81f2a37be2b9
+   - eigh/op_kernel/CMakeLists.txt                              lines=15     bytes=293      key=13d0f3b169cb
+
+### team = jnu_op-dhltat   文件数 = 11   总行数 = 3967   总字节 = 204360
+   - splineconv/op_host/spline_conv.cpp                         lines=580    bytes=31624    key=2f3c201c6662
+   - splineconv/op_kernel/spline_single_edge.h                  lines=491    bytes=25414    key=b21a6a5530ee
+   - splineconv/op_kernel/spline_support_math.h                 lines=444    bytes=24822    key=d3154b515c2d
+   - splineconv/op_kernel/spline_sparse_graph.h                 lines=494    bytes=24709    key=41fb3bf2aac6
+   - splineconv/op_kernel/spline_row_owner.h                    lines=464    bytes=23732    key=a0d73c3f4608
+   - splineconv/op_kernel/spline_static_graph.h                 lines=482    bytes=22867    key=8180147db5d7
+   - splineconv/op_kernel/spline_grid_single.h                  lines=266    bytes=13820    key=464bf91c68c0
+   - splineconv/op_kernel/spline_sparse_math.h                  lines=255    bytes=13175    key=8555cbc463ef
+   - splineconv/op_kernel/spline_single_gemv.h                  lines=243    bytes=11491    key=220fe86804a0
+   - splineconv/op_kernel/spline_conv_tiling.h                  lines=155    bytes=7487     key=bfd3a9587765
+   - splineconv/op_kernel/spline_conv.cpp                       lines=93     bytes=5219     key=00a7ad1fd8a2
+
+### team = jnu_op-zxfj   文件数 = 16   总行数 = 4896   总字节 = 278787
+   - eigh/op_kernel/linalg_eigh.cpp                             lines=2049   bytes=138500   key=ec402e9373b7
+   - treelinemindistance/op_host/tree_line_min_distance.cpp     lines=488    bytes=26328    key=f472d93eaffb
+   - treelinemindistance/op_kernel/tree_line_spatial.h          lines=560    bytes=25043    key=17932a1eea79
+   - treelinemindistance/op_kernel/tree_line_min_distance.cpp   lines=489    bytes=23725    key=db6de611bb47
+   - treelinemindistance/op_kernel/tree_line_packed.h           lines=521    bytes=23722    key=816dc8162b10
+   - eigh/op_kernel/eigh_tridiagonal_basis.h                    lines=198    bytes=12031    key=a6ca8fe0aefc
+   - eigh/op_kernel/eigh_cube_backtransform.h                   lines=175    bytes=10979    key=e72fcea15937
+   - eigh/op_host/linalg_eigh.cpp                               lines=172    bytes=8180     key=d7df0d3a1c41
+   - treelinemindistance/op_kernel/tiling_key_tree_line_min_distance.h lines=39     bytes=3645     key=bcd1da66d88d
+   - treelinemindistance/op_kernel/tree_line_min_distance_tiling.h lines=74     bytes=3287     key=c4ec974e9734
+   - eigh/op_kernel/tiling_key_linalg_eigh.h                    lines=34     bytes=1268     key=f599ea8f711e
+   - eigh/op_kernel/linalg_eigh_tiling.h                        lines=27     bytes=798      key=791c1cc686d5
+   - eigh/op_host/CMakeLists.txt                                lines=24     bytes=540      key=c5bb8e0ae9b3
+   - eigh/CMakeLists.txt                                        lines=21     bytes=360      key=a4b0d1b779ab
+   - eigh/op_kernel/CMakeLists.txt                              lines=15     bytes=293      key=6a4fe35da20c
+   - eigh/README.md                                             lines=10     bytes=88       key=822c86c64b79
+
+### team = jnu_operators-selling   文件数 = 4   总行数 = 3973   总字节 = 198812
+   - op_kernel/swi_glu.cpp                                      lines=2194   bytes=112487   key=91c8705a5c24
+   - op_host/swi_glu.cpp                                        lines=676    bytes=31959    key=e7a7e8e5db06
+   - op_kernel/tiling_key_swi_glu.h                             lines=565    bytes=29133    key=8b2b6f8864d7
+   - op_kernel/swi_glu_tiling.h                                 lines=538    bytes=25233    key=761db2e051af
+
+### team = njust_njust666   文件数 = 1   总行数 = 5856   总字节 = 408429
+   - solve/op_kernel/linalg_solve.cpp                           lines=5856   bytes=408429   key=0b65892684f9
+
+### team = seu_fumei_Q10   文件数 = 2   总行数 = 2018   总字节 = 102682
+   - swiglu/op_kernel/swi_glu.cpp                               lines=1690   bytes=91731    key=72c168654e3e
+   - swiglu/op_host/swi_glu.cpp                                 lines=328    bytes=10951    key=e165bafa05c4
+
+### team = shu_op-woyidingyaoyingya   文件数 = 3   总行数 = 1596   总字节 = 78121
+   - swiglu/op_kernel/swi_glu.cpp                               lines=1359   bytes=68881    key=a20999dd4ee6
+   - swiglu/op_host/swi_glu.cpp                                 lines=194    bytes=7933     key=f0809866c8ed
+   - swiglu/op_kernel/swi_glu_tiling.h                          lines=43     bytes=1307     key=062d5af31719
+
+### team = snnu_To_the_distant_horizon   文件数 = 5   总行数 = 7841   总字节 = 439308
+   - pinv/op_kernel/linalg_pinv.cpp                             lines=5089   bytes=266786   key=f11193ad59f0
+   - swiglu/op_kernel/swi_glu.cpp                               lines=2144   bytes=139170   key=1ada9c492c25
+   - pinv/op_host/linalg_pinv.cpp                               lines=367    bytes=20235    key=67e47feb8c2a
+   - swiglu/op_host/swi_glu.cpp                                 lines=204    bytes=10998    key=727709a1c051
+   - swiglu/op_kernel/swi_glu_tiling.h                          lines=37     bytes=2119     key=233a48c98c18
+
+### team = whu_hyosungsink   文件数 = 9   总行数 = 4785   总字节 = 268259
+   - pinv/op_kernel/pinv_dsl_window.h                           lines=2982   bytes=175642   key=01d7fa4f301c
+   - firecandidatedecodefusion/op_kernel/paired_batch_candidate_decode.h lines=419    bytes=22421    key=cb27575c3f7e
+   - firecandidatedecodefusion/op_kernel/historical_paired_candidate_decode.h lines=396    bytes=20132    key=06f71c74bc89
+   - pinv/op_kernel/pinv_cube_residual.h                        lines=224    bytes=13812    key=4ac93ab503ec
+   - firecandidatedecodefusion/op_kernel/candidate_native_five_pack.h lines=262    bytes=12120    key=def2cf842de1
+   - pinv/op_kernel/pinv_contract.h                             lines=188    bytes=8862     key=985193cf6cea
+   - firecandidatedecodefusion/op_kernel/historical_medium_candidate_decode.h lines=122    bytes=6044     key=164d384caf19
+   - firecandidatedecodefusion/op_kernel/contiguous_candidate_decode.h lines=108    bytes=4980     key=7f91eac01544
+   - firecandidatedecodefusion/op_kernel/single_group_medium_candidate_decode.h lines=84     bytes=4246     key=9593ac824d08
+
+### team = xjtu_delicate02   文件数 = 8   总行数 = 3236   总字节 = 186092
+   - safetybeltviolationgeometry/op_kernel/safety_belt_violation_geometry.cpp lines=1562   bytes=92869    key=b13e441534ec
+   - firecandidatedecodefusion/op_kernel/blocked_init.h         lines=342    bytes=19835    key=af9ad38ae5aa
+   - firecandidatedecodefusion/op_kernel/blocked_pipeline.h     lines=244    bytes=14261    key=9b0d792f73eb
+   - firecandidatedecodefusion/op_kernel/blocked_shuffle.h      lines=235    bytes=13642    key=a5c977264a61
+   - firecandidatedecodefusion/op_kernel/blocked_math.h         lines=223    bytes=13385    key=f7a874875925
+   - safetybeltviolationgeometry/op_kernel/geometry_raw_half.h  lines=238    bytes=11741    key=e0f6027c9a4a
+   - firecandidatedecodefusion/op_kernel/blocked_transpose.h    lines=181    bytes=10813    key=19028cee27f7
+   - safetybeltviolationgeometry/op_kernel/geometry_raw_folded.h lines=211    bytes=9546     key=08a7d606008a
+
+### team = xjtu_qingmengyaxinghe   文件数 = 11   总行数 = 7458   总字节 = 484448
+   - treelinemindistance/op_kernel/tree_line_min_distance.cpp   lines=2131   bytes=152079   key=d18a097cd745
+   - splineconv/op_kernel/spline_conv.cpp                       lines=1742   bytes=86121    key=f2de34b199c6
+   - treelinemindistance/op_kernel/batch/tree_batch_correct_half_endpoint_packet_ties_endpoint_encode.h lines=484    bytes=37024    key=63354da7918c
+   - treelinemindistance/op_kernel/batch/tree_batch_batch_few_compensated_add2.h lines=468    bytes=34094    key=852a2501dff8
+   - treelinemindistance/op_kernel/tiny/tree_tiny_init.h        lines=403    bytes=33674    key=c1806b451c36
+   - treelinemindistance/op_kernel/batch/tree_batch_prune_spatial_static_state_set_mask_norm2.h lines=451    bytes=32076    key=ea51754fbdac
+   - treelinemindistance/op_kernel/pairs/tree_pairs_prepare_geometry.h lines=449    bytes=28554    key=4997194a1a44
+   - splineconv/op_host/spline_conv.cpp                         lines=517    bytes=24811    key=a3535b4db0f6
+   - treelinemindistance/op_kernel/tiny/tree_tiny_compute_exact_dyadic_geometry_duplicate.h lines=294    bytes=24393    key=ece167f3e203
+   - treelinemindistance/op_kernel/pairs/tree_pairs_init.h      lines=379    bytes=23114    key=71c61419fd49
+   - splineconv/op_kernel/tiling_key_spline_conv.h              lines=140    bytes=8508     key=cb63e5021617
+
+### team = xju_aodebiao   文件数 = 20   总行数 = 4255   总字节 = 216291
+   - splineconv/op_kernel/spline_conv.cpp                       lines=731    bytes=33691    key=68c70d27d466
+   - eigh/op_kernel/linalg_eigh_spectral.h                      lines=481    bytes=29922    key=5e43ce775016
+   - eigh/op_kernel/linalg_eigh_core.h                          lines=420    bytes=26609    key=7b6fb7a3f82e
+   - swiglu/op_kernel/swi_glu.cpp                               lines=535    bytes=25533    key=a32cb9d6d766
+   - eigh/op_kernel/linalg_eigh_leaf.h                          lines=397    bytes=22082    key=7968662bf905
+   - eigh/op_kernel/linalg_eigh_coop.h                          lines=245    bytes=14495    key=aadf19ca418e
+   - swiglu/op_host/swi_glu.cpp                                 lines=405    bytes=14443    key=212a5653d927
+   - eigh/op_kernel/linalg_eigh_kernel.h                        lines=219    bytes=13252    key=5e63f3d444b3
+   - splineconv/op_host/spline_conv.cpp                         lines=300    bytes=12922    key=02ceed4155ce
+   - eigh/op_host/linalg_eigh.cpp                               lines=134    bytes=6784     key=4cb5890ad6f5
+   - eigh/op_kernel/linalg_eigh_pooled.h                        lines=112    bytes=6223     key=b14469634661
+   - eigh/op_kernel/linalg_eigh_wide.h                          lines=76     bytes=3528     key=dd62e59370d4
+   - eigh/op_kernel/tiling_key_linalg_eigh.h                    lines=31     bytes=1978     key=30d1e7b32d34
+   - eigh/op_kernel/linalg_eigh.cpp                             lines=30     bytes=1396     key=b936708e42e9
+   - swiglu/op_kernel/swi_glu_tiling.h                          lines=42     bytes=1290     key=183658954c7b
+   - eigh/op_kernel/linalg_eigh_tiling.h                        lines=27     bytes=828      key=7ee422460296
+   - eigh/op_host/CMakeLists.txt                                lines=24     bytes=540      key=7cf4166b5134
+   - eigh/CMakeLists.txt                                        lines=21     bytes=360      key=7f6ac9e3d626
+   - eigh/op_kernel/CMakeLists.txt                              lines=15     bytes=293      key=a768061b1c12
+   - eigh/README.md                                             lines=10     bytes=122      key=9d4db533a800
+
+### team = zju_FalseShare   文件数 = 8   总行数 = 4412   总字节 = 308463
+   - pinv/op_kernel/linalg_pinv.cpp                             lines=2040   bytes=130205   key=06d398ed3ebd
+   - lstsq/op_kernel/lstsq_orthogonal.h                         lines=470    bytes=41861    key=e27eb2e04c93
+   - lstsq/op_kernel/lstsq_narrow_vector.h                      lines=434    bytes=37404    key=c5587aa7566d
+   - lstsq/op_kernel/lstsq_resident.h                           lines=420    bytes=28223    key=cb3f848a8a89
+   - lstsq/op_kernel/lstsq_cube.h                               lines=367    bytes=27579    key=d56a29ed83cd
+   - lstsq/op_kernel/lstsq_column.h                             lines=325    bytes=22001    key=e14e67f4d5b7
+   - pinv/op_kernel/linalg_pinv_tiny.h                          lines=215    bytes=14401    key=8161010e6eae
+   - lstsq/op_host/linalg_lstsq.cpp                             lines=141    bytes=6789     key=dc0532148788
+
+### team = zju_liantian   文件数 = 1   总行数 = 1704   总字节 = 114308
+   - det/op_kernel/linalg_det.cpp                               lines=1704   bytes=114308   key=dac1ac43b5f3
+
+### team = zju_littlefairy   文件数 = 8   总行数 = 2458   总字节 = 178354
+   - solve/op_kernel/linalg_solve_normal_inverse.h              lines=443    bytes=39280    key=aaed8768e968
+   - solve/op_kernel/linalg_solve_narrow_vector.h               lines=445    bytes=37122    key=dc81c5261e31
+   - solve/op_kernel/linalg_solve_columns.h                     lines=411    bytes=26938    key=ba11627ff9f1
+   - solve/op_kernel/linalg_solve_refined.h                     lines=368    bytes=24655    key=109e7cd39508
+   - solve/op_kernel/linalg_solve_native_matmul.h               lines=306    bytes=20168    key=cfe8254a2318
+   - solve/op_kernel/linalg_solve_orthogonal64.h                lines=229    bytes=14901    key=d464d2af0473
+   - solve/op_kernel/linalg_solve_panel_math.h                  lines=222    bytes=14062    key=1f55f84df695
+   - solve/op_kernel/linalg_solve_tiling.h                      lines=34     bytes=1228     key=91a8153ed8a2
+
+### team = zju_ruby0451   文件数 = 4   总行数 = 1375   总字节 = 88070
+   - solve/op_kernel/solve_column_residual.h                    lines=405    bytes=29162    key=ae5bbbb6188b
+   - solve/op_kernel/solve_column_window_1.h                    lines=426    bytes=26775    key=d7e87230165d
+   - det/op_kernel/det_block.h                                  lines=418    bytes=25059    key=b859fd04cf33
+   - det/op_kernel/det_block_cube.h                             lines=126    bytes=7074     key=6499019a79ee
+
+======================================================================
+## B. 每队的 op_kernel 关键词画像（大 n 策略分类）
+======================================================================
+team | kernel文件 | kernel总行 | 命中关键词（文件数）
+- hit_lasth0pe              19    6140  DataCopy×11, 分块头文件×4, STEDC/分治×3, 双缓冲/流水×2, QL/Jacobi×1, TQue/TBuf×1
+- jnu_op-zxfj                6    2498  cube/Mmad×3, 分块头文件×2, TQue/TBuf×2, GetValue/SetValue×2, Sturm二分×1, QL/Jacobi×1, DataCopy×1, workspace非0×1, 整矩阵常驻×1
+- xju_aodebiao              11    2053  整矩阵常驻×7, GetValue/SetValue×6, QL/Jacobi×5, STEDC/分治×4, 分块头文件×3, DataCopy×3, workspace非0×3, TQue/TBuf×2, Sturm二分×1
+
+======================================================================
+## C. code_cann.jsonl —— radius
+======================================================================
+总记录 = 16690  含 radius 字样 = 27
+其中 lang ∈ {cpp,h,cce} = 0
+---- 全部含 radius 且是源码的记录 ----
+---- 非源码中含 radius 的（文档，前 25）----
+   - key=ce9b5f576971 lang=md        lines=177    path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/docs/202608/radius_task_doc.md
+   - key=db76e783c786 lang=md        lines=322    path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/docs/README.md
+   - key=2def7c3fe677 lang=md        lines=384    path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/04-1-SlidingTileAttention/我是谁/docs/design.md
+   - key=9655a1331f4a lang=md        lines=379    path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/04-5-Polar/All in AI/docs/design.md
+   - key=f088a2dc1627 lang=md        lines=513    path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/07-04-MatmulLayerNormMatmul/xfx321/docs/design.md
+   - key=92dab242cc8e lang=md        lines=941    path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/07-12-GaussianBlur/2-16勇闯CANN/docs/design.md
+   - key=9b502684d301 lang=md        lines=321    path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/KuaaMU/docs/design.md
+   - key=f50b26256f34 lang=md        lines=548    path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/gcw_HFxe2py0/docs/design.md
+   - key=6458186e7c51 lang=md        lines=479    path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/ty1202/docs/design.md
+   - key=00b4c587b848 lang=md        lines=748    path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/zhouzirui/docs/design.md
+   - key=5222125091dc lang=md        lines=523    path=官方参考/大佬研究/算子大佬研究_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-static_multimap-950/Helloyouth_git/docs/design.md
+   - key=6d3da01e6198 lang=md        lines=177    path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/docs/202608/radius_task_doc.md
+   - key=963bf8d02c04 lang=md        lines=322    path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/docs/README.md
+   - key=f52e6ffeb357 lang=md        lines=384    path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/04-1-SlidingTileAttention/我是谁/docs/design.md
+   - key=87be4f48a9cf lang=md        lines=379    path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/04-5-Polar/All in AI/docs/design.md
+   - key=8fe2388db62d lang=md        lines=513    path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/07-04-MatmulLayerNormMatmul/xfx321/docs/design.md
+   - key=1837818dcb9e lang=md        lines=941    path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/07-12-GaussianBlur/2-16勇闯CANN/docs/design.md
+   - key=5cea26955c7e lang=md        lines=321    path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/KuaaMU/docs/design.md
+   - key=d06fd1914165 lang=md        lines=548    path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/gcw_HFxe2py0/docs/design.md
+   - key=08588fc4df49 lang=md        lines=479    path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/ty1202/docs/design.md
+   - key=29ec75fd005d lang=md        lines=748    path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/08-7-radius/zhouzirui/docs/design.md
+   - key=836e29f0665d lang=md        lines=523    path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/cann-ops-competitions/04_tasks/01_community-task-2026/tasklist/09-static_multimap-950/Helloyouth_git/docs/design.md
+   - key=0f5fb6549b25 lang=md        lines=160    path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/asc-devkit/docs/zh/guide/getting_started/ascend_c_overview_and_learning_path.md
+   - key=9fe82c95410d lang=md        lines=472    path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/catlass/.agents/skills/catlass-ascend950-migration/README.md
+   - key=73aa6f2d4a88 lang=md        lines=380    path=官方参考/大佬研究/算子大佬研究promax_文档/算子大佬研究/3_官方算子代码/官方开源算子库/catlass/.agents/skills/catlass-ascend950-migration/SKILL.md

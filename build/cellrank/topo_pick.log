@@ -1,0 +1,111 @@
+﻿拓扑总数 139；填充目标 fS=22.0 fC=14.6
+
+=== 联合筛：fS∈[21.0,23.0] fC∈[13.6,15.6] ⇒ 7 个拓扑 ===
+  d75  bx=3 by=4 ex=1 ey=0 r=0.90 fS=21.5 fC=14.7 | closed-attr-g=0.7020  closed-attrl-g=0.7822  suffix-attr-g=0.8970
+  d75  bx=3 by=3 ex=0 ey=1 r=0.60 fS=22.7 fC=14.5 | closed-attr-g=0.7031  closed-attrl-g=0.7409  suffix-attr-g=0.9301
+  d48  bx=2 by=3 ex=0 ey=1 r=0.65 fS=22.3 fC=14.5 | closed-attr-g=0.7134  closed-attrl-g=0.7523  suffix-attr-g=0.9611
+  d48  bx=3 by=3 ex=0 ey=1 r=0.80 fS=22.5 fC=15.5 | closed-attr-g=0.7217  closed-attrl-g=0.7767  suffix-attr-g=0.8817
+  d75  bx=3 by=4 ex=0 ey=0 r=0.80 fS=21.4 fC=15.5 | closed-attr-g=0.7494  closed-attrl-g=0.8086  suffix-attr-g=0.9083
+  d48  bx=3 by=2 ex=2 ey=1 r=0.50 fS=21.9 fC=14.6 | closed-attr-g=0.7726  closed-attrl-g=0.7726  suffix-attr-g=1.0000
+  same bx=4 by=4 ex=2 ey=0 r=0.45 fS=21.7 fC=15.5 | closed-attr-g=0.8053  closed-attrl-g=0.8053  suffix-attr-g=1.0000
+  closed-attr-global-scan agree 区间 = [0.7020, 0.8053]；落在 0.52-0.70 的拓扑 0 个
+  同一批拓扑上各候选格的 agree 区间：
+    full-attr-global-scan              [0.4259, 1.0000]  在带内 4/7
+    full-attrlocal-global-scan         [0.4258, 1.0000]  在带内 3/7
+    full-attrlocal-local-scan          [0.4308, 1.0000]  在带内 3/7
+    closed-attr-global-scan            [0.7020, 0.8053]  在带内 0/7
+    closed-attrlocal-global-scan       [0.7409, 0.8086]  在带内 0/7
+    closed-attrlocal-local-scan        [0.5802, 0.7726]  在带内 6/7
+    suffix-attr-global-scan            [0.8817, 1.0000]  在带内 0/7
+    suffix-attrlocal-global-scan       [1.0000, 1.0000]  在带内 0/7
+    suffix-attrlocal-local-scan        [0.7074, 1.0000]  在带内 0/7
+
+=== 联合筛：fS∈[19.5,24.5] fC∈[12.8,16.4] ⇒ 22 个拓扑 ===
+  d75  bx=4 by=4 ex=0 ey=0 r=0.70 fS=24.5 fC=14.1 | closed-attr-g=0.6295  <<< IN BAND  closed-attrl-g=0.6720  suffix-attr-g=0.9141
+  d75  bx=4 by=5 ex=1 ey=1 r=0.80 fS=23.5 fC=14.6 | closed-attr-g=0.6466  <<< IN BAND  closed-attrl-g=0.7167  suffix-attr-g=0.9050
+  d75  bx=4 by=5 ex=0 ey=1 r=0.90 fS=22.9 fC=13.4 | closed-attr-g=0.6531  <<< IN BAND  closed-attrl-g=0.6986  suffix-attr-g=0.9332
+  d75  bx=3 by=3 ex=0 ey=0 r=0.60 fS=23.6 fC=14.5 | closed-attr-g=0.6646  <<< IN BAND  closed-attrl-g=0.7175  suffix-attr-g=0.9256
+  d75  bx=3 by=4 ex=0 ey=1 r=0.70 fS=23.4 fC=14.2 | closed-attr-g=0.6658  <<< IN BAND  closed-attrl-g=0.7113  suffix-attr-g=0.9385
+  d75  bx=4 by=4 ex=2 ey=1 r=0.70 fS=23.3 fC=14.6 | closed-attr-g=0.6679  <<< IN BAND  closed-attrl-g=0.7275  suffix-attr-g=0.9136
+  d75  bx=3 by=4 ex=1 ey=0 r=0.90 fS=21.5 fC=14.7 | closed-attr-g=0.7020  closed-attrl-g=0.7822  suffix-attr-g=0.8970
+  d75  bx=3 by=3 ex=0 ey=1 r=0.60 fS=22.7 fC=14.5 | closed-attr-g=0.7031  closed-attrl-g=0.7409  suffix-attr-g=0.9301
+  d75  bx=4 by=5 ex=1 ey=0 r=0.90 fS=20.2 fC=13.8 | closed-attr-g=0.7113  closed-attrl-g=0.7922  suffix-attr-g=0.8882
+  d48  bx=2 by=2 ex=1 ey=1 r=0.65 fS=23.7 fC=14.5 | closed-attr-g=0.7125  closed-attrl-g=0.7125  suffix-attr-g=1.0000
+  d48  bx=2 by=3 ex=0 ey=1 r=0.65 fS=22.3 fC=14.5 | closed-attr-g=0.7134  closed-attrl-g=0.7523  suffix-attr-g=0.9611
+  same bx=3 by=3 ex=0 ey=0 r=0.55 fS=23.7 fC=14.6 | closed-attr-g=0.7151  closed-attrl-g=0.7151  suffix-attr-g=1.0000
+  d48  bx=3 by=3 ex=0 ey=1 r=0.80 fS=22.5 fC=15.5 | closed-attr-g=0.7217  closed-attrl-g=0.7767  suffix-attr-g=0.8817
+  same bx=4 by=4 ex=1 ey=0 r=0.55 fS=23.5 fC=15.0 | closed-attr-g=0.7331  closed-attrl-g=0.7331  suffix-attr-g=1.0000
+  d75  bx=3 by=4 ex=0 ey=0 r=0.80 fS=21.4 fC=15.5 | closed-attr-g=0.7494  closed-attrl-g=0.8086  suffix-attr-g=0.9083
+  d75  bx=3 by=3 ex=1 ey=0 r=0.65 fS=20.9 fC=15.1 | closed-attr-g=0.7684  closed-attrl-g=0.8156  suffix-attr-g=0.9286
+  d48  bx=3 by=2 ex=2 ey=1 r=0.50 fS=21.9 fC=14.6 | closed-attr-g=0.7726  closed-attrl-g=0.7726  suffix-attr-g=1.0000
+  d48  bx=2 by=2 ex=0 ey=1 r=0.65 fS=20.7 fC=15.1 | closed-attr-g=0.7841  closed-attrl-g=0.8253  suffix-attr-g=0.9588
+  d48  bx=2 by=2 ex=0 ey=0 r=0.60 fS=20.2 fC=14.3 | closed-attr-g=0.7867  closed-attrl-g=0.8157  suffix-attr-g=0.9710
+  d48  bx=3 by=3 ex=1 ey=0 r=0.90 fS=19.9 fC=14.4 | closed-attr-g=0.7874  closed-attrl-g=0.8251  suffix-attr-g=0.9429
+  same bx=4 by=4 ex=2 ey=0 r=0.45 fS=21.7 fC=15.5 | closed-attr-g=0.8053  closed-attrl-g=0.8053  suffix-attr-g=1.0000
+  same bx=3 by=3 ex=1 ey=0 r=0.40 fS=19.7 fC=14.8 | closed-attr-g=0.8472  closed-attrl-g=0.8472  suffix-attr-g=1.0000
+  closed-attr-global-scan agree 区间 = [0.6295, 0.8472]；落在 0.52-0.70 的拓扑 6 个
+  同一批拓扑上各候选格的 agree 区间：
+    full-attr-global-scan              [0.4259, 1.0000]  在带内 12/22
+    full-attrlocal-global-scan         [0.4258, 1.0000]  在带内 11/22
+    full-attrlocal-local-scan          [0.4308, 1.0000]  在带内 11/22
+    closed-attr-global-scan            [0.6295, 0.8472]  在带内 6/22
+    closed-attrlocal-global-scan       [0.6720, 0.8472]  在带内 2/22
+    closed-attrlocal-local-scan        [0.5420, 0.7844]  在带内 17/22
+    suffix-attr-global-scan            [0.8817, 1.0000]  在带内 0/22
+    suffix-attrlocal-global-scan       [1.0000, 1.0000]  在带内 0/22
+    suffix-attrlocal-local-scan        [0.7074, 1.0000]  在带内 0/22
+
+=== 联合筛：fS∈[18.0,26.0] fC∈[12.0,17.5] ⇒ 42 个拓扑 ===
+  d48  bx=4 by=3 ex=2 ey=0 r=0.90 fS=25.5 fC=12.4 | closed-attr-g=0.5424  <<< IN BAND  closed-attrl-g=0.5866  suffix-attr-g=0.9098
+  d75  bx=6 by=6 ex=2 ey=0 r=0.90 fS=24.7 fC=12.4 | closed-attr-g=0.5475  <<< IN BAND  closed-attrl-g=0.6101  suffix-attr-g=0.8652
+  d75  bx=4 by=4 ex=2 ey=0 r=0.90 fS=23.9 fC=12.2 | closed-attr-g=0.5534  <<< IN BAND  closed-attrl-g=0.6341  suffix-attr-g=0.8941
+  d75  bx=3 by=3 ex=1 ey=1 r=0.90 fS=25.4 fC=13.4 | closed-attr-g=0.5825  <<< IN BAND  closed-attrl-g=0.6244  suffix-attr-g=0.8950
+  d75  bx=4 by=3 ex=2 ey=0 r=0.80 fS=25.2 fC=14.4 | closed-attr-g=0.6126  <<< IN BAND  closed-attrl-g=0.6610  suffix-attr-g=0.9066
+  d75  bx=4 by=4 ex=1 ey=0 r=0.70 fS=25.0 fC=14.5 | closed-attr-g=0.6246  <<< IN BAND  closed-attrl-g=0.6707  suffix-attr-g=0.8797
+  d75  bx=4 by=4 ex=0 ey=0 r=0.70 fS=24.5 fC=14.1 | closed-attr-g=0.6295  <<< IN BAND  closed-attrl-g=0.6720  suffix-attr-g=0.9141
+  d48  bx=3 by=3 ex=0 ey=0 r=0.90 fS=24.8 fC=14.6 | closed-attr-g=0.6325  <<< IN BAND  closed-attrl-g=0.6744  suffix-attr-g=0.9239
+  same bx=4 by=4 ex=0 ey=0 r=0.70 fS=25.6 fC=13.9 | closed-attr-g=0.6342  <<< IN BAND  closed-attrl-g=0.6342  suffix-attr-g=1.0000
+  d48  bx=2 by=2 ex=1 ey=0 r=0.60 fS=24.8 fC=15.1 | closed-attr-g=0.6369  <<< IN BAND  closed-attrl-g=0.6968  suffix-attr-g=0.9401
+  d75  bx=4 by=5 ex=1 ey=1 r=0.80 fS=23.5 fC=14.6 | closed-attr-g=0.6466  <<< IN BAND  closed-attrl-g=0.7167  suffix-attr-g=0.9050
+  d75  bx=4 by=5 ex=0 ey=1 r=0.90 fS=22.9 fC=13.4 | closed-attr-g=0.6531  <<< IN BAND  closed-attrl-g=0.6986  suffix-attr-g=0.9332
+  d75  bx=3 by=3 ex=0 ey=0 r=0.60 fS=23.6 fC=14.5 | closed-attr-g=0.6646  <<< IN BAND  closed-attrl-g=0.7175  suffix-attr-g=0.9256
+  d75  bx=3 by=4 ex=0 ey=1 r=0.70 fS=23.4 fC=14.2 | closed-attr-g=0.6658  <<< IN BAND  closed-attrl-g=0.7113  suffix-attr-g=0.9385
+  d75  bx=4 by=4 ex=2 ey=1 r=0.70 fS=23.3 fC=14.6 | closed-attr-g=0.6679  <<< IN BAND  closed-attrl-g=0.7275  suffix-attr-g=0.9136
+  same bx=6 by=6 ex=2 ey=0 r=0.65 fS=25.3 fC=14.6 | closed-attr-g=0.6687  <<< IN BAND  closed-attrl-g=0.6687  suffix-attr-g=1.0000
+  d75  bx=4 by=5 ex=0 ey=0 r=0.90 fS=20.2 fC=12.7 | closed-attr-g=0.6927  <<< IN BAND  closed-attrl-g=0.7581  suffix-attr-g=0.8890
+  d75  bx=2 by=1 ex=0 ey=0 r=0.40 fS=24.9 fC=15.2 | closed-attr-g=0.6990  <<< IN BAND  closed-attrl-g=0.6990  suffix-attr-g=1.0000
+  d75  bx=3 by=4 ex=1 ey=0 r=0.90 fS=21.5 fC=14.7 | closed-attr-g=0.7020  closed-attrl-g=0.7822  suffix-attr-g=0.8970
+  d75  bx=3 by=3 ex=0 ey=1 r=0.60 fS=22.7 fC=14.5 | closed-attr-g=0.7031  closed-attrl-g=0.7409  suffix-attr-g=0.9301
+  d75  bx=4 by=5 ex=1 ey=0 r=0.90 fS=20.2 fC=13.8 | closed-attr-g=0.7113  closed-attrl-g=0.7922  suffix-attr-g=0.8882
+  d48  bx=2 by=2 ex=1 ey=1 r=0.65 fS=23.7 fC=14.5 | closed-attr-g=0.7125  closed-attrl-g=0.7125  suffix-attr-g=1.0000
+  d48  bx=2 by=3 ex=0 ey=1 r=0.65 fS=22.3 fC=14.5 | closed-attr-g=0.7134  closed-attrl-g=0.7523  suffix-attr-g=0.9611
+  same bx=3 by=3 ex=0 ey=0 r=0.55 fS=23.7 fC=14.6 | closed-attr-g=0.7151  closed-attrl-g=0.7151  suffix-attr-g=1.0000
+  d48  bx=3 by=3 ex=0 ey=1 r=0.80 fS=22.5 fC=15.5 | closed-attr-g=0.7217  closed-attrl-g=0.7767  suffix-attr-g=0.8817
+  same bx=4 by=4 ex=1 ey=0 r=0.55 fS=23.5 fC=15.0 | closed-attr-g=0.7331  closed-attrl-g=0.7331  suffix-attr-g=1.0000
+  d75  bx=3 by=4 ex=0 ey=0 r=0.80 fS=21.4 fC=15.5 | closed-attr-g=0.7494  closed-attrl-g=0.8086  suffix-attr-g=0.9083
+  d75  bx=3 by=3 ex=1 ey=0 r=0.65 fS=20.9 fC=15.1 | closed-attr-g=0.7684  closed-attrl-g=0.8156  suffix-attr-g=0.9286
+  d48  bx=3 by=2 ex=2 ey=1 r=0.50 fS=21.9 fC=14.6 | closed-attr-g=0.7726  closed-attrl-g=0.7726  suffix-attr-g=1.0000
+  d75  bx=3 by=4 ex=1 ey=1 r=0.70 fS=19.3 fC=14.7 | closed-attr-g=0.7772  closed-attrl-g=0.8544  suffix-attr-g=0.9217
+  d75  bx=3 by=3 ex=2 ey=1 r=0.80 fS=18.3 fC=12.4 | closed-attr-g=0.7815  closed-attrl-g=0.8178  suffix-attr-g=0.9637
+  d75  bx=3 by=4 ex=2 ey=1 r=0.70 fS=18.6 fC=12.9 | closed-attr-g=0.7817  closed-attrl-g=0.8203  suffix-attr-g=0.9540
+  d48  bx=2 by=2 ex=0 ey=1 r=0.65 fS=20.7 fC=15.1 | closed-attr-g=0.7841  closed-attrl-g=0.8253  suffix-attr-g=0.9588
+  d48  bx=3 by=2 ex=1 ey=1 r=0.70 fS=19.4 fC=13.8 | closed-attr-g=0.7848  closed-attrl-g=0.8262  suffix-attr-g=0.9433
+  d48  bx=2 by=2 ex=0 ey=0 r=0.60 fS=20.2 fC=14.3 | closed-attr-g=0.7867  closed-attrl-g=0.8157  suffix-attr-g=0.9710
+  d48  bx=3 by=3 ex=1 ey=0 r=0.90 fS=19.9 fC=14.4 | closed-attr-g=0.7874  closed-attrl-g=0.8251  suffix-attr-g=0.9429
+  same bx=4 by=4 ex=2 ey=0 r=0.45 fS=21.7 fC=15.5 | closed-attr-g=0.8053  closed-attrl-g=0.8053  suffix-attr-g=1.0000
+  d75  bx=2 by=3 ex=0 ey=1 r=0.50 fS=19.0 fC=14.0 | closed-attr-g=0.8134  closed-attrl-g=0.8430  suffix-attr-g=0.9704
+  d75  bx=2 by=2 ex=0 ey=0 r=0.45 fS=18.9 fC=14.5 | closed-attr-g=0.8205  closed-attrl-g=0.8633  suffix-attr-g=0.9573
+  d75  bx=2 by=2 ex=0 ey=1 r=0.40 fS=19.2 fC=14.6 | closed-attr-g=0.8314  closed-attrl-g=0.8540  suffix-attr-g=0.9774
+  same bx=2 by=2 ex=0 ey=0 r=0.40 fS=19.2 fC=13.9 | closed-attr-g=0.8352  closed-attrl-g=0.8352  suffix-attr-g=1.0000
+  same bx=3 by=3 ex=1 ey=0 r=0.40 fS=19.7 fC=14.8 | closed-attr-g=0.8472  closed-attrl-g=0.8472  suffix-attr-g=1.0000
+  closed-attr-global-scan agree 区间 = [0.5424, 0.8472]；落在 0.52-0.70 的拓扑 18 个
+  同一批拓扑上各候选格的 agree 区间：
+    full-attr-global-scan              [0.4259, 1.0000]  在带内 22/42
+    full-attrlocal-global-scan         [0.4239, 1.0000]  在带内 21/42
+    full-attrlocal-local-scan          [0.4294, 1.0000]  在带内 21/42
+    closed-attr-global-scan            [0.5424, 0.8472]  在带内 18/42
+    closed-attrlocal-global-scan       [0.5866, 0.8633]  在带内 13/42
+    closed-attrlocal-local-scan        [0.4777, 0.8203]  在带内 26/42
+    suffix-attr-global-scan            [0.8652, 1.0000]  在带内 0/42
+    suffix-attrlocal-global-scan       [1.0000, 1.0000]  在带内 0/42
+    suffix-attrlocal-local-scan        [0.7074, 1.0000]  在带内 0/42

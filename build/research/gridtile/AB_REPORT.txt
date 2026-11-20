@@ -1,0 +1,82 @@
+================================================================================================
+[gridtile] v332 网格桶分块扫描 · 逐字节对拍（oracle = v325-multiplex 标量路径）
+================================================================================================
+case                       bn qblk  v327 vs base v332 vs base
+------------------------------------------------------------------------------------------------
+d2-n2048-k4                 1    0  OK           OK           
+d2-n2048-k4                 7    0  OK           OK           
+d2-n2048-k4                40    4  OK           OK           
+d2-n2049-k32                1    0  OK           OK           
+d2-n2049-k32                7    0  OK           OK           
+d2-n2049-k32               40    4  OK           OK           
+d2-n4096-k128               1    0  OK           OK           
+d2-n4096-k128               7    0  OK           OK           
+d2-n4096-k128              40    4  OK           OK           
+d2-n5000-k8-rtin            1    0  OK           OK           
+d2-n5000-k8-rtin            7    0  OK           OK           
+d2-n5000-k8-rtin           40    4  OK           OK           
+d2-n4095-k16-rhuge          1    0  OK           OK           
+d2-n4095-k16-rhuge          7    0  OK           OK           
+d2-n4095-k16-rhuge         40    4  OK           OK           
+d2-n3000-k64-r0             1    0  OK           OK           
+d2-n3000-k64-r0             7    0  OK           OK           
+d2-n3000-k64-r0            40    4  OK           OK           
+d2-n2000-k8-small           1    0  OK           OK           
+d2-n2000-k8-small           7    0  OK           OK           
+d2-n2000-k8-small          40    4  OK           OK           
+d2-n6000-k4-yout            1    0  OK           OK           
+d2-n6000-k4-yout            7    0  OK           OK           
+d2-n6000-k4-yout           40    4  OK           OK           
+d2-n2500-k32-same           1    0  OK           OK           
+d2-n2500-k32-same           7    0  OK           OK           
+d2-n2500-k32-same          40    4  OK           OK           
+d3-n2048-k4                 1    0  OK           OK           
+d3-n2048-k4                 7    0  OK           OK           
+d3-n2048-k4                40    4  OK           OK           
+d3-n4095-k32-same           1    0  OK           OK           
+d3-n4095-k32-same           7    0  OK           OK           
+d3-n4095-k32-same          40    4  OK           OK           
+d3-n8193-k16                1    0  OK           OK           
+d3-n8193-k16                7    0  OK           OK           
+d3-n8193-k16               40    4  OK           OK           
+d3-n2600-k4-rtin            1    0  OK           OK           
+d3-n2600-k4-rtin            7    0  OK           OK           
+d3-n2600-k4-rtin           40    4  OK           OK           
+d3-n4096-k128-rhuge         1    0  OK           OK           
+d3-n4096-k128-rhuge         7    0  OK           OK           
+d3-n4096-k128-rhuge        40    4  OK           OK           
+d3-n3000-k8-degen           1    0  OK           OK           
+d3-n3000-k8-degen           7    0  OK           OK           
+d3-n3000-k8-degen          40    4  OK           OK           
+d2-n4097-k4-wide            1    0  OK           OK           
+d2-n4097-k4-wide            7    0  OK           OK           
+d2-n4097-k4-wide           40    4  OK           OK           
+d3-n5000-k32-wide           1    0  OK           OK           
+d3-n5000-k32-wide           7    0  OK           OK           
+d3-n5000-k32-wide          40    4  OK           OK           
+d2-n10000-k128-wide         1    0  OK           OK           
+d2-n10000-k128-wide         7    0  OK           OK           
+d2-n10000-k128-wide        40    4  OK           OK           
+d3-n6000-k4-tiny            1    0  OK           OK           
+d3-n6000-k4-tiny            7    0  OK           OK           
+d3-n6000-k4-tiny           40    4  OK           OK           
+d2-n131071-k64-c4           1    0  OK           OK           
+d2-n131071-k64-c4           7    0  OK           OK           
+d2-n131071-k64-c4          40    4  OK           OK           
+f16-d2-n2049-k32            1    0  OK           OK           
+f16-d2-n2049-k32            7    0  OK           OK           
+f16-d2-n2049-k32           40    4  OK           OK           
+f16-d3-n4096-k16            1    0  OK           OK           
+f16-d3-n4096-k16            7    0  OK           OK           
+f16-d3-n4096-k16           40    4  OK           OK           
+f16-d2-n3000-k8-rhuge       1    0  OK           OK           
+f16-d2-n3000-k8-rhuge       7    0  OK           OK           
+f16-d2-n3000-k8-rhuge      40    4  OK           OK           
+f16-d3-n6000-k4-rtin        1    0  OK           OK           
+f16-d3-n6000-k4-rtin        7    0  OK           OK           
+f16-d3-n6000-k4-rtin       40    4  OK           OK           
+f16-d2-n700-k64-wide        1    0  OK           OK           
+f16-d2-n700-k64-wide        7    0  OK           OK           
+f16-d2-n700-k64-wide       40    4  OK           OK           
+------------------------------------------------------------------------------------------------
+共 75 行（25 用例 × 3 配置）；v327 不同 0 行，v332 不同 0 行，运行错误 0 行。

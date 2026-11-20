@@ -1,0 +1,22 @@
+﻿全部 139 个拓扑（不筛填充）上，9 个单批幸存格的 agree 分布：
+cell                                   min     max    mean [.39,.70] [.55,.65]  <0.50
+full-attr-global-scan                0.383   1.000   0.640 97/139 41/139 14/139
+full-attrlocal-global-scan           0.408   1.000   0.652 94/139 44/139 11/139
+full-attrlocal-local-scan            0.408   1.000   0.654 94/139 45/139 11/139
+closed-attr-global-scan              0.167   1.000   0.604 88/139 27/139 32/139
+closed-attrlocal-global-scan         0.167   1.000   0.638 83/139 30/139 25/139
+closed-attrlocal-local-scan          0.167   1.000   0.553 91/139 27/139 57/139
+suffix-attr-global-scan              0.809   1.000   0.924  0/139  0/139  0/139
+suffix-attrlocal-global-scan         1.000   1.000   1.000  0/139  0/139  0/139
+suffix-attrlocal-local-scan          0.635   1.000   0.832 13/139  3/139  0/139
+
+只留填充自洽的 42 个拓扑：
+full-attr-global-scan                0.426   1.000   0.643  29/42  13/42   4/42
+full-attrlocal-global-scan           0.424   1.000   0.653  28/42  14/42   3/42
+full-attrlocal-local-scan            0.429   1.000   0.654  28/42  14/42   3/42
+closed-attr-global-scan              0.542   0.847   0.709  18/42   9/42   0/42
+closed-attrlocal-global-scan         0.587   0.863   0.748  13/42   5/42   0/42
+closed-attrlocal-local-scan          0.478   0.820   0.641  30/42  12/42   3/42
+suffix-attr-global-scan              0.865   1.000   0.943   0/42   0/42   0/42
+suffix-attrlocal-global-scan         1.000   1.000   1.000   0/42   0/42   0/42
+suffix-attrlocal-local-scan          0.707   1.000   0.847   0/42   0/42   0/42

@@ -1,0 +1,12 @@
+== A 段：可选字段表对两个 kernel 的文本效果
+  v202  结构体有 float r ? yes     注入：a.r = c.r;   驱动文本是否与原始相同：已改
+  v115  结构体有 float r ? no      注入：无   驱动文本是否与原始相同：相同（零改动）
+  ⇒ 老 kernel 的驱动逐字节不变；新 kernel 自动补 `a.r = c.r;`
+
+== B/C 段：r = 1e-30 + 全重合点，注入前 / 注入后（同一份 v202 kernel）
+  用例：n=8 m=8 bx=2 by=2 k=3 r=1e-30 same_points=True
+  参考实现（门控 r>0）命中槽数 = 8
+  [before] 命中槽数 = 0    == 参考 ? False  == 全空 ? True
+  [after ] 命中槽数 = 8    == 参考 ? True   == 全空 ? False
+
+RESULT: PASS 注入前 = 全空（a.r 没填）、注入后 = 参考实现（a.r 填了）

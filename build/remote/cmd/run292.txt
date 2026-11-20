@@ -1,0 +1,5 @@
+bash /mnt/workspace/radius_ut/run.sh v292-batchbase > /tmp/v292.log 2>&1
+echo "RUN_RC=$?" >> /tmp/v292.log
+md5sum /mnt/workspace/radius_env1/code/v292-batchbase/op_kernel/radius.cpp | cut -c1-16 >> /tmp/v292.log
+bash /tmp/chk292.sh > /tmp/v292chk.log 2>&1
+echo "CHK_RC=$?" >> /tmp/v292chk.log

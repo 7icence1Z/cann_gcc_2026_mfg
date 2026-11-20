@@ -1,0 +1,22 @@
+### id=0a5ee3c456bb path=逐行对照_大佬代码\01_SZKT_SwiGLU.md (lines=531)
+  L153| 小 case 的时间本来就只有 1.2~1.4μs，系统 workspace 的初始化是固定开销。这一刀直接砍掉一个固定开销项。
+### id=3f00481dce70 path=逐行对照_大佬代码\06_snnu_致远队_即我方代码_v154.md (lines=147)
+  L125| | 框架 floor | T6 榜首 1.89μs vs 我方 7.14μs ⇒ **框架固定开销 ~5μs** | v136 |
+### id=ec808d0ab1dc path=逐行对照_大佬代码\08_fire_七队对照.md (lines=212)
+  L140| 我方记录的"Gather 固定开销 18μs"比这个数大 **25 倍**——说明我方的 18μs 不是 Gather 本身，
+### id=d16ca523b93f path=逐行对照_大佬代码\35_snnu_我方v189_下半逐行.md (lines=211)
+  L162| 7. **[v131] tiling 引用绑定（2864、5063）**：450 B 的 tiling 结构（12 标量 + 两个 TCubeTiling）不再二次拷贝；"15²/16² 点整核 ~8us、拟合 t=8us+b·n³ 说明 ~95% 是固定开销"——小形状上拷贝就是大头。
+### id=5c0fe92902a7 path=逐行对照_大佬代码\37_fire_ceprei_GDUT_xjtu_NJPJI逐行.md (lines=207)
+  L47| **pack 重排表的 magic multiply（L229-255）**：`tab[k]=(k%5)*PLANE+k/5` 用 `q=k*3277>>14`（3277/2^14 在 k<2560 时逐值验证无误差）+ 恒等式 `512k-2559q` 实现，整表 **7 条向量指令取代 2560 次标量 SetValue（实测约 20μs，gate shape 上最大的一笔固定开销）**。标量写表之后由向量 Gather 读，必须 `PipeBarrier<PIPE_ALL>`（L254）；而 raw/prior 表由向量 ArithProgression 写，不需要。
+### id=aa0c4809b497 path=逐行对照_大佬代码\70_我方历史版本残角逐行.md (lines=196)
+  L103| - **tiling_ 指针化**(L4314-4333,route_J 已做):"Both former by-value copies are gone … removes two full struct copies from every launch, which is pure scalar-pipe work and matters most on the small shapes where the whole kernel is ~14 us"。v124 尚未做(L4787 NOTE)。
+### id=4ea004502a59 path=逐行对照_大佬代码\76_官方赛季剩余族A对照注释.md (lines=339)
+  L49| - **kernel 注释**（op_kernel/…cpp:23-49）给出**冷启动结论**：`msOpProf 实测首 launch aiv_scalar_wait_ib 高达 1.8us / 总 1.85us——判题环境每 dtype 组前 1~2 个用例为冷启动，耗时几乎全由 kernel 指令足迹决定`。对策（v7）：
+  L206| 5. **【DMA 描述符 O(1)】** sb/GDUT 坑 2 的量化结论："blockLen=4/blockCount=count 时每块 34~60ns 固定开销，258 块=15.8µs"——**逐元素多块 DataCopyPad 是反模式，列变换必须 UB 内向量做**。
+  L266| 5. **【bd 小核数慢路径】**（sb/GDUT ①~④）——MIN_ROWS_PER_CORE=1 → 32 块放大固定开销 43 块 5.12µs；甜区策略线上 46.52µs；bd<=4 钳 8 后 41.30µs（-11.2%）。
+  L324| 2. **【直接抄】手工 DMA 取 TilingData**（sb/GDUT ReadTiling :199-228）——省 ~3µs/launch，通用。
+### id=ebc1285b3f2f path=逐行对照_大佬代码\sync_49.md (lines=45)
+  L9| - [R2-k49-5] 小档核数 8→40 反向 +41%：每核固定开销 O(核数)（空跑探针实测 +0.065µs/核）；小档 4/8/40 三档 → 8 最优（交接死路 #9）。
+  L40| - "想知道固定开销/某段成本多少" → 命令：插入空跑探针（<=N 提前返回）与幂等扰动段 → 判读：边际=实测−硬底（硬底 2.0µs@8核/4.1µs@40核）；建表≈0、向量~10% ⇒ 非瓶颈 → 动作：只优化边际大头（实测缺口小档 50%/中档 38%/大档 11%），硬底是赛道共同成本不碰。
+### id=33046e0ac9e2 path=01_AI_完整阅读文档.md (lines=642)
+  L604| **固定开销**：drain 0.11μs｜小 DMA 150ns｜InitBuffer 30ns｜SetValue 9.6ns｜floor 5μs｜

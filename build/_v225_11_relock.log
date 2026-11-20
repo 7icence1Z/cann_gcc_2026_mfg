@@ -1,0 +1,38 @@
+== v225-wraplt / 11 relock：在 build/.gate.lock 内重跑 4 次工具调用 ==
+锁 = build/.gate.lock    当前持有者 = 无
+ref md5 = 3D64739D32615330FDAAF7FDB05D4D3A
+kernel md5(v218) = B2B1D4F8AA337BFDFD45E0F6627F824A    kernel md5(v225) = 3E16C9FFAB891F942B1129391828A068
+共享 build/radius_io.exe md5(进锁前) = 6D033847247CABCCB07B93F0F3C3A176
+
+[lock] 已拿到锁（54116 v225lt 03:44:03），开始跑；期间其它 agent 的 pre_submit/cell_diff 会阻塞
+
+$ C:\Python314\python.exe tools/pre_submit.py ops/radius/v225-wraplt --base ops/radius/v218-wrapscan
+  rc=0  写 build/_v225_03_gate.log（719 B）
+
+$ C:\Python314\python.exe tools/cell_diff.py --kernel ops/radius/v225-wraplt/op_kernel/radius.cpp --strict-on-implemented --verbose
+  rc=0  写 build/_v225_04_cell_diff.log（4475 B）
+  12 条用例行里 mism=0 的条数 = 12
+
+$ C:\Python314\python.exe tools/cell_diff.py --kernel ops/radius/v225-wraplt/op_kernel/radius.cpp --cell wrap-attrlocal-global-scan-lt
+  rc=0  写 build/_v225_05_cell_lt.log（3410 B）
+
+$ C:\Python314\python.exe tools/cell_diff.py --kernel ops/radius/v218-wrapscan/op_kernel/radius.cpp --strict-on-implemented
+  rc=0  写 build/_v225_06_cell_v218.log（3459 B）
+
+[lock] 释放前 共享 exe md5 = 0D85165C34C7110CF10A0A13A7843A8D
+[lock] 已释放（build/.gate.lock 删除）
+
+cell_diff 前 6 名（锁内重跑）：
+  1. wrap-attrlocal-global-scan         0
+  2. wrap-attrlocal-global-scan-lt      0
+  3. wrap-equalbatch-global-scan        34
+  4. wrap-attrlocal-global-scanidx      38
+  5. suffix-attrlocal-global-scan       42
+  6. suffix-equalbatch-globalj          45
+
+两份纵向一致性：
+  v225 verbose 末行: 实现语义 = wrap-attrlocal-global-scan、wrap-attrlocal-global-scan-lt（多格等价，语义不足以区分）
+  v218 判定末行   : 实现语义 = wrap-attrlocal-global-scan、wrap-attrlocal-global-scan-lt（多格等价，语义不足以区分）
+  --cell lt 判定  : 判定: cell=wrap-attrlocal-global-scan-lt -> 逐元素全等 PASS
+
+RESULT: RELOCK OK（4 次工具调用全部在锁内完成，证据已覆盖第 10 步无锁读数）

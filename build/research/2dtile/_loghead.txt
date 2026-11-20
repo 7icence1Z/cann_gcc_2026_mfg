@@ -1,0 +1,8 @@
+============================================================================================================
+[2dtile] v331-2dtile-fp32 整文件编译 / 伪 UB / 伪向量 API —— 与 v325 标量输出逐字节对拍
+============================================================================================================
+  col0  ops/radius/v325-multiplex/op_kernel/radius.cpp        45761 B  md5 494CCD4D6FDCE9ED0C344E788B1DA158  crlf 0
+  col1  ops/radius/v331-2dtile-fp32/op_kernel/radius.cpp      62813 B  md5 C8A0D177D1C9A7B2B9F583639722AF0C  crlf 0
+  col3  ops/radius/v327-vecgate3/op_kernel/radius.cpp         59726 B  md5 FC28B275F80F2E5DD235C7ECF8AD0D19  crlf 0
+  shim2dt.h md5 AD57BFCD263432478B48F66A2F15FF2D  crlf 0
+

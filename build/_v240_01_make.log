@@ -1,0 +1,37 @@
+==============================================================================================
+[v240] 生成 ops/radius/v240-rnoquad（底座 v218-wrapscan，唯一变量 = host 的 r2 少平方）
+==============================================================================================
+底座 kernel : 15040 B  md5=B2B1D4F8AA337BFDFD45E0F6627F824A
+底座 host   : 6165 B  md5=F7C2757B5FD9BF91AF56F943F950F74E
+
+  CMakeLists.txt                       390 B  4B962BF68579A72538511404C5EE7EBF  逐字节相同
+  README.md                            391 B  3C478C6942438C923034115991C73624  逐字节相同
+  op_host/CMakeLists.txt               599 B  8FE847F485347A13C04F6FACA721C014  逐字节相同
+  op_host/radius.cpp                  6159 B  9C0B39730E9127269F237C9187A7E290  **已改动**
+  op_kernel/CMakeLists.txt             293 B  A24F638F4D4A7BCC75A0C6B287D9DC67  逐字节相同
+  op_kernel/radius_tiling.h            975 B  500DA3238C8F7E409D1BE9A6F48967DA  逐字节相同
+  op_kernel/tiling_key_radius.h        322 B  617ECDA0A215F355F7493123EB2FEFC3  逐字节相同
+  op_kernel/radius.cpp               15040 B  B2B1D4F8AA337BFDFD45E0F6627F824A  逐字节相同
+8 个上传/构建文件合计 : 24169 B
+
+host  6165 B -> 6159 B  (-6)   md5 F7C2757B5FD9BF91AF56F943F950F74E -> 9C0B39730E9127269F237C9187A7E290
+kernel md5 = B2B1D4F8AA337BFDFD45E0F6627F824A  （= v218，未改动 ✅）
+
+diff（_v240_01_host.diff）：
+   --- v218-wrapscan/op_host/radius.cpp
+   +++ v240-rnoquad/op_host/radius.cpp
+   @@ -65,7 +65,7 @@
+            tiling->r = r;
+            // [v01-fix2] 必须用 "r > 0" 判据而不是 r*r：r 为负时 r*r > 0 会让 kernel 走进扫描分支
+            //   并真的产生命中，而契约 C3 要求 r <= 0 一律无命中（题面：r = 0 时整段 (-1,-1)）。
+   -        tiling->r2 = (r > 0.0f) ? (r * r) : 0.0f;
+   +        tiling->r2 = (r > 0.0f) ? r : 0.0f;
+    
+            // 查询是唯一的并行轴 ⇒ 核数不超过查询数；查询为 0 时也要开 1 个核（框架要求 >= 1）
+            int32_t block_dim = num_cores_aiv;
+
+改动行数 : +1 / -1    hunk 数 = 1（应 1）
+改动位置 : op_host/radius.cpp:68  （新值）  tiling->r2 = (r > 0.0f) ? r : 0.0f;
+             原来 :68  （旧值）  tiling->r2 = (r > 0.0f) ? (r * r) : 0.0f;
+CRLF 计数 : {'op_host/CMakeLists.txt': 24}
+           （只有 op_host/CMakeLists.txt 带 24 处 CRLF，与 v218 逐字节相同，门禁 A6 只查 .cpp/.h）

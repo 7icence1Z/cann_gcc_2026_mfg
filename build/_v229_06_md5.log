@@ -1,0 +1,29 @@
+# v229-pystart 字节体检（8 上传文件 + NOTES.md）
+ref  tools/radius_ref.py md5 = 06145a6678880e0653f7366274499986
+
+file                                  bytes  v218 md5                            bytes  v229 md5                         same
+----------------------------------------------------------------------------------------------------------------------
+CMakeLists.txt                          390  4B962BF68579A72538511404C5EE7EBF      390  4B962BF68579A72538511404C5EE7EBF IDENTICAL
+README.md                               391  3C478C6942438C923034115991C73624      391  3C478C6942438C923034115991C73624 IDENTICAL
+op_host/CMakeLists.txt                  599  8FE847F485347A13C04F6FACA721C014      599  8FE847F485347A13C04F6FACA721C014 IDENTICAL
+op_host/radius.cpp                     6165  F7C2757B5FD9BF91AF56F943F950F74E     6165  F7C2757B5FD9BF91AF56F943F950F74E IDENTICAL
+op_kernel/CMakeLists.txt                293  A24F638F4D4A7BCC75A0C6B287D9DC67      293  A24F638F4D4A7BCC75A0C6B287D9DC67 IDENTICAL
+op_kernel/radius.cpp                  15040  B2B1D4F8AA337BFDFD45E0F6627F824A    15334  B3C0B15BB59E8558FD006DAC36A6D766 differs
+op_kernel/radius_tiling.h               975  500DA3238C8F7E409D1BE9A6F48967DA      975  500DA3238C8F7E409D1BE9A6F48967DA IDENTICAL
+op_kernel/tiling_key_radius.h           322  617ECDA0A215F355F7493123EB2FEFC3      322  617ECDA0A215F355F7493123EB2FEFC3 IDENTICAL
+NOTES.md                              19922  AD9125E651E8F9A47899701129A27B09    26135  7BB233FD84D5668E9CF9148110D7A734 differs
+
+7 个非 kernel 上传文件逐字节相同 = True
+v229 kernel: 15334 B, 338 行, LF=338, CR=0
+v229 kernel 控制字符（除 \n \t）= []
+v229 NOTES.md: 26135 B, 378 行, CR=0
+
+== 包内 diff --numstat（v218 -> v229，整目录）==
+  309	248	ops/radius/{v218-wrapscan => v229-pystart}/NOTES.md
+  4	1	ops/radius/{v218-wrapscan => v229-pystart}/op_kernel/radius.cpp
+
+== kernel diff --stat ==
+   .../radius.cpp" => "ops/radius/v229-pystart\\op_kernel/radius.cpp"   | 5 ++++-
+   1 file changed, 4 insertions(+), 1 deletion(-)
+
+RESULT: PASS

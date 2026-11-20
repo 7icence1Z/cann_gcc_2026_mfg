@@ -1,0 +1,85 @@
+diff --git a/ops/radius/v115-suffixlocal/op_kernel/radius.cpp b/ops/radius/v193-localboth/op_kernel/radius.cpp
+index aca6353..4822eee 100644
+--- a/ops/radius/v115-suffixlocal/op_kernel/radius.cpp
++++ b/ops/radius/v193-localboth/op_kernel/radius.cpp
+@@ -115,8 +115,10 @@ __aicore__ inline float RadiusDist2(__gm__ uint8_t *base, int64_t j, float y0, f
+ template <int DD, bool FP16>
+ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_t yb,
++                                       int64_t xj0,
+                                        __gm__ uint8_t *xbase,
+                                        float y0, float y1, float y2,
+                                        float r2, int64_t k, bool ignSame,
+-                                       __gm__ int64_t *o0, __gm__ int64_t *o1) {
++                                       __gm__ int64_t *o0, __gm__ int64_t *o1,
++                                       int64_t yj0) {
+     const int64_t slot = i * k;
+     int64_t cnt = 0;
+@@ -132,6 +134,6 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+             if (q0 <= r2) {
+                 if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
+-                    o0[slot + cnt] = i;
+-                    o1[slot + cnt] = j + 0;
++                    o0[slot + cnt] = i - yj0;
++                    o1[slot + cnt] = (j + 0) - xj0;
+                     ++cnt;
+                     if (cnt == k) { goto radius_done; }
+@@ -140,6 +142,6 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+             if (q1 <= r2) {
+                 if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
+-                    o0[slot + cnt] = i;
+-                    o1[slot + cnt] = j + 1;
++                    o0[slot + cnt] = i - yj0;
++                    o1[slot + cnt] = (j + 1) - xj0;
+                     ++cnt;
+                     if (cnt == k) { goto radius_done; }
+@@ -148,6 +150,6 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+             if (q2 <= r2) {
+                 if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
+-                    o0[slot + cnt] = i;
+-                    o1[slot + cnt] = j + 2;
++                    o0[slot + cnt] = i - yj0;
++                    o1[slot + cnt] = (j + 2) - xj0;
+                     ++cnt;
+                     if (cnt == k) { goto radius_done; }
+@@ -156,6 +158,6 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+             if (q3 <= r2) {
+                 if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
+-                    o0[slot + cnt] = i;
+-                    o1[slot + cnt] = j + 3;
++                    o0[slot + cnt] = i - yj0;
++                    o1[slot + cnt] = (j + 3) - xj0;
+                     ++cnt;
+                     if (cnt == k) { goto radius_done; }
+@@ -167,6 +169,6 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+             if (d2 <= r2) {
+                 if (!(ignSame && (j - xb) == (i - yb))) {
+-                    o0[slot + cnt] = i;
+-                    o1[slot + cnt] = j;
++                    o0[slot + cnt] = i - yj0;
++                    o1[slot + cnt] = j - xj0;
+                     ++cnt;
+                     if (cnt == k) { break; }
+@@ -242,5 +244,9 @@ __aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a) {
+             if (DD == 3) { y2 = yf[2]; }
+         }
+-        RadiusScanQuery<DD, FP16>(i, xb, xe, yb, a.x, y0, y1, y2, a.r2, a.k, a.ignSame, a.o0, a.o1);
++        // [v191] row1 的批基址：只对 b>0 生效 ⇒ 用例 1(by==1,b==0) 逐位不变
++        const int64_t xj0 = (b > 0 && b < a.bx) ? a.px[b] : 0;
++        // [v193/v194] row0 的批基址：同样只对 b>0 生效 ⇒ 用例 1(b==0) 逐位不变
++        const int64_t yj0 = (b > 0 && b < a.by) ? a.py[b] : 0;
++        RadiusScanQuery<DD, FP16>(i, xb, xe, yb, xj0, a.x, y0, y1, y2, a.r2, a.k, a.ignSame, a.o0, a.o1, yj0);
+     }
+ }
+@@ -273,5 +279,11 @@ public:
+         //   ⇒ 同一升序扫描、但左边缘被裁掉 ~半批 ⇒ 列表整体平移，吻合 32-p 的重合率。
+         //   唯一同时满足「比全量窄、比批宽、bx==1 时退化为 [0,N) 对用例 1 逐位无操作」的窗口是 [px[b], N)。
+-        args_.seg = (td.bx > 1u);
++            // [v169] 强制关掉分批窗口：全局扫描 [0,n) + 剔除基准 yb=0
++        //   剔除判据退化成 (j - 0) == (i - 0) 即 j == i —— 正好是全局自剔除，
++        //   就是注释 L208 那个 naive numpy 模型：
++        //       d2 = ((x - y[i])**2).sum(-1); idx = np.nonzero(d2 <= r*r)[0]
++        //       if ign: idx = idx[idx != i];  take idx[:k]
++        //   这一格一直没被干净跑过（旧读数都在 seg 门控下）。
++        args_.seg = false;
+         args_.ignSame = (td.ignoreSame != 0u);   // [v115] 打开 v84 已有的「批内号剔除」开关
+         args_.o1 = args_.o0 + args_.m * args_.k;   // C8: row1 起点

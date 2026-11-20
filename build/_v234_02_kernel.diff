@@ -1,0 +1,67 @@
+--- v218-wrapscan/op_kernel/radius.cpp
++++ v234-localslot/op_kernel/radius.cpp
+@@ -119,7 +119,20 @@
+                                        float y0, float y1, float y2,
+                                        float r2, int64_t k, bool ignSame,
+                                        __gm__ int64_t *o0, __gm__ int64_t *o1) {
+-    const int64_t slot = i * k;
++    // [v234] slots：槽位基址用**查询的批内号** (i - yb) 而不是全局号 i（row0 仍写全局 i）。
++    //   yb 来自上层 `const int64_t yb = a.seg ? a.py[b] : 0;`，而 args_.seg = (bx > 1u)
++    //   ⇒ bx == 1 时 yb == 0 ⇒ slot == i*k ⇒ 本包与 v218 逐位相同（**构造性**，与 by 无关）。
++    //   by >= 2 时每批都从槽 0 起写 ⇒ 后批覆盖前批、且 [最大批长*K, M*K) 整段没人写，
++    //   后者由 RadiusRunRange 开头的预填兜底（见那里 [v234] 那段）。
++    int64_t slot = (i - yb) * k;
++    if (slot < 0) {
++        // 契约外兜底：查询 i 按定义落在批 b 内（ptr_y[b] <= i < ptr_y[b+1]）⇒ yb <= i 恒成立，
++        // 这一支本不可达。例外只有一个：i < ptr_y[0]（题面 L268 只钉 ptr_y[By] = M，没有钉
++        // ptr_y[0] = 0；那种输入下 i 不属于任何批，kernel 的批号会停在 b = 0、yb 可能 > i）。
++        // 留着只是为了"那种输入也只落在槽 0，不往 out 之前写"（v218 的 i*k 恒非负、没有这个
++        // 风险；localslot 有 ⇒ 必须补，否则是 GM 越界写）。
++        slot = 0;
++    }
+     int64_t cnt = 0;
+     // C3: r <= 0 ⇒ 无命中（题面维度约束明写"r = 0 时无命中，该查询槽位全为 (-1,-1)"）
+     if (r2 > 0.0f) {
+@@ -196,6 +209,23 @@
+ // 一个核负责的查询区间 [q0, q1)：批号从二分起头，之后随 i 单调前进（O(B + 查询数)）
+ template <int DD, bool FP16>
+ __aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a) {
++    // [v234] 未命中槽兜底：localslot 下 (i - yb) < i 的查询写到更靠前的槽（与前批重叠），
++    //   而 [最大批长*K, M*K) 整段没有任何查询会写。v218 靠"每查询必写自己那 k 槽"隐含满足
++    //   题面 L257 的"未命中槽 = (-1,-1)"，本包必须显式预填。每核只填自己那一段
++    //   [q0*K, q1*K)：各核区间**互不重叠**、合起来正好铺满 [0, M*K)。
++    //   放在 RadiusRunRange（不是一个核只跑一次的 Process）里：judge 上 Process 恰好调它
++    //   一次，本地 hostsim 的驱动也是直接调它 ⇒ 两条路径语义相同、本地能看见。
++    //   ⚠️ 多核并发时，"某核的查询写进别的核的区间"与"那个核的预填"之间没有同步，
++    //      判题机上这一维不确定（本地 hostsim bn=1 是确定升序）；见 NOTES §1.4。
++    if (a.q1 > a.q0 && a.k > 0) {
++        __gm__ int64_t *p0 = a.o0 + a.q0 * a.k;
++        __gm__ int64_t *p1 = a.o1 + a.q0 * a.k;
++        const int64_t nfill = (a.q1 - a.q0) * a.k;
++        for (int64_t t = 0; t < nfill; ++t) {
++            p0[t] = -1;
++            p1[t] = -1;
++        }
++    }
+     int64_t b = 0;
+     // 查询 q0 落在 y 的哪个 batch：二分（B 可能到 1e6，不能线性找）
+     if (a.by > 0) {
+@@ -237,6 +267,18 @@
+                 xe = 0;
+             }
+         }
++        // [v234] 空窗查询（b >= Bx）一律**不写**槽：上面已把 xb/xe 都置 0，一个命中也不会有，
++        //   但 RadiusScanQuery 收尾仍会把这 k 个槽补成 (-1,-1)。v218 的槽基址是 i*K，那 k 个槽
++        //   本来就只有它自己会用，补不补都一样；localslot 的基址是 (i - py[b])*K，空窗查询的槽
++        //   会落到**别的批**身上，再补 (-1,-1) 就是把别人算出来的命中擦掉
++        //   （cell_diff 的 case04 = bx2/by3 正是这个形态，会差 48 个元素）。
++        //   不写即可：预填（N0 段）已把那 k 个槽铺成 -1，题面 L257 的 (-1,-1) 照样成立。
++        //   b >= Bx 要求 by > bx（b < by 且 b >= bx）；题面的批划分下 bx == by ⇒ 契约内不可达。
++        //   bx == 1 时 seg == false、xb/xe 保持 [0, n) ⇒ 这一支连判都不判
++        //   ⇒ A 组（bx == 1，含 by >= 2）仍与 v218 逐位相同。
++        if (a.seg && b >= a.bx) {
++            continue;
++        }
+         // 查询行 y[i, :]
+         float y0 = 0.0f;
+         float y1 = 0.0f;

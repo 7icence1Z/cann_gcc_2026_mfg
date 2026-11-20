@@ -1,0 +1,22 @@
+  13| // stderr:  GATE ... / STAT ...（本目录桩的计数器，证明分块生效；真机读不到）
+  95|             fprintf(stderr, "CANARY 越界写 E=%lld bn=%lld\n", (long long)E, (long long)bn);
+ 105|         fprintf(stderr, "usage: %s <case.txt> <out.txt> <col 0|1> [bn] [qblk] [probe] [bhead]\n", argv[0]);
+ 110|         fprintf(stderr, "打不开用例文件: %s\n", argv[1]);
+ 117|             fprintf(stderr, "用例文件在第 %d 个 token 处截断\n", i + 1);
+ 144|         fprintf(stderr, "x/y 字节数不匹配 N*D*isz\n");
+ 154|     AscendC::g_n_dc = 0; AscendC::g_n_get = 0; AscendC::g_n_set = 0; AscendC::g_n_vec = 0;
+ 155|     AscendC::g_wrm_calls[0] = AscendC::g_wrm_calls[1] = 0;
+ 156|     AscendC::g_wrm_pos[0] = AscendC::g_wrm_pos[1] = 0;
+ 166|         fprintf(stderr, "不支持的 D=%lld\n", (long long)c.D);
+ 171|         fprintf(stderr, "输出元素数 %lld != 2E %lld\n", (long long)out.size(), (long long)(2 * E));
+ 175|     fprintf(stderr, "GATE A_calls=%ld A_pos=%ld A_nan=%ld B_calls=%ld B_pos=%ld B_nan=%ld\n",
+ 176|             AscendC::g_wrm_calls[0], AscendC::g_wrm_pos[0], AscendC::g_wrm_nan[0],
+ 177|             AscendC::g_wrm_calls[1], AscendC::g_wrm_pos[1], AscendC::g_wrm_nan[1]);
+ 179|     fprintf(stderr, "STAT dc=%lld get=%lld set=%lld vec=%lld\n",
+ 180|             AscendC::g_n_dc, AscendC::g_n_get, AscendC::g_n_set, AscendC::g_n_vec);
+ 184|         fprintf(stderr, "打不开输出文件: %s\n", argv[2]);
+ 187|     fprintf(o, "%lld\n", (long long)E);
+ 188|     for (int64_t i = 0; i < E; ++i) { fprintf(o, "%lld ", (long long)out[(size_t)i]); }
+ 189|     fprintf(o, "\n");
+ 190|     for (int64_t i = 0; i < E; ++i) { fprintf(o, "%lld ", (long long)out[(size_t)(E + i)]); }
+ 191|     fprintf(o, "\n");

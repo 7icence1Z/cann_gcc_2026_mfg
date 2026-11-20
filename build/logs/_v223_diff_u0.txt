@@ -1,0 +1,48 @@
+diff --git a/ops/radius/v202-faithful/op_kernel/radius.cpp b/ops/radius/v223-closedequal/op_kernel/radius.cpp
+index 08c58c6..c08de37 100644
+--- a/ops/radius/v202-faithful/op_kernel/radius.cpp
++++ b/ops/radius/v223-closedequal/op_kernel/radius.cpp
+@@ -190 +190 @@ radius_done:
+-// 一个核负责的查询区间 [q0, q1)：批号从二分起头，之后随 i 单调前进（O(B + 查询数)）
++// 一个核负责的查询区间 [q0, q1)
+@@ -193,12 +193,6 @@ __aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a) {
+-    int64_t b = 0;
+-    // 查询 q0 落在 y 的哪个 batch：二分（B 可能到 1e6，不能线性找）
+-    if (a.by > 0) {
+-        int64_t lo = 0;
+-        int64_t hi = a.by - 1;
+-        while (lo < hi) {
+-            const int64_t mid = (lo + hi + 1) >> 1;
+-            if (a.py[mid] <= a.q0) {
+-                lo = mid;
+-            } else {
+-                hi = mid - 1;
+-            }
++    // [v223] by <= 0（ptr_y 只有一个元素 ⇒ 没有可用的 y 批边界）：不许除零、也不许猜批。
++    //   本核负责的查询整段 (-1,-1)：走空窗路径，(-1,-1) 预填策略与命中路径逐字相同。
++    if (a.by <= 0) {
++        for (int64_t i = a.q0; i < a.q1; ++i) {
++            RadiusScanQuery<DD, FP16>(i, 0, 0, 0, a.x, 0.0f, 0.0f, 0.0f,
++                                      a.r, a.r2, a.k, a.ignSame, a.o0, a.o1);
+@@ -206 +200 @@ __aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a) {
+-        b = lo;
++        return;
+@@ -209,4 +203,9 @@ __aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a) {
+-        // 批边界只前进：i 单调 ⇒ b 单调
+-        while ((b + 1) < a.by && a.py[b + 1] <= i) {
+-            ++b;
+-        }
++        // ===== [v223] 本包**唯一**语义变量：查询 i → x 批号 =====
++        //   v202: b = last b with ptr_y[b] <= i（二分起头 + 随 i 单调前进；那两段只做这件事）
++        //   v223: b = i * by / m（64 位整数除），即 M 个查询按 By 等分。
++        //   题面 L267/L268 只说 ptr 是 batch 边界；「查询 i 用哪个 x 批」这一维题面从未写过。
++        //   by == 1 ⇒ b ≡ 0 ⇒ 与 v202 逐位相同（用例 1 构造性安全；另有 A 组实测）。
++        const int64_t bIn = (i * a.by) / a.m;   // m > 0 由 Process 早退保证 ⇒ 不除零
++        int64_t b = bIn;
++        if (b > a.bx - 1) { b = a.bx - 1; }     // 钳到 [0, bx-1]：px[b+1] 的下标必须 < bx
++        if (b < 0) { b = 0; }
+@@ -226 +225,3 @@ __aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a) {
+-            if (b < a.bx) {
++            // 批号越界（By > Bx，题面不保证两者相等）⇒ 没有 x 批归属该查询：整段空。
++            //   判据用钳位前的 bIn —— 钳位只服务 px 下标安全，不改变这条「越界即空」的语义。
++            if (bIn < a.bx) {

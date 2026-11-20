@@ -1,0 +1,65 @@
+﻿524 constexpr int64_t VEC_QB  = 16;                // 一批查询（共享一次解交错 + 一次跨流水排空）
+549 const uint32_t oGG  = cur; cur += (uint32_t)(VEC_QB * VEC_GSL * 4);
+575 const int64_t nq = ((qs1 - bq) < VEC_QB) ? (qs1 - bq) : VEC_QB;
+738 const uint32_t oGG   = cur; cur += (uint32_t)(VEC_QB * VEC_GSL * 4);
+761 const int64_t nq = ((qs1 - bq) < VEC_QB) ? (qs1 - bq) : VEC_QB;
+876 //   ① **x 轴分块外置**：x 按 GRID_NB 点一块搬进 UB，一块服务本核**全部**查询
+892 constexpr int64_t GRID_NB     = 2048;   // 每块点数（64 的整数倍）
+941 enum { NB = 2048 };
+1186 if (a.n >= GRID_NB) {
+--- grid bail region ---
+946 __aicore__ inline bool RadiusGridScan(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+947                                       int64_t a0, int64_t b0, int64_t a1, int64_t b1) {
+948     const int64_t NB  = (int64_t)GrdChunk<DD>::NB;
+949     const int64_t QM  = GRID_QMAX;
+950     const int64_t n   = a.n;
+951     const int64_t kk  = a.k;
+952     const bool canScan = (a.r > 0.0f) || (a.r2 > 0.0f);
+953 
+954     // ---- UB 静态布局（起点一律 64 元素 = 256 B 对齐：CompareScalar 的 count 必须 64 对齐）----
+955     uint32_t cur = 0u;
+956     const uint32_t LV_MK = (uint32_t)((((NB / 8) + 32) + 31) / 32 * 32);   // 掩码字节数（按 32 B 取整）
+957     const uint32_t oMK  = cur; cur = ((cur + LV_MK + 63u) & ~63u);
+958     const uint32_t oC0  = cur; cur = ((cur + (uint32_t)(NB * 4) + 63u) & ~63u);
+959     const uint32_t oC1  = cur; cur = ((cur + (uint32_t)(NB * 4) + 63u) & ~63u);
+960     const uint32_t oC2  = cur; cur = ((cur + (uint32_t)((DD == 3 ? NB : 1) * 4) + 63u) & ~63u);
+961     const uint32_t oD2  = cur; cur = ((cur + (uint32_t)(NB * 4) + 63u) & ~63u);
+962     const uint32_t oTT  = cur; cur = ((cur + (uint32_t)(NB * 4) + 63u) & ~63u);
+963     const uint32_t oIX  = cur; cur = ((cur + (uint32_t)(NB * 4) + 63u) & ~63u);   // 恒等表 ixs（两路都用）
+964     const uint32_t oIXB = cur; cur = ((cur + (uint32_t)(NRC_GM_PLANE ? 0 : (NB * 4)) + 63u) & ~63u);  // 字节偏移表 ix（仅 B 路）
+965     const uint32_t oRAW = cur; cur = ((cur + (uint32_t)(NRC_GM_PLANE ? 0 : (NB * DD * 4)) + 63u) & ~63u);
+966     const uint32_t oQY0 = cur; cur = ((cur + (uint32_t)(QM * 4) + 63u) & ~63u);
+967     const uint32_t oQY1 = cur; cur = ((cur + (uint32_t)(QM * 4) + 63u) & ~63u);
+968     const uint32_t oQY2 = cur; cur = ((cur + (uint32_t)((DD == 3 ? QM : 1) * 4) + 63u) & ~63u);
+969     const uint32_t oQCT = cur; cur = ((cur + (uint32_t)(QM * 4) + 63u) & ~63u);
+970     const uint32_t oQFL = cur; cur = ((cur + (uint32_t)(QM * 4) + 63u) & ~63u);
+971     const uint32_t ubEnd = cur;
+972     // 静态闸：UB 预算 196608 B。实算（伪 UB 逐字节账，g_ub_max 实测同值）：
+973     //   默认 0 路 DD=2 NB=4864 → 164608 B (83.7%) / DD=3 NB=3840 → 164352 B (83.6%)
+974     //   备选 1 路 DD=2 NB=8192 → 173248 B (88.1%) / DD=3 NB=6912 → 177024 B (90.0%)
+975     //   超 188 KB 直接交回门控全扫（宁可慢，不越界）；**此闸在任何写之前**。
+976     if (ubEnd > (188u * 1024u)) { return false; }
+977 
+978     LocalTensor<uint8_t>  mk8 (TPosition::VECCALC, oMK,  LV_MK);
+979     LocalTensor<float>    c0  (TPosition::VECCALC, oC0,  (uint32_t)NB);
+980     LocalTensor<float>    c1  (TPosition::VECCALC, oC1,  (uint32_t)NB);
+981     LocalTensor<float>    c2  (TPosition::VECCALC, oC2,  (uint32_t)(DD == 3 ? NB : 1));
+982     LocalTensor<float>    d2  (TPosition::VECCALC, oD2,  (uint32_t)NB);
+983     LocalTensor<float>    tt  (TPosition::VECCALC, oTT,  (uint32_t)NB);
+984     LocalTensor<int32_t>  sel (TPosition::VECCALC, oTT,  (uint32_t)NB);   // GatherMask 落点（int32；复用 tt：不交叠 src）
+985     LocalTensor<int32_t>  ixs (TPosition::VECCALC, oIX,  (uint32_t)NB);   // 恒等表 ixs[e]=e（GatherMask 的 src，int32）
+986 #if !NRC_GM_PLANE
+987     LocalTensor<uint32_t> ix  (TPosition::VECCALC, oIXB, (uint32_t)NB);   // 字节偏移 e*(DD*4)（Gather 用；uint32 是第 140/144 炮证过的形态）
+988 #endif
+989 #if !NRC_GM_PLANE
+990     LocalTensor<float>    raw (TPosition::VECCALC, oRAW, (uint32_t)(NB * DD));
+991 #endif
+992     LocalTensor<float>    qy0 (TPosition::VECCALC, oQY0, (uint32_t)QM);
+993     LocalTensor<float>    qy1 (TPosition::VECCALC, oQY1, (uint32_t)QM);
+994     LocalTensor<float>    qy2 (TPosition::VECCALC, oQY2, (uint32_t)(DD == 3 ? QM : 1));
+995     LocalTensor<uint32_t> qct (TPosition::VECCALC, oQCT, (uint32_t)QM);
+996     LocalTensor<uint32_t> qfl (TPosition::VECCALC, oQFL, (uint32_t)QM);
+997 
+998     __gm__ float *xgp = reinterpret_cast<__gm__ float *>(a.x);
+999     GlobalTensor<float> gx;
+1000     gx.SetGlobalBuffer(xgp);

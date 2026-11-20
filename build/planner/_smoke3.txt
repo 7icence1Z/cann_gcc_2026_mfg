@@ -1,0 +1,42 @@
+======================================================================
+[generic] 10 cases, 0.1s => reg12 alive 5/12
+   存活 full-py-none-i0-f1-sc-le-zr-n1
+   存活 full-py-glob-i1-f1-sc-le-zr-n1
+   存活 full-py-bloc-i1-fg-sc-le-zr-n1
+   存活 suf-py-glob-i1-f1-sc-le-zr-n1
+   存活 suf-py-bloc-i1-f1-sc-le-zr-n1
+   被否 full-py-none-i0-fg-sc-le-zr-n1             <- v185-naivefull/用例2 [self]
+   被否 full-py-glob-i1-fg-sc-le-zr-n1             <- v169-fullscan/用例2 [self]
+   被否 full-py-bloc-i1-f1-sc-le-zr-n1             <- v183-fullwinlocal/用例2 [self]
+   被否 suf-py-none-i0-fg-sc-le-zr-n1              <- v189-suffixnoign/用例2 [self]
+   被否 suf-py-none-i0-f1-sc-le-zr-n1              <- v116-suffixlocalj/用例2 [self]
+   被否 suf-py-glob-i1-fg-sc-le-zr-n1              <- v114-suffixskip/用例2 [self]
+   被否 suf-py-bloc-i1-fg-sc-le-zr-n1              <- v115-suffixlocal/用例2 [self]
+======================================================================
+[wide] 18 cases, 0.1s => reg12 alive 5/12
+   存活 full-py-none-i0-f1-sc-le-zr-n1
+   存活 full-py-glob-i1-f1-sc-le-zr-n1
+   存活 full-py-bloc-i1-fg-sc-le-zr-n1
+   存活 suf-py-glob-i1-f1-sc-le-zr-n1
+   存活 suf-py-bloc-i1-f1-sc-le-zr-n1
+   被否 full-py-none-i0-fg-sc-le-zr-n1             <- v185-naivefull/用例2 [self]
+   被否 full-py-glob-i1-fg-sc-le-zr-n1             <- v169-fullscan/用例2 [self]
+   被否 full-py-bloc-i1-f1-sc-le-zr-n1             <- v183-fullwinlocal/用例2 [self]
+   被否 suf-py-none-i0-fg-sc-le-zr-n1              <- v189-suffixnoign/用例2 [self]
+   被否 suf-py-none-i0-f1-sc-le-zr-n1              <- v116-suffixlocalj/用例2 [self]
+   被否 suf-py-glob-i1-fg-sc-le-zr-n1              <- v114-suffixskip/用例2 [self]
+   被否 suf-py-bloc-i1-fg-sc-le-zr-n1              <- v115-suffixlocal/用例2 [self]
+======================================================================
+[adversarial] 8 cases, 0.0s => reg12 alive 5/12
+   存活 full-py-none-i0-f1-sc-le-zr-n1
+   存活 full-py-glob-i1-f1-sc-le-zr-n1
+   存活 full-py-bloc-i1-fg-sc-le-zr-n1
+   存活 suf-py-glob-i1-f1-sc-le-zr-n1
+   存活 suf-py-bloc-i1-f1-sc-le-zr-n1
+   被否 full-py-none-i0-fg-sc-le-zr-n1             <- v185-naivefull/用例2 [self]
+   被否 full-py-glob-i1-fg-sc-le-zr-n1             <- v169-fullscan/用例2 [self]
+   被否 full-py-bloc-i1-f1-sc-le-zr-n1             <- v183-fullwinlocal/用例2 [self]
+   被否 suf-py-none-i0-fg-sc-le-zr-n1              <- v189-suffixnoign/用例2 [self]
+   被否 suf-py-none-i0-f1-sc-le-zr-n1              <- v116-suffixlocalj/用例2 [self]
+   被否 suf-py-glob-i1-fg-sc-le-zr-n1              <- v114-suffixskip/用例2 [self]
+   被否 suf-py-bloc-i1-fg-sc-le-zr-n1              <- v115-suffixlocal/用例2 [self]

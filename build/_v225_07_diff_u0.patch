@@ -1,0 +1,24 @@
+diff --git a/ops/radius/v218-wrapscan/op_kernel/radius.cpp b/ops/radius/v225-wraplt/op_kernel/radius.cpp
+index 592b9b0..fd2bb42 100644
+--- a/ops/radius/v218-wrapscan/op_kernel/radius.cpp
++++ b/ops/radius/v225-wraplt/op_kernel/radius.cpp
+@@ -8 +8 @@
+-//   C3 命中条件 `d2 <= r*r`；r <= 0 时按题面无命中（整段 -1）
++//   C3 [v225] 命中条件 `d2 < r*r`（严格小于；v218 是 `<=`，本包唯一变量）；r <= 0 时按题面无命中（整段 -1）
+@@ -141 +141 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+-            if (q0 <= r2) {
++            if (q0 < r2) {
+@@ -149 +149 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+-            if (q1 <= r2) {
++            if (q1 < r2) {
+@@ -157 +157 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+-            if (q2 <= r2) {
++            if (q2 < r2) {
+@@ -165 +165 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+-            if (q3 <= r2) {
++            if (q3 < r2) {
+@@ -176 +176 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+-            if (d2 <= r2) {
++            if (d2 < r2) {
+warning: in the working copy of 'ops/radius/v218-wrapscan/op_kernel/radius.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'ops/radius/v225-wraplt/op_kernel/radius.cpp', LF will be replaced by CRLF the next time Git touches it

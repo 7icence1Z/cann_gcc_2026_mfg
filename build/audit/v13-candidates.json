@@ -1,0 +1,125 @@
+{
+  "schema_version": "1.0",
+  "kind": "static_candidate_index",
+  "target": "D:\\cann_gcc_2026_mfg\\ops\\radius\\v13",
+  "scan_status": "indexed",
+  "npu_required": false,
+  "target_executed": false,
+  "semantic_review_required": true,
+  "rule_ids": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A07",
+    "B01",
+    "B02",
+    "B03",
+    "B04",
+    "B05"
+  ],
+  "limits": {
+    "max_file_bytes": 2097152,
+    "max_files": 10000
+  },
+  "files": [
+    {
+      "path": "D:\\cann_gcc_2026_mfg\\ops\\radius\\v13\\CMakeLists.txt",
+      "sha256": "4d80dfa56e57233720d4ad85e61e7219845153b586f04a9691372bd11f221b96",
+      "bytes": 390,
+      "lines": 21,
+      "parser": "inventory_only",
+      "semantic_reviewed": false
+    },
+    {
+      "path": "D:\\cann_gcc_2026_mfg\\ops\\radius\\v13\\NOTES.md",
+      "sha256": "2485f3d03a2ad1cf337fad315395f3c540b45ba046331a7c6b0f29ef7aad4fbb",
+      "bytes": 4036,
+      "lines": 63,
+      "parser": "inventory_only",
+      "semantic_reviewed": false
+    },
+    {
+      "path": "D:\\cann_gcc_2026_mfg\\ops\\radius\\v13\\README.md",
+      "sha256": "578d4892898556bb70488c563435fa8a8b8a0e20b052da7af330232553acec5b",
+      "bytes": 391,
+      "lines": 12,
+      "parser": "inventory_only",
+      "semantic_reviewed": false
+    },
+    {
+      "path": "D:\\cann_gcc_2026_mfg\\ops\\radius\\v13\\op_host\\CMakeLists.txt",
+      "sha256": "819ea7ece6e174adb09d90a86287a955ed2284ff81a087132b2584edc25d1885",
+      "bytes": 599,
+      "lines": 25,
+      "parser": "inventory_only",
+      "semantic_reviewed": false
+    },
+    {
+      "path": "D:\\cann_gcc_2026_mfg\\ops\\radius\\v13\\op_host\\radius.cpp",
+      "sha256": "4447b58ff4b990b25eef6f8328d092857268946dbe6d36c20a125c12ea1682f8",
+      "bytes": 6165,
+      "lines": 128,
+      "parser": "lexical",
+      "semantic_reviewed": false
+    },
+    {
+      "path": "D:\\cann_gcc_2026_mfg\\ops\\radius\\v13\\op_kernel\\CMakeLists.txt",
+      "sha256": "82aad880f308a3aa660d7035fb6a403de3770e7bd79e858e2e25c7cbe319aa0c",
+      "bytes": 293,
+      "lines": 15,
+      "parser": "inventory_only",
+      "semantic_reviewed": false
+    },
+    {
+      "path": "D:\\cann_gcc_2026_mfg\\ops\\radius\\v13\\op_kernel\\radius.cpp",
+      "sha256": "7945632b39b1ccc9fb33f12b5562f29e06c938e012075e5bbf6cc4ecfb51afda",
+      "bytes": 13634,
+      "lines": 321,
+      "parser": "lexical",
+      "semantic_reviewed": false
+    },
+    {
+      "path": "D:\\cann_gcc_2026_mfg\\ops\\radius\\v13\\op_kernel\\radius_tiling.h",
+      "sha256": "b900c0039116e99ff6ee5fb0583160e84847c48d1ef504ab3ea8820817820b81",
+      "bytes": 975,
+      "lines": 20,
+      "parser": "lexical",
+      "semantic_reviewed": false
+    },
+    {
+      "path": "D:\\cann_gcc_2026_mfg\\ops\\radius\\v13\\op_kernel\\tiling_key_radius.h",
+      "sha256": "3c07c40e723fb21f7e2d025489bb8c0c9d2c5efad521e4fe7ab2d49148e660cc",
+      "bytes": 322,
+      "lines": 14,
+      "parser": "lexical",
+      "semantic_reviewed": false
+    }
+  ],
+  "candidates": [
+    {
+      "path": "D:\\cann_gcc_2026_mfg\\ops\\radius\\v13\\op_host\\radius.cpp",
+      "line_start": 28,
+      "line_end": 28,
+      "signal": "structural_dispatch",
+      "rule_hints": [
+        "B01",
+        "A06"
+      ],
+      "snippet": "        if (shape_x == nullptr || shape_y == nullptr || shape_px == nullptr || shape_py == nullptr) {",
+      "review_hint": "核对合法域和 fallback；不以常量/分派定罪。",
+      "is_verdict": false
+    }
+  ],
+  "gaps": [],
+  "opaque_artifacts": [],
+  "excluded": [],
+  "notes": [
+    "Candidates are navigation signals, never violations or a compliance verdict.",
+    "C-family checks are lexical, not a preprocessor or compiler.",
+    "Shell/build/contracts/docs are inventoried, not semantically scanned.",
+    "No matches do not prove compliance. Review entrypoints, dataflow and all rules."
+  ]
+}

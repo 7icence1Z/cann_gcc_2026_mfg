@@ -1,0 +1,6 @@
+# 门强制全开探针（cases_all.txt 全部 552 条）
+
+oa_h0000 : vs novec = 0 条不同 ; vs vec_h0000 = 0 条不同 | STATS cases=552 bn=1 off=0 h1=0 h2=0 h3=0 h4=0 wrmax=1468 sel0=0 gather=185 oob=0 canary=0 unwritten=6
+oa_h1111 : vs novec = 0 条不同 ; vs vec_h0000 = 0 条不同 | STATS cases=552 bn=1 off=0 h1=1 h2=1 h3=1 h4=1 wrmax=1468 sel0=11744 gather=185 oob=0 canary=0 unwritten=6
+poa_h0000 : vs novec = 27 条不同 ; vs vec_h0000 = 27 条不同 | STATS cases=552 bn=1 off=0 h1=0 h2=0 h3=0 h4=0 wrmax=1734 sel0=0 gather=201 oob=0 canary=0 unwritten=2
+poa_h1111 : vs novec = 28 条不同 ; vs vec_h0000 = 28 条不同 | STATS cases=552 bn=1 off=0 h1=1 h2=1 h3=1 h4=1 wrmax=1776 sel0=14208 gather=201 oob=0 canary=0 unwritten=1

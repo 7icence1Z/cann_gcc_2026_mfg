@@ -1,0 +1,6 @@
+== 提交前门禁: ops/radius/v157-timeprobe (contract 语义, 参考 tools/radius_hostsim.py) ==
+  OK   [S1] pack_gate PASS（--strict-warn）
+  OK   [S2] 8 文件齐备，合计 28262 B
+  OK   [S3] 相对 v12 变化 2 个文件: .../NOTES.md", op_kernel/radius.cpp"
+  OK   [S4] 本地语义 519/519 全绿（radius_hostsim.py 参考）
+RESULT: PASS 可以提交

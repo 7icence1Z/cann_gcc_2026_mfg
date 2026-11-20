@@ -1,0 +1,11 @@
+--- v218-wrapscan/op_host/radius.cpp
++++ v240-rnoquad/op_host/radius.cpp
+@@ -65,7 +65,7 @@
+         tiling->r = r;
+         // [v01-fix2] 必须用 "r > 0" 判据而不是 r*r：r 为负时 r*r > 0 会让 kernel 走进扫描分支
+         //   并真的产生命中，而契约 C3 要求 r <= 0 一律无命中（题面：r = 0 时整段 (-1,-1)）。
+-        tiling->r2 = (r > 0.0f) ? (r * r) : 0.0f;
++        tiling->r2 = (r > 0.0f) ? r : 0.0f;
+ 
+         // 查询是唯一的并行轴 ⇒ 核数不超过查询数；查询为 0 时也要开 1 个核（框架要求 >= 1）
+         int32_t block_dim = num_cores_aiv;

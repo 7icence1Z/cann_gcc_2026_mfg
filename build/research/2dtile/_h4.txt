@@ -1,0 +1,22 @@
+rows=50 YES=47 NO=3
+fp16 rows=6 YES=6
+  fp16-d2-n4097-m40          4097    40  2    8    0   f16 OK          OK           YES
+  fp16-d3-n1025-m33          1025    33  3    8    0   f16 OK          OK           YES
+  fp16-d3-n1025-k32-m257-ign   1025   257  3   32    1   f16 OK          OK           YES
+  fp16-d2-n1024-m33-k4       1024    33  2    4    0   f16 OK          OK           YES
+  fp16-d3-n4097-m520-k8      4097   520  3    8    0   f16 OK          OK           YES
+  fp16-d2-n4500-k128-dense   4500    33  2  128    0   f16 OK          OK           YES
+NO rows:
+  seg-d2-bx2by2-n4097        4097    40  2    8    0   f32 OK          OK            NO
+  seg-d2-bx3by2-n1025        1025    40  2    8    0   f32 OK          OK            NO
+  n128-d2-m33                 128    33  2    8    0   f32 OK          OK            NO
+BAD rows:
+--- 对冲/汇总 ---
+主矩阵：50 条用例 ⇒ 反例 0 条；其中**向量分支真跑到**（set>=1024）的 47 条，
+2     on    on    OK 8/8    82541       82541       同字节
+2     on    off   OK 8/8    82541       82541       同字节
+2     off   on    OK 8/8    82541       82541       同字节
+8     on    on    OK 8/8    82541       82541       同字节
+8     on    off   OK 8/8    82541       82541       同字节
+8     off   on    OK 8/8    82541       82541       同字节
+汇总：主矩阵反例 0 条；门控对冲反例 0 条；归约计数不一致 0 处（见上方说明，这一项不构成判据）。

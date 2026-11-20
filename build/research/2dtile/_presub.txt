@@ -1,0 +1,33 @@
+﻿== �ύǰ�Ž�: ops/radius/v331-2dtile-fp32 (contract ����, ���� tools/radius_hostsim.py) ==
+  OK   [S1] pack_gate PASS��--strict-warn��
+  OK   [S2] 8 �ļ��뱸���ϼ� 75212 B
+  OK   [S3] ��� v325-multiplex �仯 2 ���ļ�: .../NOTES.md", op_kernel/radius.cpp"
+  FAIL [S4] ����ģ����û��������ܣ�����ʧ�ܣ���
+ign=1 fp16=0 N=40 M=13 B=2
+CASE multi D=3 K=4 r=1 ign=0 fp16=1 N=19 M=12 B=1
+CASE multi D=3 K=4 r=1 ign=1 fp16=0 N=23 M=1 B=2
+CASE multi D=3 K=4 r=1 ign=0 fp16=0 N=74 M=21 B=4
+CASE multi D=3 K=4 r=1 ign=1 fp16=1 N=12 M=13 B=1
+CASE multi D=3 K=4 r=1 ign=0 fp16=0 N=22 M=10 B=3
+CASE multi D=3 K=4 r=1 ign=1 fp16=0 N=19 M=16 B=2
+CASE multi D=3 K=4 r=1 ign=0 fp16=1 N=13 M=3 B=1
+CASE multi D=3 K=4 r=1 ign=1 fp16=0 N=17 M=11 B=1
+CASE multi D=3 K=4 r=1 ign=0 fp16=0 N=33 M=14 B=2
+CASE M=0 D=2 K=4 r=1 ign=0 fp16=0 N=10 M=0 B=1
+CASE K=0 D=2 K=0 r=1 ign=0 fp16=0 N=10 M=5 B=1
+CASE N=0 D=2 K=4 r=1 ign=0 fp16=0 N=0 M=5 B=1
+CASE N=0-fp16 D=2 K=4 r=1 ign=1 fp16=1 N=0 M=5 B=1
+CASE M=1 D=2 K=4 r=1 ign=0 fp16=0 N=7 M=1 B=1
+CASE ignore-and-self D=2 K=4 r=1 ign=1 fp16=0 N=1 M=1 B=1
+CASE self-hit D=2 K=4 r=1 ign=0 fp16=0 N=1 M=1 B=1
+CASE boundary D=2 K=8 r=1 ign=0 fp16=0 N=4 M=3 B=1
+CASE big D=2 K=32 r=0.7 ign=0 fp16=1 N=999 M=137 B=1
+CASE big D=3 K=32 r=0.7 ign=0 fp16=0 N=999 M=137 B=1
+CASE big D=2 K=32 r=0.7 ign=0 fp16=1 N=999 M=137 B=1
+CASE big D=3 K=32 r=0.7 ign=0 fp16=0 N=999 M=137 B=1
+CASE r=1e30 D=3 K=32 r=1e+30 ign=0 fp16=0 N=12 M=5 B=1
+CASE r=1e30-fp16 D=2 K=32 r=1e+30 ign=1 fp16=1 N=12 M=5 B=1
+
+
+  OK   [S6] ������ж�ͨ��
+RESULT: FAIL �����ύ

@@ -1,0 +1,6 @@
+kernel  v218 md5 = b2b1d4f8aa337bfdfd45e0f6627f824a  bytes = 15040
+kernel  v226 md5 = ee7d1329983569369743e44cdbfb07b3  bytes = 16011  lines = 342
+radius_ref.py md5 = 3d64739d32615330fdaaf7fdb05d4d3a（只读，未改；本次 cell_diff 实际使用的就是这一版）
+CRLF=0  CR=0  ctrl(0x00-0x1F 除 \n\t)=0
+patch: 3 处替换（1 处语义：落批 ptr_y->ptr_x；2 处注释/守卫）
+WROTE D:\cann_gcc_2026_mfg\ops\radius\v226-pxbatch\op_kernel\radius.cpp

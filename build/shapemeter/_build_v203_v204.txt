@@ -1,0 +1,19 @@
+== v203-equalbatch（底座 v202-faithful）
+  文件数 9，CRLF 非 0 的文件：[('D:\\cann_gcc_2026_mfg\\ops\\radius\\v203-equalbatch\\op_host\\CMakeLists.txt', 24)]
+  kernel 15099 B  md5=152e64c470e6787932566b82d3bda1f6  CRLF=0
+  op_host/radius.cpp                 与底座逐字节相同 (f7c2757b5fd9)
+  op_kernel/radius_tiling.h          与底座逐字节相同 (500da3238c8f)
+  op_kernel/tiling_key_radius.h      与底座逐字节相同 (617ecda0a215)
+  numstat vs v202-faithful: 12	19	"D:\\cann_gcc_2026_mfg\\ops\\radius\\v202-faithful\\op_kernel\\radius.cpp" => "D:\\cann_gcc_2026_mfg\\ops\\radius\\v203-equalbatch\\op_kernel\\radius.cpp"
+  numstat vs v115-suffixlocal: 30	29	"D:\\cann_gcc_2026_mfg\\ops\\radius\\v115-suffixlocal\\op_kernel\\radius.cpp" => "D:\\cann_gcc_2026_mfg\\ops\\radius\\v203-equalbatch\\op_kernel\\radius.cpp"
+
+== v204-emeter-faithful（底座 v202-faithful）
+  文件数 9，CRLF 非 0 的文件：[('D:\\cann_gcc_2026_mfg\\ops\\radius\\v204-emeter-faithful\\op_host\\CMakeLists.txt', 24)]
+  kernel 17399 B  md5=7ed5896770bf880be95583a1b8acab91  CRLF=0
+  op_host/radius.cpp                 与底座逐字节相同 (f7c2757b5fd9)
+  op_kernel/radius_tiling.h          与底座逐字节相同 (500da3238c8f)
+  op_kernel/tiling_key_radius.h      与底座逐字节相同 (617ecda0a215)
+  numstat vs v202-faithful: 32	0	"D:\\cann_gcc_2026_mfg\\ops\\radius\\v202-faithful\\op_kernel\\radius.cpp" => "D:\\cann_gcc_2026_mfg\\ops\\radius\\v204-emeter-faithful\\op_kernel\\radius.cpp"
+  numstat vs v115-suffixlocal: 50	10	"D:\\cann_gcc_2026_mfg\\ops\\radius\\v115-suffixlocal\\op_kernel\\radius.cpp" => "D:\\cann_gcc_2026_mfg\\ops\\radius\\v204-emeter-faithful\\op_kernel\\radius.cpp"
+
+NEXT: 写 NOTES.md / README.md（本脚本只保证 kernel 与骨架文件）

@@ -1,0 +1,63 @@
+﻿=== [count141] v327 vs v331 按 API 调用次数（桩计数，非元素数） ===
+
+-- big-d3-n16385-m520-k4
+   gath    v327=1683       v331=153        ratio=0.091
+   dcCalls v327=561        v331=51         ratio=0.091
+   dc      v327=1622280    v331=147480     ratio=0.091
+   wrm     v327=282880     v331=332800     ratio=1.176
+   bar     v327=18803      v331=5267       ratio=0.280
+   sf      v327=2244       v331=752        ratio=0.335
+   wait    v327=2244       v331=752        ratio=0.335
+   get     v327=534560     v331=558480     ratio=1.045
+   getGM   v327=0          v331=0          ratio=n/a
+   set     v327=1024       v331=6224       ratio=6.078
+   vec     v327=107763     v331=31245      ratio=0.290
+-- big-d2-n4097-m520-k8
+   gath    v327=330        v331=30         ratio=0.091
+   dcCalls v327=165        v331=15         ratio=0.091
+   dc      v327=270600     v331=24600      ratio=0.091
+   wrm     v327=83200      v331=133120     ratio=1.600
+   bar     v327=5531       v331=2102       ratio=0.380
+   sf      v327=660        v331=290        ratio=0.439
+   wait    v327=660        v331=290        ratio=0.439
+   get     v327=135200     v331=143000     ratio=1.058
+   getGM   v327=0          v331=0          ratio=n/a
+   set     v327=1024       v331=4664       ratio=4.555
+   vec     v327=23730      v331=9372       ratio=0.395
+-- dense-d2-n4097-m33
+   gath    v327=6          v331=8          ratio=1.333
+   dcCalls v327=3          v331=4          ratio=1.333
+   dc      v327=6144       v331=8192       ratio=1.333
+   wrm     v327=1056       v331=4224       ratio=4.000
+   bar     v327=73         v331=72         ratio=0.986
+   sf      v327=12         v331=18         ratio=1.500
+   wait    v327=12         v331=18         ratio=1.500
+   get     v327=132        v331=396        ratio=3.000
+   getGM   v327=0          v331=0          ratio=n/a
+   set     v327=1024       v331=1255       ratio=1.226
+   vec     v327=303        v331=299        ratio=0.987
+-- nohit-d2-n4097-m257
+   gath    v327=170        v331=20         ratio=0.118
+   dcCalls v327=85         v331=10         ratio=0.118
+   dc      v327=139400     v331=16400      ratio=0.118
+   wrm     v327=41120      v331=65792      ratio=1.600
+   bar     v327=2741       v331=1043       ratio=0.381
+   sf      v327=340        v331=152        ratio=0.447
+   wait    v327=340        v331=152        ratio=0.447
+   get     v327=66820      v331=70675      ratio=1.058
+   getGM   v327=0          v331=0          ratio=n/a
+   set     v327=1024       v331=2823       ratio=2.757
+   vec     v327=11735      v331=4634       ratio=0.395
+-- fp16-d3-n4097-m520-k8
+   gath    v327=0          v331=495        ratio=n/a
+   dcCalls v327=0          v331=165        ratio=n/a
+   dc      v327=0          v331=406032     ratio=n/a
+   wrm     v327=0          v331=83200      ratio=n/a
+   bar     v327=0          v331=5696       ratio=n/a
+   sf      v327=0          v331=660        ratio=n/a
+   wait    v327=0          v331=660        ratio=n/a
+   get     v327=0          v331=135200     ratio=n/a
+   getGM   v327=0          v331=0          ratio=n/a
+   set     v327=0          v331=1024       ratio=n/a
+   vec     v327=0          v331=31695      ratio=n/a
+

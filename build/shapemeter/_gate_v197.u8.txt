@@ -1,0 +1,22 @@
+﻿== 提交前门禁: ops\radius\v197-mmeter (probe 语义, 参考 tools/radius_hostsim.py) ==
+  OK   [S1] pack_gate PASS（--strict-warn）
+  OK   [S2] 8 文件齐备，合计 24501 B
+  OK   [S3] 相对 v12 变化 2 个文件: .../NOTES.md", op_kernel/radius.cpp"
+  OK   [S4] 本地偏差 68/519（probe 语义，允许；⚠️ 不代表题面语义）
+  OK   [S5] NOTES.md 已声明预期与读法
+  FAIL [S6] kernel 与语义矩阵里任何一格都不逐元素全等 ⇒ 本炮语义无法归因
+  suffix-global-global-dist                    1421
+  suffix-global-local-dist                     1421
+  suffix-none-global-dist                      1423
+  suffix-none-local-dist                       1423
+  suffix-attrlocal-global-dist                 1426
+  full-local-local-dist                        1435
+  full-global-local-dist                       1436
+  full-none-local-dist                         1439
+  full-global-global-dist                      1440
+  full-local-global-dist                       1440
+  full-none-global-dist                        1444
+
+没有任何一格逐元素全等；最接近的是 closed-attr-global-scan（错 1096 个元素）
+⇒ 这颗 kernel 实现的语义不在矩阵内，或实现有 bug。
+RESULT: FAIL 不许提交

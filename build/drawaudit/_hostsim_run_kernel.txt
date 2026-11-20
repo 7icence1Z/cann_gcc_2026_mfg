@@ -1,0 +1,150 @@
+321:     __gm__ uint8_t* yp = (__gm__ uint8_t*)c.ybuf.data();
+322:     __gm__ int64_t* px = (__gm__ int64_t*)c.px.data();
+323:     __gm__ int64_t* py = (__gm__ int64_t*)c.py.data();
+324:     __gm__ int64_t* o0 = big.data() + PAD;
+325:     for (int64_t bid = 0; bid < bn; ++bid) {
+326:         RadiusCoreArgs a;
+327:         a.m = c.M; a.k = c.K;
+328:         // G_SEG=1 时与 op_host/radius.cpp 的 SetTiling 逐字段对齐；
+329:         // G_SEG=0 时保留旧值（bx=by=B），以便复现历史读数。
+330:         a.bx = G_SEG ? (int64_t)c.px.size() - 1 : c.B;
+331:         a.by = G_SEG ? (int64_t)c.py.size() - 1 : c.B;
+332:     if (G_POLICY == 20) a.ignSame = a.ignSame && (a.bx > 1) && (a.by > 1) && (a.bx != a.by);   // [v126] 只在多批且 bx!=by 时剔除
+333:         a.n = c.N;
+334:         a.q0 = c.M * bid / bn;
+335:         a.q1 = c.M * (bid + 1) / bn;
+336:         if (a.q0 >= a.q1) continue;
+337:         a.r2 = G_SEG ? ((c.r > 0.0f) ? (c.r * c.r) : 0.0f) : (c.r * c.r);
+338:         // host 里 ignSame = 属性 && (x 与 y 同一块 GM)；模拟器 x/y 恒为两块独立缓冲
+339:         a.ignSame = G_SEG ? (c.ign && (G_POLICY == 0 || G_POLICY == 1 || G_POLICY == 14 || G_POLICY == 15 || G_POLICY == 16 || G_POLICY == 20 || G_POLICY == 21 || G_POLICY == 28 || G_POLICY == 29 || G_POLICY == 30 || G_POLICY == 31 || G_POLICY == 23)) : c.ign;
+340:         __SEG_ASSIGN__
+341: #ifdef RADIUS_IOMODE
+342:         // [IO 模式] 与 op_host/radius.cpp 的 SetTiling 逐字段对齐：
+343:         //   ignSame = 属性原值；seg = (bx > 1)（v115 的 L275）。
+344:         a.ignSame = c.ign;
+345:         a.seg = (a.bx > 1);
+346: #endif
+347:         a.x = xp; a.y = yp; a.px = px; a.py = py;
+348:         a.o0 = o0; a.o1 = o0 + E;
+349:         RadiusRunRange<DD, FP16>(a);
+350:     }
+351:     for (int64_t t = 0; t < PAD; ++t) {
+352:         if (big[(size_t)t] != 424242 || big[(size_t)(2 * E + PAD + t)] != 424242) {
+353:             printf("CANARY 越界写 E=%lld bn=%lld\n", (long long)E, (long long)bn);
+354:             ++g_fail;
+355:             break;
+356:         }
+357:     }
+358:     for (int64_t t = 0; t < 2 * E; ++t) out[(size_t)t] = big[(size_t)(PAD + t)];
+359: }
+360: 
+361: static void check(const CaseIn& c, const char* tag) {
+362:     ++g_cases;
+363:     fprintf(stderr, "CASE %s D=%lld K=%lld r=%g ign=%d fp16=%d N=%lld M=%lld B=%lld\n",
+364:             tag, (long long)c.D, (long long)c.K, (double)c.r, (int)c.ign, (int)c.fp16,
+365:             (long long)c.N, (long long)c.M, (long long)c.B);
+366:     // K == 0 时 E == 0：题目不让上传这种用例，kernel 侧在 Process() 里直接早退，
+367:     // 这里也只验"输出尺寸为 0"，不去跑核心段（否则会写到空缓冲区，是假阳性崩溃）。
+368:     if (c.K <= 0 || c.M <= 0) {
+369:         const std::vector<int64_t> want = ref_run(c);
+370:         if (!want.empty()) {
+371:             printf("FAIL[%s] 空输出用例的参考结果非空\n", tag);
+372:             ++g_fail;
+373:         }
+374:         return;
+375:     }
+376:     const std::vector<int64_t> want = ref_run(c);
+377:     for (int bn : {1, 3, 7, 40}) {
+378:         std::vector<int64_t> got;
+379:         if (c.D == 3) {
+380:             if (c.fp16) run_kernel<3, true>(c, got, bn);
+381:             else        run_kernel<3, false>(c, got, bn);
+382:         } else {
+383:             if (c.fp16) run_kernel<2, true>(c, got, bn);
+384:             else        run_kernel<2, false>(c, got, bn);
+385:         }
+386:         if (got.size() != want.size()) {
+387:             printf("FAIL[%s] bn=%d size %zu != %zu\n", tag, bn, got.size(), want.size());
+388:             ++g_fail;
+389:             continue;
+390:         }
+391:         for (size_t t = 0; t < want.size(); ++t) {
+392:             if (got[t] != want[t]) {
+393:                 const int64_t E = c.M * c.K;
+394:                 const size_t s = t % (size_t)E;
+395:                 const size_t row = t / (size_t)E;
+396:                 printf("FAIL[%s] bn=%d row=%zu slot=%zu (query %zu, kth %zu): got %lld want %lld"
+397:                        " | D=%lld K=%lld M=%lld N=%lld B=%lld r=%g ign=%d fp16=%d\n",
+398:                        tag, bn, row, s, (size_t)(s / (size_t)c.K), (size_t)(s % (size_t)c.K),
+399:                        (long long)got[t], (long long)want[t],
+400:                        (long long)c.D, (long long)c.K, (long long)c.M, (long long)c.N,
+401:                        (long long)c.B, (double)c.r, (int)c.ign, (int)c.fp16);
+402:                 if (getenv("RADIUS_DUMP_PTR")) {   // 取证：打印 ptr_x / ptr_y
+403:                     printf("   px=[");
+404:                     for (size_t q = 0; q < c.px.size(); ++q) printf("%lld,", (long long)c.px[q]);
+405:                     printf("]  py=[");
+406:                     for (size_t q = 0; q < c.py.size(); ++q) printf("%lld,", (long long)c.py[q]);
+407:                     printf("]\n   got=["); 
+408:                     for (size_t q = 0; q < 2 * (size_t)c.K; ++q) printf("%lld,", (long long)got[q]);
+409:                     printf("]\n   want=["); 
+410:                     for (size_t q = 0; q < 2 * (size_t)c.K; ++q) printf("%lld,", (long long)want[q]);
+411:                     printf("]\n");
+412:                 }
+413:                 ++g_fail;
+414:                 break;
+415:             }
+416:         }
+417:     }
+418: }
+419: 
+420: static void put_xy(CaseIn& c, std::mt19937& rng, double scale) {
+421:     if (c.fp16) {
+422:         c.xbuf.resize((size_t)c.N * c.D * 2);
+423:         c.ybuf.resize((size_t)c.M * c.D * 2);
+424:         std::uniform_real_distribution<double> u(-scale, scale);
+425:         uint16_t* xh = (uint16_t*)c.xbuf.data();
+426:         uint16_t* yh = (uint16_t*)c.ybuf.data();
+427:         // 只生成"正规且能无损往返"的值: 取 float32 后按 half 规格量化回来
+428:         for (size_t t = 0; t < (size_t)c.N * c.D; ++t) {
+429:             const float v = (float)u(rng);
+430:             xh[t] = (uint16_t)half_quant(v);
+431:         }
+432:         for (size_t t = 0; t < (size_t)c.M * c.D; ++t) {
+433:             const float v = (float)u(rng);
+434:             yh[t] = (uint16_t)half_quant(v);
+435:         }
+436:     } else {
+437:         c.xbuf.resize((size_t)c.N * c.D * 4);
+438:         c.ybuf.resize((size_t)c.M * c.D * 4);
+439:         std::uniform_real_distribution<double> u(-scale, scale);
+440:         float* xf = (float*)c.xbuf.data();
+441:         float* yf = (float*)c.ybuf.data();
+442:         for (size_t t = 0; t < (size_t)c.N * c.D; ++t) xf[t] = (float)u(rng);
+443:         for (size_t t = 0; t < (size_t)c.M * c.D; ++t) yf[t] = (float)u(rng);
+444:     }
+445: }
+446: 
+447: // 单批随机
+448: static void case_single(std::mt19937& rng, int64_t N, int64_t M, int64_t D, int64_t K,
+449:                         float r, bool ign, bool fp16, const char* tag) {
+450:     CaseIn c;
+451:     c.D = D; c.K = K; c.M = M; c.N = N; c.B = 1; c.r = r; c.ign = ign; c.fp16 = fp16;
+452:     c.px = {0, N};
+453:     c.py = {0, M};
+454:     put_xy(c, rng, 2.0);
+455:     check(c, tag);
+456: }
+457: 
+458: // 多批（含空批）
+459: static void case_multi(std::mt19937& rng, std::vector<int64_t> nx, std::vector<int64_t> ny,
+460:                        int64_t D, int64_t K, float r, bool ign, bool fp16, const char* tag) {
+461:     CaseIn c;
+462:     c.D = D; c.K = K; c.B = (int64_t)nx.size(); c.r = r; c.ign = ign; c.fp16 = fp16;
+463:     c.px.clear(); c.py.clear();
+464:     c.px.push_back(0); c.py.push_back(0);
+465:     for (auto v : nx) c.px.push_back(c.px.back() + v);
+466:     for (auto v : ny) c.py.push_back(c.py.back() + v);
+467:     c.N = c.px.back(); c.M = c.py.back();
+468:     put_xy(c, rng, 2.0);
+469:     check(c, tag);
+470: }

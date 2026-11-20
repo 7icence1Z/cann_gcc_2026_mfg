@@ -1,0 +1,64 @@
+diff --git a/ops/radius/v115-suffixlocal/op_kernel/radius.cpp b/ops/radius/v220-fulllocal/op_kernel/radius.cpp
+index aca6353..78c9e68 100644
+--- a/ops/radius/v115-suffixlocal/op_kernel/radius.cpp
++++ b/ops/radius/v220-fulllocal/op_kernel/radius.cpp
+@@ -114 +114,3 @@ __aicore__ inline float RadiusDist2(__gm__ uint8_t *base, int64_t j, float y0, f
+-// 一条查询的完整扫描：从 xb 扫到 xe，收满 k 就停，剩下的槽位填 (-1,-1)。
++// 一条查询的完整扫描：从 xb 扫到 xe（v220 下 xb 恒 0 ⇒ 池 = 全部 [0,n)），收满 k 就停，
++// 剩下的槽位填 (-1,-1)。xloc 是 row1 与自剔除的**局部原点**，与扫描起点 xb 解耦：
++//   v115: row1 = j - xb（原点 = 扫描起点）；v220: row1 = j - xloc，xb = 0、xloc = ptr_x[b]。
+@@ -116,0 +119 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
++                                       int64_t xloc,
+@@ -133 +136 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+-                if (!(ignSame && ((j + 0) - xb) == (i - yb))) {
++                if (!(ignSame && ((j + 0) - xloc) == (i - yb))) {
+@@ -135 +138 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+-                    o1[slot + cnt] = j + 0;
++                    o1[slot + cnt] = j + 0 - xloc;   // [v220] row1 = 批内局部号
+@@ -141 +144 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+-                if (!(ignSame && ((j + 1) - xb) == (i - yb))) {
++                if (!(ignSame && ((j + 1) - xloc) == (i - yb))) {
+@@ -143 +146 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+-                    o1[slot + cnt] = j + 1;
++                    o1[slot + cnt] = j + 1 - xloc;   // [v220] row1 = 批内局部号
+@@ -149 +152 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+-                if (!(ignSame && ((j + 2) - xb) == (i - yb))) {
++                if (!(ignSame && ((j + 2) - xloc) == (i - yb))) {
+@@ -151 +154 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+-                    o1[slot + cnt] = j + 2;
++                    o1[slot + cnt] = j + 2 - xloc;   // [v220] row1 = 批内局部号
+@@ -157 +160 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+-                if (!(ignSame && ((j + 3) - xb) == (i - yb))) {
++                if (!(ignSame && ((j + 3) - xloc) == (i - yb))) {
+@@ -159 +162 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+-                    o1[slot + cnt] = j + 3;
++                    o1[slot + cnt] = j + 3 - xloc;   // [v220] row1 = 批内局部号
+@@ -168 +171 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+-                if (!(ignSame && (j - xb) == (i - yb))) {
++                if (!(ignSame && (j - xloc) == (i - yb))) {
+@@ -170 +173 @@ __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_
+-                    o1[slot + cnt] = j;
++                    o1[slot + cnt] = j - xloc;       // [v220] row1 = 批内局部号
+@@ -218 +221,4 @@ __aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a) {
+-        int64_t xb = 0;
++        // [v220] 扫描起点与 row1/自剔除的原点**解耦**：
++        //   * 扫描池恒为 [0, n)（xb = 0、xe = a.n）—— 覆盖面 = v169-fullscan；
++        //   * row1 / 自剔除用局部原点 xloc = ptr_x[b]（本批全局起点），不随扫描起点走。
++        const int64_t xb = 0;      // [v220] 扫描起点恒 0 ⇒ 池 = [0,n)（不再是后缀 [px[b],n)）
+@@ -220,8 +226,5 @@ __aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a) {
+-        if (a.seg) {
+-            if (b < a.bx) {
+-                xb = a.px[b];
+-                xe = a.n;          // [v84] 后缀窗：从本 batch 起点扫到数组末尾
+-            } else {
+-                xb = 0;
+-                xe = 0;
+-            }
++        int64_t xloc = 0;          // [v220] 只喂 row1 与自剔除，不喂扫描起点
++        if (b >= a.bx) {
++            xe = 0;                // 越界批：整段 (-1,-1)（矩阵 beyond='empty'，与 seg 无关）
++        } else if (a.seg) {
++            xloc = a.px[b];        // [v220] seg 开才减 ptr_x[b]；bx==1 ⇒ xloc 恒 0
+@@ -244 +247 @@ __aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a) {
+-        RadiusScanQuery<DD, FP16>(i, xb, xe, yb, a.x, y0, y1, y2, a.r2, a.k, a.ignSame, a.o0, a.o1);
++        RadiusScanQuery<DD, FP16>(i, xb, xe, yb, xloc, a.x, y0, y1, y2, a.r2, a.k, a.ignSame, a.o0, a.o1);

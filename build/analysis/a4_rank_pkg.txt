@@ -1,0 +1,254 @@
+====================================================================================================
+data/rank_6af1ca066bd0f9be379a6c84.json  keys: ['total', 'rows', 'testcases']
+  total: 32
+  rows: list(32)
+    elem keys: ['rank', 'user_id', 'user', 'submitter', 'team', 'submission_id', 'submission', 'status', 'create_time', 'score', 'result']
+    elem[0]: {"rank": 1, "user_id": "6ac9102f694b590c3ccf2515", "user": {"_id": "6ac9102f694b590c3ccf2515", "nickname": "bewater", "ID": 9415, "group_nickname": null}, "submitter": {"_id": "6ac9102f694b590c3ccf2515", "nickname": "bewater", "ID": 9415, "group_nickname": null}, "team": {"_id": "6af16d7b6bd0f9be37e7180b", "ID": 5313, "team_id": "2119082836295544833", "team_name": "bewater114 的队伍"}, "submission_id": "6afa8f716bd0f9be37a6b455", "submission": {"_id": "6afa8f716bd0f9be37a6b455", "ID": 1357887, "status": "Pass", "create_time": "2026-11-16T05:06:57.158Z"}, "status": "Pass", "create_time": "2026-11-16T05:06:57.158Z", "score": 71.45, "result": [{"testcase_id": "6af1ca066bd0f9be379a6c89", "time": 23.58, "precision_ratio": 1, "testcase_status": "Pass", "score": 0}, {"testcase_id": "6af1ca076bd0f9be379a6c8d", "time": 7.416666666666667, "precision_ratio": 1, "testcase_status": "Pass", "score": 0}, 
+  testcases: list(8)
+    elem keys: ['_id', 'id', 'ID', 'baseline', 'tbest', 'type']
+    elem[0]: {"_id": "6af1ca066bd0f9be379a6c89", "id": "6af1ca066bd0f9be379a6c89", "ID": 25193, "baseline": null, "tbest": 9.163333333333334, "type": "default"}
+
+====================================================================================================
+package zip size 4442 magic b'PK\x03\x04'
+  code/  0B
+  code/README.md  391B
+  code/CMakeLists.txt  390B
+  code/op_kernel/  0B
+  code/op_kernel/tiling_key_radius.h  322B
+  code/op_kernel/radius.cpp  777B
+  code/op_kernel/radius_tiling.h  120B
+  code/op_kernel/CMakeLists.txt  293B
+  code/op_host/  0B
+  code/op_host/radius.cpp  3921B
+  code/op_host/CMakeLists.txt  599B
+
+--- code/README.md (391B) ---
+# 算子编译
+
+安装 CANN Toolkit 9.0 或兼容版本及 CMake，然后执行：
+
+```bash
+source /path/to/cann/set_env.sh
+cmake -S . -B build -DCANNJUDGE_COMPILE_JOBS=4
+cmake --build build --parallel 4 --target binary package
+```
+
+编辑 op_host 和 op_kernel 下的源码。安装包生成在 build 目录中。
+工程使用生成时指定的芯片型号；本工程提供编译流程。
+
+
+--- code/CMakeLists.txt (390B) ---
+cmake_minimum_required(VERSION 3.16.0)
+
+project(custom_project)
+
+if(NOT DEFINED CANNJUDGE_COMPILE_JOBS)
+    set(CANNJUDGE_COMPILE_JOBS 4)
+endif()
+
+set(ASCEND_COMPUTE_UNIT ascend910b)
+find_package(ASC REQUIRED)
+
+set(package_name custom)
+
+npu_op_package(${package_name}
+    TYPE RUN
+    CONFIG
+        INSTALL_PATH ${CMAKE_BINARY_DIR}
+)
+
+add_subdirectory(op_host)
+add_subdirectory(op_kernel)
+
+
+--- code/op_kernel/tiling_key_radius.h (322B) ---
+// TilingKey模板定义的头文件
+#pragma once
+
+#include "ascendc/host_api/tiling/template_argument.h"
+
+ASCENDC_TPL_ARGS_DECL(Radius,
+    ASCENDC_TPL_DATATYPE_DECL(DT_X, C_DT_FLOAT, C_DT_FLOAT16),
+);
+
+ASCENDC_TPL_SEL(
+    ASCENDC_TPL_ARGS_SEL(
+        ASCENDC_TPL_DATATYPE_SEL(DT_X, C_DT_FLOAT, C_DT_FLOAT16),
+    ),
+);
+
+--- code/op_kernel/radius.cpp (777B) ---
+// Kernel侧核函数实现
+#include "kernel_operator.h"
+
+#include "radius_tiling.h"
+#include "tiling_key_radius.h"
+
+template <class DT_X>
+class KernelRadius {
+public:
+    __aicore__ inline KernelRadius() {}
+    __aicore__ inline void Init(GM_ADDR x, GM_ADDR y, GM_ADDR ptr_x, GM_ADDR ptr_y, GM_ADDR out, uint32_t length) {
+
+    }
+    __aicore__ inline void Process() {
+
+    }
+private:
+
+};
+
+template <typename DT_X>
+ __global__ __aicore__ void radius(GM_ADDR x, GM_ADDR y, GM_ADDR ptr_x, GM_ADDR ptr_y, GM_ADDR out, GM_ADDR workspace, GM_ADDR tiling) {
+    REGISTER_TILING_DEFAULT(RadiusTilingData);
+    GET_TILING_DATA_WITH_STRUCT(RadiusTilingData, tiling_data, tiling);
+    KernelRadius<DT_X> op;
+    op.Init(x, y, ptr_x, ptr_y, out, tiling_data.length);
+    op.Process();
+}
+
+
+--- code/op_kernel/radius_tiling.h (120B) ---
+// Tiling结构体定义的头文件
+#pragma once
+
+#include <cstdint>
+
+struct RadiusTilingData {
+    uint32_t length;
+};
+
+--- code/op_kernel/CMakeLists.txt (293B) ---
+# kernel源码
+npu_op_kernel_sources(ascendc_kernels
+    KERNEL_DIR ./
+)
+
+# kernel动态库
+npu_op_kernel_library(ascendc_kernels
+    SRC_BASE ${CMAKE_CURRENT_SOURCE_DIR}
+    TILING_LIBRARY cust_optiling
+)
+
+# 添加到package中
+npu_op_package_add(${package_name}
+    LIBRARY ascendc_kernels
+)
+
+--- code/op_host/radius.cpp (3921B) ---
+// Host侧Tiling实现
+#include "register/op_def_registry.h"
+#include "tiling/platform/platform_ascendc.h"
+
+#include "../op_kernel/radius_tiling.h"
+#include "../op_kernel/tiling_key_radius.h"
+
+namespace optiling {
+    static ge::graphStatus TilingFunc(gert::TilingContext *context) {
+        // 示例: 获取平台信息
+        auto platform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
+        int32_t num_cores_aiv = platform.GetCoreNumAiv();
+        uint64_t ub_size;
+        platform.GetCoreMemSize(platform_ascendc::CoreMemType::UB, ub_size);
+        // 示例: 获取算子输入数组信息
+        const gert::Tensor* tensor_x = context->GetRequiredInputTensor(0);
+        const gert::Tensor* tensor_y = context->GetRequiredInputTensor(1);
+        const gert::Tensor* tensor_ptr_x = context->GetRequiredInputTensor(2);
+        const gert::Tensor* tensor_ptr_y = context->GetRequiredInputTensor(3);
+        ge::DataType dtype_x = tensor_x->GetDataType(); // 获取数据类型
+        int dtype_size_x = ge::GetSizeByDataType(dtype_x); // 获取数据类型的字长
+        uint32_t length_x = tensor_x->GetShapeSize(); // 获取元素个数
+        uint32_t size_x = tensor_x->GetSize(); // 获取内存大小
+        // 示例: 获取算子输入属性
+        const gert::RuntimeAttrs *attrs = context->GetAttrs();
+        const float *attr_r = attrs->GetFloat(0);
+        const int64_t *attr_max_num_neighbors = attrs->GetInt(1);
+        const bool *attr_ignore_same_index = attrs->GetBool(2);
+        // 示例: 配置tiling key, 从而实现kernel侧不同数据类型/算法的区分
+        uint32_t DT_X = static_cast<uint32_t>(dtype_x);
+        ASCENDC_TPL_SEL_PARAM(context, DT_X);
+        // 示例: 计算tiling方案并填充tiling结构体
+        RadiusTilingData* tiling = context->GetTilingData<RadiusTilingData>();
+        tiling->length = length_x;
+        // 配置启动核数
+        context->SetBlockDim(num_cores_aiv);
+        // 配置workspace大小
+        size_t *currentWorkspace = context->GetWorkspaceSizes(1);
+        currentWorkspace[0] = 0;
+        return ge::GRAPH_SUCCESS;
+    }
+}  // namespace optiling
+
+namespace ge {
+    static graphStatus InferShape(gert::InferShapeContext *context) {
+        return GRAPH_SUCCESS;
+    }
+    static graphStatus InferDataType(gert::InferDataTypeContext *context) {
+        return ge::GRAPH_SUCCESS;
+    }
+}  // namespace ge
+
+namespace ops {
+    class Radius : public OpDef {
+    public:
+        explicit Radius(const char *name) : OpDef(name) {
+            this->Input("x")
+                .ParamType(REQUIRED)
+                .DataType({ge::DT_FLOAT, ge::DT_FLOAT16})
+                .Format({ge::FORMAT_ND, ge::FORMAT_ND});
+            this->Input("y")
+                .ParamType(REQUIRED)
+                .DataType({ge::DT_FLOAT, ge::DT_FLOAT16})
+                .Format({ge::FORMAT_ND, ge::FORMAT_ND});
+            this->Input("ptr_x")
+                .ParamType(REQUIRED)
+                .DataType({ge::DT_INT64, ge::DT_INT64})
+                .Format({ge::FORMAT_ND, ge::FORMAT_ND});
+            this->Input("ptr_y")
+                .ParamType(REQUIRED)
+                .DataType({ge::DT_INT64, ge::DT_INT64})
+                .Format({ge::FORMAT_ND, ge::FORMAT_ND});
+            this->Output("out")
+                .ParamType(REQUIRED)
+                .DataType({ge::DT_INT64, ge::DT_INT64})
+                .Format({ge::FORMAT_ND, ge::FORMAT_ND});
+            this->Attr("r").AttrType(OPTIONAL).Float(1.0);
+            this->Attr("max_num_neighbors").AttrType(OPTIONAL).Int(32);
+            this->Attr("ignore_same_index").AttrType(OPTIONAL).Bool();
+            this->SetInferShape(ge::InferShape).SetInferDataType(ge::InferDataType);
+            this->AICore()
+                .SetTiling(optiling::TilingFunc)
+                .AddConfig("ascend910b");
+        }
+    };
+    OP_ADD(Radius);
+}  // namespace ops
+
+
+--- code/op_host/CMakeLists.txt (599B) ---
+file(GLOB host_src ./*.cpp)
+
+# host侧源码
+npu_op_code_gen(
+    JOBS ${CANNJUDGE_COMPILE_JOBS}
+    SRC ${host_src}
+    PACKAGE ${package_name}
+    OUT_DIR ${ASCEND_AUTOGEN_PATH}
+)
+
+# tiling动态库
+npu_op_library(cust_optiling TILING ${host_src})
+
+# aclnn单算子调用的动态库
+file(GLOB autogen_aclnn_src ${ASCEND_AUTOGEN_PATH}/aclnn_*.cpp)
+set_source_files_properties(${autogen_aclnn_src} PROPERTIES GENERATED TRUE)
+npu_op_library(cust_opapi ACLNN
+    ${autogen_aclnn_src}
+)
+
+npu_op_package_add(${package_name}
+    LIBRARY
+        cust_optiling
+        cust_opapi
+)
+

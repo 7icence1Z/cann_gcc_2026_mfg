@@ -1,0 +1,68 @@
+﻿  case00 bx=1 by=1 D=2 k=8 n=60 m=20  best=full-none-global-scan              mism=0
+  case01 bx=1 by=1 D=3 k=8 n=60 m=20  best=full-global-global-scan            mism=0
+  case02 bx=2 by=2 D=2 k=4 n=80 m=24  best=full-none-global-scan              mism=0
+  case03 bx=3 by=3 D=2 k=4 n=80 m=24  best=suffix-local-local-scan            mism=6
+  case04 bx=2 by=3 D=2 k=4 n=50 m=18  best=full-none-global-scan              mism=7
+  case05 bx=3 by=2 D=2 k=4 n=50 m=18  best=full-none-global-scan              mism=3
+  case06 bx=4 by=4 D=2 k=2 n=3 m=5  best=suffix-attrlocal-global-pystart    mism=1
+  case07 bx=2 by=2 D=2 k=32 n=12 m=6  best=full-none-global-scan              mism=18
+  case08 bx=2 by=2 D=2 k=6 n=40 m=10  best=full-none-global-scan              mism=0
+  case09 bx=2 by=2 D=3 k=4 n=64 m=16  best=full-global-global-scan            mism=12
+  case10 bx=5 by=5 D=2 k=3 n=100 m=8  best=full-none-global-scan              mism=0
+  case11 bx=1 by=1 D=2 k=1 n=7 m=1  best=full-none-global-scan              mism=0
+
+语义格比对（全 12 个用例的错元素总数，升序）
+  cell                                     mismatch
+  suffix-attrlocal-local-scan                    51
+  full-attr-global-scan                          75
+  full-attrlocal-global-scan                     75
+  closed-attrlocal-local-scan                    89
+  suffix-none-local-scan                        133
+  full-none-global-scan                         138
+  closed-none-local-scan                        171
+  suffix-global-local-scan                      186
+  full-local-global-scan                        189
+  full-global-global-scan                       199
+  closed-global-local-scan                      207
+  suffix-local-local-scan                       222
+  closed-local-local-scan                       244
+  suffix-attrlocal-global-pystart               250
+  suffix-attr-global-scan                       263
+  suffix-attrlocal-global-scan                  263
+  suffix-equalbatch-globalj                     263
+  full-attrlocal-local-scan                     277
+  closed-attr-global-scan                       301
+  closed-attrlocal-global-scan                  301
+  suffix-none-global-scan                       326
+  full-none-local-scan                          340
+  closed-none-global-scan                       364
+  beyond-empty                                  364
+  suffix-global-global-scan                     375
+  suffix-local-global-scan                      376
+  full-global-local-scan                        385
+  full-local-local-scan                         385
+  closed-global-global-scan                     396
+  closed-local-global-scan                      398
+  beyond-clamp-last                             412
+  suffix-attrlocal-global-dist                  755
+  suffix-none-local-dist                        777
+  suffix-none-global-dist                       784
+  suffix-global-local-dist                      786
+  suffix-local-local-dist                       788
+  full-none-global-dist                         791
+  closed-none-local-dist                        791
+  suffix-global-global-dist                     793
+  full-none-local-dist                          794
+  suffix-local-global-dist                      794
+  full-global-global-dist                       796
+  full-local-global-dist                        797
+  full-global-local-dist                        798
+  full-local-local-dist                         799
+  closed-none-global-dist                       800
+  closed-global-local-dist                      801
+  closed-local-local-dist                       804
+  closed-global-global-dist                     810
+  closed-local-global-dist                      812
+
+没有任何一格逐元素全等；最接近的是 suffix-attrlocal-local-scan（错 51 个元素）
+⇒ 这颗 kernel 实现的语义不在矩阵内，或实现有 bug。

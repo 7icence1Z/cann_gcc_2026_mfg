@@ -1,0 +1,49 @@
+﻿----- 250..275
+ 250| 
+ 251|     ex_b, ex_n, ex_o = exe_for(0), exe_for(1), exe_for(3)
+ 252|     log('')
+ 253|     log('-' * 108)
+ 254|     log('������LAND=8 / A+B ˫·�Ŷ�����bn=1 �� bn=3 ����һ�飨bn=3 �� q0=m*bid/bn �ֶΣ�')
+ 255|     log('-' * 108)
+ 256|     log('%-24s %6s %5s %2s %4s %4s %5s %-11s %-11s %4s' % (
+ 257|         'case', 'n', 'm', 'D', 'K', 'ign', 'dtype', 'bn=1', 'bn=3', 'vec?'))
+ 258|     bad_total = 0
+ 259|     stats = {}
+ 260|     nvec = 0
+ 261|     for name, c in cases:
+ 262|         r1 = r3 = None
+ 263|         for bn in (1, 3):
+ 264|             rb, eb = run(ex_b, c, os.path.join(OUTD, '%s.b%d.base.txt' % (name, bn)), bn)
+ 265|             rn, en = run(ex_n, c, os.path.join(OUTD, '%s.b%d.new.txt' % (name, bn)), bn)
+ 266|             ro, eo = run(ex_o, c, os.path.join(OUTD, '%s.b%d.v327.txt' % (name, bn)), bn)
+ 267|             if bn == 1:
+ 268|                 r1, r3 = cmp_bytes(rb, rn), cmp_bytes(rb, ro)
+ 269|                 stats[name] = (parse_stat(en), parse_stat(eo))
+ 270|             else:
+ 271|                 if cmp_bytes(rb, rn) != 'OK':
+ 272|                     r1 = '%s(bn3)' % cmp_bytes(rb, rn)
+ 273|             if rn is None:
+ 274|                 bad_total += 1
+ 275|         st, _ = stats[name]
+----- 325..345
+ 325|     sens = [x for x in cases if x[0] in want]
+ 326|     log('����Ӽ� %d ����%s' % (len(sens), ', '.join(x[0] for x in sens)))
+ 327|     log('')
+ 328|     log('%-5s %-5s %-5s %-9s %-11s %-11s %s' % (
+ 329|         'LAND', 'A��', 'B��', '���ֽ�', 'A_pos(7��)', 'B_pos(7��)', '˵��'))
+ 330|     bad_hedge = 0
+ 331|     pos = {}
+ 332|     live = [x for x in sens if not x[0].startswith('nohit')]
+ 333|     for land in (2, 8):
+ 334|         for (ga, gb) in ((False, False), (False, True), (True, False)):
+ 335|             ex = exe_for(1, land, ga, gb)
+ 336|             bad = []
+ 337|             for name, c in sens:
+ 338|                 rb, _ = run(ex_b, c, os.path.join(OUTD, '%s.hedge.base.txt' % name), 1)
+ 339|                 rn, en = run(ex, c, os.path.join(OUTD, '%s.hedge.new.txt' % name), 1)
+ 340|                 st = parse_stat(en)
+ 341|                 pos[(land, ga, gb, name)] = (st.get('A_pos', 0), st.get('B_pos', 0))
+ 342|                 rr = cmp_bytes(rb, rn)
+ 343|                 if rr != 'OK':
+ 344|                     bad.append('%s:%s' % (name, rr))
+ 345|             bad_hedge += len(bad)

@@ -1,0 +1,14 @@
+﻿== 提交前门禁: ops/radius/v210-statement (contract 语义, 参考 tools/radius_hostsim.py) ==
+  OK   [S1] pack_gate PASS（--strict-warn）
+  OK   [S2] 8 文件齐备，合计 13163 B
+  OK   [S3] 相对 v115-suffixlocal 变化 4 个文件: dev/null, op_host/radius.cpp", op_kernel/radius.cpp", op_kernel/radius_tiling.h"
+  FAIL [S4] 本地模拟器没有输出汇总（编译失败？）
+hostsim 模式: seg=0 policy=spec（seg=0：历史驱动，ign 分支不会被跑到）
+找不到 CORE 段标记，检查 D:\cann_gcc_2026_mfg\ops\radius\v210-statement\op_kernel\radius.cpp
+
+  FAIL [S6] kernel 与语义矩阵里任何一格都不逐元素全等 ⇒ 本炮语义无法归因
+IO exe 没编出来。hostsim 输出：
+hostsim 模式: seg=1 policy=suffixlocal
+
+找不到 CORE 段标记，检查 D:\cann_gcc_2026_mfg\ops\radius\v210-statement\op_kernel\radius.cpp
+RESULT: FAIL 不许提交

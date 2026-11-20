@@ -1,0 +1,10 @@
+﻿page 1: 414690B snaps=12 new=12 totalUnique=12 runs=120 histBest=yes next=1794816968254
+  page1 keys: ['historicalBest', 'nextCursor', 'runs', 'schemaVersion', 'snapshots']
+  runs[0]: {"id": "1ba61e05-75d8-44d3-b5ee-6fdf8d950e03", "monitorId": "b5e16059-73cf-494b-bfa6-17a87472d9ea", "startedAt": 1794816968254, "finishedAt": 1794816968393, "trigger": "cron", "status": "success", "snapshotId": "b5e16059-73cf-494b-bfa6-17a87472d9ea:50f2526dc4083149f50023ecc09093ae74d61ff5bbcd30d321e94dc177e84981", "error": null, "pages": 1, "rowCount": 32}
+  historicalBest type: list [{"id": "team:6af16d7b6bd0f9be37e7180b", "name": "bewater114 �Ķ���", "rank": 1}, {"id": "team:6af1df6d6bd0f9be37c452cd", "name": "���", "rank": 1}, {"id": "team:6af1fdbd6bd0f9be37ff7a47", "name": "�Ϲ�����", "rank": 1}, {"id": "team:6af535bb6bd0f9be379eef97", "name": "sow �Ķ���", "rank": 1}, {"id": "team:6af7c12f6bd0f9be37c1a24e", "name": "yingaodaren �Ķ���", "rank": 1}, {"id": "team:6af275136bd0f9be37a2a9db", "name": "ǡ��̨", "rank": 2}, {"id": "team:6af2cc2f6bd0f9be374518c6", "name": "chao �Ķ���", "rank": 4}, {"id": "team:6af29cde6bd0f9be37e75a34", "name": "dihidao �Ķ���", "rank": 5}]
+page 2: 414690B snaps=12 new=0 totalUnique=12 runs=120 histBest=yes next=1794816968254
+stop: no new cursor
+
+captured unique snapshots: 12
+time span: 11-16 13:10 .. 11-16 19:48
+wrote radius_series.json

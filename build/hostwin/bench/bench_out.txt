@@ -1,0 +1,13 @@
+编译好 v115(dumps)
+编译好 v170a(shipped 41.7us)
+编译好 v170b(new)
+
+== bx=1,by=1 (整段窗)  M=512 N=2048 K=32 mode=2 ==
+   v115(dumps)              med      417.3 us  min      412.1 us  cks 12128795   ×1.000
+   v170a(shipped 41.7us)    med      429.1 us  min      425.4 us  cks 12128795   ×1.028
+   v170b(new)               med      421.7 us  min      420.6 us  cks 12128795   ×1.011
+
+== bx=4,by=6 (按批选窗)  M=2048 N=1024 K=8 mode=0 ==
+   v115(dumps)              med      294.7 us  min      291.2 us  cks 12470532   ×1.000
+   v170a(shipped 41.7us)    med      299.5 us  min      294.3 us  cks 12470532   ×1.016
+   v170b(new)               med      301.2 us  min      292.5 us  cks 12470532   ×1.022

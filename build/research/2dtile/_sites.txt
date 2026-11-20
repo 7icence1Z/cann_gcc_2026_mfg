@@ -1,0 +1,53 @@
+﻿=== ops/radius/v328-vecgate-fp16/op_kernel/radius.cpp
+ 381|     for (int64_t q = 0; q < QB; ++q) {
+ 389|     for (int64_t q = 0; q < QB; ++q) {
+ 422|             for (int64_t q = 0; q < QB; ++q) {
+ 449|             for (int64_t q = 0; q < QB; ++q) {
+ 472|     for (int64_t q = 0; q < QB; ++q) {
+ 514| //   һ������ refs/others/code/op_kernel/pinv_stable.h:1146-1147 `red.GetValue(chunk*2)` /
+ 574|     for (int64_t bq = qs0; bq < qs1; bq += VEC_QB) {
+ 580|         for (int64_t q = 0; q < nq; ++q) {
+ 592|         for (int64_t it = 0; it < nIter && remain > 0; ++it) {
+ 621|             for (int64_t q = 0; q < nq; ++q) {
+ 642|                 WholeReduceMax(gg[gb], tt, uint64_t(64), (uint8_t)VEC_REP, 1, 1, 8);
+ 645|                 WholeReduceMax(gg[gb + 128], tt, m64, (int32_t)VEC_REP, 1, 1, 8);
+ 651|             for (int64_t q = 0; q < nq; ++q) {
+ 654|                 for (int64_t rb = 0; rb < VEC_REP; ++rb) {
+ 657|                     const float g00 = gg.GetValue((uint32_t)(gb + rb * 2));
+ 658|                     const float g08 = gg.GetValue((uint32_t)(gb + rb * 8));
+ 659|                     const float g10 = gg.GetValue((uint32_t)(gb + 128 + rb * 2));
+ 660|                     const float g18 = gg.GetValue((uint32_t)(gb + 128 + rb * 8));
+ 683|         for (int64_t q = 0; q < nq; ++q) {
+ 760|     for (int64_t bq = qs0; bq < qs1; bq += VEC_QB) {
+ 766|         for (int64_t q = 0; q < nq; ++q) {
+ 779|         for (int64_t it = 0; it < nIter && remain > 0; ++it) {
+ 809|             for (int64_t q = 0; q < nq; ++q) {
+ 830|                 WholeReduceMax(gg[gb], tt, uint64_t(64), (uint8_t)VEC_REP, 1, 1, 8);
+ 833|                 WholeReduceMax(gg[gb + 128], tt, m64, (int32_t)VEC_REP, 1, 1, 8);
+ 839|             for (int64_t q = 0; q < nq; ++q) {
+ 842|                 for (int64_t rb = 0; rb < VEC_REP; ++rb) {
+ 845|                     const float g00 = gg.GetValue((uint32_t)(gb + rb * 2));
+ 846|                     const float g08 = gg.GetValue((uint32_t)(gb + rb * 8));
+ 847|                     const float g10 = gg.GetValue((uint32_t)(gb + 128 + rb * 2));
+ 848|                     const float g18 = gg.GetValue((uint32_t)(gb + 128 + rb * 8));
+ 865|         for (int64_t q = 0; q < nq; ++q) {
+=== ops/radius/v327-vecgate3/op_kernel/radius.cpp
+ 381|     for (int64_t q = 0; q < QB; ++q) {
+ 389|     for (int64_t q = 0; q < QB; ++q) {
+ 422|             for (int64_t q = 0; q < QB; ++q) {
+ 449|             for (int64_t q = 0; q < QB; ++q) {
+ 472|     for (int64_t q = 0; q < QB; ++q) {
+ 514| //   һ������ refs/others/code/op_kernel/pinv_stable.h:1146-1147 `red.GetValue(chunk*2)` /
+ 574|     for (int64_t bq = qs0; bq < qs1; bq += VEC_QB) {
+ 580|         for (int64_t q = 0; q < nq; ++q) {
+ 592|         for (int64_t it = 0; it < nIter && remain > 0; ++it) {
+ 621|             for (int64_t q = 0; q < nq; ++q) {
+ 642|                 WholeReduceMax(gg[gb], tt, uint64_t(64), (uint8_t)VEC_REP, 1, 1, 8);
+ 645|                 WholeReduceMax(gg[gb + 128], tt, m64, (int32_t)VEC_REP, 1, 1, 8);
+ 651|             for (int64_t q = 0; q < nq; ++q) {
+ 654|                 for (int64_t rb = 0; rb < VEC_REP; ++rb) {
+ 657|                     const float g00 = gg.GetValue((uint32_t)(gb + rb * 2));
+ 658|                     const float g08 = gg.GetValue((uint32_t)(gb + rb * 8));
+ 659|                     const float g10 = gg.GetValue((uint32_t)(gb + 128 + rb * 2));
+ 660|                     const float g18 = gg.GetValue((uint32_t)(gb + 128 + rb * 8));
+ 683|         for (int64_t q = 0; q < nq; ++q) {

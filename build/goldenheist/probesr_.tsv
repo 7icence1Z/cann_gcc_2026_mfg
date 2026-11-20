@@ -1,0 +1,3 @@
+idx	path	code	bytes	ctype	server	head300
+1	/api/problems/6af1ca066bd0f9be379a6c84/judge-machines	403	41	application/json; charset=utf-8	nginx/1.18.0 (Ubuntu)	{"message":"仅站点管理员可访问"}
+2	/api/problems/6af1ca066bd0f9be379a6c84/versions	200	249	application/json; charset=utf-8	nginx/1.18.0 (Ubuntu)	[{"_id":"6af1ca066bd0f9be379a6c84","ID":3160,"name":"radius","canonical_name":"radius","version_no":1,"version_label":"v1","code_template":"custom_template","create_time":"2026-11-09T13:26:30.994Z","theory_questions":[],"theory_selection_rules":[]}]

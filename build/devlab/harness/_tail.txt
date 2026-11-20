@@ -1,0 +1,31 @@
+1596:             s1.q0 = 0;
+1597:             s1.q1 = (s1.b1 + kk - 1) / kk;
+1598:             if (s1.q1 > m) { s1.q1 = m; }
+1599:         }
+1600:         if (s0.q0 >= s0.q1 && s1.q0 >= s1.q1) {
+1601:             return;                                   // 两段都空：本核不写任何槽
+1602:         }
+1603:     }
+1604:     const bool fp16 = (td_.isFp16 != 0u);
+1605:     const bool d3 = (td_.d == 3u);
+1606:     if (fp16) {
+1607:         if (d3) { RadiusRunSegs<3, true>(args_, s0, s1); } else { RadiusRunSegs<2, true>(args_, s0, s1); }
+1608:     } else {
+1609:         if (d3) { RadiusRunSegs<3, false>(args_, s0, s1); } else { RadiusRunSegs<2, false>(args_, s0, s1); }
+1610:     }
+1611: }
+1612: 
+1613: template <typename DT_X>
+1614: __global__ __aicore__ void radius(GM_ADDR x, GM_ADDR y, GM_ADDR ptr_x, GM_ADDR ptr_y, GM_ADDR out,
+1615:                                  GM_ADDR workspace, GM_ADDR tiling) {
+1616:     // 本核形态：纯向量核（不用 cube），显式声明以免框架按 MIX 唤醒 AI Core
+1617:     KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_AIV_ONLY);
+1618:     (void)workspace;
+1619:     REGISTER_TILING_DEFAULT(RadiusTilingData);
+1620:     GET_TILING_DATA_WITH_STRUCT(RadiusTilingData, tiling_data, tiling);
+1621:     KernelRadius<DT_X> op;
+1622:     op.Init(x, y, ptr_x, ptr_y, out);
+1623:     op.SetTiling(tiling_data);
+1624:     op.Process();
+1625: }
+1626: 

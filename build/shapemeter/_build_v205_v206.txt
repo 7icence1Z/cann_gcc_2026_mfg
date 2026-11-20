@@ -1,0 +1,19 @@
+== v205-row1local（底座 v202）
+  文件数 7，CRLF 非 0：[('CMakeLists.txt', 24)]
+  kernel 14901 B  md5=75406b560c80b20c330dca4e0aad6761  CRLF=0
+  op_host/radius.cpp                 与底座逐字节相同
+  op_kernel/radius_tiling.h          与底座逐字节相同
+  op_kernel/tiling_key_radius.h      与底座逐字节相同
+  numstat vs v202-faithful : 5 5
+  numstat vs v115-suffixlocal: 23 15
+
+== v206-localboth（底座 v205 = v202 + row1 局部）
+  文件数 7，CRLF 非 0：[('CMakeLists.txt', 24)]
+  kernel 15247 B  md5=1106c8132865d097fc4e7ba0b786c3f2  CRLF=0
+  op_host/radius.cpp                 与底座逐字节相同
+  op_kernel/radius_tiling.h          与底座逐字节相同
+  op_kernel/tiling_key_radius.h      与底座逐字节相同
+  numstat vs v202-faithful : 10 11
+  numstat vs v115-suffixlocal: 27 20
+
+  v206 numstat vs v205-row1local: 5 6

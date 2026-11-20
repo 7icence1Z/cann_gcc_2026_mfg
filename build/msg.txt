@@ -1,0 +1,16 @@
+﻿radius: v99-v152 变体 + 文档全面改 —— 用例1 Pass 36.637µs、用例2 卡 0.70
+
+一夜 16 炮的产出与复盘入库。核心结论：用例 1 已 Pass（36.637 µs，tbest 9.163 ⇒ 4.0×），
+用例 2 最高 0.70；precision 非 1.0 ⇒ 用例 3-8 全部 Skipped。
+
+- 新增 ops/radius/v99..v152 共 50+ 个可提交变体（每个 4 文件包 + NOTES）
+- LEDGER 973 行：逐炮读数、复盘、被否假设全表、09:55 收尾页
+- CONTRACT §7 题面↔golden 偏差登记（D1-D5）、§8 判题读数方法论、§9 实现现状
+- SHOTS.md 补 16 炮逐炮读数索引
+- README / AGENTS / ops-README / tools-README 现状改排
+- 新增 docs/research（14 篇研究笔记 + 索引）、refs/others（他人提交归档 + 索引）
+- 工具：radius_hostsim 新增 policy 20-31、radius_hostsim_vec、contract_oracle
+
+探针结论（零近似）：golden 的总填充 Σy = 1830 槽 = 24.4/查询（K=32 未饱和）；
+修正了此前「1095」的记账错误（全空探针读到的是 2·(K-|x-y|) 项）。
+敏感串扫描通过（cookie / eyJ1c / gho_ / auth.txt 均只出现在文档的反例清单里）。

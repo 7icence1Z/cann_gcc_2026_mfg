@@ -1,0 +1,36 @@
+now=06:00:24 target=06:25:20
+wake=06:25:20
+md5=6283EF5E94E8243C7BFCCEDDBFE26E97 want=6283EF5E94E8243C7BFCCEDDBFE26E97
+--- last shotlog row ---
+2026-11-20 05:55:01	v350-noprobe1	6aff703585ad43bbe041940b	Pass prec=1 45.107us	Pass prec=1 14.347us	Runtime Error	3-7=RUNSSSS 8=S
+已登记 6aff775185ad43bbe049ca94 -> v351-gm-inplace（接下来跑 shots.py sync）
+[submit] problem=6af1ca066bd0f9be379a6c84 dir=ops/radius/v351-gm-inplace dryRun=False
+   tiling_h         1562 B
+   tiling_key_h      322 B
+   host_cpp         8842 B
+   kernel_cpp      91545 B
+[submit] -> sid=6aff775185ad43bbe049ca94 status=None
+{"code": 0, "msg": "success", "data": {"submissionId": "6aff775185ad43bbe049ca94"}}
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  ... running ()
+  id=6aff775185ad43bbe049ca94  status=Runtime Error  number=#None  score=None  verdict=None
+  case      time_us      tbest           status     prec
+  None       48.494          -             Pass        1
+  None       17.780          -             Pass        1
+  None            -          -    Runtime Error        0
+  None            -          -          Skipped        0
+  None            -          -          Skipped        0
+  None            -          -          Skipped        0
+  None            -          -          Skipped        0
+  None            -          -          Skipped        0
+
+exit=0

@@ -1,0 +1,44 @@
+=== old519 D:\cann_gcc_2026_mfg\build\check_v211\cases n_cases 519
+  index.tsv md5 a6f3ae48ce42c5c674890fd6f87ff0c3
+  N sum 14396 M sum 5279 sum(N*M) 645029 maxN 999 maxM 137
+  r     {'0.0': 80, '0.05000000074505806': 80, '0.5': 80, '0.699999988079071': 4, '1.0': 112, '1.5': 1, '3.0': 80, '10.0': 80, '1.0000000150474662e+30': 2}
+  K     {0: 1, 1: 96, 2: 97, 3: 96, 4: 30, 7: 96, 8: 1, 32: 102}
+  D     {2: 264, 3: 255}
+  dtype {'f16': 252, 'f32': 267}
+  bx    {1: 502, 2: 8, 3: 4, 4: 5}
+  by    {1: 502, 2: 8, 3: 4, 4: 5}
+  ign   {0: 264, 1: 255}
+  degen(N or M or K == 0) {0: 466, 1: 53}  bx!=by {0: 519}
+=== pairwise178 D:\cann_gcc_2026_mfg\build\covermatrix\cases n_cases 178
+  index.tsv md5 82bc173140d78f2ecc5cbb259beeeaeb
+  N sum 131939 M sum 5682 sum(N*M) 5386020 maxN 4096 maxM 257
+  r     {'0.0': 32, '1e-30': 27, '0.5': 48, '1.0': 57, '1000000000.0': 14}
+  K     {0: 10, 1: 10, 2: 12, 3: 11, 4: 11, 5: 13, 7: 11, 8: 12, 9: 10, 16: 12, 17: 12, 32: 11, 63: 11, 64: 11, 65: 11, 129: 10}
+  D     {2: 88, 3: 90}
+  dtype {'f16': 92, 'f32': 86}
+  bx    {1: 29, 2: 47, 3: 47, 5: 55}
+  by    {1: 26, 2: 53, 3: 51, 5: 48}
+  ign   {0: 81, 1: 97}
+  degen(N or M or K == 0) {0: 131, 1: 47}  bx!=by {0: 47, 1: 131}
+=== full1800 D:\cann_gcc_2026_mfg\build\covermatrix\cases_full n_cases 1800
+  index.tsv md5 effc0f12a5d6d65fa929a9a98d4c3cf5
+  N sum 1601698 M sum 53483 sum(N*M) 47881843 maxN 4096 maxM 257
+  r     {'0.0': 280, '1e-30': 258, '0.5': 559, '1.0': 586, '1000000000.0': 117}
+  K     {0: 121, 1: 113, 2: 132, 3: 113, 4: 115, 5: 120, 7: 115, 8: 94, 9: 100, 16: 118, 17: 104, 32: 102, 63: 117, 64: 98, 65: 131, 129: 107}
+  D     {2: 921, 3: 879}
+  dtype {'f16': 858, 'f32': 942}
+  bx    {1: 190, 2: 473, 3: 563, 5: 574}
+  by    {1: 194, 2: 518, 3: 585, 5: 503}
+  ign   {0: 881, 1: 919}
+  degen(N or M or K == 0) {0: 1279, 1: 521}  bx!=by {0: 501, 1: 1299}
+
+=== source md5 ===
+tools/radius_ref.py 7451a646e7c85c8993f1444273626ff2
+tools/radius_hostsim.py f4f99cbfb0b6487509d80886db162ad6
+data/statements.md a03bf8932f63a9f9bde8cbbb6ce59ff5
+ops/radius/v262-q2rep/op_kernel/radius.cpp 7d612dde73ef4f8daa5c9cd1aaea4725
+ops/radius/v202-faithful/op_kernel/radius.cpp 747c4f980c3046aff3a94e1daa0fb836
+ops/radius/v240-rnoquad/op_kernel/radius.cpp b2b1d4f8aa337bfdfd45e0f6627f824a
+build/covermatrix/gen_matrix.py d9959d3554a35b8e24b6128aa347f8a4
+build/drawaudit/caselib.py 30deb3f6a2a5001f06ee7fd4f0988b75
+build/drawaudit/recon.py b3040a0748204e9df2473ddbce2621b1

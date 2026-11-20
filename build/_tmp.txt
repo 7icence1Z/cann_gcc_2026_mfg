@@ -1,0 +1,40 @@
+处 CRLF——
+  它不是上传文件、且"整包二进制复制"要求它逐字节不变（A6 只查 4 个上传文件）。
+* 编译面 22.0 KB / 390 KB（`pack_gate` A2）。
+* 8 文件合计 24175 B（`pre_submit` S2）。
+
+---
+
+## §4 门禁输出（原文）
+
+命令（仓库根 `D:\cann_gcc_2026_mfg`，无 `--dir`）：
+
+```
+python tools/pre_submit.py ops/radius/v218-wrapscan --base ops/radius/v115-suffixlocal
+```
+
+**stdout 逐字**（末尾 `RESULT: FAIL 不许提交`，退出码 1）：
+
+```
+== 提交前门禁: ops/radius/v218-wrapscan (contract 语义, 驱动 tools/radius_hostsim.py) ==
+  OK   [S1] pack_gate PASS（--strict-warn）
+  OK   [S2] 8 文件齐备，合计 24175 B
+  OK   [S3] 相对 v115-suffixlocal 变化 2 个文件: .../NOTES.md", op_kernel/radius.cpp"
+  FAIL [S6] kernel 与语义矩阵里任何一格都不逐元素全等 ⇒ 本炮语义无法归因
+  suffix-none-local-dist                        804
+  suffix-global-global-dist                     811
+  suffix-global-local-dist                      816
+  suffix-local-global-dist                      817
+  closed-none-global-dist                       817
+  suffix-local-local-dist                       819
+  closed-none-local-dist                        825
+  closed-global-global-dist                     827
+  closed-local-global-dist                      834
+  closed-global-local-dist                      835
+  closed-local-local-dist                       840
+
+没有任何一格逐元素全等；最接近的是 suffix-attrlocal-global-scan（错 42 个元素）
+⇒ 这颗 kernel 实现的语义不在矩阵内，或实现有 bug。
+  FAIL [S4] contract 语义要求全绿，本地字面参考实际 64/519 不一致
+ign=1 fp16=0 N=40 M=13 B=2
+CASE multi D=3 K=4 r=1 ign=0 fp16=1 N=19 M=

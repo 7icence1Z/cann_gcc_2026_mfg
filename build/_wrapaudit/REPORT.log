@@ -1,0 +1,183 @@
+============================================================================================================
+[wrapaudit] H1 vs H2 —— 5 个真 kernel 的填充掩码对拍（私有 IO 根，不碰共享 build/radius_io.exe）
+============================================================================================================
+开始时间 2026-11-18 05:02:22   工作目录 D:\cann_gcc_2026_mfg
+python  3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]
+numpy   2.5.3
+ref     md5=4228BC78D18DB5A2A9985C7C0AE80AFA  (tools\radius_ref.py)
+hostsim md5=F4F99CBFB0B6487509D80886DB162AD6  (tools\radius_hostsim.py)
+kernel v218  md5=B2B1D4F8AA337BFDFD45E0F6627F824A  ops\radius\v218-wrapscan\op_kernel\radius.cpp
+kernel v219  md5=EAD87B6F9B59B1076B0BC6D329B60640  ops\radius\v219-wraplocal\op_kernel\radius.cpp
+kernel v221  md5=E973AC79FD88014871414F39AB3463CB  ops\radius\v221-wrapsorted\op_kernel\radius.cpp
+kernel v222  md5=46AE6B60C1332AED7C2E31EDCD82C531  ops\radius\v222-wrapdistidx\op_kernel\radius.cpp
+kernel v226  md5=EE7D1329983569369743E44CDBFB07B3  ops\radius\v226-pxbatch\op_kernel\radius.cpp
+env     RADIUS_SEG=1 RADIUS_BXMODE=1 RADIUS_POLICY=suffixlocal（IO 模式另由 #ifdef 硬写）
+
+============================================================================================================
+用例（全部自造，K=8 / D=2 / fp32 / n != m / ptr_x 与 ptr_y 互不相同）
+============================================================================================================
+A1_bx3by3_dense  n=60  m=45  d=2 K=8 r=0.35  ign=0  bx=3 by=3  ptr_x=[0, 12, 37, 60] ptr_y=[0, 8, 28, 45]
+   bx=3 by=3, ptr_x=[0,12,37,60] ptr_y=[0,8,28,45], n=60 m=45 K=8 r=0.35 ign=0
+   → build\_wrapaudit\cases\A1_bx3by3_dense.txt  md5(case)=42BF521E0433988C99209AC6DB8DB312
+A2_bx3by3_ign1   n=60  m=45  d=2 K=8 r=0.35  ign=1  bx=3 by=3  ptr_x=[0, 12, 37, 60] ptr_y=[0, 8, 28, 45]
+   same shape as A1 but ignore_same=1
+   → build\_wrapaudit\cases\A2_bx3by3_ign1.txt  md5(case)=87F0A7675397EF6B31EFDE18A1A8607D
+A3_bx3by3_sparse n=60  m=45  d=2 K=8 r=0.1   ign=0  bx=3 by=3  ptr_x=[0, 12, 37, 60] ptr_y=[0, 8, 28, 45]
+   same shape, r=0.10 ⇒ 命中数 << K
+   → build\_wrapaudit\cases\A3_bx3by3_sparse.txt  md5(case)=CF5ED14BB4C03F53FC45FBDA2D826ADB
+B_bx2by5         n=50  m=40  d=2 K=8 r=0.3   ign=0  bx=2 by=5  ptr_x=[0, 20, 50] ptr_y=[0, 10, 18, 24, 33, 40]
+   bx=2 by=5, ptr_x=[0,20,50] ptr_y=[0,10,18,24,33,40], n=50 m=40 K=8 r=0.30 ign=0
+   → build\_wrapaudit\cases\B_bx2by5.txt  md5(case)=95F79FC3AA234944CD57082519991C0C
+C_bx5by2         n=50  m=40  d=2 K=8 r=0.3   ign=0  bx=5 by=2  ptr_x=[0, 12, 21, 32, 40, 50] ptr_y=[0, 22, 40]
+   bx=5 by=2, ptr_x=[0,12,21,32,40,50] ptr_y=[0,22,40], n=50 m=40 K=8 r=0.30 ign=0
+   → build\_wrapaudit\cases\C_bx5by2.txt  md5(case)=15CD30223F34CFECD44F725B77B22E41
+
+[build] v218  exe=build\_wrapaudit\io\v218\build\radius_io.exe  md5(kernel)=B2B1D4F8AA337BFDFD45E0F6627F824A  md5(exe)=818C2AA3C7809ADE342437F5FE8B6E30
+[build] v219  exe=build\_wrapaudit\io\v219\build\radius_io.exe  md5(kernel)=EAD87B6F9B59B1076B0BC6D329B60640  md5(exe)=95C859988E1A868ECC13ADC577E6BA43
+[build] v221  exe=build\_wrapaudit\io\v221\build\radius_io.exe  md5(kernel)=E973AC79FD88014871414F39AB3463CB  md5(exe)=4CFAD594F52E30D981A9C33CCB93374E
+[build] v222  exe=build\_wrapaudit\io\v222\build\radius_io.exe  md5(kernel)=46AE6B60C1332AED7C2E31EDCD82C531  md5(exe)=BB990C3694C15A2E9EAF8FA8C46C0E36
+[build] v226  exe=build\_wrapaudit\io\v226\build\radius_io.exe  md5(kernel)=EE7D1329983569369743E44CDBFB07B3  md5(exe)=1365E050421F3A8156F51779DC8B254E
+
+============================================================================================================
+表 1 —— 逐用例 × 逐包：填充槽数 / 与 v218 掩码同否 / 相异槽数 / row0 违例 / 与语义参照格逐元素差
+============================================================================================================
+case             pkg    fill   empty  mask==v218  diff_slot bad_row0 unwrit  r1=-1命中   ref_diff ref_cell
+--------------------------------------------------------------------------------------------------------------------
+A1_bx3by3_dense  v218   356    4      True        0         0        0       0         0        wrap-attrlocal-global-scan
+A1_bx3by3_dense  v219   356    4      True        294       0        0       0         0        wrap-attrlocal-local-scan
+A1_bx3by3_dense  v221   356    4      True        134       0        0       0         0        wrap-attrlocal-global-scanidx
+A1_bx3by3_dense  v222   356    4      True        309       0        0       0         0        wrap-attrlocal-global-distidx
+A1_bx3by3_dense  v226   356    4      True        96        0        0       0         0        wrap-pxbatch-global-scan
+
+A2_bx3by3_ign1   v218   357    3      True        0         0        0       0         0        wrap-attrlocal-global-scan
+A2_bx3by3_ign1   v219   357    3      True        296       0        0       0         0        wrap-attrlocal-local-scan
+A2_bx3by3_ign1   v221   357    3      True        120       0        0       0         0        wrap-attrlocal-global-scanidx
+A2_bx3by3_ign1   v222   357    3      True        322       0        0       0         0        wrap-attrlocal-global-distidx
+A2_bx3by3_ign1   v226   357    3      True        104       0        0       0         0        wrap-pxbatch-global-scan
+
+A3_bx3by3_sparse v218   63     297    True        0         0        0       0         0        wrap-attrlocal-global-scan
+A3_bx3by3_sparse v219   63     297    True        56        0        0       1         0        wrap-attrlocal-local-scan
+A3_bx3by3_sparse v221   63     297    True        26        0        0       0         0        wrap-attrlocal-global-scanidx
+A3_bx3by3_sparse v222   63     297    True        26        0        0       0         0        wrap-attrlocal-global-distidx
+A3_bx3by3_sparse v226   63     297    True        7         0        0       0         0        wrap-pxbatch-global-scan
+
+B_bx2by5         v218   123    197    True        0         0        0       0         0        wrap-attrlocal-global-scan
+B_bx2by5         v219   123    197    True        56        0        0       0         0        wrap-attrlocal-local-scan
+B_bx2by5         v221   123    197    True        40        0        0       0         0        wrap-attrlocal-global-scanidx
+B_bx2by5         v222   123    197    True        102       0        0       0         0        wrap-attrlocal-global-distidx
+B_bx2by5         v226   297    23     False       230       0        0       0         0        wrap-pxbatch-global-scan
+
+C_bx5by2         v218   294    26     True        0         0        0       0         0        wrap-attrlocal-global-scan
+C_bx5by2         v219   294    26     True        141       0        0       0         0        wrap-attrlocal-local-scan
+C_bx5by2         v221   294    26     True        53        0        0       0         0        wrap-attrlocal-global-scanidx
+C_bx5by2         v222   294    26     True        214       0        0       0         0        wrap-attrlocal-global-distidx
+C_bx5by2         v226   232    88     False       208       0        0       0         124      wrap-pxbatch-global-scan
+
+============================================================================================================
+表 2 —— 定案用："能填的都填满"检验（期望 = min(K, 该包声明池内的命中数 − 自剔除)）
+============================================================================================================
+case             pkg    batch  expect    actual    gap     q_mismatch note
+--------------------------------------------------------------------------
+A1_bx3by3_dense  v218   py     356       356       +0      0         
+A1_bx3by3_dense  v219   py     356       356       +0      0         
+A1_bx3by3_dense  v221   py     356       356       +0      0         
+A1_bx3by3_dense  v222   py     356       356       +0      0         
+A1_bx3by3_dense  v226   px     356       356       +0      0         
+
+A2_bx3by3_ign1   v218   py     357       357       +0      0         
+A2_bx3by3_ign1   v219   py     357       357       +0      0         
+A2_bx3by3_ign1   v221   py     357       357       +0      0         
+A2_bx3by3_ign1   v222   py     357       357       +0      0         
+A2_bx3by3_ign1   v226   px     357       357       +0      0         
+
+A3_bx3by3_sparse v218   py     63        63        +0      0         
+A3_bx3by3_sparse v219   py     63        63        +0      0         
+A3_bx3by3_sparse v221   py     63        63        +0      0         
+A3_bx3by3_sparse v222   py     63        63        +0      0         
+A3_bx3by3_sparse v226   px     63        63        +0      0         
+
+B_bx2by5         v218   py     123       123       +0      0         
+B_bx2by5         v219   py     123       123       +0      0         
+B_bx2by5         v221   py     123       123       +0      0         
+B_bx2by5         v222   py     123       123       +0      0         
+B_bx2by5         v226   px     297       297       +0      0         
+
+C_bx5by2         v218   py     294       294       +0      0         
+C_bx5by2         v219   py     294       294       +0      0         
+C_bx5by2         v221   py     294       294       +0      0         
+C_bx5by2         v222   py     294       294       +0      0         
+C_bx5by2         v226   px     232       232       +0      0         
+
+============================================================================================================
+表 3 —— 每个派生包相对 v218 的填充数差（正 = 它填得比 v218 多）
+============================================================================================================
+case             v219-v218   v221-v218   v222-v218   v226-v218 
+A1_bx3by3_dense  0           0           0           0         
+A2_bx3by3_ign1   0           0           0           0         
+A3_bx3by3_sparse 0           0           0           0         
+B_bx2by5         0           0           0           174       
+C_bx5by2         0           0           0           -62       
+
+============================================================================================================
+判定（口径照任务书：填充数 < v218 / 掩码 != v218 / row0 违例 > 0 ⇒ 那一炮不可归因）
+============================================================================================================
+下表是**所有命中口径的偏离项**（注意：有些是"声明的唯一变量"本身造成的，不是补丁坏了）:
+  * B_bx2by5         v226   mask != v218
+  * C_bx5by2         v226   fill 232 < v218 294
+  * C_bx5by2         v226   mask != v218
+
+============================================================================================================
+补充：v226 与 v218 的差是否 100% 由"落批改走 ptr_x"解释（逐查询）
+============================================================================================================
+A1_bx3by3_dense   v218: actual==expect(True)  v226: actual==expect(True)  两包填充逐查询同否=True
+A2_bx3by3_ign1    v218: actual==expect(True)  v226: actual==expect(True)  两包填充逐查询同否=True
+A3_bx3by3_sparse  v218: actual==expect(True)  v226: actual==expect(True)  两包填充逐查询同否=True
+B_bx2by5          v218: actual==expect(True)  v226: actual==expect(True)  两包填充逐查询同否=False
+     填充数不同的查询 i = [18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]（v218→v226: ['0->8', '0->8', '0->8', '0->8', '0->8', '0->8', '0->8', '0->8', '0->8', '0->8', '0->8', '0->8', '0->8', '0->8', '0->8', '0->8', '0->6', '0->8', '0->8', '0->8', '0->8', '0->8']）
+C_bx5by2          v218: actual==expect(True)  v226: actual==expect(True)  两包填充逐查询同否=False
+     填充数不同的查询 i = [32, 33, 34, 35, 36, 37, 38, 39]（v218→v226: ['8->0', '8->0', '6->0', '8->0', '8->0', '8->0', '8->0', '8->0']）
+
+============================================================================================================
+表 4 —— 下界的隐藏前提检验：p ≥ (1+e/E)/2 要求"我们填的槽 == golden 填的槽"，
+         而不是 ⊇。这里拿**同一份 kernel 输出**去比"池更小的 golden"，看 p 会不会掉到 0.497 以下。
+============================================================================================================
+   恒等式：p = (2·e_both + u + r + z)/(2E)，e_both = 两边都空、u = 两边都非空、
+           r = u 里两个元素都相等的槽、z = 只有一边非空但 row1 恰好撞上 -1 哨兵的槽。
+   若我们的填充 ⊇ golden 的填充且 z = 0，则 e_both = E − 我们的填充数（不是 E − golden 的填充数！）
+   ⇒ p = (1 − f) + f_g/2 + r/(2E)，f = 我们的填充率、f_g = golden 的填充率。
+   ⇒ z > 0 只出现在局部号包（v219）上，且是"输出语义自解释性"的缺陷，不是漏填。
+
+case             golden 语义格                         f(our)  f(gold) p(v218)  p(v219)  p(v222)  z    p<0.4969?
+-------------------------------------------------------------------------------------------------------------------
+A1_bx3by3_dense  wrap-attrlocal-global-scan         0.9889  0.9889  1.0000   0.5917   0.5708   0    no
+A1_bx3by3_dense  suffix-attrlocal-global-scan       0.9889  0.8972  0.9083   0.5458   0.5250   0    no
+A1_bx3by3_dense  closed-attrlocal-global-scan       0.9889  0.7083  0.7194   0.4028   0.4153   0    no
+
+A2_bx3by3_ign1   wrap-attrlocal-global-scan         0.9917  0.9917  1.0000   0.5889   0.5528   0    no
+A2_bx3by3_ign1   suffix-attrlocal-global-scan       0.9917  0.8500  0.8583   0.5181   0.4819   0    no
+A2_bx3by3_ign1   closed-attrlocal-global-scan       0.9917  0.5528  0.5611   0.3208   0.3181   0    no
+
+A3_bx3by3_sparse wrap-attrlocal-global-scan         0.1750  0.1750  1.0000   0.9222   0.9639   0    no
+A3_bx3by3_sparse suffix-attrlocal-global-scan       0.1750  0.1028  0.9278   0.8875   0.9083   1    no
+A3_bx3by3_sparse closed-attrlocal-global-scan       0.1750  0.0528  0.8778   0.8556   0.8694   1    no
+
+B_bx2by5         wrap-attrlocal-global-scan         0.3844  0.3844  1.0000   0.9125   0.8406   0    no
+B_bx2by5         suffix-attrlocal-global-scan       0.3844  0.3531  0.9688   0.8969   0.8250   0    no
+B_bx2by5         closed-attrlocal-global-scan       0.3844  0.2562  0.8719   0.8000   0.7641   0    no
+
+C_bx5by2         wrap-attrlocal-global-scan         0.9187  0.9187  1.0000   0.7797   0.6656   0    no
+C_bx5by2         suffix-attrlocal-global-scan       0.9187  0.8875  0.9688   0.7641   0.6500   0    no
+C_bx5by2         closed-attrlocal-global-scan       0.9187  0.3344  0.4156   0.3391   0.2984   0    YES
+
+   恒等式 p = (2e+u+r+z)/2E 在以上全部组合上成立（z 合计 2 个槽）
+   ⇒ 同一份 v218/v219 输出，当 golden 的池更小（f_g < 1）时 p 从 1.0 一路掉到 f_g/2，
+     而"填充槽数/掩码/row0"这三个量**一个都没变**。这就是 H2 的机制。
+
+============================================================================================================
+边界声明
+============================================================================================================
+  1) 以上 5 条用例全是**本地自造 shape**，与判题用例 2 的 shape 无任何关系；
+     "本地掩码相同" 只证明这几个 shape 上补丁没碰环绕/填充/row0，不证明真机用例 2 上相同。
+  2) IO 驱动 prefill = 777（未写哨兵）、两端 424242 canary；所有 rc 均为 0 ⇒ 无越界写/漏写。
+
+结束时间 2026-11-18 05:02:28   总耗时数据见下

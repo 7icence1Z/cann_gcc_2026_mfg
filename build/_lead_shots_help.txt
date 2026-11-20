@@ -1,0 +1,7 @@
+usage: shots.py [-h] {sync,table,add,audit} ...
+
+positional arguments:
+  {sync,table,add,audit}
+
+options:
+  -h, --help            show this help message and exit

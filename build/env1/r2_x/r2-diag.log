@@ -1,0 +1,134 @@
+==PREFIX==
+/home/developer/Ascend/cann-9.0.0/toolkit/tools/tikicpulib/lib/cmake:/home/developer/Ascend/cann-9.0.0/lib64/cmake:/home/developer/Ascend/cann-9.0.0/compiler/tikcpp/ascendc_kernel_cmake:/home/developer/Ascend/cann-9.0.0/toolkit/tools/tikicpulib/lib/cmake:/home/developer/Ascend/cann-9.0.0/lib64/cmake:/home/developer/Ascend/cann-9.0.0/compiler/tikcpp/ascendc_kernel_cmake:/home/developer/Ascend/cann-9.0.0/toolkit/tools/tikicpulib/lib/cmake:/home/developer/Ascend/cann-9.0.0/lib64/cmake:/home/developer/Ascend/cann-9.0.0/compiler/tikcpp/ascendc_kernel_cmake:/home/developer/Ascend/cann-9.0.0/toolkit/tools/tikicpulib/lib/cmake:/home/developer/Ascend/cann-9.0.0/lib64/cmake:/home/developer/Ascend/cann-9.0.0/compiler/tikcpp/ascendc_kernel_cmake:/home/developer/Ascend/cann-9.0.0/toolkit/tools/tikicpulib/lib/cmake:/home/developer/Ascend/cann-9.0.0/lib64/cmake
+==ASC==
+==SIM==
+AS31XM1
+ascend035
+Ascend310
+Ascend310B1
+Ascend310B2
+Ascend310B3
+Ascend310B4
+Ascend310P1
+Ascend310P2
+Ascend310P3
+Ascend310P4
+Ascend310P5
+Ascend310P7
+Ascend610
+Ascend610Lite
+Ascend910_9362
+Ascend910_9372
+Ascend910_9381
+Ascend910_9382
+Ascend910_9391
+Ascend910_9392
+Ascend910A
+Ascend910B
+Ascend910B1
+Ascend910B2
+Ascend910B2C
+Ascend910B3
+Ascend910B4
+Ascend910PremiumA
+Ascend910ProA
+Ascend910ProB
+Ascend920A
+Ascend950PR_950x
+Ascend950PR_950y
+Ascend950PR_950z
+Ascend950PR_9571
+Ascend950PR_9572
+Ascend950PR_9573
+Ascend950PR_9574
+Ascend950PR_9575
+Ascend950PR_9576
+Ascend950PR_9577
+Ascend950PR_9578
+Ascend950PR_957b
+Ascend950PR_957c
+Ascend950PR_957d
+Ascend950PR_9581
+Ascend950PR_9582
+Ascend950PR_9583
+Ascend950PR_9584
+Ascend950PR_9585
+Ascend950PR_9586
+Ascend950PR_9587
+Ascend950PR_9588
+Ascend950PR_9589
+Ascend950PR_958a
+Ascend950PR_958b
+Ascend950PR_9591
+Ascend950PR_9592
+Ascend950PR_9595
+Ascend950PR_9596
+Ascend950PR_9599
+Ascend950PR_95A1
+Ascend950PR_95A2
+bin
+BS9SX1AA
+BS9SX2AA
+BS9SX2AB
+dav_1001
+dav_2002
+dav_2102
+dav_2201
+dav_3002
+dav_3102
+dav_3510
+dav_9201
+include
+Kirin9030
+KirinX90
+MC61AM21AA
+MC61AM21AB
+==TIKI==
+cpu_debug_launch.h
+intri_fmt.h
+intri_fun.h
+kernel_bf16.h
+kernel_elf_parser.h
+kernel_fp16.h
+kernel_fp4_e1m2.h
+kernel_fp4_e2m1.h
+kernel_fp8_e4m3.h
+kernel_fp8_e5m2.h
+kernel_fp8_e8m0.h
+kernel_hif8.h
+kernel_print_lock.h
+kernel_raise_signal.h
+kernel_simt_cpu.h
+kernel_vectorized.h
+kern_fwk.h
+simt_stub.h
+stub_def.h
+stub_fun.h
+stub_reg.h
+tikicpulib.h
+==TARGETS==
+The following are some of the valid targets for this Makefile:
+... all (the default if no target is provided)
+... clean
+... depend
+... edit_cache
+... install
+... install/local
+... install/strip
+... list_install_components
+... package
+... package_source
+... rebuild_cache
+... Radius_ascend910b
+... ascendc_kernels_ascendc_bin_ascend910b_gen_ops_config
+... ascendc_kernels_copy_kernel_srcs
+... ascendc_kernels_ops_info_gen_ascend910b
+... binary
+... custom_npu_supported_ops
+... gen_version_info
+... modify_vendor
+... optiling_compat
+... cust_opapi
+... cust_optiling
+... custom_ascendc_cust_opapi
+... custom_ascendc_cust_optiling

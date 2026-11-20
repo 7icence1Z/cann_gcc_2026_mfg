@@ -1,0 +1,108 @@
+﻿ 553| __aicore__ inline void RadiusVecGateScan(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+ 554|                                          int64_t a0, int64_t b0, int64_t a1, int64_t b1) {
+ 555|     const int64_t n = a.n;
+ 556|     const int64_t kk = a.k;
+ 557|     const float   r2s = a.r2 * 1.01f + 1e-30f;   // Ԥɸ�����У������еĳ�����
+ 558|     const bool    canScan = (a.r > 0.0f) || (a.r2 > 0.0f);
+ 559| 
+ 560|     // ---- UB ��̬���֣�32 B ���룻[v335] DD=3 ʱ�ϼ� 136192 B = 133.0 KiB��DD=2 = 125712 B��
+ 561|     //      Ԥ�� 196608 B ? ��ֵռ 69.3%���� NOTES ��3 �����ˣ�----
+ 562|     uint32_t cur = 0u;
+ 563|     const uint32_t oRaw = cur; cur += (uint32_t)(VEC_DC2 * DD * 4);
+ 564|     const uint32_t oIdx = cur; cur += (uint32_t)(VEC_DC2 * 4);
+ 565|     const uint32_t oC0  = cur; cur += (uint32_t)(VEC_CH2 * 4);
+ 566|     const uint32_t oC1  = cur; cur += (uint32_t)(VEC_CH2 * 4);
+ 567|     const uint32_t oC2  = cur; cur += (uint32_t)(VEC_CH2 * 4);
+ 568|     const uint32_t oD2  = cur; cur += (uint32_t)(VEC_CH2 * 4);
+ 569|     const uint32_t oTT  = cur; cur += (uint32_t)(VEC_CH2 * 4);
+ 570|     const uint32_t oGG  = cur; cur += (uint32_t)(VEC_QB2 * VEC_GSL2 * 4);
+ 571|     // [v331] ��ά��Ƭ�Ĳ�ѯ״̬��ֻ��**������Ԫ**��д��������ƽ�治�ص� ? ����Ҫ����ˮ flag��
+ 572|     const uint32_t oCnt = cur; cur += (uint32_t)(VEC_QT * 4);   // int32������ѯ�������
+ 573|     const uint32_t oFul = cur; cur += (uint32_t)(VEC_QT * 4);   // int32��1 = ����/���οգ�����
+ 574|     const uint32_t oY0  = cur; cur += (uint32_t)(VEC_QT * 4);   // ��ѯ�� y��ֻ��һ�Σ���Ƭ�ڸ��ã�
+ 575|     const uint32_t oY1  = cur; cur += (uint32_t)(VEC_QT * 4);
+ 576|     const uint32_t oY2  = cur; cur += (uint32_t)(VEC_QT * 4);
+ 577| 
+ 578|     LocalTensor<float>    raw(TPosition::VECCALC, oRaw, (uint32_t)(VEC_DC2 * DD));
+ 579|     LocalTensor<uint32_t> idx(TPosition::VECCALC, oIdx, (uint32_t)VEC_DC2);
+ 580|     LocalTensor<float>    c0 (TPosition::VECCALC, oC0,  (uint32_t)VEC_CH2);
+ 581|     LocalTensor<float>    c1 (TPosition::VECCALC, oC1,  (uint32_t)VEC_CH2);
+ 582|     LocalTensor<float>    c2 (TPosition::VECCALC, oC2,  (uint32_t)VEC_CH2);
+ 583|     LocalTensor<float>    d2 (TPosition::VECCALC, oD2,  (uint32_t)VEC_CH2);
+ 584|     LocalTensor<float>    tt (TPosition::VECCALC, oTT,  (uint32_t)VEC_CH2);
+ 585|     LocalTensor<float>    gg (TPosition::VECCALC, oGG,  (uint32_t)(VEC_QB2 * VEC_GSL2));
+ 586|     LocalTensor<int32_t>  cnt(TPosition::VECCALC, oCnt, (uint32_t)VEC_QT);
+ 587|     LocalTensor<int32_t>  ful(TPosition::VECCALC, oFul, (uint32_t)VEC_QT);
+ 588|     LocalTensor<float>    yb0(TPosition::VECCALC, oY0,  (uint32_t)VEC_QT);
+ 589|     LocalTensor<float>    yb1(TPosition::VECCALC, oY1,  (uint32_t)VEC_QT);
+ 590|     LocalTensor<float>    yb2(TPosition::VECCALC, oY2,  (uint32_t)VEC_QT);
+ 591| 
+ 592|     // �����ֽ�ƫ�Ʊ��`Gather` �� `srcOffset`/`srcBaseAddr` **�����ֽ���**��
+ 593|     //   refs/others/code/op_kernel/linalg_pinv.cpp:63/67��pinv_pipeline.h:339 ������֤����
+ 594|     // [v327] ��**���� SetValue** ����v133 �������̬����`CreateVecIndex`+`Muls` �汾
+ 595|     //   ������޴����� ? �������ģ����Ǵ�ʡʱ�1024 �α���д �� �� ?s����
+ 596|     // [v335] ���ֻҪ VEC_DC2��= һ�� Gather ���ǵĵ���������/�⽻����**��Ƭ**���ġ�
+ 597|     //   ? ���� SetValue �Ĺ̶�������� 139/141 ��ͬ������1024 ������������Ϊ��� ��4 �� ��4��
+ 598|     for (uint32_t e = 0; e < (uint32_t)VEC_DC2; ++e) {
+ 599|         idx.SetValue(e, e * (uint32_t)(DD * 4));
+ 600|     }
+ 601|     PipeBarrier<PIPE_ALL>();
+ 602| 
+ 603|     __gm__ float *xgp = reinterpret_cast<__gm__ float *>(a.x);
+ 604|     GlobalTensor<float> gx;
+ 605|     gx.SetGlobalBuffer(xgp);                 // ��������̬��refs/ascendc-example-celu ʵ֤
+ 606| 
+ 607|     // �鼸�����ѯ��Ƭ�޹� ? �ᵽ��Ƭѭ����
+ 608|     const int64_t fullEnd = (n / VEC_CH2) * VEC_CH2;
+ 609|     const bool    hasTail = (fullEnd < n);
+ 610|     const int64_t nIter   = fullEnd / VEC_CH2 + (hasTail ? 1 : 0);
+ 611| 
+ 612|     // ===== ��㣺��ѯ��Ƭ��ÿ��Ƭֻ���Լ���һ����ѯ�� j ��ɨһ�飩 =====
+ 613|     for (int64_t qt = qs0; qt < qs1; qt += VEC_QT) {
+ 614|         const int64_t nq = ((qs1 - qt) < VEC_QT) ? (qs1 - qt) : VEC_QT;
+ 615|         int64_t remain = 0;
+ 616|         for (int64_t q = 0; q < nq; ++q) {
+ 617|             __gm__ float *yf = reinterpret_cast<__gm__ float *>(a.y) + (qt + q) * DD;
+ 618|             yb0.SetValue((uint32_t)q, yf[0]);
+ 619|             yb1.SetValue((uint32_t)q, yf[1]);
+ 620|             yb2.SetValue((uint32_t)q, (DD == 3) ? yf[2] : 0.0f);
+ 621|             cnt.SetValue((uint32_t)q, 0);
+ 622|             // r <= 0 ? ������գ�kk <= 0 ? ����û�в�λ��E = m*k = 0�������ֶ�ֱ��������β
+ 623|             const bool f = (!canScan) || (kk <= 0);
+ 624|             ful.SetValue((uint32_t)q, f ? 1 : 0);
+ 625|             if (!f) { ++remain; }
+ 626|         }
+ 627|         // ===== �ڲ㣺x �ֿ飨ÿ��ֻ�� GM ��һ�Ρ��⽻��� DD ��ƽ�棬������Ƭȫ�� nq ����ѯ��=====
+ 628|         for (int64_t it = 0; it < nIter && remain > 0; ++it) {
+ 629|             // [v327-fix] ����**��������**��β����󣩣����ṹ��"�߰��ɨ"�����β���ᵽ��ǰ��
+ 630|             //   �����б��д�����ͱ�� [fullEnd,n) ++ [0,fullEnd)���� `!seg` �������� [0,n)
+ 631|             //   **һ������**��v325 ��֤��? �ᰴ j ����װ�� ? ���ֽڲ��� ? ���� 1/4 �� WA��
+ 632|             const int64_t base = it * VEC_CH2;
+ 633|             const int64_t  valid = ((n - base) < VEC_CH2) ? (n - base) : VEC_CH2;
+ 634|             // ƽ���������� VEC_FAR��Gather ֻ���� [0,valid) ? δ����ͨ�� d2=inf ? ָʾ=0 ? �űع�
+ 635|             //   [v335] ÿ��ֻ��**һ��**������ 4096 �㣩�������Ƭ�ظ���
+ 636|             Duplicate(c0, VEC_FAR, (uint32_t)VEC_CH2);
+ 637|             Duplicate(c1, VEC_FAR, (uint32_t)VEC_CH2);
+ 638|             if (DD == 3) { Duplicate(c2, VEC_FAR, (uint32_t)VEC_CH2); }
+ 639|             PipeBarrier<PIPE_V>();
+ 640|             // [v335] �� + �⽻��� VEC_DC2=1024 ��**��Ƭ**����DataCopy/Gather ֻ�� VEC_DC2 ��С��
+ 641|             //   raw/idx��UB �˲�װ���� 4096 ��� 5 ��ƽ�棩����ÿ��ֻ�� VEC_SUB2 �Ρ�
+ 642|             //   ��"����Ƭ�ж�������ѯ"�޹أ��������� v331 �Ѿ����ˣ�������������
+ 643|             for (int64_t seg = 0; seg < VEC_SUB2; ++seg) {
+ 644|                 const int64_t sbase = base + seg * VEC_DC2;
+ 645|                 if (sbase >= n) { break; }
+ 646|                 const int64_t svalid = ((n - sbase) < VEC_DC2) ? (n - sbase) : VEC_DC2;
+ 647|                 const uint32_t nf  = (uint32_t)(svalid * DD);
+ 648|                 // DataCopy �� calCount ��Ĭ����ȡ���� 32 B��8 �� fp32��? ���ϲ��� 8 �ı�����
+ 649|                 //   ����������� GM �������һ�� 32 B ���ڣ�GM ������ 32 B ������䣩��v133 ͬ��̬�����δ�����
+ 650|                 const uint32_t nf8 = (nf + 7u) & ~7u;
+ 651|                 DataCopy(raw, gx[(uint32_t)(sbase * DD)], nf8);
+ 652|                 SetFlag<HardEvent::MTE2_V>(0);
+ 653|                 WaitFlag<HardEvent::MTE2_V>(0);
+ 654|                 const uint32_t dOff = (uint32_t)(seg * VEC_DC2);
+ 655|                 Gather(c0[dOff], raw, idx, 0u, (uint32_t)svalid);   // �� 0 ��������ַ 0 B��
+ 656|                 Gather(c1[dOff], raw, idx, 4u, (uint32_t)svalid);   // �� 1 ��������ַ 4 B��
+ 657|                 if (DD == 3) { Gather(c2[dOff], raw, idx, 8u, (uint32_t)svalid); }
+ 658|                 PipeBarrier<PIPE_V>();
+ 659|                 SetFlag<HardEvent::V_MTE2>(0);   // WAR����һƬ�� DataCopy ���ø��� raw��Gather �� raw �����ߣ�
+ 660|                 WaitFlag<HardEvent::V_MTE2>(0);

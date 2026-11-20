@@ -1,0 +1,4 @@
+﻿HardEvent::V_S -> 38 ['v110-vec', 'v113-vec-win', 'v117-vec-suffix', 'v117b-vec-suffix', 'v121-vec-yframe', 'v131-vecexact']
+HardEvent::S_V -> 37 ['v110-vec', 'v113-vec-win', 'v117-vec-suffix', 'v117b-vec-suffix', 'v121-vec-yframe', 'v131-vecexact']
+HardEvent::V_MTE2 -> 31 ['v133-vecsync', 'v136-vecnogate', 'v326-vecgate', 'v326b-vecgate2', 'v327-vecgate3', 'v328-vecgate-fp16']
+GetValue((uint32_t)w) -> 3 ['v352-maskword', 'v355-mkword-novec', 'v357-boxskip']

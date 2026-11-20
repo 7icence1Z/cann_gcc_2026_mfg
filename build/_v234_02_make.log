@@ -1,0 +1,23 @@
+==============================================================================================
+[v234] 生成 ops/radius/v234-localslot（底座 v218-wrapscan）
+==============================================================================================
+底座 kernel : 15040 B  md5=B2B1D4F8AA337BFDFD45E0F6627F824A
+新   kernel : 18373 B  md5=2EBE3F373FD11C1F90BA01D34D4A3F2E  (+3333 B)
+内容行数    : 377 (底座 335)
+  CMakeLists.txt                       390 B  4B962BF68579A72538511404C5EE7EBF  <- 与 v218 逐字节相同
+  README.md                            391 B  3C478C6942438C923034115991C73624  <- 与 v218 逐字节相同
+  op_host/CMakeLists.txt               599 B  8FE847F485347A13C04F6FACA721C014  <- 与 v218 逐字节相同
+  op_host/radius.cpp                  6165 B  F7C2757B5FD9BF91AF56F943F950F74E  <- 与 v218 逐字节相同
+  op_kernel/CMakeLists.txt             293 B  A24F638F4D4A7BCC75A0C6B287D9DC67  <- 与 v218 逐字节相同
+  op_kernel/radius_tiling.h            975 B  500DA3238C8F7E409D1BE9A6F48967DA  <- 与 v218 逐字节相同
+  op_kernel/tiling_key_radius.h        322 B  617ECDA0A215F355F7493123EB2FEFC3  <- 与 v218 逐字节相同
+  op_kernel/radius.cpp               18373 B  2EBE3F373FD11C1F90BA01D34D4A3F2E  
+8 个上传/构建文件合计 : 27508 B
+CRLF 计数 : {'op_host/CMakeLists.txt': 24}
+           （只有 op_host/CMakeLists.txt 带 24 处 CRLF，与 v218/v233 逐字节相同，门禁 A6 只查 .cpp/.h ⇒ 不算新增；本脚本产出的 kernel 与其它文件 0 CRLF）
+
+diff : +43 / -1 行（_v234_02_kernel.diff）
+       hunk 数 = 3（应 3）
+       @@ -119,7 +119,20 @@
+       @@ -196,6 +209,23 @@
+       @@ -237,6 +267,18 @@

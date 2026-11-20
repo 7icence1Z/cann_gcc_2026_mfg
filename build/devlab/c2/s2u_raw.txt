@@ -1,0 +1,99 @@
+﻿===== c2_s2u_dump.sh  (176 chars) =====
+A128	1	s2u	128	4	4	16	PASS	0	TIMING n=40 kernel_us median=13.960 min=10.640 p10=12.320 mean=14.965 max=28.120
+A128	1	s2ub	128	4	4	16	PASS	0	TIMING n=40 kernel_us median=15.440 min=11.700 p10=13.020 mean=15.064 max=25.080
+A128	1	v373-ntab	128	4	4	16	PASS	0	TIMING n=40 kernel_us median=18.220 min=8.120 p10=11.300 mean=16.931 max=22.200
+A192	1	s2u	192	4	4	16	PASS	0	TIMING n=40 kernel_us median=15.280 min=10.060 p10=12.760 mean=15.381 max=26.840
+A192	1	s2ub	192	4	4	16	PASS	0	TIMING n=40 kernel_us median=16.900 min=6.920 p10=16.540 mean=16.890 max=20.340
+A192	1	v373-ntab	192	4	4	16	PASS	0	TIMING n=40 kernel_us median=17.380 min=8.240 p10=12.320 mean=15.966 max=22.080
+A256	1	s2u	256	4	4	16	PASS	0	TIMING n=40 kernel_us median=21.140 min=15.720 p10=18.180 mean=23.099 max=53.560
+A256	1	s2ub	256	4	4	16	PASS	0	TIMING n=40 kernel_us median=16.100 min=10.740 p10=14.760 mean=16.211 max=25.660
+A256	1	v373-ntab	256	4	4	16	PASS	0	TIMING n=40 kernel_us median=17.280 min=11.080 p10=15.700 mean=17.653 max=26.720
+A384	1	s2u	384	4	4	16	PASS	0	TIMING n=40 kernel_us median=23.480 min=16.180 p10=18.980 mean=23.296 max=42.680
+A384	1	s2ub	384	4	4	16	PASS	0	TIMING n=40 kernel_us median=16.760 min=8.540 p10=15.220 mean=17.305 max=28.240
+A384	1	v373-ntab	384	4	4	16	PASS	0	TIMING n=40 kernel_us median=18.660 min=16.220 p10=16.780 mean=18.853 max=31.920
+A512	1	s2u	512	4	4	16	PASS	0	TIMING n=40 kernel_us median=17.240 min=14.980 p10=15.300 mean=17.364 max=25.920
+A512	1	s2ub	512	4	4	16	PASS	0	TIMING n=40 kernel_us median=18.480 min=13.600 p10=16.600 mean=18.464 max=30.260
+A512	1	v373-ntab	512	4	4	16	PASS	0	TIMING n=40 kernel_us median=19.320 min=13.200 p10=17.680 mean=19.530 max=29.460
+A1k	1	s2u	1024	4	4	16	PASS	0	TIMING n=40 kernel_us median=18.240 min=11.140 p10=17.580 mean=18.513 max=28.620
+A1k	1	s2ub	1024	4	4	16	PASS	0	TIMING n=40 kernel_us median=23.740 min=21.160 p10=21.680 mean=23.794 max=34.300
+A1k	1	v373-ntab	1024	4	4	16	PASS	0	TIMING n=40 kernel_us median=25.520 min=16.860 p10=23.280 mean=25.253 max=28.800
+A2k	1	s2u	2048	4	4	16	PASS	0	TIMING n=40 kernel_us median=29.280 min=19.080 p10=20.280 mean=27.867 max=35.400
+A2k	1	s2ub	2048	4	4	16	PASS	0	TIMING n=40 kernel_us median=39.440 min=37.720 p10=38.160 mean=40.114 max=50.760
+A2k	1	v373-ntab	2048	4	4	16	PASS	0	TIMING n=40 kernel_us median=51.080 min=40.760 p10=46.900 mean=50.583 max=63.720
+B1k20	1	s2u	1024	20	20	16	PASS	0	TIMING n=40 kernel_us median=26.860 min=20.080 p10=20.740 mean=26.241 max=38.660
+B1k20	1	s2ub	1024	20	20	16	PASS	0	TIMING n=40 kernel_us median=15.780 min=7.000 p10=14.320 mean=16.335 max=34.840
+B1k20	1	v373-ntab	1024	20	20	16	PASS	0	TIMING n=40 kernel_us median=16.840 min=14.300 p10=15.080 mean=17.425 max=26.300
+B2k20	1	s2u	2048	20	20	16	PASS	0	TIMING n=40 kernel_us median=17.100 min=14.560 p10=15.340 mean=17.848 max=28.820
+B2k20	1	s2ub	2048	20	20	16	PASS	0	TIMING n=40 kernel_us median=17.240 min=16.780 p10=16.900 mean=18.095 max=27.820
+B2k20	1	v373-ntab	2048	20	20	16	PASS	0	TIMING n=40 kernel_us median=20.580 min=11.460 p10=18.560 mean=20.584 max=32.500
+E512	1	s2u	512	4	4	16	PASS	0	TIMING n=40 kernel_us median=29.220 min=22.160 p10=23.320 mean=28.118 max=35.660
+E512	1	s2ub	512	4	4	16	PASS	0	TIMING n=40 kernel_us median=25.360 min=17.480 p10=18.640 mean=24.979 max=35.820
+E512	1	v373-ntab	512	4	4	16	PASS	0	TIMING n=40 kernel_us median=29.080 min=18.420 p10=27.920 mean=28.522 max=33.620
+E1k	1	s2u	1024	4	4	16	PASS	0	TIMING n=40 kernel_us median=34.420 min=21.700 p10=22.240 mean=32.922 max=37.680
+E1k	1	s2ub	1024	4	4	16	PASS	0	TIMING n=40 kernel_us median=42.060 min=30.180 p10=37.960 mean=48.553 max=80.380
+E1k	1	v373-ntab	1024	4	4	16	PASS	0	TIMING n=40 kernel_us median=40.140 min=31.660 p10=38.980 mean=40.280 max=45.660
+E2k	1	s2u	2048	4	4	16	PASS	0	TIMING n=40 kernel_us median=48.140 min=37.620 p10=47.040 mean=47.432 max=50.520
+E2k	1	s2ub	2048	4	4	16	PASS	0	TIMING n=40 kernel_us median=63.280 min=60.100 p10=62.120 mean=63.590 max=72.200
+E2k	1	v373-ntab	2048	4	4	16	PASS	0	TIMING n=40 kernel_us median=67.300 min=57.960 p10=66.600 mean=67.250 max=71.400
+Z192	1	s2u	192	4	4	16	PASS	0	TIMING n=40 kernel_us median=14.220 min=9.180 p10=12.580 mean=14.663 max=23.380
+Z192	1	s2ub	192	4	4	16	PASS	0	TIMING n=40 kernel_us median=12.560 min=9.740 p10=11.560 mean=13.369 max=22.780
+Z192	1	v373-ntab	192	4	4	16	PASS	0	TIMING n=40 kernel_us median=14.960 min=14.160 p10=14.640 mean=16.002 max=20.560
+Z512	1	s2u	512	4	4	16	PASS	0	TIMING n=40 kernel_us median=15.380 min=7.500 p10=12.760 mean=15.302 max=22.500
+Z512	1	s2ub	512	4	4	16	PASS	0	TIMING n=40 kernel_us median=14.360 min=10.000 p10=11.780 mean=14.143 max=23.100
+Z512	1	v373-ntab	512	4	4	16	PASS	0	TIMING n=40 kernel_us median=14.440 min=5.500 p10=11.440 mean=14.750 max=32.420
+U2kE	1	s2u	2048	1	4	64	PASS	0	TIMING n=40 kernel_us median=38.040 min=27.400 p10=28.440 mean=36.542 max=40.500
+U2kE	1	s2ub	2048	1	4	64	PASS	0	TIMING n=40 kernel_us median=37.720 min=27.340 p10=36.400 mean=37.614 max=45.280
+U2kE	1	v373-ntab	2048	1	4	64	PASS	0	TIMING n=40 kernel_us median=37.440 min=27.760 p10=35.720 mean=37.246 max=41.520
+A128	2	s2u	128	4	4	16	PASS	0	TIMING n=40 kernel_us median=24.240 min=15.400 p10=19.680 mean=24.128 max=45.920
+A128	2	s2ub	128	4	4	16	PASS	0	TIMING n=40 kernel_us median=14.340 min=13.320 p10=13.980 mean=14.869 max=26.500
+A128	2	v373-ntab	128	4	4	16	PASS	0	TIMING n=40 kernel_us median=16.180 min=14.760 p10=14.900 mean=16.639 max=26.700
+A192	2	s2u	192	4	4	16	PASS	0	TIMING n=40 kernel_us median=15.080 min=13.460 p10=13.880 mean=15.622 max=26.020
+A192	2	s2ub	192	4	4	16	PASS	0	TIMING n=40 kernel_us median=23.940 min=14.880 p10=21.220 mean=25.196 max=48.240
+A192	2	v373-ntab	192	4	4	16	PASS	0	TIMING n=40 kernel_us median=22.500 min=18.420 p10=18.940 mean=24.690 max=42.920
+A256	2	s2u	256	4	4	16	PASS	0	TIMING n=40 kernel_us median=16.800 min=6.640 p10=12.780 mean=16.326 max=32.660
+A256	2	s2ub	256	4	4	16	PASS	0	TIMING n=40 kernel_us median=17.760 min=7.900 p10=8.340 mean=15.873 max=26.220
+A256	2	v373-ntab	256	4	4	16	PASS	0	TIMING n=40 kernel_us median=18.860 min=8.320 p10=15.320 mean=18.477 max=28.700
+A384	2	s2u	384	4	4	16	PASS	0	TIMING n=40 kernel_us median=16.400 min=8.200 p10=15.260 mean=16.720 max=24.080
+A384	2	s2ub	384	4	4	16	PASS	0	TIMING n=40 kernel_us median=16.340 min=14.680 p10=15.240 mean=16.792 max=25.140
+A384	2	v373-ntab	384	4	4	16	PASS	0	TIMING n=40 kernel_us median=19.640 min=10.040 p10=13.140 mean=19.427 max=32.020
+A512	2	s2u	512	4	4	16	PASS	0	TIMING n=40 kernel_us median=17.420 min=8.220 p10=11.080 mean=16.092 max=22.500
+A512	2	s2ub	512	4	4	16	PASS	0	TIMING n=40 kernel_us median=17.100 min=9.920 p10=11.840 mean=16.749 max=22.460
+A512	2	v373-ntab	512	4	4	16	PASS	0	TIMING n=40 kernel_us median=19.340 min=16.160 p10=17.880 mean=19.374 max=23.700
+A1k	2	s2u	1024	4	4	16	PASS	0	TIMING n=40 kernel_us median=20.800 min=13.300 p10=20.020 mean=20.877 max=24.060
+A1k	2	s2ub	1024	4	4	16	PASS	0	TIMING n=40 kernel_us median=24.400 min=22.200 p10=22.680 mean=24.869 max=34.460
+A1k	2	v373-ntab	1024	4	4	16	PASS	0	TIMING n=40 kernel_us median=26.040 min=23.140 p10=25.180 mean=26.277 max=35.020
+A2k	2	s2u	2048	4	4	16	PASS	0	TIMING n=40 kernel_us median=29.600 min=26.920 p10=28.040 mean=29.879 max=42.060
+A2k	2	s2ub	2048	4	4	16	PASS	0	TIMING n=40 kernel_us median=45.740 min=43.360 p10=45.260 mean=47.581 max=57.080
+A2k	2	v373-ntab	2048	4	4	16	PASS	0	TIMING n=40 kernel_us median=45.420 min=34.800 p10=41.500 mean=44.317 max=49.740
+B1k20	2	s2u	1024	20	20	16	PASS	0	TIMING n=40 kernel_us median=16.500 min=7.060 p10=15.860 mean=16.745 max=27.460
+B1k20	2	s2ub	1024	20	20	16	PASS	0	TIMING n=40 kernel_us median=16.580 min=7.820 p10=14.960 mean=16.650 max=20.420
+B1k20	2	v373-ntab	1024	20	20	16	PASS	0	TIMING n=40 kernel_us median=18.200 min=7.560 p10=14.640 mean=18.162 max=28.920
+B2k20	2	s2u	2048	20	20	16	PASS	0	TIMING n=40 kernel_us median=16.860 min=7.440 p10=15.300 mean=17.412 max=27.720
+B2k20	2	s2ub	2048	20	20	16	PASS	0	TIMING n=40 kernel_us median=17.300 min=10.340 p10=16.740 mean=17.755 max=27.700
+B2k20	2	v373-ntab	2048	20	20	16	PASS	0	TIMING n=40 kernel_us median=18.300 min=11.440 p10=17.400 mean=18.491 max=27.680
+E512	2	s2u	512	4	4	16	PASS	0	TIMING n=40 kernel_us median=20.840 min=14.040 p10=14.660 mean=19.835 max=31.480
+E512	2	s2ub	512	4	4	16	PASS	0	TIMING n=40 kernel_us median=27.880 min=24.780 p10=26.760 mean=28.241 max=35.860
+E512	2	v373-ntab	512	4	4	16	PASS	0	TIMING n=40 kernel_us median=28.720 min=25.580 p10=27.940 mean=28.887 max=36.680
+E1k	2	s2u	1024	4	4	16	PASS	0	TIMING n=40 kernel_us median=30.740 min=22.440 p10=29.480 mean=30.509 max=32.720
+E1k	2	s2ub	1024	4	4	16	PASS	0	TIMING n=40 kernel_us median=47.540 min=39.500 p10=46.620 mean=48.007 max=59.500
+E1k	2	v373-ntab	1024	4	4	16	PASS	0	TIMING n=40 kernel_us median=38.620 min=37.580 p10=37.960 mean=39.249 max=50.500
+E2k	2	s2u	2048	4	4	16	PASS	0	TIMING n=40 kernel_us median=46.940 min=37.940 p10=45.620 mean=46.662 max=48.840
+E2k	2	s2ub	2048	4	4	16	PASS	0	TIMING n=40 kernel_us median=66.360 min=55.000 p10=64.900 mean=66.063 max=69.660
+E2k	2	v373-ntab	2048	4	4	16	PASS	0	TIMING n=40 kernel_us median=70.780 min=65.500 p10=65.880 mean=71.621 max=139.360
+Z192	2	s2u	192	4	4	16	PASS	0	TIMING n=40 kernel_us median=15.080 min=7.300 p10=11.460 mean=14.185 max=20.740
+Z192	2	s2ub	192	4	4	16	PASS	0	TIMING n=40 kernel_us median=15.180 min=5.580 p10=14.800 mean=14.958 max=18.820
+Z192	2	v373-ntab	192	4	4	16	PASS	0	TIMING n=40 kernel_us median=14.280 min=5.280 p10=12.140 mean=14.249 max=17.920
+Z512	2	s2u	512	4	4	16	PASS	0	TIMING n=40 kernel_us median=15.040 min=12.100 p10=12.500 mean=14.976 max=22.340
+Z512	2	s2ub	512	4	4	16	PASS	0	TIMING n=40 kernel_us median=22.260 min=17.080 p10=19.580 mean=24.232 max=40.320
+Z512	2	v373-ntab	512	4	4	16	PASS	0	TIMING n=40 kernel_us median=13.480 min=10.260 p10=10.740 mean=13.788 max=29.060
+U2kE	2	s2u	2048	1	4	64	PASS	0	TIMING n=40 kernel_us median=35.660 min=27.820 p10=34.380 mean=36.066 max=45.640
+U2kE	2	s2ub	2048	1	4	64	PASS	0	TIMING n=40 kernel_us median=37.720 min=27.620 p10=35.840 mean=37.087 max=39.840
+U2kE	2	v373-ntab	2048	1	4	64	PASS	0	TIMING n=40 kernel_us median=39.060 min=35.880 p10=37.660 mean=41.510 max=50.760
+--- markers ---
+-rw-r--r--. 1 root root 6832 Nov 20 06:30 /workspace/dsh/c2/s2.tsv
+-rw-r--r--. 1 root root    0 Nov 20 06:45 /workspace/dsh/c2/s2ugrid.done
+===== s2u end 06:37:58 =====
+pass 1 done 06:41:44 rows=45
+pass 2 done 06:45:29 rows=90
+== grid done 06:45:29 ==
+----- rc=0 -----

@@ -1,0 +1,9 @@
+usage: cannjudge.py submit [-h] --problem PROBLEM --dir DIR [--dry]
+                           [--wait WAIT]
+
+options:
+  -h, --help         show this help message and exit
+  --problem PROBLEM
+  --dir DIR
+  --dry              only inspect source files locally; do not submit
+  --wait WAIT

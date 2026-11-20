@@ -1,0 +1,98 @@
+==============================================================================
+FILE docs_analysis.jsonl  (5,914,802 bytes)
+  first-line raw bytes = 129,719  (utf-8 ok)
+  top-level type = dict
+  key count = 12
+    - 'id'                   : str(len=12) :: 'f3b2fa8089e1'
+    - 'category'             : str(len=6) :: 'ledger'
+    - 'season'               : str(len=2) :: '项目'
+    - 'team'                 : str(len=0) :: ''
+    - 'operator'             : str(len=0) :: ''
+    - 'path'                 : str(len=20) :: '逐行对照_大佬代码\\00_阅读台账.md'
+    - 'file'                 : str(len=10) :: '00_阅读台账.md'
+    - 'lang'                 : str(len=8) :: 'markdown'
+    - 'lines'                : int(715)
+    - 'bytes'                : int(128514)
+    - 'doc_no'               : int(0)
+    - 'content'              : str(len=77382) :: '[此文件曾被 k20 于 10:55 误用 > 覆盖，以下为 k20 上下文中留'
+==============================================================================
+FILE code_elec.jsonl  (17,685,732 bytes)
+  first-line raw bytes = 16,123  (utf-8 ok)
+  top-level type = dict
+  key count = 11
+    - 'id'                   : str(len=12) :: '89b8c7fdfc70'
+    - 'category'             : str(len=11) :: 'source_code'
+    - 'season'               : str(len=0) :: ''
+    - 'team'                 : str(len=0) :: ''
+    - 'operator'             : str(len=0) :: ''
+    - 'path'                 : str(len=12) :: '00_AI_总入口.md'
+    - 'file'                 : str(len=12) :: '00_AI_总入口.md'
+    - 'lang'                 : str(len=2) :: 'md'
+    - 'lines'                : int(232)
+    - 'bytes'                : int(15635)
+    - 'content'              : str(len=8978) :: '# 00 · AI 总入口 —— 看这个算子库的每一个 AI，从这里开始\\n\\n'
+==============================================================================
+FILE code_cann.jsonl  (157,766,486 bytes)
+  first-line raw bytes = 1,712  (utf-8 ok)
+  top-level type = dict
+  key count = 11
+    - 'id'                   : str(len=12) :: 'a3090f2f8012'
+    - 'category'             : str(len=11) :: 'source_code'
+    - 'season'               : str(len=4) :: '官方公开'
+    - 'team'                 : str(len=0) :: ''
+    - 'operator'             : str(len=8) :: '官方赛题参考样例'
+    - 'path'                 : str(len=86) :: '官方参考/00_官方赛题参考样例/zip_inspection/elec-ops'
+    - 'file'                 : str(len=9) :: 'README.md'
+    - 'lang'                 : str(len=2) :: 'md'
+    - 'lines'                : int(39)
+    - 'bytes'                : int(1345)
+    - 'content'              : str(len=1345) :: '# elec-ops-inspection Knowledge Scaffold'
+==============================================================================
+FILE code_s5s6_2024.jsonl  (36,489,408 bytes)
+  first-line raw bytes = 275  (utf-8 ok)
+  top-level type = dict
+  key count = 11
+    - 'id'                   : str(len=12) :: '8d448867c2bb'
+    - 'category'             : str(len=11) :: 'source_code'
+    - 'season'               : str(len=7) :: '2024冠军赛'
+    - 'team'                 : str(len=6) :: 'NPU124'
+    - 'operator'             : str(len=4) :: '基础性能'
+    - 'path'                 : str(len=29) :: '2024冠军赛/基础性能/NPU124/README.md'
+    - 'file'                 : str(len=9) :: 'README.md'
+    - 'lang'                 : str(len=2) :: 'md'
+    - 'lines'                : int(2)
+    - 'bytes'                : int(20)
+    - 'content'              : str(len=20) :: '# Ascend-2024-final\\n'
+==============================================================================
+FILE code_skill.jsonl  (10,865,739 bytes)
+  first-line raw bytes = 21,498  (utf-8 ok)
+  top-level type = dict
+  key count = 11
+    - 'id'                   : str(len=12) :: '6a86c1ba6cb6'
+    - 'category'             : str(len=11) :: 'source_code'
+    - 'season'               : str(len=6) :: 'Skill库'
+    - 'team'                 : str(len=0) :: ''
+    - 'operator'             : str(len=9) :: 'README.md'
+    - 'path'                 : str(len=16) :: 'Skill库/README.md'
+    - 'file'                 : str(len=9) :: 'README.md'
+    - 'lang'                 : str(len=2) :: 'md'
+    - 'lines'                : int(94)
+    - 'bytes'                : int(21120)
+    - 'content'              : str(len=12194) :: '# 本机 Skill 库（离线副本）\\n\\n来源 `~/.workbuddy/s'
+==============================================================================
+FILE index.jsonl  (12,944,146 bytes)
+  first-line raw bytes = 500  (utf-8 ok)
+  top-level type = dict
+  key count = 12
+    - 'id'                   : str(len=12) :: 'f3b2fa8089e1'
+    - 'category'             : str(len=6) :: 'ledger'
+    - 'season'               : str(len=2) :: '项目'
+    - 'team'                 : str(len=0) :: ''
+    - 'operator'             : str(len=0) :: ''
+    - 'path'                 : str(len=20) :: '逐行对照_大佬代码\\00_阅读台账.md'
+    - 'file'                 : str(len=10) :: '00_阅读台账.md'
+    - 'lang'                 : str(len=8) :: 'markdown'
+    - 'lines'                : int(715)
+    - 'bytes'                : int(128514)
+    - 'doc_no'               : int(0)
+    - 'summary'              : str(len=120) :: '[此文件曾被 k20 于 10:55 误用 > 覆盖，以下为 k20 上下文中留'

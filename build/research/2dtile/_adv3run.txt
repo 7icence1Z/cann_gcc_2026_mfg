@@ -1,0 +1,12 @@
+﻿=== [v337 核实] repeat>1 的块标志对齐：三条构造性对抗用例 + 两条附加 ===
+    列 0 = v325 标量 oracle；列 2 = v335（第 143 炮，repeat=64）；列 3 = v327/v328（repeat=16）
+    r=0.5，x 点只在"钉到原点"的位置命中 ⇒ 命中块号是构造出来的，不是抽签
+  A1-single-blk7         v335rep64=OK A_pos=8 B_pos=8 wrm=16 set=1072 | v327rep16=OK A_pos=8 B_pos=8 wrm=16 set=1024
+  A2-adj-blk6-7          v335rep64=OK A_pos=16 B_pos=16 wrm=16 set=1072 | v327rep16=OK A_pos=16 B_pos=16 wrm=16 set=1024
+  A3-end-blk0-15         v335rep64=OK A_pos=16 B_pos=16 wrm=16 set=1072 | v327rep16=OK A_pos=16 B_pos=16 wrm=16 set=1024
+  A4-end-blk0-31-n2048   v335rep64=OK A_pos=16 B_pos=16 wrm=16 set=1072 | v327rep16=OK A_pos=16 B_pos=16 wrm=32 set=1024
+  A5-single-blk15-n1025  v335rep64=OK A_pos=8 B_pos=8 wrm=16 set=1072 | v327rep16=OK A_pos=8 B_pos=8 wrm=32 set=1024
+
+汇总：反例 0 条（bn=1 与 bn=3 都比了；b3 用 bn=3 的驱动参数）
+  注：A_pos/B_pos 是**块级**开门计数（repeat 次归约里 >0 的次数），它 >0 才能证明"门真的开了"，否则"全关 ⇒ 输出全空槽"也能逐字节相同。
+

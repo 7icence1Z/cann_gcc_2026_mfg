@@ -1,0 +1,13 @@
+mc_min=0 => alive 5/12
+  被否 full-py-none-i0-fg-sc-le-zr-n1             self|v185-naivefull/用例2|该炮的格子就是这个候选 ⇒ 读数必须 1.0，实测 0.51250
+  存活 full-py-none-i0-f1-sc-le-zr-n1
+  被否 full-py-glob-i1-fg-sc-le-zr-n1             self|v169-fullscan/用例2|该炮的格子就是这个候选 ⇒ 读数必须 1.0，实测 0.50625
+  存活 full-py-glob-i1-f1-sc-le-zr-n1
+  存活 full-py-bloc-i1-fg-sc-le-zr-n1
+  被否 full-py-bloc-i1-f1-sc-le-zr-n1             self|v183-fullwinlocal/用例2|该炮的格子就是这个候选 ⇒ 读数必须 1.0，实测 0.55625; self|v191-localj/用例2|该炮的格子就是这个候选 ⇒ 读数必须 1.0，实测 0.45000
+  被否 suf-py-none-i0-fg-sc-le-zr-n1              self|v189-suffixnoign/用例2|该炮的格子就是这个候选 ⇒ 读数必须 1.0，实测 0.61250
+  被否 suf-py-none-i0-f1-sc-le-zr-n1              self|v116-suffixlocalj/用例2|该炮的格子就是这个候选 ⇒ 读数必须 1.0，实测 0.43125
+  被否 suf-py-glob-i1-fg-sc-le-zr-n1              self|v114-suffixskip/用例2|该炮的格子就是这个候选 ⇒ 读数必须 1.0，实测 0.51875; self|v171-gattr/用例2|该炮的格子就是这个候选 ⇒ 读数必须 1.0，实测 0.63750
+  存活 suf-py-glob-i1-f1-sc-le-zr-n1
+  被否 suf-py-bloc-i1-fg-sc-le-zr-n1              self|v115-suffixlocal/用例2|该炮的格子就是这个候选 ⇒ 读数必须 1.0，实测 0.70000; self|v168-lastxwin/用例2|该炮的格子就是这个候选 ⇒ 读数必须 1.0，实测 0.64375
+  存活 suf-py-bloc-i1-f1-sc-le-zr-n1

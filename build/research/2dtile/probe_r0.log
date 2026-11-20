@@ -1,0 +1,11 @@
+case                       col0 v325      col1 v331      col3 v327      vec?(col1)   verdict
+r0-f32-d2-n1025-same       1/8201         1/8201         1/8201         YES(set=6149) col1=col0 / col3=col0
+r0-f16-d2-n1025-same       1/8201         1/8201         1/8201         YES(set=1024) col1=col0 / col3=col0
+r0-f16-d3-n4097-same       1/32777        1/32777        1/32777        YES(set=1024) col1=col0 / col3=col0
+r0-f16-d2-n1023-same-k32   1/65473        1/65473        1/65473        YES(set=1024) col1=col0 / col3=col0
+r0-f16-d2-n4097-m40        1/641          1/641          1/641          YES(set=1024) col1=col0 / col3=col0
+r0-f16-d3-n1025-m257       1/4113         1/4113         1/4113         YES(set=1024) col1=col0 / col3=col0
+
+判定：非 (-1) token 数全是 **1 = 文件首行那个 `E`（头）** ⇒ **所有槽位都是 (-1,-1)**，契约 C3（`r<=0` 整段空）成立；三列逐字节相同 ⇒ 补回的 fp16 臂没有破坏它。
+（注意：`r0-f32-d2-n1025-same` 的 `set=6149` 说明 fp32 臂也**真的进了**，fp16 五例 `set=1024` 说明 fp16 臂真的进了 ⇒ 这不是"没跑所以没出错"。）
+RESULT: PASS（全部逐字节相同）

@@ -1,0 +1,34 @@
+﻿usage: radius_ref.py [-h] [--selftest] [--gen-case PATH] [--golden CASE]
+                     [--cell CELL] [--out OUT] [--matrix CASE] [--dir DIR]
+                     [--diff CASE] [--got GOT] [--seed SEED] [--n N] [--m M]
+                     [--d D] [--bx BX] [--by BY] [--k K] [--r R] [--ign]
+                     [--f16] [--empty-x EMPTY_X] [--empty-y EMPTY_Y]
+                     [--same-points]
+
+Independent numpy reference + semantics matrix for the CANN 04 Radius operator
+(research only).
+
+options:
+  -h, --help         show this help message and exit
+  --selftest         run the built-in assertion suite
+  --gen-case PATH    generate a deterministic case file
+  --golden CASE      case file to compute a golden for (needs --cell/--out)
+  --cell CELL        MATRIX cell name
+  --out OUT          output file path
+  --matrix CASE      write every MATRIX cell golden for a case (needs --dir)
+  --dir DIR          directory for --matrix
+  --diff CASE        case file to diff against --got
+  --got GOT          measured output file for --diff
+  --seed SEED
+  --n N
+  --m M
+  --d D
+  --bx BX
+  --by BY
+  --k K
+  --r R
+  --ign              ignore_same_index = 1
+  --f16              dtype f16
+  --empty-x EMPTY_X
+  --empty-y EMPTY_Y
+  --same-points

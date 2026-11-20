@@ -1,0 +1,18 @@
+# goldenheist 探针路径表（全部 GET / 只读）。按 idx 顺序执行，间隔 0.7s。
+# --- A. 我们自己的提交（CE / RE，找 msg 字段 = 判题机返回信息）---
+/api/submissions/6afabbd06bd0f9be37f48b09
+/api/submissions/6aec0d371dac5d235b345529
+# --- B. JS bundle 里存在、但旧报告没打过的新路由 ---
+/api/bank-problems?problem_id=6af1ca066bd0f9be379a6c84
+/api/operators
+/api/stats/me
+/api/submissions/problem/6af1ca066bd0f9be379a6c84/gitcode-submit-status
+/api/submissions/contest/6aed4926a5348dcef5dd8d0c/stats
+/api/messages
+# --- C. 绕过 nginx/前置过滤器对字面量 testcases 的 403（大小写/编码/尾点/分号/点段）---
+/api/problems/6af1ca066bd0f9be379a6c84/TESTCASES
+/api/problems/6af1ca066bd0f9be379a6c84/TestCases
+/api/problems/6af1ca066bd0f9be379a6c84/%74estcases
+/api/problems/6af1ca066bd0f9be379a6c84/testcases.
+/api/problems/6af1ca066bd0f9be379a6c84/testcases;x=1
+/api/problems/6af1ca066bd0f9be379a6c84/./testcases

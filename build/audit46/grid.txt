@@ -1,0 +1,179 @@
+== 全部判题缓存记录（按 fetched 升序）==
+idx variant                sid8      case1_status prec1        t1_us   case2_status prec2        t2_us
+  1 v111-xbatch-skip       6afb2faf  Pass         1.0          56.324  Wrong Answer 0.38749999999999996 14.527 
+  2 v114-suffixskip        6afb36cb  Pass         1.0          52.798  Wrong Answer 0.51875      13.02  
+  3 v116-suffixlocalj      6afb3de5  Pass         1.0          49.473  Wrong Answer 0.43125      10.053 
+  4 v118-ringsweep         6afb4501  Pass         1.0          52.501  Wrong Answer 0.38749999999999996 12.11  
+  5 v120-yframej           6afb4c1c  Pass         1.0          42.641  Wrong Answer 0.38125      10.84  
+  6 v128-capfill           6afb5337  Pass         1.0          50.192  Wrong Answer 0.33125000000000004 12.127 
+  7 v117b-vec-suffix       6afb5a52  Wrong Answer 0.955625     27.86   Skipped      0.0          None   
+  8 v115-suffixlocal       6afb616d  Pass         1.0          36.637  Wrong Answer 0.7          11.437 
+  9 v133-vecsync           6afb6888  Wrong Answer 0.955625     36.698  Skipped      0.0          None   
+ 10 v135-fillprobe10       6afb6fa3  Wrong Answer 0.43562500000000004 11.3    Skipped      0.0          None   
+ 11 v125-closedglobal      6afb76be  Pass         1.0          50.692  Wrong Answer 0.48124999999999996 9.855  
+ 12 v142-bygatedfull       6afb7dd9  Pass         1.0          43.681  Wrong Answer 0.38125      9.743  
+ 13 v148-pyslice           6afb852a  Pass         1.0          57.254  Wrong Answer 0.19999999999999996 16.693 
+ 14 v150-fp16arith         6afb8c46  Pass         1.0          44.288  Wrong Answer 0.30000000000000004 17.38  
+ 15 v151-closedby          6afb9361  Pass         1.0          43.89   Wrong Answer 0.16874999999999996 11.583 
+ 16 v134-closedlocal       6afb9a7c  Pass         1.0          53.938  Wrong Answer 0.4375       16.197 
+ 17 v153-batch-prefilter   6afbb779  Wrong Answer 0.9360416666666667 36.661  Skipped      0.0          None   
+ 18 v163-structread        6afbca8c  Pass         1.0          49.559  Wrong Answer 0.0625       16.033 
+ 19 v164-ecalib            6afbcc61  Pass         1.0          68.608  Wrong Answer 0.0          15.4   
+ 20 v165-fraccode          6afbcf11  Pass         1.0          56.964  Wrong Answer 0.025000000000000022 14.357 
+ 21 v166-oneflip           6afbcfd3  Pass         1.0          54.781  Wrong Answer 0.48750000000000004 16.087 
+ 22 v167-code3             6afbd093  Pass         1.0          55.293  Wrong Answer 0.275        12.777 
+ 23 v168-lastxwin          6afbd19c  Pass         1.0          38.387  Wrong Answer 0.64375      10.803 
+ 24 v169-fullscan          6afbd25a  Pass         1.0          49.904  Wrong Answer 0.50625      10.677 
+ 25 v171-gattr             6afbd9f7  Pass         1.0          45.925  Wrong Answer 0.6375       11.227 
+ 26 v170-hostwin           6afbdabb  Pass         1.0          41.717  Wrong Answer 0.525        11.873 
+ 27 v115                   6afbdce5  Pass         1.0          44.165  Wrong Answer 0.5875       9.937  
+ 28 v170-hostwin           6afbe5e1  Compile Error 0.0          None    Skipped      0.0          None   
+ 29 v175-spinprobe         6afbe6ab  Pass         1.0          47.46   Wrong Answer 0.38749999999999996 15.383 
+ 30 v177-nullkernel        6afbe8a9  Wrong Answer 0.0006249999999999867 13.283  Skipped      0.0          None   
+ 31 v173-closedattrg       6afbe9d6  Wrong Answer 0.9585416666666666 39.51   Skipped      0.0          None   
+ 32 v180-allempty          6afbef27  Wrong Answer 0.87875      16.773  Skipped      0.0          None   
+ 33 v182-pyslice           6afbf122  Pass         1.0          44.361  Wrong Answer 0.3375       10.623 
+ 34 v183-fullwinlocal      6afbf1e3  Pass         1.0          44.778  Wrong Answer 0.55625      9.857  
+ 35 v184-orphanempty       6afbf2c5  Pass         1.0          48.645  Wrong Answer 0.35624999999999996 12.97  
+ 36 v185-naivefull         6afbf383  Pass         1.0          53.341  Wrong Answer 0.5125       10.467 
+ 37 v186-fillrate          6afbf44b  Pass         1.0          37.128  Wrong Answer 0.006249999999999978 10.23  
+ 38 v187-splitb0           6afbf514  Pass         1.0          38.747  Wrong Answer 0.15000000000000002 10.77  
+ 39 v188-pystart           6afbf5f4  Wrong Answer 0.9577083333333334 43.231  Skipped      0.0          None   
+ 40 v189-suffixnoign       6afbf6df  Pass         1.0          47.412  Wrong Answer 0.6125       10.34  
+ 41 v190-pynorm            6afbf7b4  Pass         1.0          38.798  Wrong Answer 0.56875      10.803 
+ 42 v191-localj            6afc02d5  Pass         1.0          49.688  Wrong Answer 0.44999999999999996 15.81  
+
+== 用例 2 精确值 / 刻度检验 ==
+variant                p(raw)                     p*160        p*75         p*80         p*2400       p*4800      最小分母
+v111-xbatch-skip       0.38749999999999996        62.000000    29.062500    31.000000    930.00       1860.00      80
+v114-suffixskip        0.51875                    83.000000    38.906250    41.500000    1245.00      2490.00      160
+v116-suffixlocalj      0.43125                    69.000000    32.343750    34.500000    1035.00      2070.00      160
+v118-ringsweep         0.38749999999999996        62.000000    29.062500    31.000000    930.00       1860.00      80
+v120-yframej           0.38125                    61.000000    28.593750    30.500000    915.00       1830.00      160
+v128-capfill           0.33125000000000004        53.000000    24.843750    26.500000    795.00       1590.00      160
+v115-suffixlocal       0.7                        112.000000   52.500000    56.000000    1680.00      3360.00      10
+v125-closedglobal      0.48124999999999996        77.000000    36.093750    38.500000    1155.00      2310.00      160
+v142-bygatedfull       0.38125                    61.000000    28.593750    30.500000    915.00       1830.00      160
+v148-pyslice           0.19999999999999996        32.000000    15.000000    16.000000    480.00       960.00       5
+v150-fp16arith         0.30000000000000004        48.000000    22.500000    24.000000    720.00       1440.00      10
+v151-closedby          0.16874999999999996        27.000000    12.656250    13.500000    405.00       810.00       160
+v134-closedlocal       0.4375                     70.000000    32.812500    35.000000    1050.00      2100.00      16
+v163-structread        0.0625                     10.000000    4.687500     5.000000     150.00       300.00       16
+v164-ecalib            0.0                        0.000000     0.000000     0.000000     0.00         0.00         1
+v165-fraccode          0.025000000000000022       4.000000     1.875000     2.000000     60.00        120.00       40
+v166-oneflip           0.48750000000000004        78.000000    36.562500    39.000000    1170.00      2340.00      80
+v167-code3             0.275                      44.000000    20.625000    22.000000    660.00       1320.00      40
+v168-lastxwin          0.64375                    103.000000   48.281250    51.500000    1545.00      3090.00      160
+v169-fullscan          0.50625                    81.000000    37.968750    40.500000    1215.00      2430.00      160
+v171-gattr             0.6375                     102.000000   47.812500    51.000000    1530.00      3060.00      80
+v170-hostwin           0.525                      84.000000    39.375000    42.000000    1260.00      2520.00      40
+v115                   0.5875                     94.000000    44.062500    47.000000    1410.00      2820.00      80
+v175-spinprobe         0.38749999999999996        62.000000    29.062500    31.000000    930.00       1860.00      80
+v182-pyslice           0.3375                     54.000000    25.312500    27.000000    810.00       1620.00      80
+v183-fullwinlocal      0.55625                    89.000000    41.718750    44.500000    1335.00      2670.00      160
+v184-orphanempty       0.35624999999999996        57.000000    26.718750    28.500000    855.00       1710.00      160
+v185-naivefull         0.5125                     82.000000    38.437500    41.000000    1230.00      2460.00      80
+v186-fillrate          0.006249999999999978       1.000000     0.468750     0.500000     15.00        30.00        160
+v187-splitb0           0.15000000000000002        24.000000    11.250000    12.000000    360.00       720.00       20
+v189-suffixnoign       0.6125                     98.000000    45.937500    49.000000    1470.00      2940.00      80
+v190-pynorm            0.56875                    91.000000    42.656250    45.500000    1365.00      2730.00      160
+v191-localj            0.44999999999999996        72.000000    33.750000    36.000000    1080.00      2160.00      20
+
+== 逐 D 检验：用例 2 是否全部落在 1/D 网格上 ==
+D=75    不合网格的读数 31 条 ['v111-xbatch-skip', 'v114-suffixskip', 'v116-suffixlocalj', 'v118-ringsweep', 'v120-yframej', 'v128-capfill']
+D=80    不合网格的读数 13 条 ['v114-suffixskip', 'v116-suffixlocalj', 'v120-yframej', 'v128-capfill', 'v125-closedglobal', 'v142-bygatedfull']
+D=150   不合网格的读数 29 条 ['v111-xbatch-skip', 'v114-suffixskip', 'v116-suffixlocalj', 'v118-ringsweep', 'v120-yframej', 'v128-capfill']
+D=160   不合网格的读数 0 条 
+D=300   不合网格的读数 27 条 ['v111-xbatch-skip', 'v114-suffixskip', 'v116-suffixlocalj', 'v118-ringsweep', 'v120-yframej', 'v128-capfill']
+D=320   不合网格的读数 0 条 
+D=400   不合网格的读数 13 条 ['v114-suffixskip', 'v116-suffixlocalj', 'v120-yframej', 'v128-capfill', 'v125-closedglobal', 'v142-bygatedfull']
+D=480   不合网格的读数 0 条 
+D=1600  不合网格的读数 0 条 
+D=2400  不合网格的读数 0 条 
+D=4800  不合网格的读数 0 条 
+
+== 逐 D 检验：用例 1 是否全部落在 1/D 网格上 ==
+D=75    不合网格的读数 8 条 ['v117b-vec-suffix', 'v133-vecsync', 'v135-fillprobe10', 'v153-batch-prefilter', 'v177-nullkernel', 'v173-closedattrg']
+D=160   不合网格的读数 8 条 ['v117b-vec-suffix', 'v133-vecsync', 'v135-fillprobe10', 'v153-batch-prefilter', 'v177-nullkernel', 'v173-closedattrg']
+D=1600  不合网格的读数 3 条 ['v153-batch-prefilter', 'v173-closedattrg', 'v188-pystart']
+D=2400  不合网格的读数 7 条 ['v117b-vec-suffix', 'v133-vecsync', 'v135-fillprobe10', 'v153-batch-prefilter', 'v177-nullkernel', 'v173-closedattrg']
+D=4800  不合网格的读数 0 条 
+
+用例 2 去重后 30 个不同读数；最小正差 = 1/160 = 0.006250（= 1/160）
+
+== AGENTS.md 0.2 三个预测的精确性检验 ==
+v169 预测 38/75                            预测=38/75        (x160=81.0667, x75=38.0000)  实测=81/160     (x160=81.00, x75=37.9688)
+v115 预测 48/75                            预测=16/25        (x160=102.4000, x75=48.0000)  实测=47/80      (x160=94.00, x75=44.0625)
+v115 预测 48/75 vs 0.70                    预测=16/25        (x160=102.4000, x75=48.0000)  实测=7/10       (x160=112.00, x75=52.5000)
+v187 预测 11*64/4800                       预测=11/75        (x160=23.4667, x75=11.0000)  实测=3/20       (x160=24.00, x75=11.2500)
+v187 预测 11*64/4800 vs 1:1 - 64*32/2400   预测=11/75        (x160=23.4667, x75=11.0000)  实测=11/75      (x160=23.47, x75=11.0000)
+
+== 若 2E=4800（即 E=2400）时的整数解 ==
+v111-xbatch-skip       p*4800 =  1860.000  -> matched=1860    槽数(matched/2)=930.000
+v114-suffixskip        p*4800 =  2490.000  -> matched=2490    槽数(matched/2)=1245.000
+v116-suffixlocalj      p*4800 =  2070.000  -> matched=2070    槽数(matched/2)=1035.000
+v118-ringsweep         p*4800 =  1860.000  -> matched=1860    槽数(matched/2)=930.000
+v120-yframej           p*4800 =  1830.000  -> matched=1830    槽数(matched/2)=915.000
+v128-capfill           p*4800 =  1590.000  -> matched=1590    槽数(matched/2)=795.000
+v115-suffixlocal       p*4800 =  3360.000  -> matched=3360    槽数(matched/2)=1680.000
+v125-closedglobal      p*4800 =  2310.000  -> matched=2310    槽数(matched/2)=1155.000
+v142-bygatedfull       p*4800 =  1830.000  -> matched=1830    槽数(matched/2)=915.000
+v148-pyslice           p*4800 =   960.000  -> matched=960     槽数(matched/2)=480.000
+v150-fp16arith         p*4800 =  1440.000  -> matched=1440    槽数(matched/2)=720.000
+v151-closedby          p*4800 =   810.000  -> matched=810     槽数(matched/2)=405.000
+v134-closedlocal       p*4800 =  2100.000  -> matched=2100    槽数(matched/2)=1050.000
+v163-structread        p*4800 =   300.000  -> matched=300     槽数(matched/2)=150.000
+v164-ecalib            p*4800 =     0.000  -> matched=0       槽数(matched/2)=0.000
+v165-fraccode          p*4800 =   120.000  -> matched=120     槽数(matched/2)=60.000
+v166-oneflip           p*4800 =  2340.000  -> matched=2340    槽数(matched/2)=1170.000
+v167-code3             p*4800 =  1320.000  -> matched=1320    槽数(matched/2)=660.000
+v168-lastxwin          p*4800 =  3090.000  -> matched=3090    槽数(matched/2)=1545.000
+v169-fullscan          p*4800 =  2430.000  -> matched=2430    槽数(matched/2)=1215.000
+v171-gattr             p*4800 =  3060.000  -> matched=3060    槽数(matched/2)=1530.000
+v170-hostwin           p*4800 =  2520.000  -> matched=2520    槽数(matched/2)=1260.000
+v115                   p*4800 =  2820.000  -> matched=2820    槽数(matched/2)=1410.000
+v175-spinprobe         p*4800 =  1860.000  -> matched=1860    槽数(matched/2)=930.000
+v182-pyslice           p*4800 =  1620.000  -> matched=1620    槽数(matched/2)=810.000
+v183-fullwinlocal      p*4800 =  2670.000  -> matched=2670    槽数(matched/2)=1335.000
+v184-orphanempty       p*4800 =  1710.000  -> matched=1710    槽数(matched/2)=855.000
+v185-naivefull         p*4800 =  2460.000  -> matched=2460    槽数(matched/2)=1230.000
+v186-fillrate          p*4800 =    30.000  -> matched=30      槽数(matched/2)=15.000
+v187-splitb0           p*4800 =   720.000  -> matched=720     槽数(matched/2)=360.000
+v189-suffixnoign       p*4800 =  2940.000  -> matched=2940    槽数(matched/2)=1470.000
+v190-pynorm            p*4800 =  2730.000  -> matched=2730    槽数(matched/2)=1365.000
+v191-localj            p*4800 =  2160.000  -> matched=2160    槽数(matched/2)=1080.000
+
+== 若 2E=160 时的整数解 ==
+v111-xbatch-skip       p*160 =   62.000 -> matched=62   
+v114-suffixskip        p*160 =   83.000 -> matched=83   
+v116-suffixlocalj      p*160 =   69.000 -> matched=69   
+v118-ringsweep         p*160 =   62.000 -> matched=62   
+v120-yframej           p*160 =   61.000 -> matched=61   
+v128-capfill           p*160 =   53.000 -> matched=53   
+v115-suffixlocal       p*160 =  112.000 -> matched=112  
+v125-closedglobal      p*160 =   77.000 -> matched=77   
+v142-bygatedfull       p*160 =   61.000 -> matched=61   
+v148-pyslice           p*160 =   32.000 -> matched=32   
+v150-fp16arith         p*160 =   48.000 -> matched=48   
+v151-closedby          p*160 =   27.000 -> matched=27   
+v134-closedlocal       p*160 =   70.000 -> matched=70   
+v163-structread        p*160 =   10.000 -> matched=10   
+v164-ecalib            p*160 =    0.000 -> matched=0    
+v165-fraccode          p*160 =    4.000 -> matched=4    
+v166-oneflip           p*160 =   78.000 -> matched=78   
+v167-code3             p*160 =   44.000 -> matched=44   
+v168-lastxwin          p*160 =  103.000 -> matched=103  
+v169-fullscan          p*160 =   81.000 -> matched=81   
+v171-gattr             p*160 =  102.000 -> matched=102  
+v170-hostwin           p*160 =   84.000 -> matched=84   
+v115                   p*160 =   94.000 -> matched=94   
+v175-spinprobe         p*160 =   62.000 -> matched=62   
+v182-pyslice           p*160 =   54.000 -> matched=54   
+v183-fullwinlocal      p*160 =   89.000 -> matched=89   
+v184-orphanempty       p*160 =   57.000 -> matched=57   
+v185-naivefull         p*160 =   82.000 -> matched=82   
+v186-fillrate          p*160 =    1.000 -> matched=1    
+v187-splitb0           p*160 =   24.000 -> matched=24   
+v189-suffixnoign       p*160 =   98.000 -> matched=98   
+v190-pynorm            p*160 =   91.000 -> matched=91   
+v191-localj            p*160 =   72.000 -> matched=72   

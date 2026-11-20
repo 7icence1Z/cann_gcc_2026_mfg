@@ -1,0 +1,17 @@
+radius: 台账对账（门控审）+ v153 复核 + 文档口径修正
+
+- LEDGER: 新增「2026-11-17 10:20 台账对账」A-G 七节 + 5 处旧结论行内作废标记。
+  A 逐炮门控审计：v22/v125/v134/v111/v148 的 args_.seg 都是 ignoreSame 门控（不是 bx>1），
+  用例 2 的 ign 未证 ⇒ 这些读数不能归因到闭合窗；真正确认跑过闭合窗的只有 v151
+  （0.16875，且同时带全局剔除）。C 钉死 1095 vs 1830 不可跨枪合并（互斥 67%）；
+  D 列出仍未上机的三枪；F 记录官方族 golden（cann/ops-gnn test/radius/arch35/golden.py）
+  的写法 = 闭合窗 + 全局剔除 + 升序 first-K；G 把「向量路径判死」降级为
+  「v133 修错了地方」（gg 从未初始化、d2<r2 从未修过，213 个错元素仍在）。
+- CONTRACT 7: 闭合窗一行改回真实证据（只剩 v151），新增门控审注 + 候选 0
+  「闭合窗 + 不剔除」（题面字面语义，从未上机）。
+- SHOTS: 补 v153（第 17 炮，case1 WA 0.9360417）+ 门控审注；读数索引 16 -> 17 炮。
+- AGENTS/README/ops/README/docs/research: 16 炮 -> 17 炮、34 -> 33 炮、
+  「golden 跨批扫」由断言降级为未证；research 索引补 v117b_review.md（15 篇）。
+- tools/cannjudge.py: --dry 改为纯本地检查（旧版会真的创建判题，v153 就是这么被静默开出的）。
+- tools/contract_oracle.py: 新增 --strict（按公开题面模型判定 batch+global）。
+- 新增 ops/radius/v153-batch-prefilter/ 与 docs/research/v117b_review.md。

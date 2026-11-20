@@ -1,0 +1,6 @@
+﻿copied 9 files from v358-gmask
+base already has 2 V_S(0) handshake(s)
+anchor line 1141: PipeBarrier<PIPE_ALL>();   // V(GatherMask) 写完 → 标量读 sel（与 v355 同位同形态）
+kernel 93111 B  1540 lines  md5 B536C6309F0828C85516C31B299CF7F5
+NOTES 2645 B
+OK 产出: D:\cann_gcc_2026_mfg\ops\radius\v359-vsflag

@@ -1,0 +1,195 @@
+INFO target name: cust_optiling
+INFO target name: cust_opapi
+INFO target name: ascendc_kernels
+<path> <path>
+
+
+==============check valid for ops info start==============
+==============check valid for ops info end================
+
+
+Compile op info cfg successfully.
+Consolidate compiler generated dependencies of target cust_optiling
+[ascend910b] Generating Radius_22c53a4a18159d4472122ada819cb76f ...
+[ascend910b] Generating Radius_815ed7957b416541c22117a9ed885284 ...
+In file included from <path>/Radius_815ed7957b416541c22117a9ed885284_307_kernel.cpp:6:
+<path>/radius.cpp:264:45: error: use of undeclared identifier 'GetBlockNum'; did you mean 'AscendC::GetBlockNum'?
+    const int64_t bn = static_cast<int64_t>(GetBlockNum());
+                                            ^~~~~~~~~~~
+                                            AscendC::GetBlockNum
+<path>/kernel_operator_group_barrier_impl.h:24:27: note: 'AscendC::GetBlockNum' declared here
+__aicore__ inline int64_t GetBlockNum();
+                          ^
+In file included from <path>/Radius_815ed7957b416541c22117a9ed885284_307_kernel.cpp:6:
+<path>/radius.cpp:265:46: error: use of undeclared identifier 'GetBlockIdx'; did you mean 'AscendC::GetBlockIdx'?
+    const int64_t bid = static_cast<int64_t>(GetBlockIdx());
+                                             ^~~~~~~~~~~
+                                             AscendC::GetBlockIdx
+<path>/kernel_operator_sys_var_intf_impl.h:48:27: note: 'AscendC::GetBlockIdx' declared here
+__aicore__ inline int64_t GetBlockIdx()
+                          ^
+2 errors generated.
+make[5]: *** [<path>/Radius_815ed7957b416541c22117a9ed885284_tmp_aiv_307.mk:6: <path>] Error 1
+make[5]: *** Waiting for unfinished jobs....
+In file included from <path>/Radius_22c53a4a18159d4472122ada819cb76f_309_kernel.cpp:6:
+<path>/radius.cpp:264:45: error: use of undeclared identifier 'GetBlockNum'; did you mean 'AscendC::GetBlockNum'?
+    const int64_t bn = static_cast<int64_t>(GetBlockNum());
+                                            ^~~~~~~~~~~
+                                            AscendC::GetBlockNum
+<path>/kernel_operator_group_barrier_impl.h:24:27: note: 'AscendC::GetBlockNum' declared here
+__aicore__ inline int64_t GetBlockNum();
+                          ^
+In file included from <path>/Radius_22c53a4a18159d4472122ada819cb76f_309_kernel.cpp:6:
+<path>/radius.cpp:265:46: error: use of undeclared identifier 'GetBlockIdx'; did you mean 'AscendC::GetBlockIdx'?
+    const int64_t bid = static_cast<int64_t>(GetBlockIdx());
+                                             ^~~~~~~~~~~
+                                             AscendC::GetBlockIdx
+<path>/kernel_operator_sys_var_intf_impl.h:48:27: note: 'AscendC::GetBlockIdx' declared here
+__aicore__ inline int64_t GetBlockIdx()
+                          ^
+In file included from <path>/Radius_815ed7957b416541c22117a9ed885284_307_kernel.cpp:6:
+<path>/radius.cpp:264:45: error: use of undeclared identifier 'GetBlockNum'; did you mean 'AscendC::GetBlockNum'?
+    const int64_t bn = static_cast<int64_t>(GetBlockNum());
+                                            ^~~~~~~~~~~
+                                            AscendC::GetBlockNum
+<path>/kernel_operator_group_barrier_impl.h:24:27: note: 'AscendC::GetBlockNum' declared here
+__aicore__ inline int64_t GetBlockNum();
+                          ^
+In file included from <path>/Radius_815ed7957b416541c22117a9ed885284_307_kernel.cpp:6:
+<path>/radius.cpp:265:46: error: use of undeclared identifier 'GetBlockIdx'; did you mean 'AscendC::GetBlockIdx'?
+    const int64_t bid = static_cast<int64_t>(GetBlockIdx());
+                                             ^~~~~~~~~~~
+                                             AscendC::GetBlockIdx
+<path>/kernel_operator_sys_var_intf_impl.h:48:27: note: 'AscendC::GetBlockIdx' declared here
+__aicore__ inline int64_t GetBlockIdx()
+                          ^
+In file included from <path>/Radius_22c53a4a18159d4472122ada819cb76f_309_kernel.cpp:6:
+<path>/radius.cpp:264:45: error: use of undeclared identifier 'GetBlockNum'; did you mean 'AscendC::GetBlockNum'?
+    const int64_t bn = static_cast<int64_t>(GetBlockNum());
+                                            ^~~~~~~~~~~
+                                            AscendC::GetBlockNum
+<path>/kernel_operator_group_barrier_impl.h:24:27: note: 'AscendC::GetBlockNum' declared here
+__aicore__ inline int64_t GetBlockNum();
+                          ^
+In file included from <path>/Radius_22c53a4a18159d4472122ada819cb76f_309_kernel.cpp:6:
+<path>/radius.cpp:265:46: error: use of undeclared identifier 'GetBlockIdx'; did you mean 'AscendC::GetBlockIdx'?
+    const int64_t bid = static_cast<int64_t>(GetBlockIdx());
+                                             ^~~~~~~~~~~
+                                             AscendC::GetBlockIdx
+<path>/kernel_operator_sys_var_intf_impl.h:48:27: note: 'AscendC::GetBlockIdx' declared here
+__aicore__ inline int64_t GetBlockIdx()
+                          ^
+2 errors generated.
+make[5]: *** [<path>/Radius_22c53a4a18159d4472122ada819cb76f_tmp_aiv_309.mk:6: <path>] Error 1
+make[5]: *** Waiting for unfinished jobs....
+2 errors generated.
+make[5]: *** [<path>/Radius_815ed7957b416541c22117a9ed885284_tmp_aiv_307.mk:4: <path>] Error 1
+2 errors generated.
+[ERROR] TBE(307,python3):2026-11-16-08:17:10.536.867 [log_utils.py:183][plog_print] [ascend910b]  Radius_815ed7957b416541c22117a9ed885284 ld.lld: error: cannot open <path>/Radius_815ed7957b416541c22117a9ed885284_0.o: No such file or directory
+ld.lld: error: cannot open <path>/Radius_815ed7957b416541c22117a9ed885284_1.o: No such file or directory
+Opc tool start working now, please wait for a moment.
+[2026-11-16 08:17:10] [ERROR] [ascend910b] Radius_815ed7957b416541c22117a9ed885284 ld.lld: error: cannot open <path>/Radius_815ed7957b416541c22117a9ed885284_0.o: No such file or directory
+ld.lld: error: cannot open <path>/Radius_815ed7957b416541c22117a9ed885284_1.o: No such file or directory
+
+[ERROR] TBE(307,python3):2026-11-16-08:17:10.537.110 [op_compilation.py:311][__single_op_compile] Exception occured, An error occurred during compile phases of CompileStage.FATBIN, msg is ld.lld: error: cannot open <path>/Radius_815ed7957b416541c22117a9ed885284_0.o: No such file or directory
+ld.lld: error: cannot open <path>/Radius_815ed7957b416541c22117a9ed885284_1.o: No such file or directory
+[ERROR] TBE(307,python3):2026-11-16-08:17:10.538.873 [opc_common.py:227][_log_error] Traceback (most recent call last):
+  File "<path>/op_compilation.py", line 303, in __single_op_compile
+    json_file_path = single_op_obj.op_compile()
+  File "<path>/single_op_compile.py", line 237, in op_compile
+    json_file_path = self.__call_op()
+  File "<path>/single_op_compile.py", line 145, in __call_op
+    op_func(*inputs, *outputs, *new_attrs, self.__op_info.get(OpcOptions.KERNEL_NAME), **kwargs)
+  File "<path>/operation_func_mgr.py", line 55, in wrapper
+    return func(*args, **kwargs)
+[ERROR] TBE(307,python3):2026-11-16-08:17:10.538.898 [opc_common.py:227][_log_error]   File "<path>/para_check.py", line 527, in _in_wrapper
+    return func(*args, **kwargs)
+  File "<path>/Radius.py", line 266, in radius
+    compile_op(src, origin_func_name, op_info, options, code_channel, '{}', {'valueDepend': {}})
+  File "<path>/compile_op.py", line 1422, in compile_op
+    compile_op_common_part(cce_file, origin_func_name, op_info, compile_option_tuple, infered_info_from_ifile,
+[ERROR] TBE(307,python3):2026-11-16-08:17:10.538.913 [opc_common.py:227][_log_error]   File "<path>/compile_op.py", line 1325, in compile_op_common_part
+    compile_kernel_and_meta(compile_info, op_info, compile_option_tuple, tiling_info)
+  File "<path>/compile_op.py", line 1098, in compile_kernel_and_meta
+    _compile_ascendc_cce_v220_with_kernel_type(compile_info, compile_option_tuple, tiling_info)
+  File "<path>/compile_op.py", line 1899, in _compile_ascendc_cce_v220_with_kernel_type
+    _compile_ascendc_cce_v220_with_kernel_type_for_dynamic(compile_info, compile_option_tuple, tiling_info)
+[ERROR] TBE(307,python3):2026-11-16-08:17:10.538.927 [opc_common.py:227][_log_error]   File "<path>/compile_op.py", line 1883, in _compile_ascendc_cce_v220_with_kernel_type_for_dynamic
+    fatbin_objs(obj_files, compile_info.dst_file, compile_info.is_debug, compile_info.compile_log_path)
+  File "<path>/ascendc_compile_base.py", line 104, in fatbin_objs
+    CommonUtility.run_cmd_inner(compile_cmd, CompileStage.FATBIN, compile_log_path)
+  File "<path>/ascendc_common_utility.py", line 334, in run_cmd_inner
+    CommonUtility.dump_build_log(output.decode(), cmds, stage, ret_code)
+[ERROR] TBE(307,python3):2026-11-16-08:17:10.538.940 [opc_common.py:227][_log_error]   File "<path>/ascendc_common_utility.py", line 617, in dump_build_log
+    raise Exception("An error occurred during compile phases of {}, msg is {}".\
+Exception: An error occurred during compile phases of CompileStage.FATBIN, msg is ld.lld: error: cannot open <path>/Radius_815ed7957b416541c22117a9ed885284_0.o: No such file or directory
+ld.lld: error: cannot open <path>/Radius_815ed7957b416541c22117a9ed885284_1.o: No such file or directory
+
+[ERROR] TBE(307,python3):2026-11-16-08:17:10.538.958 [op_compilation.py:190][record_compile_error_info] Op[Radius] of index[0] compile failed, kernelName: Radius_815ed7957b416541c22117a9ed885284.
+[ERROR] TBE(307,python3):2026-11-16-08:17:10.539.086 [opc_common.py:520][opc_log_full] [op_compilation.py:192][record_compile_error_info] reason is:[An error occurred during compile phases of CompileStage.FATBIN, msg is ld.lld: error: cannot open <path>/Radius_815ed7957b416541c22117a9ed885284_0.o: No such file or directory
+ld.lld: error: cannot open <path>/Radius_815ed7957b416541c22117a9ed885284_1.o: No such file or directory
+].
+[ERROR] TBE(307,python3):2026-11-16-08:17:10.540.939 [opc.py:688][main] Opc tool compile failed.
+DrvMngGetConsoleLogLevel failed. (ret=4)
+<path>/Radius_815ed7957b416541c22117a9ed885284.json not generated!
+make[4]: *** [<path>/radius.make:5: radius1] Error 1
+make[4]: *** Waiting for unfinished jobs....
+make[5]: *** [<path>/Radius_22c53a4a18159d4472122ada819cb76f_tmp_aiv_309.mk:4: <path>] Error 1
+[ERROR] TBE(309,python3):2026-11-16-08:17:10.645.762 [log_utils.py:183][plog_print] [ascend910b]  Radius_22c53a4a18159d4472122ada819cb76f ld.lld: error: cannot open <path>/Radius_22c53a4a18159d4472122ada819cb76f_0.o: No such file or directory
+ld.lld: error: cannot open <path>/Radius_22c53a4a18159d4472122ada819cb76f_1.o: No such file or directory
+Opc tool start working now, please wait for a moment.
+[2026-11-16 08:17:10] [ERROR] [ascend910b] Radius_22c53a4a18159d4472122ada819cb76f ld.lld: error: cannot open <path>/Radius_22c53a4a18159d4472122ada819cb76f_0.o: No such file or directory
+ld.lld: error: cannot open <path>/Radius_22c53a4a18159d4472122ada819cb76f_1.o: No such file or directory
+
+[ERROR] TBE(309,python3):2026-11-16-08:17:10.646.443 [op_compilation.py:311][__single_op_compile] Exception occured, An error occurred during compile phases of CompileStage.FATBIN, msg is ld.lld: error: cannot open <path>/Radius_22c53a4a18159d4472122ada819cb76f_0.o: No such file or directory
+ld.lld: error: cannot open <path>/Radius_22c53a4a18159d4472122ada819cb76f_1.o: No such file or directory
+[ERROR] TBE(309,python3):2026-11-16-08:17:10.649.534 [opc_common.py:227][_log_error] Traceback (most recent call last):
+  File "<path>/op_compilation.py", line 303, in __single_op_compile
+    json_file_path = single_op_obj.op_compile()
+  File "<path>/single_op_compile.py", line 237, in op_compile
+    json_file_path = self.__call_op()
+  File "<path>/single_op_compile.py", line 145, in __call_op
+    op_func(*inputs, *outputs, *new_attrs, self.__op_info.get(OpcOptions.KERNEL_NAME), **kwargs)
+  File "<path>/operation_func_mgr.py", line 55, in wrapper
+    return func(*args, **kwargs)
+[ERROR] TBE(309,python3):2026-11-16-08:17:10.649.560 [opc_common.py:227][_log_error]   File "<path>/para_check.py", line 527, in _in_wrapper
+    return func(*args, **kwargs)
+  File "<path>/Radius.py", line 266, in radius
+    compile_op(src, origin_func_name, op_info, options, code_channel, '{}', {'valueDepend': {}})
+  File "<path>/compile_op.py", line 1422, in compile_op
+    compile_op_common_part(cce_file, origin_func_name, op_info, compile_option_tuple, infered_info_from_ifile,
+[ERROR] TBE(309,python3):2026-11-16-08:17:10.649.575 [opc_common.py:227][_log_error]   File "<path>/compile_op.py", line 1325, in compile_op_common_part
+    compile_kernel_and_meta(compile_info, op_info, compile_option_tuple, tiling_info)
+  File "<path>/compile_op.py", line 1098, in compile_kernel_and_meta
+    _compile_ascendc_cce_v220_with_kernel_type(compile_info, compile_option_tuple, tiling_info)
+  File "<path>/compile_op.py", line 1899, in _compile_ascendc_cce_v220_with_kernel_type
+    _compile_ascendc_cce_v220_with_kernel_type_for_dynamic(compile_info, compile_option_tuple, tiling_info)
+[ERROR] TBE(309,python3):2026-11-16-08:17:10.649.590 [opc_common.py:227][_log_error]   File "<path>/compile_op.py", line 1883, in _compile_ascendc_cce_v220_with_kernel_type_for_dynamic
+    fatbin_objs(obj_files, compile_info.dst_file, compile_info.is_debug, compile_info.compile_log_path)
+  File "<path>/ascendc_compile_base.py", line 104, in fatbin_objs
+    CommonUtility.run_cmd_inner(compile_cmd, CompileStage.FATBIN, compile_log_path)
+  File "<path>/ascendc_common_utility.py", line 334, in run_cmd_inner
+    CommonUtility.dump_build_log(output.decode(), cmds, stage, ret_code)
+[ERROR] TBE(309,python3):2026-11-16-08:17:10.649.603 [opc_common.py:227][_log_error]   File "<path>/ascendc_common_utility.py", line 617, in dump_build_log
+    raise Exception("An error occurred during compile phases of {}, msg is {}".\
+Exception: An error occurred during compile phases of CompileStage.FATBIN, msg is ld.lld: error: cannot open <path>/Radius_22c53a4a18159d4472122ada819cb76f_0.o: No such file or directory
+ld.lld: error: cannot open <path>/Radius_22c53a4a18159d4472122ada819cb76f_1.o: No such file or directory
+
+[ERROR] TBE(309,python3):2026-11-16-08:17:10.649.646 [op_compilation.py:190][record_compile_error_info] Op[Radius] of index[0] compile failed, kernelName: Radius_22c53a4a18159d4472122ada819cb76f.
+[ERROR] TBE(309,python3):2026-11-16-08:17:10.649.905 [opc_common.py:520][opc_log_full] [op_compilation.py:192][record_compile_error_info] reason is:[An error occurred during compile phases of CompileStage.FATBIN, msg is ld.lld: error: cannot open <path>/Radius_22c53a4a18159d4472122ada819cb76f_0.o: No such file or directory
+ld.lld: error: cannot open <path>/Radius_22c53a4a18159d4472122ada819cb76f_1.o: No such file or directory
+].
+[ERROR] TBE(309,python3):2026-11-16-08:17:10.653.005 [opc.py:688][main] Opc tool compile failed.
+DrvMngGetConsoleLogLevel failed. (ret=4)
+<path>/Radius_22c53a4a18159d4472122ada819cb76f.json not generated!
+make[4]: *** [<path>/radius.make:3: radius0] Error 1
+Traceback (most recent call last):
+  File "<path>/ascendc_compile_kernel.py", line 277, in <module>
+    kernel_builder.ascendc_build()
+  File "<path>/ascendc_compile_kernel.py", line 214, in ascendc_build
+    raise RuntimeError('Kernel Compilation Error: OpType {} Kernel File {}!'.format(
+RuntimeError: Kernel Compilation Error: OpType Radius Kernel File <path>/radius.cpp!
+gmake[3]: *** [op_kernel/CMakeFiles/Radius_ascend910b.dir/build.make:70: op_kernel/CMakeFiles/Radius_ascend910b] Error 1
+gmake[2]: *** [CMakeFiles/Makefile2:369: op_kernel/CMakeFiles/Radius_ascend910b.dir/all] Error 2
+gmake[1]: *** [CMakeFiles/Makefile2:402: op_kernel/CMakeFiles/binary.dir/rule] Error 2
+gmake: *** [Makefile:319: binary] Error 2

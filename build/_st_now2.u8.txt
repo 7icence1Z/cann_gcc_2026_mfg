@@ -1,0 +1,28 @@
+﻿radius_ref selftest: 23 checks, MATRIX has 49 cells
+   statement example: row0=[0, 0] row1=[0, 1]
+[ ok ] check_statement_example
+[ ok ] check_matrix_structure
+[ ok ] check_contract_every_cell
+[ ok ] check_bruteforce_agreement
+[ ok ] check_gen_case_determinism
+[ ok ] check_case_roundtrip
+[ ok ] check_f16_dump_guard
+[ ok ] check_r_edges
+[ ok ] check_zero_slots
+[ ok ] check_first_k_is_scan_order
+[ ok ] check_windows
+[ ok ] check_excl_forms
+[ ok ] check_jframe
+[ ok ] check_empty_batches
+[ ok ] check_by_gt_bx
+[ ok ] check_equalbatch_cell
+[ ok ] check_distidx_cell
+  (equalbatch vs pybatch: 3 个元素在 S6 12 用例上不同)
+[ ok ] check_equalbatch_neq_pybatch
+[ ok ] check_k_gt_n
+[ ok ] check_f16_quantization
+[ ok ] check_int64_and_big_slots
+[ ok ] check_out_roundtrip
+[ ok ] check_cli
+--- 23/23 checks passed ---
+ALL SELFTESTS PASSED

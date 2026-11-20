@@ -1,0 +1,12 @@
+cat > /tmp/r3b.sh <<'EOF'
+set -u
+C=/home/developer/Ascend/cann-9.0.0/toolkit/tools/tikicpulib/lib/cmake/targets-tikicpulib.cmake
+echo "== grep INTERFACE/IMPORTED (ascend910B1) =="
+awk '/ascend910B1|910B3/{p=1} p&&/INTERFACE_INCLUDE|INTERFACE_LINK|IMPORTED_IMPLIB|IMPORTED_LOCATION/{print NR": "$0; c++} c>24{exit}' $C | head -30
+echo "== all add_library names =="
+grep -oE 'add_library\([a-zA-Z0-9_:]+' $C | sort -u | head -20
+echo "== include dirs sample =="
+grep -oE '"[^"]*(include|tikcfw|stub)[^"]*"' $C | sort -u | head -20
+echo "== DONE =="
+EOF
+bash /tmp/r3b.sh > /tmp/r3b.log 2>&1; echo R3B_OK

@@ -1,0 +1,16 @@
+index.tsv 用例数 = 519
+tools/radius_ref.py md5 = e7134eabde819bf83979b938a0a07066
+cellA=closed-attr-global-scan  cellB=suffix-attrlocal-global-scan  cellC=full-attr-global-scan
+
+=== 结果（B == 1 语料）===
+总用例数                         = 519
+B == 1 (bx==1 且 by==1) 用例数   = 502
+  其中 E == 0（空输出）          = 37
+  closed-attr-global-scan  ==  suffix-attrlocal-global-scan : 相同 502 条 / 不同 0 条
+  closed-attr-global-scan  ==  full-attr-global-scan        : 相同 502 条 / 不同 0 条
+bx != by 的用例数（B!=1 的一类） = 0
+'-' 占位符规范化过的用例 = 52 条 [31, 33, 39, 49, 70, 71, 76, 80, 88, 102, 103, 111, 117, 125, 131, 140, 154, 156, 181, 184]
+
+无任何反例（502 条 B==1 全部逐元素相同）
+
+逐条明细 -> build/v173bug/b1_cellcmp.tsv

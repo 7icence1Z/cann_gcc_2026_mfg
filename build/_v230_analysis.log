@@ -1,0 +1,219 @@
+================================================================================================
+每用例：与目标两格 / 最接近格 的错元素数
+================================================================================================
+case00 bx=1 by=1 n=60 m=20 d=2 k=8 r=1    ign=0  ptr_eq=False wrap-global=38  wrap-attrlocal=0  wrap-equalbatch=0  best=full-none-global-scan(0)
+case01 bx=1 by=1 n=60 m=20 d=3 k=8 r=1    ign=1  ptr_eq=False wrap-global=0  wrap-attrlocal=0  wrap-equalbatch=0  best=full-global-global-scan(0)
+case02 bx=2 by=2 n=80 m=24 d=2 k=4 r=1    ign=0  ptr_eq=False wrap-global=10  wrap-attrlocal=0  wrap-equalbatch=0  best=suffix-none-global-scan(0)
+case03 bx=3 by=3 n=80 m=24 d=2 k=4 r=1    ign=1  ptr_eq=False wrap-global=0  wrap-attrlocal=20  wrap-equalbatch=0  best=suffix-global-global-scan(0)
+case04 bx=2 by=3 n=50 m=18 d=2 k=4 r=1    ign=0  ptr_eq=False wrap-global=10  wrap-attrlocal=0  wrap-equalbatch=0  best=suffix-none-global-scan(0)
+case05 bx=3 by=2 n=50 m=18 d=2 k=4 r=1    ign=0  ptr_eq=False wrap-global=15  wrap-attrlocal=0  wrap-equalbatch=0  best=suffix-none-global-scan(0)
+case06 bx=4 by=4 n=3 m=5 d=2 k=2 r=2    ign=0  ptr_eq=False wrap-global=4  wrap-attrlocal=0  wrap-equalbatch=0  best=wrap-attrlocal-global-scan(0)
+case07 bx=2 by=2 n=12 m=6 d=2 k=32 r=5    ign=0  ptr_eq=False wrap-global=45  wrap-attrlocal=0  wrap-equalbatch=0  best=wrap-attrlocal-global-scan(0)
+case08 bx=2 by=2 n=40 m=10 d=2 k=6 r=0    ign=0  ptr_eq=False wrap-global=0  wrap-attrlocal=0  wrap-equalbatch=0  best=full-none-global-scan(0)
+case09 bx=2 by=2 n=64 m=16 d=3 k=4 r=1    ign=1  ptr_eq=False wrap-global=0  wrap-attrlocal=11  wrap-equalbatch=0  best=suffix-global-global-scan(0)
+case10 bx=5 by=5 n=100 m=8 d=2 k=3 r=1.2  ign=0  ptr_eq=False wrap-global=5  wrap-attrlocal=0  wrap-equalbatch=3  best=suffix-none-global-scan(0)
+case11 bx=1 by=1 n=7 m=1 d=2 k=1 r=10   ign=0  ptr_eq=False wrap-global=1  wrap-attrlocal=0  wrap-equalbatch=0  best=full-none-global-scan(0)
+
+两格（wrap-global-global-scan vs wrap-attrlocal-global-scan）在本地样本上是否逐元素相同：
+  case00  diff=38  ← 能分辨
+  case01  diff=0  同（不可分辨）
+  case02  diff=10  ← 能分辨
+  case03  diff=20  ← 能分辨
+  case04  diff=10  ← 能分辨
+  case05  diff=15  ← 能分辨
+  case06  diff=4  ← 能分辨
+  case07  diff=45  ← 能分辨
+  case08  diff=0  同（不可分辨）
+  case09  diff=11  ← 能分辨
+  case10  diff=5  ← 能分辨
+  case11  diff=1  ← 能分辨
+
+⇒ 能分辨这两格的用例：case00(38 元素), case02(10 元素), case03(20 元素), case04(10 元素), case05(15 元素), case06(4 元素), case07(45 元素), case09(11 元素), case10(5 元素), case11(1 元素)
+
+================================================================================================
+全格累计（升序，前 10）
+================================================================================================
+  wrap-equalbatch-global-scan              3
+  wrap-attrlocal-global-scan               31
+  wrap-attrlocal-global-scan-lt            31
+  suffix-attr-global-scan                  42
+  wrap-attrlocal-global-scanidx            69
+  suffix-attrlocal-global-scan             73
+  suffix-equalbatch-globalj                76
+  closed-attr-global-scan                  84
+  closed-equalbatch-globalj                87
+  suffix-none-global-scan                  105
+
+================================================================================================
+case00 与 wrap-global-global-scan 不同：38 个元素
+================================================================================================
+  slot=0    q=0   kth=0   b=0  xb=0    got=(0,0) want=(0,1)
+  slot=1    q=0   kth=1   b=0  xb=0    got=(0,1) want=(0,2)
+  slot=2    q=0   kth=2   b=0  xb=0    got=(0,2) want=(0,3)
+  slot=3    q=0   kth=3   b=0  xb=0    got=(0,3) want=(0,4)
+  slot=4    q=0   kth=4   b=0  xb=0    got=(0,4) want=(0,5)
+  slot=5    q=0   kth=5   b=0  xb=0    got=(0,5) want=(0,6)
+  slot=6    q=0   kth=6   b=0  xb=0    got=(0,6) want=(0,7)
+  slot=7    q=0   kth=7   b=0  xb=0    got=(0,7) want=(0,8)
+  slot=9    q=1   kth=1   b=0  xb=0    got=(1,1) want=(1,2)
+  slot=10   q=1   kth=2   b=0  xb=0    got=(1,2) want=(1,3)
+  slot=11   q=1   kth=3   b=0  xb=0    got=(1,3) want=(1,4)
+  slot=12   q=1   kth=4   b=0  xb=0    got=(1,4) want=(1,5)
+  slot=13   q=1   kth=5   b=0  xb=0    got=(1,5) want=(1,6)
+  slot=14   q=1   kth=6   b=0  xb=0    got=(1,6) want=(1,7)
+  slot=15   q=1   kth=7   b=0  xb=0    got=(1,7) want=(1,8)
+  slot=18   q=2   kth=2   b=0  xb=0    got=(2,2) want=(2,3)
+  slot=19   q=2   kth=3   b=0  xb=0    got=(2,3) want=(2,4)
+  slot=20   q=2   kth=4   b=0  xb=0    got=(2,4) want=(2,5)
+  slot=21   q=2   kth=5   b=0  xb=0    got=(2,5) want=(2,6)
+  slot=22   q=2   kth=6   b=0  xb=0    got=(2,6) want=(2,7)
+  slot=23   q=2   kth=7   b=0  xb=0    got=(2,7) want=(2,8)
+  slot=27   q=3   kth=3   b=0  xb=0    got=(3,3) want=(3,4)
+  slot=28   q=3   kth=4   b=0  xb=0    got=(3,4) want=(3,5)
+  slot=29   q=3   kth=5   b=0  xb=0    got=(3,5) want=(3,6)
+  slot=30   q=3   kth=6   b=0  xb=0    got=(3,6) want=(3,7)
+  slot=31   q=3   kth=7   b=0  xb=0    got=(3,7) want=(3,8)
+  slot=36   q=4   kth=4   b=0  xb=0    got=(4,4) want=(4,5)
+  slot=37   q=4   kth=5   b=0  xb=0    got=(4,5) want=(4,6)
+  slot=38   q=4   kth=6   b=0  xb=0    got=(4,6) want=(4,8)
+  slot=39   q=4   kth=7   b=0  xb=0    got=(4,8) want=(4,9)
+  slot=44   q=5   kth=4   b=0  xb=0    got=(5,5) want=(5,6)
+  slot=45   q=5   kth=5   b=0  xb=0    got=(5,6) want=(5,7)
+  slot=46   q=5   kth=6   b=0  xb=0    got=(5,7) want=(5,8)
+  slot=47   q=5   kth=7   b=0  xb=0    got=(5,8) want=(5,9)
+  slot=54   q=6   kth=6   b=0  xb=0    got=(6,6) want=(6,7)
+  slot=55   q=6   kth=7   b=0  xb=0    got=(6,7) want=(6,8)
+  slot=63   q=7   kth=7   b=0  xb=0    got=(7,7) want=(7,8)
+  slot=71   q=8   kth=7   b=0  xb=0    got=(8,8) want=(8,9)
+     q=0   got.row1=[0, 1, 2, 3, 4, 5, 6, 7] want.row1=[1, 2, 3, 4, 5, 6, 7, 8]
+     q=1   got.row1=[0, 1, 2, 3, 4, 5, 6, 7] want.row1=[0, 2, 3, 4, 5, 6, 7, 8]
+     q=2   got.row1=[0, 1, 2, 3, 4, 5, 6, 7] want.row1=[0, 1, 3, 4, 5, 6, 7, 8]
+     q=3   got.row1=[0, 1, 2, 3, 4, 5, 6, 7] want.row1=[0, 1, 2, 4, 5, 6, 7, 8]
+================================================================================================
+case02 与 wrap-global-global-scan 不同：10 个元素
+================================================================================================
+  slot=0    q=0   kth=0   b=0  xb=0    got=(0,0) want=(0,1)
+  slot=1    q=0   kth=1   b=0  xb=0    got=(0,1) want=(0,2)
+  slot=2    q=0   kth=2   b=0  xb=0    got=(0,2) want=(0,3)
+  slot=3    q=0   kth=3   b=0  xb=0    got=(0,3) want=(0,4)
+  slot=5    q=1   kth=1   b=0  xb=0    got=(1,1) want=(1,2)
+  slot=6    q=1   kth=2   b=0  xb=0    got=(1,2) want=(1,3)
+  slot=7    q=1   kth=3   b=0  xb=0    got=(1,3) want=(1,4)
+  slot=10   q=2   kth=2   b=0  xb=0    got=(2,2) want=(2,3)
+  slot=11   q=2   kth=3   b=0  xb=0    got=(2,3) want=(2,4)
+  slot=15   q=3   kth=3   b=0  xb=0    got=(3,3) want=(3,4)
+     q=0   got.row1=[0, 1, 2, 3]           want.row1=[1, 2, 3, 4]          
+     q=1   got.row1=[0, 1, 2, 3]           want.row1=[0, 2, 3, 4]          
+     q=2   got.row1=[0, 1, 2, 3]           want.row1=[0, 1, 3, 4]          
+     q=3   got.row1=[0, 1, 2, 3]           want.row1=[0, 1, 2, 4]          
+================================================================================================
+case04 与 wrap-global-global-scan 不同：10 个元素
+================================================================================================
+  slot=0    q=0   kth=0   b=0  xb=0    got=(0,0) want=(0,1)
+  slot=1    q=0   kth=1   b=0  xb=0    got=(0,1) want=(0,2)
+  slot=2    q=0   kth=2   b=0  xb=0    got=(0,2) want=(0,3)
+  slot=3    q=0   kth=3   b=0  xb=0    got=(0,3) want=(0,4)
+  slot=5    q=1   kth=1   b=0  xb=0    got=(1,1) want=(1,2)
+  slot=6    q=1   kth=2   b=0  xb=0    got=(1,2) want=(1,3)
+  slot=7    q=1   kth=3   b=0  xb=0    got=(1,3) want=(1,4)
+  slot=10   q=2   kth=2   b=0  xb=0    got=(2,2) want=(2,3)
+  slot=11   q=2   kth=3   b=0  xb=0    got=(2,3) want=(2,4)
+  slot=15   q=3   kth=3   b=0  xb=0    got=(3,3) want=(3,4)
+     q=0   got.row1=[0, 1, 2, 3]           want.row1=[1, 2, 3, 4]          
+     q=1   got.row1=[0, 1, 2, 3]           want.row1=[0, 2, 3, 4]          
+     q=2   got.row1=[0, 1, 2, 3]           want.row1=[0, 1, 3, 4]          
+     q=3   got.row1=[0, 1, 2, 3]           want.row1=[0, 1, 2, 4]          
+================================================================================================
+case05 与 wrap-global-global-scan 不同：15 个元素
+================================================================================================
+  slot=0    q=0   kth=0   b=0  xb=0    got=(0,0) want=(0,1)
+  slot=1    q=0   kth=1   b=0  xb=0    got=(0,1) want=(0,2)
+  slot=2    q=0   kth=2   b=0  xb=0    got=(0,2) want=(0,3)
+  slot=3    q=0   kth=3   b=0  xb=0    got=(0,3) want=(0,4)
+  slot=5    q=1   kth=1   b=0  xb=0    got=(1,1) want=(1,2)
+  slot=6    q=1   kth=2   b=0  xb=0    got=(1,2) want=(1,3)
+  slot=7    q=1   kth=3   b=0  xb=0    got=(1,3) want=(1,4)
+  slot=10   q=2   kth=2   b=0  xb=0    got=(2,2) want=(2,3)
+  slot=11   q=2   kth=3   b=0  xb=0    got=(2,3) want=(2,4)
+  slot=15   q=3   kth=3   b=0  xb=0    got=(3,3) want=(3,4)
+  slot=19   q=4   kth=3   b=0  xb=0    got=(4,4) want=(4,5)
+  slot=68   q=17  kth=0   b=1  xb=17   got=(17,17) want=(17,18)
+  slot=69   q=17  kth=1   b=1  xb=17   got=(17,18) want=(17,19)
+  slot=70   q=17  kth=2   b=1  xb=17   got=(17,19) want=(17,20)
+  slot=71   q=17  kth=3   b=1  xb=17   got=(17,20) want=(17,21)
+     q=0   got.row1=[0, 1, 2, 3]           want.row1=[1, 2, 3, 4]          
+     q=1   got.row1=[0, 1, 2, 3]           want.row1=[0, 2, 3, 4]          
+     q=2   got.row1=[0, 1, 2, 3]           want.row1=[0, 1, 3, 4]          
+     q=3   got.row1=[0, 1, 2, 3]           want.row1=[0, 1, 2, 4]          
+================================================================================================
+case06 与 wrap-global-global-scan 不同：4 个元素
+================================================================================================
+  slot=0    q=0   kth=0   b=0  xb=0    got=(0,0) want=(0,1)
+  slot=1    q=0   kth=1   b=0  xb=0    got=(0,1) want=(0,2)
+  slot=3    q=1   kth=1   b=0  xb=0    got=(1,1) want=(1,2)
+  slot=5    q=2   kth=1   b=1  xb=1    got=(2,2) want=(2,0)
+     q=0   got.row1=[0, 1]                 want.row1=[1, 2]                
+     q=1   got.row1=[0, 1]                 want.row1=[0, 2]                
+     q=2   got.row1=[1, 2]                 want.row1=[1, 0]                
+================================================================================================
+case07 与 wrap-global-global-scan 不同：45 个元素
+================================================================================================
+  slot=0    q=0   kth=0   b=0  xb=0    got=(0,0) want=(0,1)
+  slot=1    q=0   kth=1   b=0  xb=0    got=(0,1) want=(0,2)
+  slot=2    q=0   kth=2   b=0  xb=0    got=(0,2) want=(0,3)
+  slot=3    q=0   kth=3   b=0  xb=0    got=(0,3) want=(0,4)
+  slot=4    q=0   kth=4   b=0  xb=0    got=(0,4) want=(0,5)
+  slot=5    q=0   kth=5   b=0  xb=0    got=(0,5) want=(0,6)
+  slot=6    q=0   kth=6   b=0  xb=0    got=(0,6) want=(0,7)
+  slot=7    q=0   kth=7   b=0  xb=0    got=(0,7) want=(0,8)
+  slot=8    q=0   kth=8   b=0  xb=0    got=(0,8) want=(0,9)
+  slot=9    q=0   kth=9   b=0  xb=0    got=(0,9) want=(0,10)
+  slot=10   q=0   kth=10  b=0  xb=0    got=(0,10) want=(0,11)
+  slot=11   q=0   kth=11  b=0  xb=0    got=(0,11) want=(-1,-1)
+  slot=33   q=1   kth=1   b=0  xb=0    got=(1,1) want=(1,2)
+  slot=34   q=1   kth=2   b=0  xb=0    got=(1,2) want=(1,3)
+  slot=35   q=1   kth=3   b=0  xb=0    got=(1,3) want=(1,4)
+  slot=36   q=1   kth=4   b=0  xb=0    got=(1,4) want=(1,5)
+  slot=37   q=1   kth=5   b=0  xb=0    got=(1,5) want=(1,6)
+  slot=38   q=1   kth=6   b=0  xb=0    got=(1,6) want=(1,7)
+  slot=39   q=1   kth=7   b=0  xb=0    got=(1,7) want=(1,8)
+  slot=40   q=1   kth=8   b=0  xb=0    got=(1,8) want=(1,9)
+  slot=41   q=1   kth=9   b=0  xb=0    got=(1,9) want=(1,10)
+  slot=42   q=1   kth=10  b=0  xb=0    got=(1,10) want=(1,11)
+  slot=43   q=1   kth=11  b=0  xb=0    got=(1,11) want=(-1,-1)
+  slot=66   q=2   kth=2   b=0  xb=0    got=(2,2) want=(2,3)
+  slot=67   q=2   kth=3   b=0  xb=0    got=(2,3) want=(2,4)
+  slot=68   q=2   kth=4   b=0  xb=0    got=(2,4) want=(2,5)
+  slot=69   q=2   kth=5   b=0  xb=0    got=(2,5) want=(2,6)
+  slot=70   q=2   kth=6   b=0  xb=0    got=(2,6) want=(2,7)
+  slot=71   q=2   kth=7   b=0  xb=0    got=(2,7) want=(2,8)
+  slot=72   q=2   kth=8   b=0  xb=0    got=(2,8) want=(2,9)
+  slot=73   q=2   kth=9   b=0  xb=0    got=(2,9) want=(2,10)
+  slot=74   q=2   kth=10  b=0  xb=0    got=(2,10) want=(2,11)
+  slot=75   q=2   kth=11  b=0  xb=0    got=(2,11) want=(-1,-1)
+  slot=105  q=3   kth=9   b=1  xb=6    got=(3,3) want=(3,4)
+  slot=106  q=3   kth=10  b=1  xb=6    got=(3,4) want=(3,5)
+  slot=107  q=3   kth=11  b=1  xb=6    got=(3,5) want=(-1,-1)
+  slot=138  q=4   kth=10  b=1  xb=6    got=(4,4) want=(4,5)
+  slot=139  q=4   kth=11  b=1  xb=6    got=(4,5) want=(-1,-1)
+  slot=171  q=5   kth=11  b=1  xb=6    got=(5,5) want=(-1,-1)
+     q=0   got.row1=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1] want.row1=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]
+     q=1   got.row1=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1] want.row1=[0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]
+     q=2   got.row1=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1] want.row1=[0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]
+     q=3   got.row1=[6, 7, 8, 9, 10, 11, 0, 1, 2, 3, 4, 5, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1] want.row1=[6, 7, 8, 9, 10, 11, 0, 1, 2, 4, 5, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]
+================================================================================================
+case10 与 wrap-global-global-scan 不同：5 个元素
+================================================================================================
+  slot=0    q=0   kth=0   b=0  xb=0    got=(0,0) want=(0,1)
+  slot=1    q=0   kth=1   b=0  xb=0    got=(0,1) want=(0,2)
+  slot=2    q=0   kth=2   b=0  xb=0    got=(0,2) want=(0,3)
+  slot=4    q=1   kth=1   b=0  xb=0    got=(1,1) want=(1,2)
+  slot=5    q=1   kth=2   b=0  xb=0    got=(1,2) want=(1,3)
+     q=0   got.row1=[0, 1, 2]              want.row1=[1, 2, 3]             
+     q=1   got.row1=[0, 1, 2]              want.row1=[0, 2, 3]             
+================================================================================================
+case11 与 wrap-global-global-scan 不同：1 个元素
+================================================================================================
+  slot=0    q=0   kth=0   b=0  xb=0    got=(0,0) want=(0,1)
+     q=0   got.row1=[0]                    want.row1=[1]                   
+

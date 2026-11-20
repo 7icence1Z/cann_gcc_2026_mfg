@@ -1,0 +1,12 @@
+cat > /tmp/r3d.sh <<'EOF'
+set -u
+I=/home/developer/Ascend/cann-9.0.0/toolkit/tools/tikicpulib/lib/include
+echo "== ICPU_ macros anywhere =="
+grep -rn "ICPU_" $I | head -40
+echo "== kern_fwk.h 60..130 =="
+sed -n '60,130p' $I/kern_fwk.h
+echo "== stub_def.h 250..290 =="
+sed -n '250,290p' $I/stub_def.h
+echo "== DONE =="
+EOF
+bash /tmp/r3d.sh > /tmp/r3d.log 2>&1; echo R3D_OK
