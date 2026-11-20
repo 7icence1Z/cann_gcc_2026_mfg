@@ -1,0 +1,11 @@
+PASS D2/f32 first-128-fills; q0 written=64, q0 final slot=63
+PASS D2/f32 self-Kth-127; q0 written=64, q0 final slot=127
+PASS D2/f32 self-Kth-128; q0 written=64, q0 final slot=128
+PASS D2/f32 last-j2047; q0 written=64, q0 final slot=2047
+Traceback (most recent call last):
+  File "check_v392_directed.py", line 86, in <module>
+    main()
+  File "check_v392_directed.py", line 80, in main
+    assert result[0]==result[1],(name,dim,dtype,ab.cmp_bytes(*result))
+           ^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('second-block-required', 2, 'f32', 'DIFF 2 tok')
