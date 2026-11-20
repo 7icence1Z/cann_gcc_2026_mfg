@@ -1,0 +1,55 @@
+--- a/op_kernel/radius.cpp
++++ b/op_kernel/radius.cpp
+@@ -942,6 +942,30 @@
+     enum { UNIT = NRC_GM_PLANE ? 1 : (DD * 4) };   // 索引表一项 = 几个 float
+ };
+ 
++// The Full arm is legal only when the entire unwritten part of this row
++// belongs to this core on BOTH output planes.
++template <bool Full>
++__aicore__ inline int64_t RadiusEmitGridHits(const RadiusCoreArgs &a, LocalTensor<int32_t> &sel,
++                                             int64_t nbase, int64_t qid, int64_t kk,
++                                             int64_t nh, int64_t cntq,
++                                             int64_t a0, int64_t b0, int64_t a1, int64_t b1) {
++    const int64_t qstart = qid * kk;
++    for (int64_t r = 0; r < nh && cntq < kk; ++r) {
++        const int64_t g = nbase + (int64_t)sel.GetValue((uint32_t)r);
++        if (!(a.ignSame && g == qid)) {
++            const int64_t slot = qstart + cntq;
++            if (Full) {
++                a.o0[slot] = qid;
++                a.o1[slot] = g;
++            } else {
++                RadiusPut(a.o0, a.o1, slot, qid, g, a0, b0, a1, b1);
++            }
++            ++cntq;
++        }
++    }
++    return cntq;
++}
++
+ // [v361] `FP16` 是编译期常量：块载入那一段按它二选一，其余逐字同 fp32 版。
+ template <int DD, bool FP16>
+ __aicore__ inline bool RadiusGridScan(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+@@ -1180,13 +1204,14 @@
+                 int64_t cntq = (int64_t)qct.GetValue((uint32_t)q);
+                 int64_t nh = (int64_t)selv;
+                 if (nh > (int64_t)NB) { nh = (int64_t)NB; }   // 防御：出参异常时不许越读 UB
+-                for (int64_t r = 0; r < nh && cntq < kk; ++r) {
+-                    const int64_t g = nbase + (int64_t)sel.GetValue((uint32_t)r);
+-                    // [v350 · E] ignore_same_index = 取出时逐槽跳过（与 v332 标量内层逐位同口径）
+-                    if (!(a.ignSame && g == qbase + q)) {
+-                        RadiusPut(a.o0, a.o1, (qbase + q) * kk + cntq, qbase + q, g, a0, b0, a1, b1);
+-                        ++cntq;
+-                    }
++                const int64_t qid = qbase + q;
++                const int64_t lo = qid * kk + cntq;
++                const int64_t hi = (qid + 1) * kk;
++                const bool own = nh > 0 && lo >= a0 && lo >= a1 && hi <= b0 && hi <= b1;
++                if (own) {
++                    cntq = RadiusEmitGridHits<true>(a, sel, nbase, qid, kk, nh, cntq, a0, b0, a1, b1);
++                } else {
++                    cntq = RadiusEmitGridHits<false>(a, sel, nbase, qid, kk, nh, cntq, a0, b0, a1, b1);
+                 }
+                 qct.SetValue((uint32_t)q, (uint32_t)cntq);
+                 if (cntq >= kk) { qfl.SetValue((uint32_t)q, 1u); --remain; }

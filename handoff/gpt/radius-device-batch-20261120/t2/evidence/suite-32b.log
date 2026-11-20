@@ -1,0 +1,36 @@
+== suite.py ==
+  kernel : v373-t2-32b.cpp  (101392 B)
+  g++    : /usr/bin/g++
+  cases  : 29
+  编译 OK: A / B 两列
+  n256-d2-k8             A==B: True 
+  n257-d3-k32            A==B: True 
+  n1025-d2-k8            A==B: True 
+  n1025-d3-k8            A==B: True 
+  n1025-d3-f16-k32       A==B: True 
+  n2048-d2-k8            A==B: True 
+  n2049-d2-k16           A==B: True 
+  n4097-d2-k8            A==B: True 
+  n4097-d3-k8            A==B: True 
+  n4097-d2-f16-k8        A==B: True 
+  n4097-d3-k64           A==B: True 
+  n16385-d2-k32          A==B: True 
+  dense-d2-n4097         A==B: True 
+  dense-d3-n1025         A==B: True 
+  dense-f16-d2-n4097     A==B: True 
+  fullk8-d2-n4097        A==B: True 
+  fullk64-d3-n1025       A==B: True 
+  r0-d2-n4097            A==B: True 
+  r0-d3-n1025            A==B: True 
+  ign-d2-n1025           A==B: True 
+  ign-d3-n1025-f16       A==B: True 
+  f16-d3-n4097-k32       A==B: True 
+  f16-d2-n2049-k4        A==B: True 
+  sparse-k64-d2-n2049    A==B: True 
+  sparse-k128-d2-n2049   A==B: True 
+  m75-k64-d2-n256        A==B: True 
+  m75-k128-d2-n256       A==B: True 
+  packmix-d2-n4097       A==B: True 
+  packofl-d2-n4097       A==B: True 
+
+RESULT: PASS   (0 组不一致 / 共 29)
