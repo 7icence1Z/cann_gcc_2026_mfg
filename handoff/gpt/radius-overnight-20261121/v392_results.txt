@@ -1,0 +1,6 @@
+cluster off 0 max late 15 late total 64 max q/core 16 total q 640
+cluster off 8 max late 15 late total 64 max q/core 17 total q 680
+spread off 0 max late 2 late total 64 max q/core 16 total q 640
+spread off 8 max late 2 late total 64 max q/core 17 total q 680
+PASS sandbox v373 cluster 40 owner intervals, both rows
+PASS sandbox v373 spread 40 owner intervals, both rows
