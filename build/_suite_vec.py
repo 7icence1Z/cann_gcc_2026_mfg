@@ -23,6 +23,7 @@ import io
 import os
 import subprocess
 import sys
+import zlib
 
 sys.stdout.reconfigure(encoding='utf-8')
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -41,6 +42,10 @@ spec.loader.exec_module(ab)
 
 OUTD = os.path.join(HERE, 'research', '2dtile', '_suite')
 os.makedirs(OUTD, exist_ok=True)
+# [2026-11-20 21:3x] ab2dt 的用例文件是**单一共享路径**（research/2dtile/_case.txt）。
+# 两个包并行跑本脚本会互相盖写用例文件 ⇒ 读到别人的 case，A/B 差异全是假的
+# （21:1x 我并行跑 v386/v387 就是这么被骗了一次）。按 PID 分文件 + 各列输出同 PID 前缀。
+ab.CASE = os.path.join(OUTD, '_case_%d.txt' % os.getpid())
 
 
 def compose(vec, tag):
@@ -121,7 +126,10 @@ def main():
     exB = compose(True, 'B')
     bad, skip = 0, 0
     for (name, n, m, d, k, r, dt, ign, same, half) in CASES:
-        seed = (hash(name) & 0xFFFF) + 7
+        # [2026-11-20 21:2x] 原来用 hash(name) —— Python 对 str 的 hash 每进程随机化
+        # （PYTHONHASHSEED），同一包两次跑用的是两套点云，PASS/FAIL 不可复现。
+        # 改成 crc32，门禁从此逐字节可复现；与 handoff/ours/04_sandbox/suite.py 同口径。
+        seed = (zlib.crc32(name.encode('utf-8')) & 0xFFFF) + 7
         _nm, c = ab.case_of(name, n, m, d, k, r, ign=ign, dtype=dt, seed=seed,
                             same=same, half=half)
         oA = os.path.join(OUTD, '%s.%s.A.txt' % (PKG, name))

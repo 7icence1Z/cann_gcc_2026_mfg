@@ -42,3 +42,8 @@ refs/算子库_JSONL数据集/
 
 # --- diagnose-windows-sandbox-acl 修复产物（ACL 备份/报告，本地诊断用）---
 _aclout/
+
+# --- 门禁运行时产物：每次跑 _suite_vec.py 都重写，不进库（源码/脚本仍受控） ---
+build/research/2dtile/_suite/
+build/research/2dtile/_case*.txt
+handoff/ours/04_sandbox/work/_out/
