@@ -90,13 +90,13 @@ if early:
 elif at_first:
     j = s.rindex('\n', 0, m.start()) + 1
     s = s[:j] + '    return;\n' + s[j:]
-if arm in ('A4', 'A5'):
+if arm in ('A4', 'A5', 'A13'):
     n = s.count('KERNEL_TASK_TYPE_DEFAULT')
     s = re.sub(r'[ \t]*KERNEL_TASK_TYPE_DEFAULT\s*\([^;]*\)\s*;[ \t]*\n', '', s)
     if n == 0:
         sys.exit('NO_TASK_TYPE_TOKEN')
     print('removed KERNEL_TASK_TYPE_DEFAULT x%d' % n)
-if arm == 'A7':
+if arm in ('A7', 'A12'):
     n = s.count('KERNEL_TYPE_MIX_AIV_1_0')
     if n == 0:
         sys.exit('NO_MIX_AIV_TOKEN')
@@ -202,6 +202,8 @@ apply_arm () {
     A5) patch_kernel A4; patch_host 1 ;;
     A6) patch_kernel A0; patch_host sched ;;
     A7) patch_kernel A7; patch_host 20 ;;
+    A12) patch_kernel A12; patch_host 0 ;;
+    A13) patch_kernel A13; patch_host 0 ;;
     A8) patch_kernel A8; patch_host 0 ;;
     A9) patch_kernel A1; patch_host ws16m ;;
     A10) patch_kernel A1; patch_host ws4k ;;
