@@ -1,0 +1,126 @@
+"""CPU exact Radius with owner-local query boxes. Finite, single batch only.
+Only queries are grouped; reference point order and output ownership are fixed.
+The winning outer-only variant stably packs each tile's candidate x and global
+j ONCE per group. Each query uses the original FP32 test over that ordered
+subset, so it needs neither per-query sort nor scattered mask restoration.
+RN subtraction and squares give an outward interval; monotone accumulation
+in the original order preserves the lower bound. Exceptional FP input or
+unsupported layout would take the original route, not this model.
+Counts bound and padded exact lanes, not speed. A bound lane is NOT the same
+cost as a dense lane; charge grouping, multi-plane compaction, fences, and full
+output. Candidate stops if measured full path is not faster or own-Q too small.
+"""
+import numpy as np
+N=8193
+NB=2048
+OWN=512
+R=0.065
+K=64
+
+def sumd(t):
+    s=t[...,0]+t[...,1]
+    if t.shape[-1]==3:s=s+t[...,2]
+    return s
+
+def all_dist(x,y):
+    dz=x[None,:,:]-y[:,None,:]
+    return sumd(dz*dz)
+
+def indices(y,width):
+    for begin in range(0,len(y),OWN):
+        end=min(len(y),begin+OWN)
+        q=np.floor(y[begin:end]/width).astype(np.int64)
+        groups={}
+        for i,j in enumerate(q,begin):
+            groups.setdefault(tuple(j),[]).append(i)
+        for g in groups.values():
+            for part in range(0,len(g),64):yield np.asarray(g[part:part+64])
+
+def oracle(x,y,r2):
+    out=np.full((2,len(y),K),-1,dtype=np.int64)
+    visits=0
+    for qi in range(0,len(y),64):
+        b=all_dist(x,y[qi:qi+64])
+        for ii, row in enumerate(b,qi):
+            ok=np.flatnonzero(row<=r2); ok=ok[ok!=ii][:K]
+            out[0,ii,:len(ok)]=ii;out[1,ii,:len(ok)]=ok
+            visits+=min(len(x), ((int(ok[-1])//NB)+1)*NB) if len(ok)==K else len(x)
+    return out, visits
+
+def work(x,y,r2,width,lower_only=False):
+    out=np.full((2,len(y),K),-1,dtype=np.int64)
+    got=np.zeros(len(y),np.int32)
+    bcount=ecount=aligned=0
+    ng=0; covered=0; probes=0
+    for q in indices(y,width):
+        ng+=1
+        if len(q)>=4: covered+=len(q)
+        else:  # no box for undersized groups
+            for i in q:
+                for j in range(0,len(x),NB):
+                    xp=x[j:j+NB]; b=all_dist(xp,y[i:i+1]).ravel()
+                    h=np.flatnonzero((b<=r2)&(np.arange(j,j+len(xp))!=i))
+                    emit(i,j,h,out,got)
+                    ecount+=len(xp);aligned+=((len(xp)+63)//64)*64
+                    if got[i]==K:break
+            continue
+        l,u=y[q].min(axis=0),y[q].max(axis=0)
+        for j in range(0,len(x),NB):
+            live=q[got[q]<K]
+            if not len(live):break
+            xp=x[j:j+NB];a=xp-u;b=xp-l;aa=a*a;bb=b*b
+            lo=sumd(np.where((a<=0)&(b>=0),0,np.minimum(aa,bb)))
+            sure=np.zeros(len(xp),dtype=bool) if lower_only else sumd(np.maximum(aa,bb))<=r2
+            candidate=(~sure)&(lo<=r2)
+            cand=np.flatnonzero(candidate)
+            probes+=len(xp)
+            bcount+=(1 if lower_only else 2)*((len(xp)+63)//64)*64
+            ecount+=len(cand)*len(live);aligned+=((len(cand)+63)//64)*64*len(live)
+            exact=(all_dist(xp[cand],y[live])<=r2)
+            for i,mask in zip(live,exact,strict=True):
+                hits=sure.copy();hits[cand[mask]]=True
+                si=int(i)-j
+                if 0<=si<len(xp):hits[si]=False
+                emit(i,j,np.flatnonzero(hits),out,got)
+    return out,(ng,covered,bcount,ecount,aligned,probes)
+
+def emit(i,j,h,out,got):
+    h=h[:K-got[i]]
+    sl=slice(got[i],got[i]+len(h))
+    out[0,i,sl]=i;out[1,i,sl]=j+h
+    got[i]+=len(h)
+
+def main():
+    rng=np.random.default_rng(5151);nqueries=count=0
+    for d in (2,3):
+        x=rng.uniform(0,1,(N,d)).astype(np.float32)
+        cent=rng.uniform(.13,.87,(12,d)).astype(np.float32)
+        for label,y in [('uniform',rng.uniform(0,1,(1024,d)).astype(np.float32)),
+                        ('clusters',np.clip(cent[rng.integers(0,len(cent),1024)]
+                                  + rng.normal(0,.002,(1024,d)),0,1).astype(np.float32))]:
+            r2=np.float32(R)*np.float32(R)
+            ref,base=oracle(x,y,r2)
+            for f,lower in [(f,False) for f in (.25,.5,1,2,3,4,6)] + [(f,True) for f in (1,2,3,4,6)]:
+                z,(ng,cv,b,e,a,p)=work(x,y,r2,R*f,lower)
+                assert z.tobytes()==ref.tobytes()
+                print(f"D{d} {label:8s} {'outer' if lower else 'dual ':5s} width={f:.2g}r base={base:,} groups={ng} coverage={cv/len(y):.1%} "
+                      f"bounds={b/base:.3f} exact={e/base:.3f} padded={a/base:.3f} subtotal={(b+a)/base:.3f}")
+                nqueries+=len(y); count+=1
+    print(f"{count} variants, {nqueries} queries, both rows exact; not device speed")
+
+def owner_sweep():
+    global OWN
+    g=np.random.default_rng(5151)
+    for d,f in ((2,4),(3,6)):
+        x=g.uniform(0,1,(N,d)).astype(np.float32)
+        y=g.uniform(0,1,(1024,d)).astype(np.float32)
+        r2=np.float32(R)*np.float32(R)
+        ref,base=oracle(x,y,r2)
+        for OWN in (32,64,128,512):
+            out,(_,cv,b,_,a,_)=work(x,y,r2,R*f,True)
+            assert out.tobytes()==ref.tobytes()
+            print(f"D{d} own={OWN} coverage={cv/len(y):.1%} "
+                  f"subtotal charging 2.5x per shared bound lane={(2.5*b+a)/base:.3f} (assumed)")
+if __name__=="__main__":
+    main()
+    owner_sweep()
