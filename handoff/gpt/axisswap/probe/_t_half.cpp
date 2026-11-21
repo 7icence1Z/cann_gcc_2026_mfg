@@ -1,0 +1,12 @@
+﻿#include <cstdint>
+#include <cstring>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+using namespace AscendC;
+#include "shim2dt.h"
+// 目的：证明本仓 shim 不能编译 half 域向量算术（fp16 预筛的唯一内核依赖）
+void f_half() {
+    LocalTensor<half> a, b, c;
+    Add(c, a, b, 2048u);
+}

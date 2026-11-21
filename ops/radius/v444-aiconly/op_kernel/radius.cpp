@@ -107,44 +107,8 @@ constexpr int32_t kMagic  = 0x600D;
 constexpr int32_t kTile   = 64;
 constexpr int32_t kKK     = 16;
 
-__aicore__ inline void GmToL1(const LocalTensor<float> &l1, const GlobalTensor<float> &gm,
-                              int32_t rows, int32_t cols, int32_t stride)
-{
-    Nd2NzParams p;
-    if (rows > 16) {
-        p.ndNum = rows / 16; p.nValue = 16; p.dValue = cols; p.srcDValue = stride;
-        p.srcNdMatrixStride = 16 * stride; p.dstNzC0Stride = 16; p.dstNzNStride = 1;
-        p.dstNzMatrixStride = 16 * cols;
-    } else {
-        p.ndNum = 1; p.nValue = rows; p.dValue = cols; p.srcDValue = stride;
-        p.srcNdMatrixStride = 0; p.dstNzC0Stride = 16; p.dstNzNStride = 1;
-        p.dstNzMatrixStride = 0;
-    }
-    DataCopy(l1, gm, p);
-}
-
-__aicore__ inline void L1ToL0A(const LocalTensor<float> &l0a, const LocalTensor<float> &l1,
-                               int32_t rows, int32_t cols)
-{
-    const int32_t width = 32 / (int32_t)sizeof(float);
-    LoadData2DParams p;
-    p.startIndex = 0; p.repeatTimes = cols / width; p.srcStride = rows / 16;
-    p.sid = 0; p.dstGap = 0; p.ifTranspose = false; p.addrMode = 0;
-    for (int32_t i = 0; i < rows / 16; ++i) {
-        LoadData(l0a[i * cols * 16], l1[i * 16 * width], p);
-    }
-}
-
-__aicore__ inline void L1ToL0B(const LocalTensor<float> &l0b, const LocalTensor<float> &l1,
-                               int32_t k, int32_t n)
-{
-    LoadData2dTransposeParams p;
-    p.startIndex = 0; p.repeatTimes = n / 16; p.srcStride = 1;
-    p.dstGap = 0; p.dstFracGap = n / 16 - 1;
-    for (int32_t part = 0; part < k / 16; ++part) {
-        LoadDataWithTranspose(l0b[part * 16 * n], l1[part * 16 * n], p);
-    }
-}
+// [v444] 三个 cube helper（GmToL1/L1ToL0A/L1ToL0B）在本包里整段删除：
+//   v444 只问「AIC 的代码跑不跑」，AIC 目标文件里除 AicBody 之外不允许有任何 cube 原语。
 
 __aicore__ inline void AicBody(GM_ADDR wsGm)
 {

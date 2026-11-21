@@ -34,4 +34,5 @@
 
 ## 5. 台面结果
 
-**未发。**
+sid `6b0130c185ad43bbe03a0661`：**Runtime Error**。去自旋 + workspace 提到 1 MiB 两刀都切了仍然 RE
+⇒ 自旋与 workspace 大小**不是**病灶（两条嫌疑同时排除）。

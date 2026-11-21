@@ -1,0 +1,60 @@
+===== 1. generated API =====
+aclnn_idx_rig.h
+/* function: aclnnIdxRigGetWorkspaceSize
+ * parameters :
+ * x : required
+ * xs : required
+ * par : required
+ * out : required
+ * workspaceSize : size of workspace(output).
+ * executor : executor context(output).
+ */
+__attribute__((visibility("default")))
+aclnnStatus aclnnIdxRigGetWorkspaceSize(
+    const aclTensor *x,
+    const aclTensor *xs,
+    const aclTensor *par,
+    const aclTensor *out,
+    uint64_t *workspaceSize,
+    aclOpExecutor **executor);
+
+/* function: aclnnIdxRig
+ * parameters :
+ * workspace : workspace memory addr(input).
+ * workspaceSize : size of workspace(input).
+ * executor : executor context(input).
+===== 2. compile driver =====
+g++ rc=0
+75272
+===== 3. run rounds=1 reps=2 =====
+DATA n=26000 nb=13 d=2
+REF acc=4167453929
+WS cell=BASE mode=0 nq=1 ws=0 acc=-127513367 stamp=0 nb=13
+WS cell=I1 mode=1 nq=64 ws=0 acc=-127513367 stamp=-425646272 nb=13
+WS cell=I2 mode=2 nq=64 ws=0 acc=-127513367 stamp=12670 nb=13
+WS cell=I3 mode=3 nq=64 ws=0 acc=-127513367 stamp=1946232640 nb=13
+WS cell=I4 mode=4 nq=64 ws=0 acc=-127513367 stamp=12670 nb=13
+WS cell=I5 mode=5 nq=512 ws=0 acc=-127513367 stamp=655 nb=13
+WS cell=I6 mode=6 nq=512 ws=0 acc=-127513367 stamp=0 nb=13
+WS cell=I7 mode=7 nq=64 ws=0 acc=-127513367 stamp=2032215872 nb=13
+WS cell=I8 mode=8 nq=512 ws=0 acc=-127513367 stamp=-1475063808 nb=13
+WS cell=I9 mode=9 nq=512 ws=0 acc=-127513367 stamp=6656 nb=13
+WS cell=I3x16 mode=3 nq=16 ws=0 acc=-127513367 stamp=-1660925369 nb=13
+WS cell=I5x4096 mode=5 nq=4096 ws=0 acc=-127513367 stamp=5042 nb=13
+ROUND rd=0 I1=-26.1 I2=16.0 I3=7.8 I4=-15.5 I5=10.4 I6=6.8 I7=-4.3 I8=5.7 I9=-0.7 I3x16=-71.2 I5x4096=5.4
+RESULT n=26000 nb=13 rounds=1 reps=2
+cell,mode,nq,med_cell_us,med_base_us,med_dus,cyc_per_unit,cyc_per_pt,units,hash,bad,stamp,wall_cell_us,wall_base_us,wall_dus,wcyc_per_unit,wcyc_per_pt
+BASE,0,1,0.000,0.000,0.000,0.00,0.00000,1,70786ad93361e423,0,0,0.000,0.000,0.000,0.00,0.00000
+I1,1,64,28534.620,28560.750,-26.130,-59.67,-0.02914,832,ffa6b194ee0bc2e3,1,-425646272,28783.325,28619.540,163.785,374.03,0.18263
+I2,2,64,28541.360,28525.320,16.040,36.63,0.01789,832,93b0749e6abf0760,1,12670,28653.745,28942.315,-288.570,-658.99,-0.32177
+I3,3,64,28541.710,28533.940,7.770,17.74,0.00866,832,31624326fdc40ea1,1,1946232640,28702.305,28637.155,65.150,148.78,0.07265
+I4,4,64,28532.150,28547.649,-15.499,-35.39,-0.01728,832,d8bc1d2ea71ad8a6,1,12670,28634.105,28714.855,-80.750,-184.41,-0.09004
+I5,5,512,28535.510,28525.140,10.370,2.96,0.00145,6656,79bdd2165ed2e89d,1,655,28632.950,28708.605,-75.655,-21.60,-0.01055
+I6,6,512,28546.220,28539.470,6.750,1.93,0.00094,6656,8ebcb11650fa0c9a,101,0,28656.780,28640.105,16.675,4.76,0.00232
+I7,7,64,28535.089,28539.351,-4.261,-9.73,-0.00475,832,a8297d4949d82ba5,1,2032215872,28697.430,28586.725,110.705,252.81,0.12344
+I8,8,512,28535.300,28529.600,5.700,1.63,0.00079,6656,cb3e54fb59080d74,1,-1475063808,28580.035,28629.585,-49.550,-14.14,-0.00691
+I9,9,512,28540.870,28541.540,-0.670,-0.19,-0.00009,6656,f0850c38aae705a1,1,6656,28700.130,28690.285,9.845,2.81,0.00137
+I3x16,3,16,28526.390,28597.631,-71.240,-650.75,-0.31775,208,61be2da369cf8271,1,-1660925369,28570.850,28712.855,-142.005,-1297.16,-0.63338
+I5x4096,5,4096,28535.700,28530.340,5.360,0.19,0.00009,53248,5447008efacdb3d7,1,5042,28576.700,28584.755,-8.055,-0.29,-0.00014
+driver rc=0
+===== done =====

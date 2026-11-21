@@ -1,0 +1,12 @@
+[
+{
+  "op": "HbmStream",
+  "input_desc": [
+    {"name": "par", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+    {"name": "buf", "param_type": "required", "format": ["ND"], "type": ["int32"]}
+  ],
+  "output_desc": [
+    {"name": "out", "param_type": "required", "format": ["ND"], "type": ["int32"]}
+  ]
+}
+]
