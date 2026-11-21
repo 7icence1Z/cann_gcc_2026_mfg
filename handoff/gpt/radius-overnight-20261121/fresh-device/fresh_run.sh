@@ -26,7 +26,7 @@ cxx=${CXX:-g++}
 status=COMPILE_FAILED
 if "$cxx" -O2 -std=c++17 -ffp-contract=off "$source_file" -o "$out/driver" \
    "-I$ah/include" "-I$vendor/op_api/include" "-L$vendor/op_api/lib" "-L$ah/lib64" \
-   -lcust_opapi -lnnopbase -lascendcl "-Wl,-rpath,$vendor/op_api/lib" "-Wl,-rpath,$ah/lib64" \
+   -lcust_opapi -lnnopbase -lascendcl -ldl "-Wl,-rpath,$vendor/op_api/lib" "-Wl,-rpath,$ah/lib64" \
    > "$out/compile.log" 2>&1; then :; else
   rc=$?; tail -20 "$out/compile.log" >&2; exit "$rc"
 fi

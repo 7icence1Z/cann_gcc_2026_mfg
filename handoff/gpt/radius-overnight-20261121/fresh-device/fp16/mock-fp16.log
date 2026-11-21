@@ -1,0 +1,10 @@
+PASS nominal 2
+PASS nominal 0
+PASS warm 2
+PASS stale 2
+PASS half 2
+PASS event 2
+PASS zero 2
+PASS wrong-dtype 2
+PASS empty-ref 2
+PASS C++ CPU mock; no CANN/NPU run
