@@ -1,0 +1,11 @@
+narrow     bins= 8 padded_exact=0.0735 attempted=382 dense=34 empty=92
+narrow     bins=16 padded_exact=0.0530 attempted=382 dense=34 empty=92
+wide       bins= 8 padded_exact=0.2991 attempted=128 dense=0 empty=0
+wide       bins=16 padded_exact=0.2522 attempted=128 dense=0 empty=0
+cluster    bins= 8 padded_exact=1.0000 attempted=128 dense=128 empty=0
+cluster    bins=16 padded_exact=1.0000 attempted=128 dense=128 empty=0
+nonfinite  bins= 8 padded_exact=0.5345 attempted=252 dense=34 empty=91
+nonfinite  bins=16 padded_exact=0.5243 attempted=252 dense=34 empty=91
+translated bins= 8 padded_exact=0.0735 attempted=382 dense=34 empty=92
+translated bins=16 padded_exact=0.0530 attempted=382 dense=34 empty=92
+PASS 10 complete two-row buffers and 1280 first-K results

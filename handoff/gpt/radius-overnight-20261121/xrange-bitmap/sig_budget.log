@@ -1,0 +1,10 @@
+v468-qbox-replay-cluster
+dense padded exact lanes 44,578,816
+QBox2: exact 0.2426 of dense; bounds/index packs 200; coordinate packs 200, 92,263 candidate points across those packs
+QBox4: exact 0.0619 of dense; bounds/index packs 678; coordinate packs 678, 71,735 candidate points across those packs
+Bitmap8: exact 0.0826 of dense; build-combine per signature 680 vs per query 21,767; coordinate packs 680 vs per query 21,767
+v468-qbox-replay-uniform
+dense padded exact lanes 83,886,080
+QBox2: exact 0.3111 of dense; bounds/index packs 320; coordinate packs 320, 192,436 candidate points across those packs
+QBox4: exact 0.1093 of dense; bounds/index packs 1,280; coordinate packs 1,280, 246,666 candidate points across those packs
+Bitmap8: exact 0.0581 of dense; build-combine per signature 14,170 vs per query 40,960; coordinate packs 14,170 vs per query 40,960
