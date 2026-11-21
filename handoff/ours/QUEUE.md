@@ -5,6 +5,7 @@
 
 | # | 任务 | 状态 | 依据/出处 |
 |---|---|---|---|
+| **0** | **`v435-pretable`：静态表走 tiling 尾部传输**（host 编译期常量表 → `memcpy` 到 tiling 偏移 64 → 核内一次 `DataCopy` 替掉 `ceil(ntab/2)` 次标量 `SetValue`）。**必须在真机上验**：① 编译 `rc=0` ② 隔离读回证明 8256 B 尾部真的到了 device（首/中/末字 + N256/1025/2048 + 奇数尾 + D2/D3 + 双 dtype + 一条 no-copy 对照）③ 同会话 A/B：预热跨度与 fresh 端到端**都要** ≥2 µs 中位改善、4/5 配对同向、no-copy 对照 ±1 µs 内、输出逐字节不变。**只掉预热跨度 ⇒ 传输吃掉了收益，不发 Judge。** | 排队（包由 subagent `pretable` 做；**真机串行，9502 执行**） | 远端 `838d60b2` 的 `HOST-PRETABLE-DEVLAB.diff`（已存 `handoff/ours/inbox/`）；本仓所有本地门禁都**绕过 SetTiling** ⇒ 本地 PASS 对这条**零证据** |
 | 1 | **c4faith 忠实台**：内核 = `v373` 的 `[CORE-BEGIN]..[CORE-END]` 原文（保留 `remain` 早退），host 薄壳，c4 档 `n=131071,m=190,k=64,d=2,fp32` + c5 档 `d=3,fp16`，numpy float64 oracle，A/B = 基线 vs +一条 `Adds` | **进行中**（subagent `c4faith`） | 第 182 炮的推断需要真机复核 |
 | 2 | branch 原批次三条：`hit-store-guard-hoist`、T2 64b、`bitmap-probe` | 排队 | `handoff/gpt/radius-device-batch-20261120/` |
 | 3 | **row0 整行汇聚 A/B**（`RUN_2330.zh.md`） | 排队 | 远端 23:01 提交 `0c0504d1`；门槛：覆盖 ≥90% 且 c4/c5 都稳定快 ≥10%，<5% 关闭 |
