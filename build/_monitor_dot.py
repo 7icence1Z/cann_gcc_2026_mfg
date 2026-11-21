@@ -22,9 +22,11 @@ import sys
 from datetime import datetime, timezone, timedelta
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BRANCH = "origin/dot/radius-device-batch-20261120"
+BRANCH_DEFAULT = "origin/dot/radius-algorithms-20261122"   # [01:4x 用户令] 对端新建了分支，监测改指向这里
+BRANCH = BRANCH_DEFAULT                                        # 可被 --branch 覆盖
 OURS = "origin/overnight/radius-overnight-1121"
-STATE = os.path.join(REPO, "build", "monitor", "dot_seen.txt")
+STATE_DIR = os.path.join(REPO, "build", "monitor")
+STATE = os.path.join(STATE_DIR, "dot_seen.txt")   # 运行期按分支名改写，见 main()
 FEED = os.path.join(REPO, "build", "monitor", "DOT_FEED.tsv")
 BASELINE = "1a3e30e5"          # 我第一次看这个分支时它停在这里
 CST = timezone(timedelta(hours=8))
@@ -43,9 +45,16 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--backfill", action="store_true")
     ap.add_argument("--files", action="store_true")
+    ap.add_argument("--branch", default="", help="监测哪个分支，如 dot/xxx（默认见 BRANCH_DEFAULT）")
     args = ap.parse_args()
 
-    os.makedirs(os.path.dirname(STATE), exist_ok=True)
+    global BRANCH, STATE
+    if args.branch:
+        BRANCH = args.branch if args.branch.startswith("origin/") else "origin/" + args.branch
+    _slug = BRANCH.split("/", 1)[1].replace("/", "_")
+    os.makedirs(STATE_DIR, exist_ok=True)
+    STATE = os.path.join(STATE_DIR, "dot_seen_%s.txt" % _slug)
+    FIRST = not os.path.exists(STATE)
     print("[1/3] git fetch origin ...")
     print(git("fetch", "origin", "--prune").strip() or "  (无输出)")
 
@@ -67,20 +76,35 @@ def main() -> int:
         return 3
     print("  远端 = 本地 = %s（ls-remote 已核对）" % remote_sha[:8])
 
+    # [01:4x 用户令] 对端又新建了分支 ⇒ 这里每轮扫一遍所有 refs/heads/dot/*，
+    #   出现非当前监测对象就报警，别等用户来告诉我。
+    _mine = BRANCH.split("/", 1)[1]
+    others = []
+    for line in git("ls-remote", "--heads", "origin", "refs/heads/dot/*").strip().split("\n"):
+        _parts = line.split("\t")
+        if len(_parts) == 2 and _parts[1].strip().startswith("refs/heads/dot/"):
+            _name = _parts[1].strip()[len("refs/heads/"):]
+            if _name != _mine:
+                others.append((_name, _parts[0].strip()))
+    if others:
+        print("  !! 还有别的 dot 分支（我没在监测）：")
+        for _n, _h in others:
+            print("     - %s = %s" % (_n, _h[:8]))
+
     # [2026-11-22 01:1x 修] **漏记的真因**：`dot_seen.txt` 被单独推进到 e7ecfc4a，
     #   而 DOT_FEED 最后一行停在 14b68431 ⇒ 中间 31 个提交被静默吞掉。
     #   台账（DOT_FEED 最后一行的 sha）才是"我们真的看过并记下"的唯一凭据；
     #   状态文件只允许**落后或相等**，超前一律回卷到台账，并把漏掉的那段重列出来。
-    seen = BASELINE
+    seen = "" if FIRST else BASELINE
     feed_last = ""
     if os.path.exists(FEED):
         for line in io.open(FEED, encoding="utf-8"):
             parts = line.rstrip("\n").split("\t")
             if len(parts) >= 2 and parts[1].strip():
                 feed_last = parts[1].strip()
-    if feed_last:
+    if feed_last and not FIRST:
         seen = feed_last
-    if os.path.exists(STATE) and not args.backfill:
+    if os.path.exists(STATE) and not args.backfill and not FIRST:
         st = io.open(STATE, encoding="utf-8").read().strip()
         if st and feed_last and not feed_last.startswith(st[:8]) and not st.startswith(feed_last[:8]):
             print("!! 状态文件领先/偏离台账：state=%s feed=%s ⇒ 以台账为准回卷" % (st[:8], feed_last[:8]))
@@ -92,11 +116,23 @@ def main() -> int:
         print("!! 取不到 %s（fetch 失败？）" % BRANCH)
         return 2
 
-    print("[2/3] %s: %s ... %s" % (BRANCH, seen[:8], head[:8]))
-    if head.startswith(seen):
+    print("[2/3] %s: %s ... %s" % (BRANCH, (seen[:8] or "(首次接管)"), head[:8]))
+    if seen and head.startswith(seen):
         print("  没有新提交（远端与我们上次看的一致）")
         rng = ""
         commits = []
+    elif not seen:
+        # 首次接管这个分支：没有可信游标，就列它最近 25 条（对我们自己是噪声，过滤掉）
+        logargs = ["log", "--date=iso-local", "--pretty=format:%h\t%ad\t%s", "-25"]
+        if git("rev-parse", OURS).strip():
+            logargs += ["^" + OURS]
+        logargs += [BRANCH]
+        log = git(*logargs).strip()
+        commits = [l for l in log.split("\n") if l.strip()]
+        print("  [首次接管此分支] 最近 %d 条：" % len(commits))
+        for line in commits:
+            print("   - " + line)
+        rng = "%s..%s" % (commits[-1].split("\t")[0], BRANCH) if commits else ""
     else:
         rng = "%s..%s" % (seen, BRANCH)
         # [2026-11-22 01:2x 修] merge 之后 dot 上会同时出现**我们自己的**提交，把它们当"对端动态"
@@ -104,7 +140,7 @@ def main() -> int:
         #   注意：`--not` 必须作为**独立参数**传，拼进同一个字符串会让 git 把整段当成一个 revision。
         logargs = ["log", "--reverse", "--date=iso-local", "--pretty=format:%h\t%ad\t%s"]
         if git("rev-parse", OURS).strip():
-            logargs += ["--not", OURS]          # --not 必须排在位置参数之前
+            logargs += ["^" + OURS]          # --not 必须排在位置参数之前
         logargs += [rng]
         log = git(*logargs).strip()
         commits = [l for l in log.split("\n") if l.strip()]
