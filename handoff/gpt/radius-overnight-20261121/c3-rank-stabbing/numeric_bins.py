@@ -4,7 +4,15 @@ import math
 import numpy as np
 from prototype import slab, run, oracle
 
-def numeric(x, yy, r2, B, c, robust):
+def direct_axis(L,U,y,r2,c):
+    out=[0]*len(L)
+    for b in np.flatnonzero(L<=U):
+        d=np.maximum(np.maximum(L[b]-y,y-U[b]),np.float32(0))
+        out[b]=sum(1<<j for j in np.flatnonzero(d*d<=r2).tolist())
+        c["axis_box_tests"]+=len(y)
+    return out
+
+def numeric(x, yy, r2, B, c, robust, axis_builder=direct_axis):
     assert B == 32
     xx = x.astype(np.float32)
     lo, hi = xx.min(axis=0), xx.max(axis=0)
@@ -33,12 +41,7 @@ def numeric(x, yy, r2, B, c, robust):
         U=np.full(B,-np.inf,dtype=np.float32)
         np.minimum.at(L,idx[:,a],xx[:,a])
         np.maximum.at(U,idx[:,a],xx[:,a])
-        out=[0]*B
-        for b in np.flatnonzero(L<=U):
-            d=np.maximum(np.maximum(L[b]-yy[:,a],yy[:,a]-U[b]),np.float32(0))
-            out[b]=sum(1<<j for j in np.flatnonzero(d*d<=r2).tolist())
-            c["axis_box_tests"]+=len(yy)
-        masks.append(out)
+        masks.append(axis_builder(L,U,yy[:,a],r2,c))
     return idx,masks
 
 def potential(c):
