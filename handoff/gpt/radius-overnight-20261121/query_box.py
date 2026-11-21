@@ -26,15 +26,13 @@ def all_dist(x,y):
     dz=x[None,:,:]-y[:,None,:]
     return sumd(dz*dz)
 
-def indices(y,width):
-    for begin in range(0,len(y),OWN):
-        end=min(len(y),begin+OWN)
-        q=np.floor(y[begin:end]/width).astype(np.int64)
-        groups={}
-        for i,j in enumerate(q,begin):
-            groups.setdefault(tuple(j),[]).append(i)
-        for g in groups.values():
-            for part in range(0,len(g),64):yield np.asarray(g[part:part+64])
+def indices(y,width,begin,end):
+    q=np.floor(y[begin:end]/width).astype(np.int64)
+    groups={}
+    for i,j in enumerate(q,begin):
+        groups.setdefault(tuple(j),[]).append(i)
+    for g in groups.values():
+        for part in range(0,len(g),64):yield np.asarray(g[part:part+64])
 
 def oracle(x,y,r2):
     out=np.full((2,len(y),K),-1,dtype=np.int64)
@@ -52,36 +50,42 @@ def work(x,y,r2,width,lower_only=False):
     got=np.zeros(len(y),np.int32)
     bcount=ecount=aligned=0
     ng=0; covered=0; probes=0
-    for q in indices(y,width):
-        ng+=1
-        if len(q)>=4: covered+=len(q)
-        else:  # no box for undersized groups
-            for i in q:
-                for j in range(0,len(x),NB):
-                    xp=x[j:j+NB]; b=all_dist(xp,y[i:i+1]).ravel()
-                    h=np.flatnonzero((b<=r2)&(np.arange(j,j+len(xp))!=i))
-                    emit(i,j,h,out,got)
-                    ecount+=len(xp);aligned+=((len(xp)+63)//64)*64
-                    if got[i]==K:break
-            continue
-        l,u=y[q].min(axis=0),y[q].max(axis=0)
+    loads=0
+    for begin in range(0,len(y),OWN):
+        end=min(len(y),begin+OWN)
+        groups=list(indices(y,width,begin,end))
+        boxes=[(q,y[q].min(axis=0),y[q].max(axis=0)) for q in groups]
+        ng+=len(groups)
+        covered+=sum(len(q) for q in groups if len(q)>=4)
         for j in range(0,len(x),NB):
-            live=q[got[q]<K]
-            if not len(live):break
-            xp=x[j:j+NB];a=xp-u;b=xp-l;aa=a*a;bb=b*b
-            lo=sumd(np.where((a<=0)&(b>=0),0,np.minimum(aa,bb)))
-            sure=np.zeros(len(xp),dtype=bool) if lower_only else sumd(np.maximum(aa,bb))<=r2
-            candidate=(~sure)&(lo<=r2)
-            cand=np.flatnonzero(candidate)
-            probes+=len(xp)
-            bcount+=(1 if lower_only else 2)*((len(xp)+63)//64)*64
-            ecount+=len(cand)*len(live);aligned+=((len(cand)+63)//64)*64*len(live)
-            exact=(all_dist(xp[cand],y[live])<=r2)
-            for i,mask in zip(live,exact,strict=True):
-                hits=sure.copy();hits[cand[mask]]=True
-                si=int(i)-j
-                if 0<=si<len(xp):hits[si]=False
-                emit(i,j,np.flatnonzero(hits),out,got)
+            if np.all(got[begin:end]==K):break
+            xp=x[j:j+NB]  # stage/deinterleave X once, shared across the owner's groups
+            loads+=1
+            for q,l,u in boxes:
+                live=q[got[q]<K]
+                if not len(live):continue
+                if len(q)<4:
+                    sure=np.zeros(len(xp),dtype=bool)
+                    cand=np.arange(len(xp))
+                else:
+                    a=xp-u;b=xp-l;aa=a*a;bb=b*b
+                    lo=sumd(np.where((a<=0)&(b>=0),0,np.minimum(aa,bb)))
+                    sure=np.zeros(len(xp),dtype=bool) if lower_only else sumd(np.maximum(aa,bb))<=r2
+                    cand=np.flatnonzero((~sure)&(lo<=r2))
+                    probes+=len(xp)
+                    bcount+=(1 if lower_only else 2)*((len(xp)+63)//64)*64
+                ecount+=len(cand)*len(live);aligned+=((len(cand)+63)//64)*64*len(live)
+                exact=(all_dist(xp[cand],y[live])<=r2)
+                for i,mask in zip(live,exact,strict=True):
+                    hits=sure.copy();hits[cand[mask]]=True
+                    si=int(i)-j
+                    if 0<=si<len(xp):hits[si]=False
+                    emit(i,j,np.flatnonzero(hits),out,got)
+    # Same X tile count as ordinary owner-wide scan with identical first-K retirement.
+    expected=sum((min(len(x), max(int(out[1,i,-1])+1 if got[i]==K else len(x)
+                                  for i in range(begin,min(begin+OWN,len(y)))))+NB-1)//NB
+                 for begin in range(0,len(y),OWN))
+    assert expected==loads,(expected,loads)
     return out,(ng,covered,bcount,ecount,aligned,probes)
 
 def emit(i,j,h,out,got):
