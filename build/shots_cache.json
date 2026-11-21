@@ -10462,5 +10462,53 @@
   "note": "2026-11-21 17:25:30\tv464-burstgrid\t6b01638a85ad43bbe0a20934\tRunning prec=0\tRunning prec=0\tRunning\t3-7=RUNRUNRUNRUNRUN 8=RUN",
   "status": "Pass",
   "variant": "v464-burstgrid"
+ },
+ "6b0166a085ad43bbe0a8beed": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 18.89
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 15.04
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 73.751
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1348.127
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 941.732
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 442.265
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 19.19
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 16.277
+   }
+  ],
+  "fetched": "2026-11-21T17:41:08",
+  "note": "v467-c3row0vec\t6b0166a085ad43bbe0a8beed\t\t2026-11-21T17:38:39",
+  "status": "Pass",
+  "variant": "v467-c3row0vec"
  }
 }
