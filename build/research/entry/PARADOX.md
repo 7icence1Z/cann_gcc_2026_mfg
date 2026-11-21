@@ -270,12 +270,31 @@ KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_AIV_ONLY);   // ← AIV_ONLY，不是 MIX
 
 自检：patcher 注入位置/幂等性已过（`build/_hs_selftest.py` ⇒ ALL OK）。
 
-**12.4 今晚执行顺序（最终版）**
+**12.4 🔴 一条推理把范围又缩小一次：`tbest(c1) = 6.660 µs < 我们空核 9.163 µs`**
 
-1. `bash entry_hostspin.sh` —— **两分钟，先跑这个**。它决定后面所有臂怎么读。
-2. `bash entry_arms.sh check`（对路径名）→ `bash entry_arms.sh A1 A2 A0 A3 A7 A4 A5 A6 A8`（先空核后满核，A8 最后）。
-3. 若第 1 步证明 host 时间入窗 ⇒ 加一臂 **`A9` = 宿主侧瘦身**（把 5 个张量里的 `ptr_x/ptr_y` 换成 attr？这会改 op 定义，下一步再说），今晚先只量「host 入队有多少」。
-4. 若第 1 步证明不入窗 ⇒ 主线回到 `A7 vs A1`（AIV_ONLY+全核 vs MIX+全核）与 `A4`（自动识别）。
+榜首做的事比"把我们的代码全删掉"还快 ⇒ **他们的 floor 必然 ≤ 6.66**。而同一判题机、同一平台，
+上届 eigh 早退读 **3.90**。两条加起来只有一个解释：**3.9~4 µs 的平台地板对任何 op 都成立，而我们这个包自己多付了 ~5 µs。**
+
+那 ~5 µs 只能来自**我们包的组成**，而我们已经排除的：核数、任务类型、内核体积/指令量、编译实例数、host tiling（executor 缓存）、`SyncAll`、`printf/DumpTensor`。
+**还没被排除的只剩三类**：
+1. **workspace = 0**（我们历来强制 0；上届那发 3.90 是 **ws>0** 跑的）—— 从没在判题机上试过 ws≠0；
+2. **op 的 host 路径本身**（5 张量 + 2 attr 的 aclnn 转换、executor 构造）；
+3. 平台/框架侧我们改不动的东西。
+
+**12.5 今晚的两件仪器（都自检过，都是 0 额度）**
+
+| 脚本 | 量什么 | 判读 |
+|---|---|---|
+| `build/devlab/entry_hostcost.sh` | `HOSTTILING`（`aclnnRadiusGetWorkspaceSize` 单次纯 host 成本，200 次）、`HOSTONLY`（`aclnnRadius` 入队单次成本，20 次）、`med(normal)`、`med(full)` | 若 `HOSTTILING` ≥3 µs ⇒ 第 2 类坐实；若 `full − normal` ≈ `HOSTTILING` ⇒ 判题机若不缓存 executor，这笔钱每次都要付 |
+| `build/devlab/entry_hostspin.sh` | 在 e0 与 `aclnnRadius` 之间插 host 自旋（`HSPIN`），看 med 是否 1:1 跟涨 | 1:1 ⇒ 窗口含 host 时间（第 2 类直接变成"改 host 就有用"）；不动 ⇒ 窗口纯设备侧 |
+| `build/devlab/entry_arms.sh`（11 臂） | `A9 = A1 + ws=33 817 600`、`A10 = A1 + ws=4096`（**新增**，其余 A0–A8 不变） | `A9/A10 vs A1` = 第 1 类的价；driver 的 `ws=` 字段可验证臂真的生效 |
+
+**12.6 今晚执行顺序（最终版，先便宜后贵）**
+
+1. `bash entry_hostcost.sh`（一次跑完三个 host 读数 + normal/full 两个 med）
+2. `bash entry_hostspin.sh`（判"窗口吃不吃 host 时间"）
+3. `bash entry_arms.sh check` → `bash entry_arms.sh A1 A9 A10 A2 A0 A3 A7 A4 A5 A6 A8`（**ws 两臂插在 A1 之后**，因为它们是同一把尺的对照）
+4. 全部读数写回本文件 §13，再决定要不要动用那 8 发额度（**判题仍冻结**）。
 
 ## 13. 一句话交接
 

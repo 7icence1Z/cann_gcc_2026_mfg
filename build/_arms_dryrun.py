@@ -76,12 +76,17 @@ def patch_host_text(base, mode):
                        'context->SetBlockDim(block_dim);\n        context->SetScheduleMode(1);', h, count=1)
         assert n == 1, 'NO_SETBLOCKDIM'
         note = 'SetScheduleMode(1)'
+    elif mode in ('ws16m', 'ws4k'):
+        val = '33817600' if mode == 'ws16m' else '4096'
+        assert h.count('currentWorkspace[0] = 0;') == 1, 'NO_WS_ZERO_LINE'
+        h = h.replace('currentWorkspace[0] = 0;', 'currentWorkspace[0] = %s;' % val)
+        note = 'workspace=%s' % val
     return h, note
 
 
 ARMS = [('A0', 'A0', '0'), ('A1', 'A1', '0'), ('A2', 'A2', '0'), ('A3', 'A1', '1'),
         ('A4', 'A4', '0'), ('A5', 'A4', '1'), ('A6', 'A0', 'sched'), ('A7', 'A7', '20'),
-        ('A8', 'A8', '0')]
+        ('A8', 'A8', '0'), ('A9', 'A1', 'ws16m'), ('A10', 'A1', 'ws4k')]
 
 
 def main():

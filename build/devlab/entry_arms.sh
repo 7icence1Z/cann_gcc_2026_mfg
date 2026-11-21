@@ -12,6 +12,8 @@
 #   A5 = A4 + host block_dim=1
 #   A6 = 现网内核 + host SetScheduleMode(1)            （上届 eigh 的 host 在宽形状上就这么写，我们从没用过）
 #   A7 = A1 + KERNEL_TYPE_AIV_ONLY + block_dim=20     （**复刻上届 eigh 早退那发 = 判题机 3.6~4.1 µs 的配置**）
+#   A9 = A1 + workspace=33817600  （**复刻上届 3.90 µs 那发"带大 workspace"的形态**；我们历来强制 0）
+#   A10= A1 + workspace=4096     （小非零：区分"只要 >0 就行"还是"要很大"）
 #   A8 = A0 + GetSystemCycle() 打点（out[0]=进核, out[m*k]=出核，仅 block 0）
 #        ⇒ 把 18 µs 拆成「核内体」与「核外（派发/收尾）」；driver 的 R0 i0 / R1 i0 行会把两个戳打出来。
 #
@@ -118,7 +120,7 @@ print('armed %s len %d' % (arm, len(s)))
 PY
 }
 
-patch_host () {  # $1 = 0(原样) | 1(block_dim=1) | 20(block_dim=20) | sched(SetScheduleMode(1))
+patch_host () {  # $1 = 0(原样) | 1(block_dim=1) | 20(block_dim=20) | sched(SetScheduleMode(1)) | ws16m/ws4k(workspace)
 $PYBIN - "$H" "$1" <<'PY'
 import io, re, sys
 hp, mode = sys.argv[1], sys.argv[2]
@@ -135,6 +137,12 @@ elif mode == 'sched':
     if n != 1:
         sys.exit('NO_SETBLOCKDIM')
     print('host armed SetScheduleMode(1)')
+elif mode in ('ws16m', 'ws4k'):
+    val = '33817600' if mode == 'ws16m' else '4096'
+    if h.count('currentWorkspace[0] = 0;') != 1:
+        sys.exit('NO_WS_ZERO_LINE')
+    h = h.replace('currentWorkspace[0] = 0;', 'currentWorkspace[0] = %s;' % val)
+    print('host armed workspace=%s' % val)
 io.open(hp, 'w', encoding='utf-8').write(h)
 PY
 }
@@ -195,6 +203,8 @@ apply_arm () {
     A6) patch_kernel A0; patch_host sched ;;
     A7) patch_kernel A7; patch_host 20 ;;
     A8) patch_kernel A8; patch_host 0 ;;
+    A9) patch_kernel A1; patch_host ws16m ;;
+    A10) patch_kernel A1; patch_host ws4k ;;
   esac
 }
 
@@ -204,7 +214,7 @@ bash "$BOOT_SH" > /tmp/eboot.log 2>&1
 echo "boot rc=$?  $(grep -cE 'SHAPE' /tmp/eboot.log) SHAPE lines; $(grep -oE 'med=[[:space:]]*[0-9]+\.[0-9]+' /tmp/eboot.log | tail -1)"
 grep -E 'g\+\+ rc|FAIL ' /tmp/eboot.log | head -3
 
-ARMS=${*:-A0 A1 A2 A3 A4 A5 A6 A7 A8}
+ARMS=${*:-A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 A10}
 for arm in $ARMS; do
   apply_arm $arm || { echo "PATCH FAIL $arm"; continue; }
   run_arm $arm
