@@ -1336,7 +1336,8 @@ __aicore__ inline bool RadiusGridScan(const RadiusCoreArgs &a, int64_t qs0, int6
 // ============================================================================
 #ifndef F2_COUNT
 #define F2_COUNT 1          // ⛔ devlab 计数探针包：**故意写错输出**（每行槽 0/1 改写成 cand/H/moves/ns）
-                            //    0 = 生产（语义与基线逐槽相同）；本包与 v504-f2bucket 的唯一差别就是这一行
+//   生产包 `v504-f2bucket` 这一行是 0：语义与基线**逐槽相同**。本包只用来在真机上读 cand/H/moves，
+//   **它的输出一定与 golden 不同**，永远不许提交判题。
 #endif
 // 与已判死的 2 维前身 `v332-gridtile-fp32` 的取舍（`build/research/f2/REPORT_IMPL.md` 与 `NOTES.md` 逐条对照）：
 //   v332 = 2 维 27 格 + **每 2048 块重建** + 54 次 `GetValue`/查询/轮 + 每点 3 次 `GetValue` 标量复核
@@ -1370,6 +1371,10 @@ constexpr int64_t F2_LIM   = 2048;   // 单桶点数上限（= 一段掩码面�
 constexpr int64_t F2_NSMIN = 8;      // 桶数低于此值 ⇒ 3 格窗盖住 ≥ 3/8 的点 ⇒ 策略闸交回老路
 constexpr int64_t F2_SAMP  = 128;    // extent 采样点数（只影响裁剪率，**不影响正确性**：夹取单调）
 constexpr int64_t F2_WSLOT = 2048;   // 攒批槽数（复用建表期平面，故恒放得下，不需要静态闸）
+// 建表单块宽（= 既有 `NB`，一块塞进 `oRAW`/`oB0`/`oCID` 的 2048 槽）。**注意它和 `F2_LIM` 数值相同但含义不同**：
+//   `F2_LIM` = 单桶点数上限（= 掩码面位宽）；`NB` = 一次 DMA 的点数上限。
+constexpr int64_t F2_NBLKMAX = 6;    // 建表最多分几块（6×2048 = 12288 ≥ 实际能进口的 n ⇒ 恒够）
+constexpr int64_t F2_NBLKCAP = (int64_t)F2_NBLKMAX * 2048;
 
 // 分位器（点侧向量 / 查询侧标量必须逐位同一算式）：
 //   u = (v - anchor) * invS;  u = (u + 2^23) - 2^23;   // 就近取偶取整（IEEE 精确）
@@ -1458,7 +1463,17 @@ __aicore__ inline bool RadiusBucketScan(const RadiusCoreArgs &a, int64_t qs0, in
     const int64_t n  = a.n;
     const int64_t kk = a.k;
     if (n < 256) { return false; }
+    if (n > 8000) { return false; }                       // nx 的上界；超出 ⇒ 稠密全扫（见上 UB 实算）
     const int64_t NB = (int64_t)F2_LIM;
+    if (((n + NB - 1) / NB) > F2_NBLKMAX) { return false; }   // 建表块数超 F2_NBLKMAX ⇒ 交回
+    // 桶序三平面的容量。**必须是 `n + 8*F2_NCMAX + 8`，不是 `n + 64`**：
+    //   每个桶的起点都要 8 元素（32 B）对齐（pass B 的 `GatherMask` 落点、以及真机对 UB 落点对齐的要求），
+    //   ns 个桶最坏各浪费 7 个元素 ⇒ 需要 n + 7*ns（≤ n + 7*F2_NCMAX）的槽位。
+    //   ⚠️ 本地 AB 曾用 `n + 64` 而漏改，导致 ns=20 时 acc=370 > 364 **处处 fail-closed 退回稠密路**，
+    //   而 `_suite_vec` 的 29 格全都是不进口的其它形状 ⇒ 门禁全绿却一枪没打（这条记录见 REPORT §6）。
+    // 桶序三平面容量 = n + **每 (桶,块) 段起点 8 元素对齐的填充**（≤ 7·ns·nblk）+ 8。
+    //   不能写 `n + 64`：那只是"每桶一次对齐"的量，多块形状会被 7·ns·nblk 顶爆（本地 AB 抓到的第 1 个 bug）。
+    const int64_t nx = n + 7 * F2_NCMAX * F2_NBLKMAX + 8;
 
     // -------- UB 布局（起点一律 64 元素 = 256 B 对齐）--------
     uint32_t cur = 0u;
@@ -1470,15 +1485,16 @@ __aicore__ inline bool RadiusBucketScan(const RadiusCoreArgs &a, int64_t qs0, in
     const uint32_t oCID = cur; cur = ((cur + (uint32_t)(NB * 4) + 63u) & ~63u);        // 格号；查询期 = d2
     const uint32_t oJF  = cur; cur = ((cur + (uint32_t)(NB * 4) + 63u) & ~63u);        // j 平面；查询期 = tt
     const uint32_t oIXB = cur; cur = ((cur + (uint32_t)(NB * 4) + 63u) & ~63u);        // 字节偏移表
-    const uint32_t oXS0 = cur; cur = ((cur + (uint32_t)((n + 64) * 4) + 63u) & ~63u);  // 桶序 x0
-    const uint32_t oXS1 = cur; cur = ((cur + (uint32_t)((n + 64) * 4) + 63u) & ~63u);  // 桶序 x1
-    const uint32_t oJID = cur; cur = ((cur + (uint32_t)((n + 64) * 4) + 63u) & ~63u);  // 桶序 j（float 位型）
-    const uint32_t oPOS = cur; cur = ((cur + (uint32_t)((2 * F2_NCMAX + 2) * 4) + 63u) & ~63u);  // start[]/cnt[]
+    const uint32_t oXS0 = cur; cur = ((cur + (uint32_t)(nx * 4) + 63u) & ~63u);          // 桶序 x0
+    const uint32_t oXS1 = cur; cur = ((cur + (uint32_t)(nx * 4) + 63u) & ~63u);          // 桶序 x1
+    const uint32_t oJID = cur; cur = ((cur + (uint32_t)(nx * 4) + 63u) & ~63u);          // 桶序 j（float 位型）
+    const uint32_t oPOS = cur; cur = ((cur + (uint32_t)((2 * F2_NCMAX + 2) * 4) + 63u) & ~63u);  // start[]/len[]
+    const uint32_t oCN2 = cur; cur = ((cur + (uint32_t)(F2_NCMAX * F2_NBLKMAX * 4) + 63u) & ~63u);  // 每 (桶,块) 计数
     const uint32_t oTR  = cur; cur = ((cur + (uint32_t)(4 * 64 * 4) + 63u) & ~63u);    // 计数探针（F2_COUNT）
     const uint32_t ubEnd = cur;
-    // 静态闸（**任何写之前**）：UB 预算 188 KB。实算 = 固定 59712 B（768 + 16384 + 5×8192 + 576 + 1024）
-    //   + 12*(n+64) + 对齐余量 ≤ 180 B ⇒ n ≤ 10987 才放行（n=5700 时 ≈ 126 KB）。
-    //   超预算 ⇒ 交回老路（稠密全扫），**不是**降级到"半建表"（半建表会写错落点）。
+    // 静态闸（**任何写之前**）：UB 预算 188 KB。实算 = 固定 61504 B（768 + 16384 + 5×8192 + 576 + 1536 + 1024）
+    //   + 12*nx + 对齐余量 ≤ 180 B；nx = n + 7·64·6 + 8（填充最坏情况）⇒ n ≤ 8000 才放行
+    //   （n=5700 时 nx=8404 ⇒ ≈ 162 KB）。超预算 ⇒ 交回老路（稠密全扫），**不是**降级到"半建表"。
     if (ubEnd > (188u * 1024u)) { return false; }
     // 攒批缓冲复用建表期平面（建表已结束、查询期这些平面全死）⇒ 恒放得下，无静态闸：
     //   oW0 = oRAW（16 KB），oW1 = oB0（16 KB，跨 oB0/oB1 两块，二者都在建表后失效）
@@ -1496,16 +1512,17 @@ __aicore__ inline bool RadiusBucketScan(const RadiusCoreArgs &a, int64_t qs0, in
     LocalTensor<float>    jf  (TPosition::VECCALC, oJF,  (uint32_t)NB);
     LocalTensor<float>    d2  (TPosition::VECCALC, oCID, (uint32_t)NB);   // 查询期复用（同址 float 视角）
     LocalTensor<float>    tt  (TPosition::VECCALC, oJF,  (uint32_t)NB);
-    LocalTensor<float>    xs0 (TPosition::VECCALC, oXS0, (uint32_t)(n + 64));
-    LocalTensor<float>    xs1 (TPosition::VECCALC, oXS1, (uint32_t)(n + 64));
-    LocalTensor<float>    jid (TPosition::VECCALC, oJID, (uint32_t)(n + 64));
-    LocalTensor<int32_t>  xs0i(TPosition::VECCALC, oXS0, (uint32_t)(n + 64));   // GatherMask 只收 int32 张量
-    LocalTensor<int32_t>  xs1i(TPosition::VECCALC, oXS1, (uint32_t)(n + 64));
-    LocalTensor<int32_t>  jidi(TPosition::VECCALC, oJID, (uint32_t)(n + 64));
+    LocalTensor<float>    xs0 (TPosition::VECCALC, oXS0, (uint32_t)nx);
+    LocalTensor<float>    xs1 (TPosition::VECCALC, oXS1, (uint32_t)nx);
+    LocalTensor<float>    jid (TPosition::VECCALC, oJID, (uint32_t)nx);
+    LocalTensor<int32_t>  xs0i(TPosition::VECCALC, oXS0, (uint32_t)nx);   // GatherMask 只收 int32 张量
+    LocalTensor<int32_t>  xs1i(TPosition::VECCALC, oXS1, (uint32_t)nx);
+    LocalTensor<int32_t>  jidi(TPosition::VECCALC, oJID, (uint32_t)nx);
     LocalTensor<int32_t>  p0i (TPosition::VECCALC, oB0,  (uint32_t)NB);        // src 侧的 int32 视角（同址）
     LocalTensor<int32_t>  p1i (TPosition::VECCALC, oB1,  (uint32_t)NB);
     LocalTensor<int32_t>  jfi (TPosition::VECCALC, oJF,  (uint32_t)NB);
     LocalTensor<int32_t>  pos (TPosition::VECCALC, oPOS, (uint32_t)(2 * F2_NCMAX + 2));
+    LocalTensor<int32_t>  cnt2(TPosition::VECCALC, oCN2, (uint32_t)(F2_NCMAX * F2_NBLKMAX));
     LocalTensor<int32_t>  tr  (TPosition::VECCALC, oTR,  (uint32_t)(4 * 64));
     LocalTensor<uint32_t> ix  (TPosition::VECCALC, oIXB, (uint32_t)NB);
     LocalTensor<int64_t>  ix64(TPosition::VECCALC, oIXB, (uint32_t)(NB / 2));
@@ -1589,11 +1606,20 @@ __aicore__ inline bool RadiusBucketScan(const RadiusCoreArgs &a, int64_t qs0, in
             jf.SetValue(t, (float)t);
         }
     }
-    for (int64_t c = 0; c < ns; ++c) { pos.SetValue((uint32_t)(F2_NCMAX + c), 0); }
+    const int64_t nblk = ((n + NB - 1) / NB);              // 建表块数
+    for (int64_t c = 0; c < ns; ++c) {                    // len[] 清零
+        pos.SetValue((uint32_t)(F2_NCMAX + c), 0);
+    }
+    for (int64_t t = 0; t < ns * nblk; ++t) {              // 每 (桶,块) 计数清零
+        cnt2.SetValue((uint32_t)t, 0);
+    }
     PipeBarrier<PIPE_ALL>();
 
     // ---- pass A：直方图（每个 (块, 桶) 一次 CompareScalar + 一次 GatherMask 取计数）----
-    for (int64_t nbase = 0; nbase < n; nbase += NB) {
+    //   计数**按 (桶,块) 分开存**，不是按桶累加：pass B 里每块的落点要 8 元素对齐 ⇒ 每桶分成 nblk 段、
+    //   每段各自从 8 对齐处起笔，段间填充槽靠**投毒**（x0 = 1e18 ⇒ d2 = inf ⇒ 永不命中）让查询期的
+    //   "一格 = 一段 j 升序" 仍然成立（段按块号顺序排列 = j 升序；填充槽不会变成命中）。
+    for (int64_t b = 0, nbase = 0; nbase < n; nbase += NB, ++b) {
         const int64_t valid = ((n - nbase) < NB) ? (n - nbase) : NB;
         const uint32_t nvu = (uint32_t)valid;
         const uint32_t al  = (uint32_t)(((valid + 63) / 64) * 64);
@@ -1614,34 +1640,36 @@ __aicore__ inline bool RadiusBucketScan(const RadiusCoreArgs &a, int64_t qs0, in
             CompareScalar(mk0, cid, (float)c, CMPMODE::EQ, al);
             PipeBarrier<PIPE_V>();
             uint64_t nc = 0;
-            // dst 用 xs0i（n+64 ≥ nvu）：pass A 阶段它还空着，且容量恒够
+            // dst 用 xs0i（容量 nx）：pass A 阶段它还空着
             GatherMask(xs0i, p1i, mk0.ReinterpretCast<uint32_t>(), true, nvu, {1, 1, 0, 0}, nc);
-            pos.SetValue((uint32_t)(F2_NCMAX + c),
-                         (int32_t)((int64_t)pos.GetValue((uint32_t)(F2_NCMAX + c)) + (int64_t)nc));
+            cnt2.SetValue((uint32_t)(c * nblk + b), (int32_t)nc);
         }
         PipeBarrier<PIPE_ALL>();
     }
 
-    // ---- 前缀：start[c] 8 元素对齐（32 B），cnt[c] 已就位；某桶超一段掩码面 ⇒ 整臂交回 ----
+    // ---- 前缀：start[c] 8 元素对齐（32 B），len[c] = 各段填充后之和；某桶超一段掩码面 ⇒ 整臂交回 ----
     // 上限 `F2_LIM` 是**结构性**的，不是保守取值：查询期一段 = 一次 `CompareScalar` + 一次 `GatherMask`，
     //   掩码面每段只有 256 B = 2048 bit（`LV_RUN`）⇒ 单段点数 > 2048 就没法一次扫完。
-    //   策略闸 `ns >= F2_NSMIN` 之后每桶期望 ≈ n/ns ≤ n/8，n 的 UB 预算上限 ≈ 11700 ⇒ 期望 ≤ 1463 < 2048；
-    //   只有分布强偏（点挤在少数几格）才会撞上，那时交回老路（尚未写任何 GM）。
     {
         int64_t acc = 0;
         for (int64_t c = 0; c < ns; ++c) {
-            const int64_t cc = (int64_t)pos.GetValue((uint32_t)(F2_NCMAX + c));
-            if (cc > F2_LIM) { return false; }
+            int64_t tot = 0;
+            for (int64_t b = 0; b < nblk; ++b) {
+                const int64_t q = (int64_t)cnt2.GetValue((uint32_t)(c * nblk + b));
+                tot += ((q + 7) & ~((int64_t)7));
+            }
+            if (tot > F2_LIM) { return false; }
             const int64_t stx = ((acc + 7) & ~((int64_t)7));
             pos.SetValue((uint32_t)c, (int32_t)stx);
-            acc = stx + cc;
+            pos.SetValue((uint32_t)(F2_NCMAX + c), (int32_t)tot);
+            acc = stx + tot;
         }
-        if (acc > n + 64) { return false; }               // 防御：8 元对齐最多膨胀 ns*7 <= 448
+        if (acc > nx) { return false; }
     }
     PipeBarrier<PIPE_ALL>();
 
-    // ---- pass B：散列（每桶 3 次 GatherMask 把 x0/x1/j 压实到桶序；顺带校验计数一致）----
-    for (int64_t nbase = 0; nbase < n; nbase += NB) {
+    // ---- pass B：散列（每 (桶,块) 段 3 次 GatherMask 把 x0/x1/j 压实到桶序；顺带校验计数一致）----
+    for (int64_t b = 0, nbase = 0; nbase < n; nbase += NB, ++b) {
         const int64_t valid = ((n - nbase) < NB) ? (n - nbase) : NB;
         const uint32_t nvu = (uint32_t)valid;
         const uint32_t al  = (uint32_t)(((valid + 63) / 64) * 64);
@@ -1660,21 +1688,34 @@ __aicore__ inline bool RadiusBucketScan(const RadiusCoreArgs &a, int64_t qs0, in
         Mins(cid, cid, (float)(ns - 1), al);
         PipeBarrier<PIPE_V>();
         for (int64_t c = 0; c < ns; ++c) {
-            const int64_t ln = (int64_t)pos.GetValue((uint32_t)(F2_NCMAX + c));
-            if (ln <= 0) { continue; }
-            const uint32_t stx = (uint32_t)pos.GetValue((uint32_t)c);
+            const int64_t want = (int64_t)cnt2.GetValue((uint32_t)(c * nblk + b));
+            if (want <= 0) { continue; }
+            int64_t off = (int64_t)pos.GetValue((uint32_t)c);   // 段起点 = 本桶起点 + 前面各段（均 8 对齐）
+            for (int64_t t = 0; t < b; ++t) {
+                const int64_t q = (int64_t)cnt2.GetValue((uint32_t)(c * nblk + t));
+                off += ((q + 7) & ~((int64_t)7));
+            }
             CompareScalar(mk0, cid, (float)c, CMPMODE::EQ, al);
             PipeBarrier<PIPE_V>();
             uint64_t q0 = 0, q1 = 0, q2 = 0;
-            GatherMask(xs0i[stx], p0i, mk0.ReinterpretCast<uint32_t>(), true, nvu, {1, 1, 0, 0}, q0);
-            GatherMask(xs1i[stx], p1i, mk0.ReinterpretCast<uint32_t>(), true, nvu, {1, 1, 0, 0}, q1);
-            GatherMask(jidi[stx], jfi, mk0.ReinterpretCast<uint32_t>(), true, nvu, {1, 1, 0, 0}, q2);
-            // 三张源共用同一个掩码 ⇒ 计数必须相等；不等说明掩码/落点有语义意外 ⇒ 整臂交回（尚未写任何 GM）
-            if ((int64_t)q0 != ln || (int64_t)q1 != ln || (int64_t)q2 != ln) { return false; }
+            GatherMask(xs0i[off], p0i, mk0.ReinterpretCast<uint32_t>(), true, nvu, {1, 1, 0, 0}, q0);
+            GatherMask(xs1i[off], p1i, mk0.ReinterpretCast<uint32_t>(), true, nvu, {1, 1, 0, 0}, q1);
+            GatherMask(jidi[off], jfi, mk0.ReinterpretCast<uint32_t>(), true, nvu, {1, 1, 0, 0}, q2);
+            // 三张源共用同一个掩码 ⇒ 三个计数必须相等，且必须等于 pass A 记下的这个 (桶,块) 的计数
+            //   （不等 = 掩码/落点语义意外 ⇒ 交回，此时一条 GM 输出都还没写）。
+            if (q0 != q1 || q0 != q2 || (int64_t)q0 != want) { return false; }
+            // 段尾到下一个 8 元素边界的填充槽 ⇒ x0 投毒（x1/j 随便，命中判据读不到就够）
+            const int64_t pad = ((((int64_t)q0 + 7) & ~((int64_t)7)) - (int64_t)q0);
+            for (int64_t t = 0; t < pad; ++t) { xs0.SetValue((uint32_t)(off + (int64_t)q0 + t), 1.0e18f); }
+            PipeBarrier<PIPE_ALL>();
         }
         Adds(jf, jf, (float)valid, (uint32_t)NB);         // 下一块的 j 基址
         PipeBarrier<PIPE_ALL>();
     }
+    // 对账：pass B 已经在**每个 (桶,块)** 上做过 `q0 == q1 == q2 == cnt2[c*nblk+b]`（见上），
+    //   这里不再累加第二套总数——旧版那套 `pos[2*F2_NCMAX+c]` 对账在本版已经没人写，
+    //   留着会让每一条形状都在这里 fail-closed（本地踩过：整臂变 no-op 而 `_suite_vec` 仍 0/29 PASS）。
+    PipeBarrier<PIPE_ALL>();
 
     // ================= ④ 查询：3 段向量扫描 + 3 路归并修复 + 落槽 =================
     const int64_t nqmax = (F2_WSLOT / kk) > 0 ? (F2_WSLOT / kk) : 1;
@@ -1759,7 +1800,7 @@ __aicore__ inline bool RadiusBucketScan(const RadiusCoreArgs &a, int64_t qs0, in
             // ---- 计数探针（**故意写错输出**，只在 devlab 包 `v504-f2count` 打开）----
             // 把三路都走到耗尽，得到窗口内**全部**命中数 H；cand = 3 段点数之和；moves = 归并期间推进数。
             // 落盘编码（row0/row1 各 2 槽，**都带符号哨兵**，一眼看得出探针到底有没有跑）：
-            //   row0[K*i+0] = -(cand+1)   row1[K*i+0] = moves
+            //   row0[K*i+0] = -(cand+2)   row1[K*i+0] = moves
             //   row0[K*i+1] = H           row1[K*i+1] = ns
             //   ⇒ row0[K*i+0] >= 0 说明这一行**没有**被探针改写（F2 臂没进去），读数作废，不许当 0 用。
             {
@@ -1779,7 +1820,7 @@ __aicore__ inline bool RadiusBucketScan(const RadiusCoreArgs &a, int64_t qs0, in
                     if (t >= l2) { break; }
                     ++H;
                 }
-                tr.SetValue((uint32_t)(4 * q + 0), (int32_t)(-(l0 + l1 + l2) - 1));
+                tr.SetValue((uint32_t)(4 * q + 0), (int32_t)(-(l0 + l1 + l2) - 2));
                 tr.SetValue((uint32_t)(4 * q + 1), (int32_t)H);
                 tr.SetValue((uint32_t)(4 * q + 2), (int32_t)moves);
                 tr.SetValue((uint32_t)(4 * q + 3), (int32_t)ns);
