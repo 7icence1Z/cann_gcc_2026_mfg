@@ -133,3 +133,18 @@ for i in 1 2 3 4 5; do touch /workspace/dsh/c6/proj/op_kernel/radius.cpp; \
 2. 每个包上机前：`_suite_vec` 29/29 → 910B `rc=0` → **OUTBIN 逐字节**（v383/v384 的教训：双门全绿仍 WA）。
 3. 所有读数写回包内 `NOTES.md`（含 shape、reps、median、σ），台账只认 `build/shotlog.tsv`。
 4. 本机驱动与判题机不等价（历史差 4~8 µs），**只许比同机 A/B，不许把本机 µs 换算成判题机 µs**。
+
+---
+
+## 7. 远端 dot 分支的结论归档（2026-11-21 19:2x 巡检，只记要点，别重读原文）
+
+| 远端包 | 一句话 | 我们能用的部分 |
+|---|---|---|
+| `c3-rank-stabbing/C3-MASK-SWEEP.md`（19:07, `334ec5c0`） | 按**区间端点**开关查询掩码（有序极值 ⇒ 每查询可用 bin 连续），CPU 模型上扫描预算 −1.1%~−8.2% | **只是 CPU 权重模型**；作者自己写"search 有依赖式索引载入，硬件上很可能输给直算"`，且 8.2% × 24.4 µs ≈ **2.0 µs**，远低于 c3 需要的 ~8.7 µs ⇒ **不作候选**，登记为"已知、不够" |
+| `c3-rank-stabbing/C3-WORD-ROUTING.md`（18:37） | 转置式 c3 bitmap 发射，**自己判 park** | 同上，不用 |
+| `TIMING-BOUNDARIES.md`（09:40） | 主张把 host / stream / device 三种计时分开 | **与本轮 `entry_hostspin.sh` 同向**；我们的版本是"在 e0 与 aclnn 之间插自旋"，比它更进一步（能定量） |
+| `host-pretable-devlab` / `QUERY-LANE-AUDIT` / `query_box` 系（09:40–14:36） | 静态表上机 + 查询车道/框预算 | 需要真机才能判，冻结期不动 |
+
+**纪律**：远端任何"%"都是 **CPU 权重模型**上的百分比，**不许换算成 µs 写进决策**（AGENTS 纪律 2）。
+
+**devlab 状态**：`python -B build\\_devlab.py ping` ⇒ `ERROR: 'data'`（console cookie 过期，401），**真机今晚仍不可用** ⇒ E1–E3 全部阻塞，只做本地/静态。
