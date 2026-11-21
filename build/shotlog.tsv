@@ -172,7 +172,7 @@
 2026-11-20 17:47:08	v383-wsink2	6b00171c85ad43bbe05e6ed3	Pass prec=1 24.543us	Pass prec=1 18.273us	Wrong Answer	3-7=W0.9565SSSS 8=S
 2026-11-20 17:52:13	v384-wsink3	6b00184d85ad43bbe060a2ae	Pass prec=1 23.878us	Pass prec=1 15.120us	Wrong Answer	3-7=W0.9785SSSS 8=S
 2026-11-20 19:47:43	v385-onekey	6b00335f85ad43bbe097cf77	Pass prec=1 22.398us	Pass prec=1 16.000us	Pass	3-7=PPPPP 8=P@18.957us
-2026-11-20 21:43:08	v386-dotprefix	6b004e6c85ad43bbe0d0fd4c	Running prec=0	Running prec=0	Running	3-7=RUNRUNRUNRUNRUN 8=RUN
+2026-11-20 21:43:08	v386-dotprefix	6b004e6c85ad43bbe0d0fd4c	Pass prec=1 23.587us	Pass prec=1 17.383us	Pass	3-7=PPPPP 8=P@13.103us
 2026-11-20 22:10:24	v388-probe-c4write	6b0054d085ad43bbe0de1ec0	Pass prec=1 23.620us	Pass prec=1 17.383us	Wrong Answer	3-7=PW0.625SSS 8=S
 2026-11-20 22:30:40	v389-qb8d3	6b00599085ad43bbe0e7b89b	Pass prec=1 21.034us	Pass prec=1 14.763us	Pass	3-7=PPPPP 8=P@14.303us
 2026-11-20 22:37:21	v390-tile512	6b005b2185ad43bbe0eaeddb	Pass prec=1 24.877us	Pass prec=1 18.867us	Pass	3-7=PPPPP 8=P@13.403us
@@ -199,7 +199,7 @@
 2026-11-21 09:54:30	v432-nb512d2	6b00f9d685ad43bbe0d3dd26	Pass prec=1 22.848us	Pass prec=1 16.063us	Pass	3-7=PPPPP 8=P@17.747us
 2026-11-21 10:14:01	v416-nb4096	6b00fe6985ad43bbe0dae046	Pass prec=1 22.880us	Pass prec=1 16.227us	Pass	3-7=PPPPP 8=P@15.437us
 2026-11-21 10:29:08	v437-mprobe	6b0101f485ad43bbe0e06c8b	Pass prec=1 281.988us	Pass prec=1 264.637us	Pass	3-7=PPPPP 8=P@269.797us
-2026-11-21 10:40:04	v438-pchunk	6b01048485ad43bbe0e4845a	Running prec=0	Running prec=0	Running	3-7=RUNRUNRUNRUNRUN 8=RUN
+2026-11-21 10:40:04	v438-pchunk	6b01048485ad43bbe0e4845a	Pass prec=1 354.384us	Pass prec=1 328.725us	Pass	3-7=PPPPP 8=P@333.209us
 2026-11-21 13:37:27	v441-mixprobe	6b012e1785ad43bbe034f4ba	Compile Error prec=0	Skipped prec=0	Compile Error	3-7=SSSSS 8=S
 2026-11-21 13:41:40	v441-mixprobe	6b012f1485ad43bbe036f3a2	Runtime Error prec=0	Skipped prec=0	Runtime Error	3-7=SSSSS 8=S
 2026-11-21 13:44:59	v442-mixonly	6b012fdb85ad43bbe03876fc	Pass prec=1 21.273us	Pass prec=1 20.773us	Pass	3-7=PPPPP 8=P@25.230us
@@ -211,7 +211,9 @@
 2026-11-21 14:32:51	v448-aicexport4	6b013b1385ad43bbe04e2e14	Runtime Error prec=0	Skipped prec=0	Runtime Error	3-7=SSSSS 8=S
 2026-11-21 14:37:53	v449-aicnodef	6b013c4185ad43bbe050a311	Runtime Error prec=0	Skipped prec=0	Runtime Error	3-7=SSSSS 8=S
 2026-11-21 15:48:17	v460-probe-notch	6b014cc185ad43bbe0733b08	Runtime Error prec=0	Skipped prec=0	Runtime Error	3-7=SSSSS 8=S
-2026-11-21 15:58:57	v462-probe-nohit	6b014f4185ad43bbe0789661	Running prec=0	Running prec=0	Running	3-7=RUNRUNRUNRUNRUN 8=RUN
+2026-11-21 15:58:57	v462-probe-nohit	6b014f4185ad43bbe0789661	WA prec=0.87938 20.754us	Skipped prec=0	Wrong Answer	3-7=SSSSS 8=S
 2026-11-21 16:12:40	v464-burstgrid	6b01527885ad43bbe07f2e4f	Pass prec=1 19.121us	Pass prec=1 16.100us	Pass	3-7=PPPPP 8=P@22.201us
 2026-11-21 16:52:48	v465-row0dma	6b015be085ad43bbe091a64f	WA prec=0.9925 24.401us	Skipped prec=0	Wrong Answer	3-7=SSSSS 8=S
 2026-11-21 17:04:16	v465-row0dma	6b015e9085ad43bbe0976a6f	Pass prec=1 22.797us	Pass prec=1 14.080us	Pass	3-7=PPPPP 8=P@15.610us
+2026-11-21 17:14:58	v466-tabvec	6b01611285ad43bbe09cfbb6	Runtime Error prec=0	Skipped prec=0	Runtime Error	3-7=SSSSS 8=S
+2026-11-21 17:25:30	v464-burstgrid	6b01638a85ad43bbe0a20934	Pass prec=1 19.183us	Pass prec=1 16.147us	Pass	3-7=PPPPP 8=P@22.133us
