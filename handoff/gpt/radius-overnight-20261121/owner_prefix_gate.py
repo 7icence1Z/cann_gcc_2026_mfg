@@ -1,7 +1,7 @@
 """Single-batch original-order CPU trace gate; no device, no hidden-input reconstruction.
 
 CSV rows = actual owner, active query id, tile id, valid lanes, and
-whether remaining K was filled by the original valid 128-point prefix after self-removal.
+whether remaining K was filled by the original valid prefix of the configured width after self-removal.
 Only visited baseline query-tiles, including tails. Owner assignment must come from
 the implementation under study, not a uniform repartition here.
 """
@@ -58,19 +58,29 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("trace", nargs="?")
     p.add_argument("--self-test", action="store_true")
+    p.add_argument("--prefix", type=int, default=128,
+                   help="fill flags in CSV must correspond to this cutoff")
+    p.add_argument("--align", type=int, default=64)
+    p.add_argument("--base-us", type=Fraction, default=Fraction("1572.428"))
+    p.add_argument("--target-us", type=Fraction, default=Fraction("203.301"))
+    p.add_argument("--shared-fixed-us", type=Fraction, default=Fraction(0),
+                   help="unchanged common time outside critical-owner scan, not per-owner fixed time")
     a = p.parse_args()
     if a.self_test:
         selftest()
     if a.trace:
+        target = (a.target_us-a.shared_fixed_us)/(a.base_us-a.shared_fixed_us) if 0 <= a.shared_fixed_us < a.base_us else None
+        if target is None or not (0 <= target <= 1):
+            p.error("require 0 <= shared-fixed-us <= target-us <= base-us, fixed < base")
         fields = ("owner", "query", "tile", "valid", "fills_prefix")
         with open(a.trace, newline="", encoding="utf-8") as f:
-            c = counts(tuple(int(r[key]) for key in fields) for r in csv.DictReader(f))
+            c = counts((tuple(int(r[key]) for key in fields) for r in csv.DictReader(f)), prefix=a.prefix, align=a.align)
         print("owner,padded_baseline,padded_after,successful_full_width_reductions")
         for b, x in sorted(c.items()):
             print(b, *x, sep=",")
         total, critical = ratios(c)
         print(f"aggregate={float(total):.6f} critical_owner={float(critical):.6f} "
-              f"target={float(TARGET):.6f} optimism_only={'PASS' if critical <= TARGET else 'FAIL'}")
+              f"target={float(target):.6f} optimism_only={'PASS' if critical <= target else 'FAIL'}")
     if not (a.trace or a.self_test):
         p.error("provide a trace or --self-test")
 
