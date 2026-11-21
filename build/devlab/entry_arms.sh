@@ -34,6 +34,17 @@ S=${S:-/workspace/dsh/scripts}
 REPS=${REPS:-10}
 RUNS=${RUNS:-3}
 SH_K=${SH_K:-20}; SH_N=${SH_N:-2048}; SH_M=${SH_M:-120}; SH_H=${SH_H:-3}
+pick_py () {
+  local c
+  for c in python3 python; do
+    if command -v "$c" >/dev/null 2>&1 && "$c" -c "import sys" >/dev/null 2>&1; then
+      echo "$c"; return 0
+    fi
+  done
+  return 1
+}
+PYBIN=${PYBIN:-$(pick_py)}
+[ -n "$PYBIN" ] || { echo "ABORT: no working python3/python"; exit 9; }
 OUT=/tmp/entry_arms.tsv
 BUILD_SH=${BUILD_SH:-$S/r6_11_build.sh}
 INSTALL_SH=${INSTALL_SH:-$S/r6_12_install.sh}
@@ -62,7 +73,7 @@ echo "base kernel md5 $(md5sum "$K" | cut -d' ' -f1)  host md5 $(md5sum "$H" | c
 : > $OUT
 
 patch_kernel () {  # $1 = A0|A1|A2|A3|A4|A5|A6|A7
-python3 - "$K" "$1" <<'PY'
+$PYBIN - "$K" "$1" <<'PY'
 import io, re, sys
 src, arm = sys.argv[1], sys.argv[2]
 s = io.open('/tmp/radius_base.cpp', encoding='utf-8').read()
@@ -108,7 +119,7 @@ PY
 }
 
 patch_host () {  # $1 = 0(原样) | 1(block_dim=1) | 20(block_dim=20) | sched(SetScheduleMode(1))
-python3 - "$H" "$1" <<'PY'
+$PYBIN - "$H" "$1" <<'PY'
 import io, re, sys
 hp, mode = sys.argv[1], sys.argv[2]
 h = io.open('/tmp/radius_base_host.cpp', encoding='utf-8').read()
@@ -129,7 +140,7 @@ PY
 }
 
 median () {  # 从 stdin 的数字里取中位数
-python3 -c "
+$PYBIN -c "
 import sys
 v=[float(x) for x in sys.stdin.read().split()]
 v.sort()
