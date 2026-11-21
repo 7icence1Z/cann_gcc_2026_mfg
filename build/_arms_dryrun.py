@@ -44,6 +44,17 @@ def patch_kernel_text(base, arm):
         if n == 0:
             raise SystemExit('NO_TASK_TYPE_TOKEN')
         note += '  | MIX_AIV_1_0 -> AIV_ONLY x%d' % n
+    if arm == 'A8':
+        s = s[:m.end()] + '\n    const int64_t __cyc_in = GetSystemCycle();\n' + s[m.end():]
+        pos = s.index('op.Process();')
+        pos = s.index('\n', pos) + 1
+        s = s[:pos] + (
+            '    if (GetBlockIdx() == 0) {\n'
+            '        __gm__ int64_t* __st = reinterpret_cast<__gm__ int64_t*>(out);\n'
+            '        __st[0] = __cyc_in;\n'
+            '        __st[(int64_t)tiling_data.m * (int64_t)tiling_data.k] = GetSystemCycle();\n'
+            '    }\n') + s[pos:]
+        note += '  | cycle stamps x2'
     return s, note
 
 
@@ -69,7 +80,8 @@ def patch_host_text(base, mode):
 
 
 ARMS = [('A0', 'A0', '0'), ('A1', 'A1', '0'), ('A2', 'A2', '0'), ('A3', 'A1', '1'),
-        ('A4', 'A4', '0'), ('A5', 'A4', '1'), ('A6', 'A0', 'sched'), ('A7', 'A7', '20')]
+        ('A4', 'A4', '0'), ('A5', 'A4', '1'), ('A6', 'A0', 'sched'), ('A7', 'A7', '20'),
+        ('A8', 'A8', '0')]
 
 
 def main():
