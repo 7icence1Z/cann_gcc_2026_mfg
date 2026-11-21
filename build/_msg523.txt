@@ -1,0 +1,10 @@
+v523-pp：稠密网格臂 fp32 块缓冲 ping-pong（md5 0E9FE26B…，_suite_vec 29/29，武装 05:47）
+
+唯一变量 = RadiusGridScan 的 fp32 块缓冲多一份 rawB + 每个缓冲各自一对 MTE2_V / V_MTE2 旗：
+循环前发第 0 块、每进一块只等本块、随即把下一块发进另一缓冲（在 nq 条查询的向量扫里落地），
+块尾 WAR 旗只 Set 不 Wait（等的位置挪到下一次覆盖同一缓冲之前），pendM/pendV 记账
+（含 remain 早退、单块、末块三种边界，逐个核过配对）。fp16 半边逐字节不动（UB 预算：
+fp16 需额外 36 KB ⇒ ubEnd 201472 B 会越过 188 KB 静态闸，整条臂退化成死路）。
+fp32 DD=3 时 ubEnd 164608 → 189184 B，余量 3.3 KB。
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
