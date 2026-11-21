@@ -242,3 +242,77 @@ L1093（在 `#if NRC_GM_PLANE` 内，本仓不编）。实测 `ubEnd = 164608 B`
   `for 块 { DataCopy(raw) → 立刻等 ; Duplicate×3 + Gather×3 ; for 查询 { Adds/Mul/... + CompareScalar
   + GatherMask + **PipeBarrier<PIPE_ALL>** + 标量读 sel } ; SetFlag+WaitFlag<V_MTE2> }`
   ⇒ 每块**一次裸露的 DMA 延迟** + 每（块×查询）**一次全排空**。这两处才是 c4/c5/c6 的账。
+
+
+## 14. 2026-11-22 04:1x —— **稠密臂的"攒批写端"从来没打开过**，而且是两条闸各自关着
+
+`RadiusPut2`（L973）只有两条路：
+
+```cpp
+if (sk.burst) { sk.Put(s, vi, vj); return; }                 // 攒进 UB，最后几次 DataCopyPad
+RadiusPut(a.o0, a.o1, s, vi, vj, a0, b0, a1, b1);            // 逐槽：o0[s]=vi / o1[s]=vj 两次 GM 标量写
+```
+
+`sk.burst` 由 `RadiusGridScan` 每 chunk 算一次（L1152）：
+
+```cpp
+bool bs = wOK
+       && (nslot <= (int64_t)WSLOT)                          // ← 闸 A
+       && (a0 <= sbase) && (b0 >= sbase + nslot) && (a1 <= sbase) && (b1 >= sbase + nslot)
+       && (((sbase * 8) & 31) == 0) && (((nslot * 8) & 31) == 0)
+       && ((reinterpret_cast<uint64_t>(a.o0) & 31u) == 0);
+```
+
+**两条闸在今天的布局下都是关的：**
+
+| 闸 | 定义 | 现状 | 结论 |
+|---|---|---|---|
+| A `nslot <= WSLOT` | `nslot = nq * kk`，`nq <= GRID_QMAX = 512`（L893），`WSLOT = 4096` | `kk = 8` 时 `512*8 = 4096` 才刚好；**`kk >= 12` 恒 false** | **K≥12 的格子永远逐槽标量写** |
+| B `wOK` | `wEnd = ((ubEnd+63)&~63) + 2*WSLOT*8 <= 188 KB` | `ubEnd = 164608` ⇒ `wEnd = 230144` ⇒ **false** | 连 `kk <= 8` 的格子也关 |
+
+⇒ **本夜所有格子（c1–c8）的写端都是"每槽两次 GM 标量 store"**，`sk.burst` 三年来一直是 false。
+v372-burstsink（历史最高 25.48）能赢，是因为那个时代的布局 `ubEnd` 小得多、两闸都开。
+
+**这解释了为什么"写端族"后来全部读不出东西**：我们后来一直在**关着的写端**上改参数
+（v381/v382/v383/v384 都在改 buffer 宽度/尾段/`DataCopyPad` 形状），而闸从来没开过。
+
+**如果要重开，先把账算清楚**（`WSLOT` 是 int64 双行 ⇒ 一个槽 16 B）：
+`ubEnd` 164608 ⇒ 可用余量 `188*1024 - 164608 = 27904 B` ⇒ `WSLOT <= 872`。
+再叠加闸 A：`nq * kk <= 872`，`nq <= 512` ⇒ **只有 `kk = 4` 的格子能开**。
+⇒ 想真正用上攒批，必须**改攒批的粒度**（从"每 chunk"降到"每查询"），
+每查询 `kk` 个槽 = `kk*16 B`，`kk <= 512` 时 ≈ 8 KB，完全放得下 —— 这是一条真设计，不是调参。
+但注意：逐槽标量写换成 `DataCopyPad` 后，`row0` 全是 `i`、`row1` 是散点号，
+**必须先在 UB 里把这两行拼出来**（Duplicate + Gather 成 int64），
+而 int64 的向量通路本仓**从未上过真机**（AGENTS：int64 向量填充/`Cast` 一律别碰）⇒ 风险高、不是今晚的事。
+
+## 15. 每查询成本模型（把读数反解成一张账单，供明天排期用）
+
+设 `GRID_QMAX = 512`、`NB = 2048`（c4/c5）/`512`（c6，v425 派发：`DD==2 && !FP16 && k<64`）。
+`c4 = 1343 µs`、`c5 = 936`、`c6 = 457`。
+
+每核成本 ≈ `chunks × blocks × nq × C`，其中 `chunks = ceil(m_per_core / 512)`。
+把 `C`（每（块，查询）成本）按代码逐项列出来：
+
+| 项 | 指令 | 量级（64 lane/cycle，2048 lane） |
+|---|---|---|
+| 向量数学 `Adds/Mul` ×5（DD=2）或 ×8（DD=3） | 5~8 条 | 160~256 cyc |
+| `CompareScalar` | 1 条 | ~32 cyc |
+| `PipeBarrier<PIPE_V>` | — | ~10 cyc |
+| `GatherMask` + 出参 `selv` | 1 条 | ~100 cyc（含 V→S 写回） |
+| `PipeBarrier<PIPE_ALL>`（v522 打的就是这条） | — | 50~150 cyc |
+| 命中抽取 `sel.GetValue(r)` + `RadiusPut` ×2 GM store | 每命中 ~40 cyc | 命中数 × 40 |
+
+⇒ 单 (块,查询) 的成本里**没有一项占绝对多数**，所以 c4/c5/c6 **不存在"再砍一刀就翻倍"的微观动作**。
+反解 `c4: 1343 µs = 2.55e6 cyc`，若 `chunks=2`、`blocks=3` ⇒ `C ≈ 830 cyc`，与上表加总（~575~700）同量级 ✓。
+
+## 16. 结论：稠密三格只能靠"少算点对"
+
+`c4` 的 `tbest = 103.9 µs` ⇒ 197k cyc。即便按本仓宣称的 roofline 0.156 cyc/点对，
+榜首也只可能处理了 ~1.3e6 个点对，而我们处理 ~1.6e7 ⇒ **榜首少算了 13 倍的点对**。
+微观优化（屏障/预取/旗标）最多拿 10~20%，**拿不到 13 倍**。
+
+⇒ **明天的主线只能是索引（少算点对），而且必须避开已封的两个坑**：
+① `RadiusBucketScan`（F2）的"归并"实测零效果（v518）；② 按 `NB=2048` 块建 AABB 的跳过率恒 0.000
+（一块 2048 个点铺满整个定义域 ⇒ AABB 必然与查询盒相交）。
+⇒ 唯一的形态是**小桶**（每桶 16~64 点）+ **每查询只扫相交桶**。这条线要动数据布局，
+一晚上做不完，但它是唯一有 10 倍量级空间的方向，必须记在最前面。

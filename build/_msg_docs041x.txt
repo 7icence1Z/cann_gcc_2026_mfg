@@ -1,0 +1,14 @@
+档案：攒批写端两条闸都关着（§14）、每（块,查询）成本账单（§15）、稠密格只能少算点对（§16）
+
+- build/research/armmap/REPORT.md §14：RadiusPut2 只有 burst 与逐槽标量两条路，而
+  ① nslot = nq*kk <= WSLOT=4096（nq <= GRID_QMAX=512 ⇒ kk>=12 恒 false）
+  ② wOK = wEnd <= 188 KB（ubEnd 164608 ⇒ wEnd 230144 ⇒ false）
+  ⇒ 本夜 8 格全部是逐槽两次 GM 标量 store，攒批从来没开过；v372 时代的赢面来自当时更小的布局。
+- §15：按代码逐项把每（块,查询）成本列成账单（向量数学 160~256 cyc / CompareScalar 32 /
+  GatherMask ~100 / PIPE_ALL 50~150 / 每命中 ~40），反解 c4 的 C ≈ 830 cyc，量级吻合，
+  且没有单项占绝对多数 ⇒ 稠密三格没有"再砍一刀就翻倍"的微观动作。
+- §16：c4 与 tbest 差 13 倍 = 少算 13 倍点对；微观优化上限 10~20%。
+- build/research/night/NEXT_DAY.md：天亮后第一梯队 = 小桶索引（每桶 16~64 点、只扫与 [y0-r,y0+r] 相交的桶），
+  第二梯队 = 每查询攒批（把逐槽标量写换成一次 DataCopyPad，卡点是 int64 向量通路未上真机）。
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>

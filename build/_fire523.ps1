@@ -1,6 +1,6 @@
 $ErrorActionPreference = "Continue"
 Set-Location D:\cann_gcc_2026_mfg
-$target = Get-Date "2026-11-22 05:47:00"
+$target = Get-Date "2026-11-22 05:48:30"
 while ((Get-Date) -lt $target) { Start-Sleep -Seconds 10 }
 "armed -> v523-pp at $(Get-Date -Format 'HH:mm:ss')"
 python -X utf8 -B -c "import io; io.open(r'build/research/speed/FIRE_QUEUE.txt','w',encoding='utf-8',newline='').write('v523-pp' + chr(10))"
