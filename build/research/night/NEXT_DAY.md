@@ -64,3 +64,22 @@ AABB 预筛（大块形态）、分段早退、写端族（在**关着的闸**�
 **可证等价**（`s` 恒在 `[sbase, sbase+nslot)`），不涉 DMA/旗标 ⇒ shim 能判 ⇒ 不怕 WA。
 判据：c4 ≤ 1290 µs（缓冲区 ±0.02%，可读）或 c3 ≤ 70.0 µs（±2.4% 噪声，可读）。
 
+## 6. 真机恢复后按这个顺序做（04:2x 核实 devlab 部署状态）
+
+`python -B tools\devlab.py show` ⇒ `.secret/devlab.json` 里 **`host = None` / `port = None`**
+（key 在、私钥在）⇒ **不是网络问题，是配置里没有主机**。`ide_query.txt` 里只有 WebIDE 的
+`serverId`、`webide_curl.txt` 里只有 `online-sz01.hicomputing.huawei.com` 的静态资源 URL，
+**没有任何可 SSH 的 IP/端口被记录** ⇒ 我这边无法自行恢复，必须由有环境的人 `devlab set --host <IP> --port <PORT>`。
+
+恢复后的第一梯队（顺序即价值）：
+
+1. **把攒批闸 A 在 K≥64 上打开**（`nslot = nq*kk <= WSLOT`，`kk=64` 时把 `QM` 收到 `4096/kk = 64`）——
+   这是**唯一一次真正测 c4/c5 上的写端攒批**的机会：`v372` 在 c4 上与 `v373` 打平（1571.8 vs 1572.4），
+   但那时闸根本没开过（见 `armmap/REPORT.md` §14.2）。**必须有真机 OUTBIN 逐字节对拍才许发**
+   （AGENTS：`v383`/`v384` 都是 `_suite_vec` 29/29 + 编译 rc=0 却台上 WA）。
+2. **c4 的立方单元假设**：`x·y` 当 m×n 矩阵乘（128×128 分块、`cube→FixPipe→GM→UB`），
+   134 MB 聚合 DMA ≈ 84 µs ≈ tbest 103.9 µs 的量级账见 `armmap/REPORT.md` §18。
+   本仓已封 `c2ub` / `fixpipe` / `KERNEL_TASK_TYPE MIX_AIV_1_0` 三条，**都需要真机才能重开**。
+3. 块 DMA 是否暴露：`v523-pp`（已建、已过 `_suite_vec`）就是为此留的探针。
+
+
