@@ -17,8 +17,8 @@ import math
 import sys
 
 TBEST = [6.660, 4.673, 35.377, 103.879, 88.281, 58.321, 6.713, 5.013]
-# v468 记录（c1/c2/c8 是 v468 实测；c3-c6 沿用最近一次完整表 v373 的读数；c7 用 v373）
-T_NOW = [18.163, 15.440, 92.935, 1572.428, 1024.237, 592.768, 22.053, 19.157]
+# v468 记录（8 格全部来自 v468-mixaiv/NOTES.md §8 的实测表，均分 23.494）
+T_NOW = [18.163, 15.440, 71.334, 1342.673, 937.005, 457.719, 17.933, 19.157]
 LN15 = math.log(1.5)
 
 
@@ -36,6 +36,23 @@ def dscore_dt(t: float, tb: float) -> float:
     return 100.0 / (t * LN15 * k * k)
 
 
+def cut_for_points(t: float, tb: float, pts: float) -> float:
+    """精确解：要把该格分数提高 pts 分，t 需要砍掉多少 µs（二分，不用线性化）"""
+    if t <= tb:
+        return 0.0
+    target = score(t, tb) + pts
+    if target >= 100.0:
+        return t - tb
+    lo, hi = tb, t
+    for _ in range(200):
+        mid = 0.5 * (lo + hi)
+        if score(mid, tb) > target:
+            lo = mid
+        else:
+            hi = mid
+    return t - 0.5 * (lo + hi)
+
+
 def main() -> int:
     ts = [float(x) for x in sys.argv[1:]] if len(sys.argv) > 1 else list(T_NOW)
     if len(ts) != 8:
@@ -47,8 +64,8 @@ def main() -> int:
     for i, (t, tb) in enumerate(zip(ts, TBEST), 1):
         s = score(t, tb)
         d = dscore_dt(t, tb)
-        d4 = 4.0 / d if d not in (0.0, float("inf")) else 0.0
-        d1 = 1.0 / d if d not in (0.0, float("inf")) else 0.0
+        d4 = cut_for_points(t, tb, 4.0)   # 精确解（均值 +0.5）
+        d1 = cut_for_points(t, tb, 1.0)
         tot += s
         rows.append((i, t, tb, t / tb, s, d, d4, d1))
         print("c%-2d  %9.3f  %8.3f  %6.2fx  %6.2f   %10.4f      %8.2f µs      %7.2f µs"
@@ -56,13 +73,13 @@ def main() -> int:
     print("-" * 96)
     print("mean score = %.3f   (ceiling 95.05)" % (tot / 8.0))
     print()
-    print("读法：`d_us for +4pt` = 该格砍掉这么多 µs，均值 +0.5 分。")
+    print("读法：`d_us for +4pt` = 该格**精确**砍掉这么多 µs，均分 +0.5（二分求解，不是线性化）。")
     print("      砍不动（>30% 的 t）的格子，只能靠换算法/换结构，靠调参没戏。")
     print()
-    best = sorted(rows, key=lambda r: r[6])
+    rows_sorted = sorted(rows, key=lambda r: -r[5] * r[1] * 0.10)
     print("按「同样砍 10% 时间哪个格子分涨最多」排序：")
-    for i, t, tb, ratio, s, d, d4, d1 in sorted(rows, key=lambda r: -r[5] * r[1] * 0.10):
-        g = d * t * 0.10
+    for i, t, tb, ratio, s, d, d4, d1 in rows_sorted:
+        g = score(t * 0.9, tb) - s
         print("  c%-2d  砍 10%%(=%.1f µs) ⇒ 本格 +%.2f 分 ⇒ 均值 +%.3f" % (i, t * 0.10, g, g / 8.0))
     return 0
 
