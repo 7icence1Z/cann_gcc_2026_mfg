@@ -11134,5 +11134,101 @@
   "note": "v511-f2cast\t6b01c0d285ad43bbe08b40bb\t\t2026-11-22T00:03:31",
   "status": "Pass",
   "variant": "v511-f2cast"
+ },
+ "6b01c50d85ad43bbe0959777": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 17.81
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 15.637
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 71.083
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1332.417
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 928.33
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 423.773
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 15.763
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 13.787
+   }
+  ],
+  "fetched": "2026-11-22T00:24:02",
+  "note": "v512-nb3008\t6b01c50d85ad43bbe0959777\t\t2026-11-22T00:21:33",
+  "status": "Pass",
+  "variant": "v512-nb3008"
+ },
+ "6b01c9e285ad43bbe0a21458": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 50.514
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 16.31
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 2592.085
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 72432.164
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 55831.155
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 3792.872
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 19.203
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 20.81
+   }
+  ],
+  "fetched": "2026-11-22T00:44:39",
+  "note": "v513-armprobe\t6b01c9e285ad43bbe0a21458\t\t2026-11-22T00:42:10",
+  "status": "Pass",
+  "variant": "v513-armprobe"
  }
 }
