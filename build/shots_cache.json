@@ -10510,5 +10510,629 @@
   "note": "v467-c3row0vec\t6b0166a085ad43bbe0a8beed\t\t2026-11-21T17:38:39",
   "status": "Pass",
   "variant": "v467-c3row0vec"
+ },
+ "6b01693485ad43bbe0ae3f42": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 18.163
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 15.44
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 71.334
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1342.673
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 937.005
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 457.719
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 17.933
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 19.157
+   }
+  ],
+  "fetched": "2026-11-21T17:51:47",
+  "note": "v468-mixaiv\t6b01693485ad43bbe0ae3f42\t\t2026-11-21T17:49:40",
+  "status": "Pass",
+  "variant": "v468-mixaiv"
+ },
+ "6b016bd285ad43bbe0b44511": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 24.52
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 13.44
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 75.555
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1379.041
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 963.749
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 418.435
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 21.12
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 19.637
+   }
+  ],
+  "fetched": "2026-11-21T18:03:21",
+  "note": "v469-tilread\t6b016bd285ad43bbe0b44511\t\t2026-11-21T18:00:50",
+  "status": "Pass",
+  "variant": "v469-tilread"
+ },
+ "6b016e8685ad43bbe0bb6052": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 24.207
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 13.423
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 74.448
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1363.534
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 947.045
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 466.296
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 24.477
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 14.597
+   }
+  ],
+  "fetched": "2026-11-21T18:26:00",
+  "note": "v470-uball\t6b016e8685ad43bbe0bb6052\t\t2026-11-21T18:12:22",
+  "status": "Pass",
+  "variant": "v470-uball"
+ },
+ "6b01712585ad43bbe0c27ecd": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 27.421
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 19.463
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 77.874
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1366.854
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 949.852
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 469.209
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 24.653
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 14.177
+   }
+  ],
+  "fetched": "2026-11-21T18:26:02",
+  "note": "v470-uball\t6b01712585ad43bbe0c27ecd\t\t2026-11-21T18:23:32",
+  "status": "Pass",
+  "variant": "v470-uball"
+ },
+ "6b0173b085ad43bbe0c97450": {
+  "cases": [
+   {
+    "prec": 0.0006249999999999867,
+    "status": "Wrong Answer",
+    "time_us": 9.163
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   }
+  ],
+  "fetched": "2026-11-21T18:35:40",
+  "note": "v471-earprobe\t6b0173b085ad43bbe0c97450\t\t2026-11-21T18:34:23",
+  "status": "Wrong Answer",
+  "variant": "v471-earprobe"
+ },
+ "6b01a92085ad43bbe0563153": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 22.587
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 17.327
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 73.738
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1348.32
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 938.582
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 451.829
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 17.827
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 13.853
+   }
+  ],
+  "fetched": "2026-11-21T22:24:32",
+  "note": "v502-qbox\t6b01a92085ad43bbe0563153\t\t2026-11-21T22:22:25",
+  "status": "Pass",
+  "variant": "v502-qbox"
+ },
+ "6b01abac85ad43bbe05c00b2": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 18.71
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 16.163
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 70.915
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1337.75
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 934.697
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 422.22
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 14.307
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 14.2
+   }
+  ],
+  "fetched": "2026-11-21T22:35:45",
+  "note": "v501-thin\t6b01abac85ad43bbe05c00b2\t\t2026-11-21T22:33:16",
+  "status": "Pass",
+  "variant": "v501-thin"
+ },
+ "6b01afac85ad43bbe0650747": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 23.327
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 17.48
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 72.225
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1339.626
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 936.0
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 446.671
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 19.67
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 21.904
+   }
+  ],
+  "fetched": "2026-11-21T22:52:29",
+  "note": "v503-c6\t6b01afac85ad43bbe0650747\t\t2026-11-21T22:50:20",
+  "status": "Pass",
+  "variant": "v503-c6"
+ },
+ "6b01b6b985ad43bbe07475ca": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 24.791
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 18.547
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 74.699
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1341.223
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 937.44
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 425.62
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 15.44
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 14.56
+   }
+  ],
+  "fetched": "2026-11-21T23:22:53",
+  "note": "v506-halfthin\t6b01b6b985ad43bbe07475ca\t\t2026-11-21T23:20:25",
+  "status": "Pass",
+  "variant": "v506-halfthin"
+ },
+ "6b01b94585ad43bbe07a2111": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 18.293
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 16.08
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 71.104
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1337.833
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 934.978
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 422.798
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 15.643
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 12.88
+   }
+  ],
+  "fetched": "2026-11-21T23:33:27",
+  "note": "v507-refire501\t6b01b94585ad43bbe07a2111\t\t2026-11-21T23:31:17",
+  "status": "Pass",
+  "variant": "v507-refire501"
+ },
+ "6b01bbcf85ad43bbe07f932c": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 21.418
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 18.383
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 73.923
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1335.326
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 929.514
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 451.711
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 16.89
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 17.127
+   }
+  ],
+  "fetched": "2026-11-21T23:44:17",
+  "note": "v505-c6sync\t6b01bbcf85ad43bbe07f932c\t\t2026-11-21T23:42:07",
+  "status": "Pass",
+  "variant": "v505-c6sync"
+ },
+ "6b01be4f85ad43bbe0854b38": {
+  "cases": [
+   {
+    "prec": 0.0,
+    "status": "Running",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Running",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Running",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Running",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Running",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Running",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Running",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Running",
+    "time_us": null
+   }
+  ],
+  "fetched": "2026-11-21T23:53:00",
+  "note": "v510-f2thin\t6b01be4f85ad43bbe0854b38\t\t2026-11-21T23:52:47",
+  "status": "Running",
+  "variant": "v510-f2thin"
+ },
+ "6b01c0d285ad43bbe08b40bb": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 18.547
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 15.8
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 71.146
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1332.853
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 928.517
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 421.57
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 13.323
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 12.603
+   }
+  ],
+  "fetched": "2026-11-22T00:05:57",
+  "note": "v511-f2cast\t6b01c0d285ad43bbe08b40bb\t\t2026-11-22T00:03:31",
+  "status": "Pass",
+  "variant": "v511-f2cast"
  }
 }
