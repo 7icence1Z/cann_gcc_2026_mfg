@@ -1,0 +1,13 @@
+PASS v468.cpp fp32 owners=1 bytes=122880
+PASS v468.cpp fp32 owners=4 bytes=122880
+PASS v468.cpp fp32 owners=40 bytes=122880
+PASS v468.cpp fp16 owners=1 bytes=245760
+PASS v468.cpp fp16 owners=4 bytes=245760
+PASS v468.cpp fp16 owners=40 bytes=245760
+PASS v468-vs-only.cpp fp32 owners=1 bytes=122880
+PASS v468-vs-only.cpp fp32 owners=4 bytes=122880
+PASS v468-vs-only.cpp fp32 owners=40 bytes=122880
+PASS v468-vs-only.cpp fp16 owners=1 bytes=245760
+PASS v468-vs-only.cpp fp16 owners=4 bytes=245760
+PASS v468-vs-only.cpp fp16 owners=40 bytes=245760
+12 full two-row replay comparisons; CPU only; no hazard evidence
