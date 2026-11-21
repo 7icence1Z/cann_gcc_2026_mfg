@@ -5,12 +5,48 @@
 
 | # | 任务 | 状态 | 依据/出处 |
 |---|---|---|---|
-| **0** | **`v435-pretable`：静态表走 tiling 尾部传输**（host 编译期常量表 → `memcpy` 到 tiling 偏移 64 → 核内一次 `DataCopy` 替掉 `ceil(ntab/2)` 次标量 `SetValue`）。**必须在真机上验**：① 编译 `rc=0` ② 隔离读回证明 8256 B 尾部真的到了 device（首/中/末字 + N256/1025/2048 + 奇数尾 + D2/D3 + 双 dtype + 一条 no-copy 对照）③ 同会话 A/B：预热跨度与 fresh 端到端**都要** ≥2 µs 中位改善、4/5 配对同向、no-copy 对照 ±1 µs 内、输出逐字节不变。**只掉预热跨度 ⇒ 传输吃掉了收益，不发 Judge。** | 排队（包由 subagent `pretable` 做；**真机串行，9502 执行**） | 远端 `838d60b2` 的 `HOST-PRETABLE-DEVLAB.diff`（已存 `handoff/ours/inbox/`）；本仓所有本地门禁都**绕过 SetTiling** ⇒ 本地 PASS 对这条**零证据** |
-| 1 | **c4faith 忠实台**：内核 = `v373` 的 `[CORE-BEGIN]..[CORE-END]` 原文（保留 `remain` 早退），host 薄壳，c4 档 `n=131071,m=190,k=64,d=2,fp32` + c5 档 `d=3,fp16`，numpy float64 oracle，A/B = 基线 vs +一条 `Adds` | **进行中**（subagent `c4faith`） | 第 182 炮的推断需要真机复核 |
+| **0** | **`v435-pretable`：静态表走 tiling 尾部传输**（host 编译期常量表 → `memcpy` 到 tiling 偏移 64 → 核内一次 `DataCopy` 替掉 `ceil(ntab/2)` 次标量 `SetValue`）。**必须在真机上验**：① 编译 `rc=0` ② 隔离读回证明 8256 B 尾部真的到了 device（首/中/末字 + N256/1025/2048 + 奇数尾 + D2/D3 + 双 dtype + 一条 no-copy 对照）③ 同会话 A/B：预热跨度与 fresh 端到端**都要** ≥2 µs 中位改善、4/5 配对同向、no-copy 对照 ±1 µs 内、输出逐字节不变。**只掉预热跨度 ⇒ 传输吃掉了收益，不发 Judge。** | **✗ 判死（2026-11-21 02:1x）：真机实测 `capacity = 56 B`（`opParaSize=56`），payload 2112/8256 B 永远放不进去；"抬高 tiling 注册容量"已加、已编、已读回**仍是 56** ⇒ 桥不存在 ⇒ **不上 9502**。证据与复活条件见下方「#0 的判决」** | 远端 `838d60b2` 的 `HOST-PRETABLE-DEVLAB.diff`（已存 `handoff/ours/inbox/`）；本仓所有本地门禁都**绕过 SetTiling** ⇒ 本地 PASS 对这条**零证据** |
+| 1 | **`c4faith` 忠实台 —— 三条微基准（M1/M2/M3，零判题额度）**。台子 = 内核逐字节 = `v373` 的 `[CORE-BEGIN]..`，`bn=min(40,m)`，c4 档 `m_c=44, n=16385`。**M1（门）**：fp16 五趟 `d2` 是否 ≈ fp32 的 **2×**（A=fp32 五趟 / B=half 五趟+两次 Cast / C=纯搬运）＋ UB 每点字节数；**`B > 0.75·A` ⇒ fp16 预筛线当场作废**。**M2**：`NB` 2048/4096(/8192) 三臂，必须把「纯扫描」与「造表界」分开量（抬 `NB` 会让 `ntab=min(NB,n)` 从 1024 涨到 2048 次 `SetValue` ≈ +5 µs，要的是"`NB` 抬高 + 造表界钉死 2048"那一臂）。预测 `NB=4096 ⇒ 1.32×`、`8192 ⇒ 1.57×`（模型 `a·n + b·n/NB`，`a=0.322`、`b=618`，已被 `v381` 的 1.98× 反解验住）。**M3**：`b=618` 的构成。 | **进行中**（subagent `c4faith`，≤55 min） | 1278 cyc/对（`d2` 660 / 比对+`GatherMask` 178 / 瓦片 148 / 去交织 152 / 标量 138）；`v433-vsync/ACCOUNT.md` |
+| 1b | ⚠️ **`v435-pretable` 被重复 task 了一次**（我 09:5x 又派了一遍，02:1x 已判死）⇒ 白烧 ~66 min 真机。**纪律：派活前先读本文件顶部的判决块。** | 已发生，记档 | 本次 |
 | 2 | branch 原批次三条：`hit-store-guard-hoist`、T2 64b、`bitmap-probe` | 排队 | `handoff/gpt/radius-device-batch-20261120/` |
 | 3 | **row0 整行汇聚 A/B**（`RUN_2330.zh.md`） | 排队 | 远端 23:01 提交 `0c0504d1`；门槛：覆盖 ≥90% 且 c4/c5 都稳定快 ≥10%，<5% 关闭 |
 | 4 | **v392 分核 skew 夹具**（`v392_fixture.py`） | 排队（**建议降级为可选**：第 185 炮已证 c4/c5 不在"块内早退"机制里，skew 的前提可能不成立） | 远端 00:02 提交 `3f862287` |
 | ✗ | **`v394`–`v398` 消融批** | **取消，不上机、不拆账** | 括号把 `SetFlag<V_MTE2>` 一起关了而 `WaitFlag` 仍执行（可能卡死）；`v395/v396` 实际删的也不是文档写的那段 ⇒ 三包耗时不可相减 |
+
+## #0 的判决：`v435-pretable` **判死**（2026-11-21 02:1x，零判题额度，未碰 9502）
+
+全文 [`handoff/ours/inbox/PRETABLE_VERDICT.md`](inbox/PRETABLE_VERDICT.md)；包 [`ops/radius/v435-pretable/NOTES.md`](../ops/radius/v435-pretable/NOTES.md)。
+
+**一条读数定死**（探针臂 `v435cap` = 交付包源码 + 一行 `fprintf`，不交付；shape `m=20 K=16 n=2048 D=2 r=2.0`，正是 patch 门控通过的形状）：
+
+```
+[PRETABLE] cap=56 dsize=48 prefixeq=1 qblk=0x8 n=2048 d=2 k=16      # qblk 无 PRESENT 位 ⇒ 发布分支没进
+RUN rc=0 SUCCESS verify=PASS mismatches=0/640
+```
+
+- `cap=56`：`GetRawTilingData()->GetCapacity()`。真源是内核元数据 `ascend910b/radius/Radius_*.json` 的 **`opParaSize = 56`**，
+  **不是** `op_impl_registry.h` 那个 `max_tiling_data_size = 2048` 默认值（aclnn/Nnopbase 不按它分缓冲）。
+- 我确实在包里加了 `impl.Tiling(optiling::TilingFunc, 8256)` 重注册（`OP_TILING_LIB` 分支、与 `OP_ADD` 同构），
+  编译/安装 `rc=0`，**读回仍是 56** ⇒ **包内没有任何抬高容量的杠杆**。
+- ⇒ `capacity >= packet`（2112 / 8256）**恒假** ⇒ 每一例静默 fallback ⇒ **本机制一次都不会生效**（不是"收益小"，是"零")。
+
+**已经花掉、但结果全部作废的门（留档，别重跑）**：`_suite_vec` **29/29 PASS**（它绕过 `SetTiling` ⇒ 只证退回基线语义）、
+devlab 全量编译 `BUILD_RC=0`/`install rc=0`、两实例内核 `.o` 各 **313568 B**。
+两条编译坑：host codegen 是 **`-std=c++11`**（`constexpr` 构造函数不能有函数体）；`msopgen gen` 对已存在的 `-out proj` 返回 **`rc=108`**。
+
+### 若将来要复活：先换载体，再上真机（顺序不许反）
+tiling 只有 56 B 且不可抬 ⇒ 载体只剩 **把表并进 `RadiusTilingData` 结构体**（`opParaSize` 会跟着 `sizeof` 涨）。
+代价可预判且必须先认账：① **每次 launch 的 tiling 传输 56 B → ~8.2 KB（8 格全付）**；
+② `GET_TILING_DATA_WITH_STRUCT` 会把整个结构体拷进 UB 栈（8 KB/核）——正是本包想省的那笔钱，会等额搬回来。
+（workspace 方案**不可行**：host 无法写 device 内存。）所以真机清单改成**先证代价、再谈收益**：
+
+1. **隔离读回**（在 A/B 之前）：`capacity` 与 `dsize` 必须 ≥ `64+bytes`；首/中/末字逐字对；`N256→1025→2048` 三档 + 奇数尾
+   + `D=2/3` + `fp32/fp16`，每档配一条 **no-copy 对照臂**（把发布关掉）证明差异真的来自 payload。**读回失败 ⇒ 停。**
+2. **A/B（同会话、背靠背、8 格全跑）**：预热跨度与 fresh 端到端**都要** ≥2 µs 中位改善、4/5 配对同向、
+   no-copy 对照 ±1 µs 内、输出逐字节不变。
+3. **🔴 反向门**：`c1/c7/c8` 任何一格 **变慢 >2 µs** ⇒ 判负、不发 Judge（µs 级格对 ±4 µs 是 ±1.7 均分，方向反了即净负）。
+4. 预算里 `ntab = min(NB,n)` 用对：**c6 走 `NB=512`**（最多 512 项），`c3/c4/c5` 才是 2048 项；`c2`/`c8` **不造表** ⇒ 本来就是 no-op。
+5. **不使用**任何"运行期才决定"的 `nb` 三元（v432 的教训：`NB` 从编译期常量变运行期三元 ⇒ c3 +15.6 µs、c1 +3.7 µs）。
 
 ## 远端 0d7e132a 的判决（已接受，2026-11-21 00:52）
 
