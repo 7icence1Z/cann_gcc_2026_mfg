@@ -502,3 +502,54 @@ c4/c5/c6 三格一起动 ⇒ **均分 +3 量级（22.09 → ~25）**。这是向
 **请确认：A5（int8 三态 cube）是否升为第 1 优先？** 我们这边 31 发额度基本用不上了（没有 ≥2× 的向量包），
 机时全部可以给这条，但**动手写 cube 内核之前我要你一句明确的话**，否则我做出来的又是一个"不可实测"的包。
 
+
+
+---
+
+## 16. 2026-11-21 13:36-13:44 判定包两发：**平台交付形态硬约束** + **MIX 在平台上 Runtime Error**
+
+### 16.1 第一条硬约束（比任何算法结论都常被踩到）：**判题平台只收 4 个文件**
+
+441-mixprobe 第 1 发（sid 6b012e1785ad43bbe034f4ba，13:36）= **Compile Error**，8 格全 Skipped。
+cannjudge.py submit 的清单逐字只有：
+
+`
+   tiling_h         1562 B
+   tiling_key_h      322 B
+   host_cpp         8872 B
+   kernel_cpp     107384 B
+`
+
+我把探针放进了第 5 个文件 op_kernel/radius_probe.h，
+adius.cpp 里 #include radius_probe.h ⇒
+**那个文件从来没被上传过** ⇒ 编译期找不到头文件。
+
+⇒ **纪律：变体包不许带第 5 个源文件。任何新代码（探针、helper、桩）一律内联进 
+adius.cpp。**
+本仓历史上所有包都是 4 文件，所以这条一直没暴露；第一次想加头文件就撞上了。
+（顺带：Compile Error 与 429 cooldown **都计入当日额度**，第 1 发前后各白吃一次。）
+
+### 16.2 第 2 发：内联后编过了，但**平台 Runtime Error**
+
+sid 6b012f1485ad43bbe036f3a2（13:40，kernel 107 384 B / 4 文件）= **Runtime Error**，case 1 首格崩。
+⇒ MIX + Mmad + Fixpipe<int8_t,float,QF322B8_PRE> 这条链**在 devlab 容器上 BUILD_RC=0、在平台上跑不起来**。
+
+⚠️ **现在还不能归因**，两支未分：
+1. **MIX 形态本身**在这台机器 / 这个 aclnn op 上不通（KERNEL_TYPE_MIX_AIC_1_2 + SetBlockDim(20) 的启动配置、
+   或框架注入的 matmul::clearWorkspace 被我们做成空桩）；
+2. **探针自己写错**（L1/L0 布局、dstStride 单位、有界自旋、workspace 越界…）。
+
+已建好分离包 ops/radius/v442-mixonly：与 v441 逐字节同构，只把 AicBody/AivGate 第一行改成 if (true) return;
+⇒ **Pass = MIX 通、探针背锅；RE = MIX 不通、int8 三态 cube 主线整条作废**。
+这一发两支都有决定性价值，所以值得花。
+
+### 16.3 这半天的净结论
+
+- ✅ **真机（devlab 容器）的编译验证是有用的**：MIX 形态、if ASCEND_IS_AIV、Mmad、int8 Fixpipe、
+  matmul::clearWorkspace 桩，全都 BUILD_RC=0。两个编译坑已记进 441-mixprobe/NOTES.md §4：
+  ASCEND_IS_AIV **不能取反**（只能 if ASCEND_IS_AIV {…} else {…}）；
+  MIX 内核的生成代码在函数外注入 matmul::clearWorkspace(workspace)，必须自备桩。
+- ❌ **但「容器编过」对平台运行期零预测力** —— 这是本项目第二次、也是最贵的一次同型证据
+  （前一次是 383/384：_suite_vec 29/29 + 真目标 
+c=0，台上两发 WA）。
+- ⏳ 额度：本半天花 3 发（含 1 次 429 cooldown），**剩 29**。
