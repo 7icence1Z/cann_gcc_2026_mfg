@@ -1,0 +1,74 @@
+--- a/op_kernel/radius.cpp
++++ b/op_kernel/radius.cpp
+@@ -1096,8 +1096,10 @@
+ 
+     for (int64_t qbase = qs0; qbase < qs1; qbase += QM) {
+         const int64_t nq = ((qs1 - qbase) < QM) ? (qs1 - qbase) : QM;
+-        int64_t remain = 0;
+-        for (int64_t q = 0; q < nq; ++q) {
++        // No query state survives into another X tile on this arm.
++        const bool oneTile = FP16 && DD == 2 && canScan && n > 0 && n <= NB;
++        int64_t remain = oneTile ? nq : 0;
++        if (!oneTile) for (int64_t q = 0; q < nq; ++q) {
+             if (FP16) {
+                 // [v361] 走**原标量函数** RadiusHalf2Float（全 65536 输入与 numpy 逐位对拍过）
+                 //   ⇒ y0/y1/y2 与标量基线逐位相同，也与 Cast(CAST_NONE) 逐位相同（fp16→fp32 无损）。
+@@ -1169,12 +1171,19 @@
+ 
+             // ---- 逐查询：一次稠密向量扫描 + 位压缩 + 压缩下标（零标量复核）----
+             for (int64_t q = 0; q < nq; ++q) {
+-                if (qfl.GetValue((uint32_t)q) != 0u) { continue; }
++                if (!oneTile && qfl.GetValue((uint32_t)q) != 0u) { continue; }
+                 SetFlag<HardEvent::S_V>(0);
+                 WaitFlag<HardEvent::S_V>(0);
+-                const float yy0 = qy0.GetValue((uint32_t)q);
+-                const float yy1 = qy1.GetValue((uint32_t)q);
+-                const float yy2 = (DD == 3) ? qy2.GetValue((uint32_t)q) : 0.0f;
++                float yy0, yy1, yy2 = 0.0f;
++                if (oneTile) {
++                    __gm__ uint16_t *yh = reinterpret_cast<__gm__ uint16_t *>(a.y) + (qbase + q) * DD;
++                    yy0 = RadiusHalf2Float(yh[0]);
++                    yy1 = RadiusHalf2Float(yh[1]);
++                } else {
++                    yy0 = qy0.GetValue((uint32_t)q);
++                    yy1 = qy1.GetValue((uint32_t)q);
++                    yy2 = (DD == 3) ? qy2.GetValue((uint32_t)q) : 0.0f;
++                }
+ 
+                 // d2 = (x0-y0)^2 + (x1-y1)^2 [+ (x2-y2)^2] —— 与标量 oracle 的累加次序逐位相同
+                 Adds(d2, c0, -yy0, al);
+@@ -1211,7 +1220,7 @@
+                 GatherMask(sel, ix.ReinterpretCast<int32_t>(), mk8.ReinterpretCast<uint32_t>(), true, nvu,
+                            {1, 1, 0, 0}, selv);
+                 PipeBarrier<PIPE_ALL>();   // V(GatherMask) 写完 → 标量读 sel（与 v355 同位同形态）
+-                int64_t cntq = (int64_t)qct.GetValue((uint32_t)q);
++                int64_t cntq = oneTile ? 0 : (int64_t)qct.GetValue((uint32_t)q);
+                 int64_t nh = (int64_t)selv;
+                 if (nh > (int64_t)NB) { nh = (int64_t)NB; }   // 防御：出参异常时不许越读 UB
+                 for (int64_t r = 0; r < nh && cntq < kk; ++r) {
+@@ -1223,8 +1232,14 @@
+                         ++cntq;
+                     }
+                 }
+-                qct.SetValue((uint32_t)q, (uint32_t)cntq);
+-                if (cntq >= kk) { qfl.SetValue((uint32_t)q, 1u); --remain; }
++                if (oneTile) {
++                    for (; cntq < kk; ++cntq) {
++                        RadiusPut(a.o0, a.o1, (qbase + q) * kk + cntq, -1, -1, a0, b0, a1, b1);
++                    }
++                } else {
++                    qct.SetValue((uint32_t)q, (uint32_t)cntq);
++                    if (cntq >= kk) { qfl.SetValue((uint32_t)q, 1u); --remain; }
++                }
+             }
+             PipeBarrier<PIPE_V>();
+             SetFlag<HardEvent::V_MTE2>(1);
+@@ -1232,7 +1247,7 @@
+         }
+ 
+         // ---- 空槽收尾：(-1,-1)（第 125 炮定案，v332 同口径）----
+-        for (int64_t q = 0; q < nq; ++q) {
++        if (!oneTile) for (int64_t q = 0; q < nq; ++q) {
+             const int64_t i = qbase + q;
+             const int64_t cs = (int64_t)qct.GetValue((uint32_t)q);
+             for (int64_t c = cs; c < kk; ++c) {

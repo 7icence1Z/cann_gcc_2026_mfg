@@ -1,0 +1,9 @@
+fixture old_index_reads new_index_reads eligible_gathers compact_retained
+empty 0 0 6144 0
+only_second 121608 123248 6144 186192
+edge 26625 32769 6144 36864
+sparse 98356 113240 6144 177060
+dense 205840 247790 6144 9430344
+alternating 205849 244428 6144 4404948
+all 205854 248862 6144 12582912
+PASS 21504 paired tiles, exact two-row bytes and first K

@@ -1,0 +1,11 @@
+one-block early: n=2048; last=63; full=True; first-tile agrees=True; min_128_stages=1
+many-block early: n=2049; last=63; full=True; first-tile agrees=True; min_128_stages=1
+many-block late: n=4097; last=2047; full=True; first-tile agrees=True; min_128_stages=16
+self excluded, Kth j=127: n=2048; last=127; full=True; first-tile agrees=True; min_128_stages=1
+self excluded, Kth j=128: n=2048; last=128; full=True; first-tile agrees=True; min_128_stages=2
+late to second block: n=2049; last=2048; full=True; first-tile agrees=False; min_128_stages=17
+Optimistic minimum time share for width-scalable work (n=2048; baseline 1565 us):
+stages=1 -> 400us 79.40%, 200us 93.04%
+stages=2 -> 400us 85.08%, 200us 99.68%
+stages=4 -> 400us 99.25%, 200us impossible
+stages=16 -> 400us impossible, 200us impossible

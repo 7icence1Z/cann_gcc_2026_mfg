@@ -1,0 +1,281 @@
+--- a/build/devlab/research/c4/r4_03_packprobe.sh
++++ b/build/devlab/research/c4/r4_03_packprobe.sh
+@@ -22,10 +22,10 @@
+ set +e
+ source /usr/local/Ascend/ascend-toolkit/set_env.sh 2>/dev/null
+ AH=/usr/local/Ascend/cann-9.2.1/aarch64-linux
+-B=/workspace/dsh/builds/c4cost
++B=$(mktemp -d "${TMPDIR:-/tmp}/radius-bitmap.XXXXXXXX") || exit $?
+ P=$B/proj
+-H=/workspace/dsh/harness/c4cost
+-rm -rf $B $H
++H=$B/harness
++printf 'BITMAP_WORKDIR=%s\n' "$B"
+ mkdir -p $B $H
+ 
+ echo "===== 1. IR json ====="
+@@ -128,6 +128,7 @@
+     const uint32_t oM8  = cur; cur += 8u * 1024u;   // mode 20/21: 8 张带段掩码
+     const uint32_t oPK  = cur; cur += NB * 4u;      // mode 20/21: 压进同一缓冲（首尾相接）
+     const uint32_t oMD  = cur; cur += NB * 4u;      // mode 20/21: 每 lane 的 (i % 8) 浮点表
++    const uint32_t oBMP = cur; cur += 2048u;
+     const uint32_t ubEnd = cur;
+     if (ubEnd > (188u * 1024u)) { return; }
+ 
+@@ -194,6 +195,67 @@
+     }
+     PipeBarrier<PIPE_ALL>();
+ 
++    // Mode 23: isolated, build reusable axis masks once, then gather fixed suffix variants.
++    if (mode == 23u) {
++        constexpr uint32_t W = 2048u, STR = W + 1u, NCASE = 5u;
++        if (m * kk < NCASE * STR || NB != W) { return; }
++        // 2048 *elements* in each uint8 tensor, deliberately non-overlapping;
++        // the packed mask has only W/32 uint32 words. This matches r4_03's
++        // CompareScalar-capacity probe and does not depend on aliased views.
++        LocalTensor<uint8_t> xlo(TPosition::VECCALC, oM8,             W);
++        LocalTensor<uint8_t> xhi(TPosition::VECCALC, oM8 +     W,     W);
++        LocalTensor<uint8_t> ylo(TPosition::VECCALC, oM8 + 2u * W,   W);
++        LocalTensor<uint8_t> yhi(TPosition::VECCALC, oM8 + 3u * W,   W);
++        LocalTensor<uint8_t> acc(TPosition::VECCALC, oBMP,           W);
++        float pos = 0.0f, a = 0.0f, b = 0.0f;
++        for (int32_t j = 0; j < (int32_t)W; ++j) {
++            d2.SetValue(j, pos); c0.SetValue(j, a); c1.SetValue(j, b);
++            pos += 1.0f;
++            a += 5.0f; if (a >= 17.0f) { a -= 17.0f; }
++            b += 7.0f; if (b >= 19.0f) { b -= 19.0f; }
++        }
++        PipeBarrier<PIPE_ALL>();
++        CompareScalar(xlo, c0, 4.0f, CMPMODE::GE, W);
++        CompareScalar(xhi, c0, 12.0f, CMPMODE::LE, W);
++        CompareScalar(ylo, c1, 5.0f, CMPMODE::GE, W);
++        CompareScalar(yhi, c1, 13.0f, CMPMODE::LE, W);
++        PipeBarrier<PIPE_V>();
++        for (uint32_t k = 0u; k < NCASE; ++k) {
++            const float last = (k == 1u) ? 1978.0f : ((k == 2u) ? 63.0f : 2047.0f);
++            // K=3 full mask, K=4 empty mask, 0..2 retain x/y and intersect a tail.
++            CompareScalar(acc, d2, (k == 4u) ? -1.0f : last, CMPMODE::LE, W);
++            PipeBarrier<PIPE_V>();
++            if (k < 3u) {
++                And(acc.ReinterpretCast<uint32_t>(), acc.ReinterpretCast<uint32_t>(),
++                    xlo.ReinterpretCast<uint32_t>(), (int32_t)(W / 32u));
++                PipeBarrier<PIPE_V>();
++                And(acc.ReinterpretCast<uint32_t>(), acc.ReinterpretCast<uint32_t>(),
++                    xhi.ReinterpretCast<uint32_t>(), (int32_t)(W / 32u));
++                PipeBarrier<PIPE_V>();
++                And(acc.ReinterpretCast<uint32_t>(), acc.ReinterpretCast<uint32_t>(),
++                    ylo.ReinterpretCast<uint32_t>(), (int32_t)(W / 32u));
++                PipeBarrier<PIPE_V>();
++                And(acc.ReinterpretCast<uint32_t>(), acc.ReinterpretCast<uint32_t>(),
++                    yhi.ReinterpretCast<uint32_t>(), (int32_t)(W / 32u));
++                PipeBarrier<PIPE_V>();
++            }
++            uint64_t got = 0u;
++            GatherMask(sl, ixs, acc.ReinterpretCast<uint32_t>(), true, W,
++                       GatherMaskParams{1, 1, 0, 0}, got);
++            PipeBarrier<PIPE_ALL>();
++            const uint32_t at = k * STR;
++            p0[at] = (int64_t)got;
++            p1[at] = (int32_t)got;
++            for (uint32_t i = 0; i < W; ++i) {
++                const int32_t value = (i < got) ? sl.GetValue((int32_t)i) : -1;
++                p0[at + 1u + i] = (int64_t)value;
++                p1[at + 1u + i] = value;
++            }
++            PipeBarrier<PIPE_ALL>();
++        }
++        return;
++    }
++
+     float sinkf = 0.0f;
+ 
+     uint32_t pref[9];            // mode 20/22 的段前缀和（dump 在收尾之后做）
+@@ -524,34 +586,19 @@
+ echo
+ echo "===== 7. data + oracle (numpy) ====="
+ python3 - "$H" <<'PY'
+-import sys, numpy as np
+-H = sys.argv[1]
+-m, K, n, D = 190, 64, 131071, 2
+-RV = [0.002, 0.004, 0.006, 0.009, 0.012, 0.02, 0.03, 0.05]
+-rng = np.random.default_rng(20261120)
+-x = rng.random((n, D)).astype(np.float32)
+-q = rng.random((m, D)).astype(np.float32)
+-x.astype(np.float32).tofile(H + "/x.bin")
+-q.astype(np.float32).tofile(H + "/q.bin")
+-open(H + "/meta.txt", "w").write("%d %d %d %d\n" % (m, K, n, len(RV)))
+-for i, r in enumerate(RV):
+-    r2 = np.float32(np.float32(r) * np.float32(r))
+-    d2 = np.empty((m, K), np.int64)
+-    ref = np.full((m, K), -1, np.int64)
+-    hits = 0; bands = 0; bandsum = 0
+-    for t in range(m):
+-        dx = (q[t, 0] - x[:, 0]).astype(np.float32)
+-        dy = (q[t, 1] - x[:, 1]).astype(np.float32)
+-        dd = ((dx * dx).astype(np.float32) + (dy * dy).astype(np.float32)).astype(np.float32)
+-        idx = np.nonzero(dd <= r2)[0]
+-        idx = idx[idx != t][:K]
+-        ref[t, :len(idx)] = idx
+-        hits += len(idx)
+-        b = int(np.count_nonzero(np.abs(dy) <= np.float32(r)))
+-        bands += 1; bandsum += b
+-    ref.astype(np.int64).tofile(H + ("/ref_%d.bin" % i))
+-    print("  ridx=%d r=%.3f  hits/query=%.1f  band/block=%.1f (%.2f%%)" %
+-          (i, r, hits / m, bandsum / m / (n / 2048.0), 100.0 * bandsum / m / n))
++import sys, pathlib, struct
++H = pathlib.Path(sys.argv[1])
++H.joinpath("x.bin").write_bytes(bytes(2048 * 2 * 4))
++H.joinpath("q.bin").write_bytes(bytes(190 * 2 * 4))
++H.joinpath("meta.txt").write_text("190 64 2048 1\n")
++x = {j for j in range(2048) if 4 <= (j * 5) % 17 <= 12}
++y = {j for j in range(2048) if 5 <= (j * 7) % 19 <= 13}
++rows = [sorted(x & y & set(range(n))) for n in (2048, 1979, 64)]
++rows += [list(range(2048)), []]
++H.joinpath("bitmap_ref.bin").write_bytes(b"".join(
++    struct.pack("<2049q", len(row), *row, *([-1] * (2048 - len(row)))) for row in rows
++))
++print("BITMAP_EXPECT_COUNTS", [len(row) for row in rows])
+ PY
+ 
+ echo
+@@ -642,8 +689,8 @@
+     std::vector<int32_t> got1((size_t)m * K);
+ 
+     for (int ri = 0; ri < nR; ++ri) {
+-        const int MODES[3] = {0, 20, 22};
+-        for (int mi = 0; mi < 3; ++mi) {
++        const int MODES[1] = {23};
++        for (int mi = 0; mi < 1; ++mi) {
+         const int mode = MODES[mi];
+         if (mode >= 20 && ri > 0) { continue; }   // 宽度扫描只在 r=0.002/0.004（无查询顶满 ⇒ 无早退，各臂处理同样多块）
+             int64_t prmd[2] = {ri + 1, mode + 1};
+@@ -658,6 +705,10 @@
+             if (ws > 0) { CK(aclrtMalloc(&wsm, ws, ACL_MEM_MALLOC_HUGE_FIRST)); }
+             CK(aclSetAclOpExecutorRepeatable(ex));
+ 
++            std::fill(got0.begin(), got0.end(), (int64_t)-2);
++            std::fill(got1.begin(), got1.end(), (int32_t)-2);
++            CK(aclrtMemcpy(do0, (size_t)m * K * 8, got0.data(), (size_t)m * K * 8, ACL_MEMCPY_HOST_TO_DEVICE));
++            CK(aclrtMemcpy(do1, (size_t)m * K * 4, got1.data(), (size_t)m * K * 4, ACL_MEMCPY_HOST_TO_DEVICE));
+             int rc2 = (int)aclnnRadiusCost(wsm, ws, ex, stream);
+             int rc3 = (int)aclrtSynchronizeStream(stream);
+             if (rc2 != 0 || rc3 != 0) {
+@@ -665,99 +716,19 @@
+                        "CRASH", "CRASH", "RE", rc2, rc3, aclGetRecentErrMsg());
+                 return 5;
+             }
+-            const char* ver = "-";
+-            if (mode == 20 || mode == 22) {
+-                CK(aclrtMemcpy(got0.data(), (size_t)m * K * 8, do0, (size_t)m * K * 8, ACL_MEMCPY_DEVICE_TO_HOST));
+-                const int bs = (mode == 22) ? 2100 : 0;
+-                const long SL[12] = {0, 1, 2, 7, 8, 9, 15, 16, 31, 32, 255, 256};
+-                std::vector<int64_t> raw;
+-                for (int t = 0; t < 12; ++t) { raw.push_back(got0[(size_t)(bs + SL[t])]); }
+-                // 去重 + 位置反查：值 v 应在槽 256*(v%8) + v/8
+-                std::vector<char> seen(4096, 0);
+-                long distinct = 0, inrange = 0, posok = 0;
+-                for (long sl2 = 0; sl2 < 2048; ++sl2) {
+-                    const int64_t v = got0[(size_t)(bs + sl2)];
+-                    if (v >= 0 && v < 4096 && !seen[(size_t)v]) { seen[(size_t)v] = 1; ++distinct; }
+-                    if (v >= 0 && v < 2048) {
+-                        ++inrange;
+-                        if ((256 * (v % 8) + v / 8) == sl2) { ++posok; }
+-                    }
+-                }
+-                long posof[4] = {-1, -1, -1, -1};
+-                for (long sl2 = 0; sl2 < 2048; ++sl2) {
+-                    const int64_t v = got0[(size_t)(bs + sl2)];
+-                    if (v >= 0 && v < 4) { posof[v] = sl2; }
+-                }
+-                printf("%-5d %-5s %-6d %10s %10s  LAYOUT  distinct=%ld inrange=%ld posok=%ld p0=%ld p1=%ld p2=%ld p3=%ld\n",
+-                       ri, "-", mode, "-", "-", distinct, inrange, posok, posof[0], posof[1], posof[2], posof[3]);
+-                printf("      raw[s=0,1,2,7,8,9,15,16,31,32,255,256] = %lld %lld %lld %lld %lld %lld %lld %lld %lld %lld %lld %lld\n",
+-                       (long long)raw[0], (long long)raw[1], (long long)raw[2], (long long)raw[3],
+-                       (long long)raw[4], (long long)raw[5], (long long)raw[6], (long long)raw[7],
+-                       (long long)raw[8], (long long)raw[9], (long long)raw[10], (long long)raw[11]);
+-                printf("      mask0 popcnt: 2048lane=%lld  64lane=%lld  (期望 256 / 8)\n",
+-                       (long long)got0[2100], (long long)got0[2101]);
+-                printf("      覆盖律 calCount=64/256/1024/2048 -> %lld %lld %lld %lld  (期望 8 32 128 256)\n",
+-                       (long long)got0[2110], (long long)got0[2111],
+-                       (long long)got0[2112], (long long)got0[2113]);
+-                printf("      al=%lld nvu=%lld\n", (long long)got0[2130], (long long)got0[2131]);
+-                printf("      md: sum=%lld c0=%lld c1=%lld c7=%lld  md[64]=%lld md[1999]=%lld  (期望 7168 256 256 256 0 7)\n",
+-                       (long long)got0[2120], (long long)got0[2121], (long long)got0[2122],
+-                       (long long)got0[2123], (long long)got0[2124], (long long)got0[2125]);
+-                printf("      [容量 2048 后] pref 应约为 0 256 512 1024 1280 1536 1792 2048\n");
+-                printf("      pref[0..8] = %lld %lld %lld %lld %lld %lld %lld %lld %lld\n",
+-                       (long long)got0[(size_t)(bs + 2048)], (long long)got0[(size_t)(bs + 2049)],
+-                       (long long)got0[(size_t)(bs + 2050)], (long long)got0[(size_t)(bs + 2051)],
+-                       (long long)got0[(size_t)(bs + 2052)], (long long)got0[(size_t)(bs + 2053)],
+-                       (long long)got0[(size_t)(bs + 2054)], (long long)got0[(size_t)(bs + 2055)],
+-                       (long long)got0[(size_t)(bs + 2056)]);
+-                ver = "LAYOUT";
+-            }
+-            if (mode == 0 || mode == 3 || mode == 5) {
+-                CK(aclrtMemcpy(got0.data(), (size_t)m * K * 8, do0, (size_t)m * K * 8, ACL_MEMCPY_DEVICE_TO_HOST));
+-                CK(aclrtMemcpy(got1.data(), (size_t)m * K * 4, do1, (size_t)m * K * 4, ACL_MEMCPY_DEVICE_TO_HOST));
+-                char nm[512];
+-                snprintf(nm, sizeof(nm), "%s/ref_%d.bin", dir, ri);
+-                rd(nm, ref0, (size_t)m * K);
+-                long bad = 0, firstbad = -1;
+-                for (size_t i = 0; i < got0.size(); ++i) {
+-                    if (got0[i] != ref0[i] || (long long)got1[i] != ref0[i]) {
+-                        if (firstbad < 0) { firstbad = (long)i; }
+-                        ++bad;
+-                    }
+-                }
+-                if (bad == 0) { ver = "BITEXACT"; }
+-                else {
+-                    printf("%-5d %-5s %-6d %10s %10s  %s  bad=%ld first@%ld got=%lld/%d ref=%lld\n",
+-                           ri, "-", mode, "-", "-", "MISMATCH", bad, firstbad,
+-                           (long long)got0[(size_t)firstbad], (int)got1[(size_t)firstbad],
+-                           (long long)ref0[(size_t)firstbad]);
+-                    ver = "MISMATCH";
++            CK(aclrtMemcpy(got0.data(), (size_t)m * K * 8, do0, (size_t)m * K * 8, ACL_MEMCPY_DEVICE_TO_HOST));
++            CK(aclrtMemcpy(got1.data(), (size_t)m * K * 4, do1, (size_t)m * K * 4, ACL_MEMCPY_DEVICE_TO_HOST));
++            rd((std::string(dir) + "/bitmap_ref.bin").c_str(), ref0, (size_t)5 * 2049);
++            for (size_t i = 0; i < ref0.size(); ++i) {
++                if (got0[i] != ref0[i] || got1[i] != ref0[i]) {
++                    printf("BITMAP_FAIL case=%zu slot=%zu got=%lld/%d expected=%lld\n",
++                           i / 2049, i % 2049, (long long)got0[i], got1[i], (long long)ref0[i]);
++                    return 6;
+                 }
+-                if (ri == 1 && mode == 0) {
+-                    printf("  slots got0/got1/ref0:");
+-                    for (int s = 0; s < 6; ++s) {
+-                        printf(" %lld|%d|%lld", (long long)got0[(size_t)s], (int)got1[(size_t)s],
+-                               (long long)ref0[(size_t)s]);
+-                    }
+-                    printf("\n");
+-                }
+-            }
+-            std::vector<double> ts;
+-            aclrtEvent e0 = nullptr, e1 = nullptr;
+-            CK(aclrtCreateEvent(&e0)); CK(aclrtCreateEvent(&e1));
+-            for (int it = 0; it < WARM + REPS; ++it) {
+-                CK(aclrtSynchronizeStream(stream));
+-                CK(aclrtRecordEvent(e0, stream));
+-                CK(aclnnRadiusCost(wsm, ws, ex, stream));
+-                CK(aclrtRecordEvent(e1, stream));
+-                CK(aclrtSynchronizeStream(stream));
+-                float ms = 0.0f;
+-                CK(aclrtEventElapsedTime(&ms, e0, e1));
+-                if (it >= WARM) { ts.push_back((double)ms * 1000.0); }
+             }
+-            printf("%-5d %-5s %-6d %10.3f %10.3f  %s\n", ri, "-", mode, med(ts),
+-                   *std::min_element(ts.begin(), ts.end()), ver);
+-            aclrtDestroyEvent(e0); aclrtDestroyEvent(e1);
++            printf("BITMAP_BITEXACT cases=5 counts=%lld,%lld,%lld,%lld,%lld\n",
++                   (long long)got0[0], (long long)got0[2049], (long long)got0[4098],
++                   (long long)got0[6147], (long long)got0[8196]);
+             aclDestroyTensor(tp);
+             if (wsm) { aclrtFree(wsm); }
+             aclDestroyAclOpExecutor(ex);
+@@ -777,5 +748,5 @@
+ echo "===== 9. RUN ====="
+ LD_LIBRARY_PATH=$I/op_api/lib:$AH/lib64:$LD_LIBRARY_PATH \
+ ASCEND_CUSTOM_OPP_PATH=$I:$ASCEND_CUSTOM_OPP_PATH \
+-    $H/driver $H 21 2>&1 | tail -60
+-echo "----- driver rc=$? -----"
++    "$H/driver" "$H"
++exit $?

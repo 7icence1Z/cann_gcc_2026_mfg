@@ -1,0 +1,111 @@
+--- a/op_kernel/radius.cpp
++++ b/op_kernel/radius.cpp
+@@ -950,6 +950,11 @@
+     const int64_t QM  = GRID_QMAX;
+     const int64_t n   = a.n;
+     const int64_t kk  = a.k;
++    constexpr uint32_t row0Slots = ((uint32_t)GrdChunk<DD>::NB / 2u) & ~7u;
++    // Candidate only affects full physical row0 lines; row1 keeps its scalar writer.
++    const uint64_t row0Phase = reinterpret_cast<uint64_t>(a.o0) & 63u;
++    const int64_t row0Align = (int64_t)(((64u-row0Phase) & 63u) >> 3);
++    const bool deferRow0 = kk >= 64 && (row0Phase & 7u) == 0u && a0 < b0 && row0Slots >= 8u;
+     const bool canScan = (a.r > 0.0f) || (a.r2 > 0.0f);
+ 
+     // ---- UB 静态布局（起点一律 64 元素 = 256 B 对齐：CompareScalar 的 count 必须 64 对齐）----
+@@ -1000,6 +1005,10 @@
+     LocalTensor<float>    qy2 (TPosition::VECCALC, oQY2, (uint32_t)(DD == 3 ? QM : 1));
+     LocalTensor<uint32_t> qct (TPosition::VECCALC, oQCT, (uint32_t)QM);
+     LocalTensor<uint32_t> qfl (TPosition::VECCALC, oQFL, (uint32_t)QM);
++    // Reuse d2 AFTER this qbase finishes scanning. 8*row0Slots <= 4*NB bytes.
++    LocalTensor<int64_t> row0Stage(TPosition::VECCALC, oD2, row0Slots);
++    GlobalTensor<int64_t> row0GM;
++    row0GM.SetGlobalBuffer(a.o0);
+ 
+     __gm__ float *xgp = reinterpret_cast<__gm__ float *>(a.x);
+     GlobalTensor<float> gx;
+@@ -1066,6 +1075,17 @@
+ 
+     for (int64_t qbase = qs0; qbase < qs1; qbase += QM) {
+         const int64_t nq = ((qs1 - qbase) < QM) ? (qs1 - qbase) : QM;
++        int64_t dmaLo = 0, dmaHi = 0;
++        if (deferRow0) {
++            const int64_t qLo = qbase * kk, qHi = (qbase + nq) * kk;
++            const int64_t ownLo = qLo > a0 ? qLo : a0;
++            const int64_t ownHi = qHi < b0 ? qHi : b0;
++            if (ownLo < ownHi) {
++                dmaLo = ownLo + ((row0Align - ownLo) & 7);
++                dmaHi = ownHi - ((ownHi - row0Align) & 7);
++                if (dmaHi <= dmaLo) { dmaLo = 0; dmaHi = 0; }
++            }
++        }
+         int64_t remain = 0;
+         for (int64_t q = 0; q < nq; ++q) {
+             if (FP16) {
+@@ -1184,7 +1204,12 @@
+                     const int64_t g = nbase + (int64_t)sel.GetValue((uint32_t)r);
+                     // [v350 · E] ignore_same_index = 取出时逐槽跳过（与 v332 标量内层逐位同口径）
+                     if (!(a.ignSame && g == qbase + q)) {
+-                        RadiusPut(a.o0, a.o1, (qbase + q) * kk + cntq, qbase + q, g, a0, b0, a1, b1);
++                        const int64_t s = (qbase + q) * kk + cntq;
++                        if (s < dmaLo || s >= dmaHi) {
++                            RadiusPut(a.o0, a.o1, s, qbase + q, g, a0, b0, a1, b1);
++                        } else if (s >= a1 && s < b1) {
++                            a.o1[s] = g;
++                        }
+                         ++cntq;
+                     }
+                 }
+@@ -1201,7 +1226,52 @@
+             const int64_t i = qbase + q;
+             const int64_t cs = (int64_t)qct.GetValue((uint32_t)q);
+             for (int64_t c = cs; c < kk; ++c) {
+-                RadiusPut(a.o0, a.o1, i * kk + c, -1, -1, a0, b0, a1, b1);
++                const int64_t s = i * kk + c;
++                if (s < dmaLo || s >= dmaHi) {
++                    RadiusPut(a.o0, a.o1, s, -1, -1, a0, b0, a1, b1);
++                } else if (s >= a1 && s < b1) {
++                    a.o1[s] = -1;
++                }
++            }
++        }
++        if (dmaHi > dmaLo) {
++            PipeBarrier<PIPE_ALL>();  // vector lifetime of d2 has ended
++            int64_t qi = dmaLo / kk;
++            int64_t rank = dmaLo - qi * kk;
++            int64_t hits = (int64_t)qct.GetValue((uint32_t)(qi - qbase));
++            for (int64_t s = dmaLo; s < dmaHi; ) {
++                const int64_t len = ((dmaHi - s) < row0Slots) ? (dmaHi - s) : row0Slots;
++                int64_t j = 0;
++                while (j < len) {
++                    const bool found = rank < hits;
++                    const int64_t run = (found ? hits : kk) - rank;
++                    const int64_t u = ((len - j) < run) ? (len - j) : run;
++                    const int64_t value = found ? qi : -1;
++                    for (int64_t p = 0; p < u; ++p) {
++                        row0Stage.SetValue((uint32_t)(j + p), value);
++                    }
++                    j += u;
++                    rank += u;
++                    if (rank == kk) {
++                        rank = 0;
++                        ++qi;
++                        if (s + j < dmaHi) {
++                            hits = (int64_t)qct.GetValue((uint32_t)(qi - qbase));
++                        }
++                    }
++                }
++                SetFlag<HardEvent::S_MTE3>(0);
++                WaitFlag<HardEvent::S_MTE3>(0);
++                DataCopyExtParams cp;
++                cp.blockCount = (uint16_t)1u;
++                cp.blockLen = (uint32_t)(8 * len);
++                cp.srcStride = 0u;
++                cp.dstStride = 0u;
++                cp.rsv = 0u;
++                DataCopyPad(row0GM[s], row0Stage, cp);
++                SetFlag<HardEvent::MTE3_S>(0);
++                WaitFlag<HardEvent::MTE3_S>(0);
++                s += len;
+             }
+         }
+     }

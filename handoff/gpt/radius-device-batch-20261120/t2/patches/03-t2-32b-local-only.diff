@@ -1,0 +1,11 @@
+--- a/op_kernel/radius.cpp
++++ b/op_kernel/radius.cpp
+@@ -1219,7 +1219,7 @@
+                 const int64_t cs0 = cntq;
+                 const int64_t sb0 = (qbase + q) * kk + cs0;
+                 const int64_t re0 = (qbase + q) * kk + kk;
+-                const uint32_t lineSlots = 8u; // Diagnostic control: change only this to 4u.
++                const uint32_t lineSlots = 4u; // Diagnostic control: change only this to 4u.
+                 const bool canB = (kk & (lineSlots - 1u)) == 0 && re0 - sb0 >= lineSlots
+                                && RadiusCanDmaLines(a, sb0, re0, lineSlots, a0, b0, a1, b1);
+                 uint32_t nst = 0u;

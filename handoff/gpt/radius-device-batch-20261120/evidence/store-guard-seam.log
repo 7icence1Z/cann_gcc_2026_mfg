@@ -1,0 +1,16 @@
+== suite.py ==
+  kernel : candidate/op_kernel/radius.cpp  (99061 B)
+  g++    : /usr/bin/g++
+  cases  : 9  (quick)
+  编译 OK: A / B 两列
+  n256-d2-k8             A==B: True 
+  n1025-d3-k8            A==B: True 
+  n4097-d3-k64           A==B: True 
+  dense-d2-n4097         A==B: True 
+  fullk64-d3-n1025       A==B: True 
+  r0-d3-n1025            A==B: True 
+  ign-d3-n1025-f16       A==B: True 
+  sparse-k128-d2-n2049   A==B: True 
+  packofl-d2-n4097       A==B: True 
+
+RESULT: PASS   (0 组不一致 / 共 9)

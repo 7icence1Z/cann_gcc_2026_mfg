@@ -1,0 +1,93 @@
+--- a/op_kernel/radius.cpp
++++ b/op_kernel/radius.cpp
+@@ -1146,40 +1146,59 @@
+                 const float yy1 = qy1.GetValue((uint32_t)q);
+                 const float yy2 = (DD == 3) ? qy2.GetValue((uint32_t)q) : 0.0f;
+ 
+-                // d2 = (x0-y0)^2 + (x1-y1)^2 [+ (x2-y2)^2] —— 与标量 oracle 的累加次序逐位相同
+-                Adds(d2, c0, -yy0, al);
+-                Mul(d2, d2, d2, al);
+-                Adds(tt, c1, -yy1, al);
+-                Mul(tt, tt, tt, al);
+-                Add(d2, d2, tt, al);
+-                if (DD == 3) {
+-                    Adds(tt, c2, -yy2, al);
+-                    Mul(tt, tt, tt, al);
+-                    Add(d2, d2, tt, al);
+-                }
+-                PipeBarrier<PIPE_V>();
+-                CompareScalar(mk8, d2, a.r2, CMPMODE::LE, al);
++                // Prefix is a speculative full-precision membership test, not a hint
++                // that may change order or publish partial state.
++                const int64_t cnt0 = (int64_t)qct.GetValue((uint32_t)q);
++                const int64_t need = kk - cnt0;
++                const uint32_t prefix = 128u;
++                const bool tryPrefix = !a.seg && kk >= 64 && kk <= 128
++                                    && nvu >= 512u && need > 0 && need <= 64;
++                uint32_t lanes = tryPrefix ? prefix : nvu;
++                uint32_t lanesAligned = tryPrefix ? prefix : al;
++                uint64_t selv = 0;
++                for (;;) {
++                    Adds(d2, c0, -yy0, lanesAligned);
++                    Mul(d2, d2, d2, lanesAligned);
++                    Adds(tt, c1, -yy1, lanesAligned);
++                    Mul(tt, tt, tt, lanesAligned);
++                    Add(d2, d2, tt, lanesAligned);
++                    if (DD == 3) {
++                        Adds(tt, c2, -yy2, lanesAligned);
++                        Mul(tt, tt, tt, lanesAligned);
++                        Add(d2, d2, tt, lanesAligned);
++                    }
++                    PipeBarrier<PIPE_V>();
++                    CompareScalar(mk8, d2, a.r2, CMPMODE::LE, lanesAligned);
++                    PipeBarrier<PIPE_V>();
++                    PipeBarrier<PIPE_V>();
++                    selv = 0;
++                    GatherMask(sel, ixs, mk8.ReinterpretCast<uint32_t>(), true, lanes, {1, 1, 0, 0}, selv);
++                    PipeBarrier<PIPE_ALL>();
++                    if (lanes == nvu) { break; }
+ 
+-                // [v350 · C] 原来这里要在掩码里"清掉自己那一位"，而清哪一位取决于掩码 32 位字的位序
+-                //   （LSB-first / MSB-first）—— 那个位序从未在真机上测出来（探针 1 就是为它而发、结果崩了）。
+-                //   猜错的后果不只是崩：会白丢一个有效邻居 + 多算自己 ⇒ 用例 3 会读 WA 而不是 RE，
+-                //   连 c4–c6 的读数一起丢掉。⇒ 整段删掉，自剔除挪到取出时逐槽跳过（D 段）。
+-                PipeBarrier<PIPE_V>();
++                    bool finish = selv <= (uint64_t)prefix && selv >= (uint64_t)need;
++                    const int64_t selfLane = (qbase + q) - nbase;
++                    if (finish && selv == (uint64_t)need && a.ignSame
++                               && selfLane >= 0 && selfLane < (int64_t)prefix) {
++                        // Exactly one original j at most is excluded. Look only in the
++                        // equality case, without mutating qct/output before fallback.
++                        for (uint32_t s = 0; s < (uint32_t)selv; ++s) {
++                            if ((int64_t)sel.GetValue(s) == selfLane) {
++                                finish = false;
++                                break;
++                            }
++                        }
++                    }
++                    if (finish) { break; }
++                    lanes = nvu;
++                    lanesAligned = al;
++                    SetFlag<HardEvent::S_V>(0);
++                    WaitFlag<HardEvent::S_V>(0);
++                }
+ 
+-                // [v352 · 第 152 炮] **摘掉 `CreateVecIndex` + `GatherMask` 压实**，改「标量扫掩码字」：
+-                //   每 32 个点 = 一个 `uint32` 掩码字，零字直接跳过（64 次读/查询/块），非零字按位展开。
+-                //   `CompareScalar` 本身是真机证过的（v344 8/8 L1360 同位同形），所以这一发只测"压实"。
+-                // [v358 · 第 153 炮] 压实改用**官方 265 行 L152–L157 的同形态**：
+-                //   CompareScalar 位压缩 → GatherMask 取命中下标。dst = sel（oTT 的 int32 视图，不交叠 src0）；
+-                //   src0 = ixs（恒等表）⇒ sel[r] = 第 r 个命中的**块内**下标（升序，掩码序 = 扫描序）。
+-                //   相对第 152 炮的「标量扫 nw(≤64) 个掩码字」：读次数降到 nh(≤32)，零字不再逐个读。
+-                PipeBarrier<PIPE_V>();     // CompareScalar 写掩码 → GatherMask 读掩码
+-                uint64_t selv = 0;
+-                GatherMask(sel, ixs, mk8.ReinterpretCast<uint32_t>(), true, nvu, {1, 1, 0, 0}, selv);
+-                PipeBarrier<PIPE_ALL>();   // V(GatherMask) 写完 → 标量读 sel（与 v355 同位同形态）
+-                int64_t cntq = (int64_t)qct.GetValue((uint32_t)q);
++                int64_t cntq = cnt0;
+                 int64_t nh = (int64_t)selv;
+-                if (nh > (int64_t)NB) { nh = (int64_t)NB; }   // 防御：出参异常时不许越读 UB
++                if (nh > (int64_t)NB) { nh = (int64_t)NB; }
+                 for (int64_t r = 0; r < nh && cntq < kk; ++r) {
+                     const int64_t g = nbase + (int64_t)sel.GetValue((uint32_t)r);
+                     // [v350 · E] ignore_same_index = 取出时逐槽跳过（与 v332 标量内层逐位同口径）

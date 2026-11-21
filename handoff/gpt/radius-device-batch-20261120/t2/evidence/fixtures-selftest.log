@@ -1,0 +1,8 @@
+phase32_adjacent: EXACT; scalar mismatches=0/256, row0/row1=[0, 0], physical lines=[]
+phase0_three_tiles: EXACT; scalar mismatches=0/256, row0/row1=[0, 0], physical lines=[]
+phase0_dense: EXACT; scalar mismatches=0/256, row0/row1=[0, 0], physical lines=[]
+phase0_large_k_empty: EXACT; scalar mismatches=0/8208, row0/row1=[0, 0], physical lines=[]
+row=0 q=1 j=0 line=8 line_slot=4: actual=999, oracle=1
+phase32_adjacent: DIFF; scalar mismatches=1/256, row0/row1=[1, 0], physical lines=[8]
+Wrong byte length: actual 2040, expected 2048. Use the raw [2,E] payload with no guard bytes.
+SELFTEST PASS (the DIFF and wrong-length lines above are intentional)

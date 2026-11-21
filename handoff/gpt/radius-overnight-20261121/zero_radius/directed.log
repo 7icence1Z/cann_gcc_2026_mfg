@@ -1,0 +1,13 @@
+f32 2 2049 64 31 1 0.0 guard True full rows exact
+f32 2 2049 64 31 1 8.271806125530277e-25 guard False full rows exact
+f32 2 2049 64 31 1 0.25 guard False full rows exact
+f16 3 2049 64 513 1 0.0 guard True full rows exact
+f16 3 2049 64 513 1 8.271806125530277e-25 guard False full rows exact
+f16 3 2049 64 513 1 0.25 guard False full rows exact
+f16 2 257 64 129 4 0.0 guard True full rows exact
+f16 2 257 64 129 4 8.271806125530277e-25 guard False full rows exact
+f16 2 257 64 129 4 0.25 guard False full rows exact
+f32 3 513 64 37 4 0.0 guard True full rows exact
+f32 3 513 64 37 4 8.271806125530277e-25 guard False full rows exact
+f32 3 513 64 37 4 0.25 guard False full rows exact
+24 comparisons; CPU shim only

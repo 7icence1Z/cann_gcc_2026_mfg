@@ -1,0 +1,133 @@
+--- a/build/devlab/harness/h70_shared_driver.sh
++++ b/build/devlab/harness/h70_shared_driver.sh
+@@ -61,6 +61,7 @@
+ #include <cstdio>
+ #include <cstdlib>
+ #include <cstring>
++#include <cmath>
+ #include <chrono>
+ #include <vector>
+ #include <algorithm>
+@@ -104,6 +105,34 @@
+     snprintf(p, sizeof p, "%s/ptry.bin", bindir); bpy = slurp(p);
+     snprintf(p, sizeof p, "%s/ref.bin", bindir);  bref = slurp(p);
+ 
++    if (bpx.size() < 2*sizeof(int64_t) || bpy.size() < 2*sizeof(int64_t) ||
++        bpx.size() % sizeof(int64_t) || bpy.size() % sizeof(int64_t)) {
++        fprintf(stderr, "invalid pointer vector length\n"); return 2;
++    }
++
++    const auto validptr = [](const std::vector<char>& b, int64_t expected) {
++        int64_t prev = 0, value = 0;
++        for (size_t off = 0; off < b.size(); off += sizeof(int64_t)) {
++            std::memcpy(&value, b.data() + off, sizeof(value));
++            if ((off == 0 && value != 0) || value < prev || value > expected) return false;
++            prev = value;
++        }
++        return prev == expected;
++    };
++    if (m <= 0 || n <= 0 || K <= 0 || m > 1000000 || n > 1000000 || K > 4000000/m ||
++        (D != 2 && D != 3) || reps <= 0 || !validptr(bpx, n) || !validptr(bpy, m) ||
++        (strcmp(argv[8], "fp16") != 0 && strcmp(argv[8], "fp32") != 0)) {
++        fprintf(stderr, "invalid fixture parameters or pointer offsets\n"); return 2;
++    }
++    const size_t coord_sz = h16 ? 2 : 4;
++    const size_t out_sz = 2*(size_t)m*(size_t)K*sizeof(int64_t);
++    if (bx.size() != (size_t)n*D*coord_sz || by.size() != (size_t)m*D*coord_sz ||
++        bref.size() != out_sz) {
++        fprintf(stderr, "incomplete fixture: expected output bytes=%zu\n", out_sz); return 2;
++    }
++    fprintf(stderr, "FIXTURE ptr lengths=%zu/%zu end=%ld/%ld output bytes=%zu\n",
++            bpx.size()/sizeof(int64_t), bpy.size()/sizeof(int64_t), n, m, out_sz);
++
+     int rc = (int)aclInit(nullptr);
+     if (rc == 0) rc = (int)aclrtSetDevice(0);
+     aclrtStream stream = nullptr;
+@@ -121,14 +150,16 @@
+ 
+     int64_t xd[2] = {n, D}, xs[2] = {D, 1};
+     int64_t yd[2] = {m, D}, ys[2] = {D, 1};
+-    int64_t pd[1] = {2}, ps[1] = {1};
++    int64_t pxd[1] = {(int64_t)(bpx.size()/sizeof(int64_t))};
++    int64_t pyd[1] = {(int64_t)(bpy.size()/sizeof(int64_t))};
++    int64_t ps[1] = {1};
+     int64_t od[1] = {2 * m * K}, os[1] = {1};
+     aclTensor *tx = nullptr, *ty = nullptr, *tpx = nullptr, *tpy = nullptr, *to = nullptr;
+     if (rc == 0) {
+         tx  = aclCreateTensor(xd, 2, adt, xs, 0, ACL_FORMAT_ND, xd, 2, dx);
+         ty  = aclCreateTensor(yd, 2, adt, ys, 0, ACL_FORMAT_ND, yd, 2, dy);
+-        tpx = aclCreateTensor(pd, 1, ACL_INT64, ps, 0, ACL_FORMAT_ND, pd, 1, dpx);
+-        tpy = aclCreateTensor(pd, 1, ACL_INT64, ps, 0, ACL_FORMAT_ND, pd, 1, dpy);
++        tpx = aclCreateTensor(pxd, 1, ACL_INT64, ps, 0, ACL_FORMAT_ND, pxd, 1, dpx);
++        tpy = aclCreateTensor(pyd, 1, ACL_INT64, ps, 0, ACL_FORMAT_ND, pyd, 1, dpy);
+         to  = aclCreateTensor(od, 1, ACL_INT64, os, 0, ACL_FORMAT_ND, od, 1, dout);
+         if (!tx || !ty || !tpx || !tpy || !to) rc = -1;
+     }
+@@ -141,24 +172,27 @@
+     if (rc == 0) rc = (int)aclSetAclOpExecutorRepeatable(exec);
+     int call_rc = rc;
+     if (rc == 0) {
+-        for (int i = 0; i < 5; ++i) call_rc = (int)aclnnRadius(ws, wsSize, exec, stream);
++        for (int i = 0; i < 5 && call_rc == 0; ++i)
++            call_rc = (int)aclnnRadius(ws, wsSize, exec, stream);
+         if (call_rc == 0) call_rc = (int)aclrtSynchronizeStream(stream);
+     }
+     std::vector<float> ms_list;
+     if (call_rc == 0) {
+         aclrtEvent e0 = nullptr, e1 = nullptr;
+-        aclrtCreateEvent(&e0); aclrtCreateEvent(&e1);
+-        for (int i = 0; i < reps; ++i) {
+-            aclrtRecordEvent(e0, stream);
+-            int rr = (int)aclnnRadius(ws, wsSize, exec, stream);
+-            aclrtRecordEvent(e1, stream);
+-            if (rr != 0) { call_rc = rr; break; }
+-            aclrtSynchronizeEvent(e1);
++        call_rc = (int)aclrtCreateEvent(&e0);
++        if (call_rc == 0) call_rc = (int)aclrtCreateEvent(&e1);
++        for (int i = 0; i < reps && call_rc == 0; ++i) {
++            call_rc = (int)aclrtRecordEvent(e0, stream);
++            if (call_rc == 0) call_rc = (int)aclnnRadius(ws, wsSize, exec, stream);
++            if (call_rc == 0) call_rc = (int)aclrtRecordEvent(e1, stream);
++            if (call_rc == 0) call_rc = (int)aclrtSynchronizeEvent(e1);
+             float ms = 0.f;
+-            aclrtEventElapsedTime(&ms, e0, e1);
+-            ms_list.push_back(ms);
++            if (call_rc == 0) call_rc = (int)aclrtEventElapsedTime(&ms, e0, e1);
++            if (call_rc == 0 && (!std::isfinite(ms) || ms <= 0.f)) call_rc = -2;
++            if (call_rc == 0) ms_list.push_back(ms);
+         }
+-        aclrtDestroyEvent(e0); aclrtDestroyEvent(e1);
++        if (e0) aclrtDestroyEvent(e0);
++        if (e1) aclrtDestroyEvent(e1);
+     }
+     int bad = -1, ncmp = 0;
+     if (call_rc == 0) {
+@@ -184,7 +218,7 @@
+         const char* msg = aclGetRecentErrMsg();
+         if (msg && msg[0]) { printf("MSG: %.400s\n", msg); }
+     }
+-    if (!ms_list.empty()) {
++    if (call_rc == 0 && bad == 0 && ms_list.size() == (size_t)reps) {
+         std::sort(ms_list.begin(), ms_list.end());
+         double sum = 0; for (float v : ms_list) sum += v;
+         printf("TIMING n=%d kernel_us median=%.3f min=%.3f mean=%.3f max=%.3f\n",
+@@ -202,14 +236,15 @@
+     if (stream) aclrtDestroyStream(stream);
+     aclrtResetDevice(0);
+     aclFinalize();
+-    return (call_rc == 0 && bad == 0) ? 0 : 1;
++    return (call_rc == 0 && bad == 0 && ms_list.size() == (size_t)reps) ? 0 : 1;
+ }
+ EOF
+ 
+ echo
+ echo "===== 3. compile (no rpath: the runtime chooses the variant) ====="
+-g++ -O2 -std=c++17 $S/driver2.cpp -o $S/driver2 \
++g++ -O2 -std=c++17 "$S/driver2.cpp" -o "$S/driver2.new.$$" \
+     -I$AH/include -I$LINKLIB/../include \
+     -L$LINKLIB -L$AH/lib64 \
+-    -lcust_opapi -lnnopbase -lascendcl -ldl 2>&1 | head -20
+-ls -l $S/driver2 && echo "OK"
++    -lcust_opapi -lnnopbase -lascendcl -ldl || exit $?
++mv -- "$S/driver2.new.$$" "$S/driver2" || exit $?
++ls -l "$S/driver2" && echo "OK"

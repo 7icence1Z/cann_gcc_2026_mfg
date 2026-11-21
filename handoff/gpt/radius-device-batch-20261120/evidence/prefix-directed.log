@@ -1,0 +1,10 @@
+PASS dense-f32: PREFIX finish=1 raw=128 need=64 q=0 b=0
+PASS dense-f16: PREFIX finish=1 raw=65 need=64 q=0 b=0
+PASS exact-limit-no-self: PREFIX finish=1 raw=64 need=64 q=0 b=0
+PASS exact-self-falls-back: PREFIX finish=0 raw=64 need=64 q=0 b=0
+PASS prefix-short-suffix: PREFIX finish=0 raw=63 need=64 q=0 b=0
+PASS multi-block-residual: PREFIX finish=1 raw=64 need=64 q=0 b=2048
+PASS gate-small-tail: gate bypass
+PASS padded-tail: PREFIX finish=1 raw=64 need=64 q=0 b=2048
+PASS nan-in-prefix: PREFIX finish=0 raw=63 need=64 q=0 b=0
+PASS 9 vector-vs-vector directed cases and expected branch traces.

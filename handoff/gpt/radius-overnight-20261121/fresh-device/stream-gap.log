@@ -1,0 +1,5 @@
+idle pre (events,task,wall) (7, 7, 7) -> (7, 7, 27)
+idle in (events,task,wall) (7, 7, 7) -> (27, 7, 27)
+queued pre (events,task,wall) (7, 7, 57) -> (7, 7, 57)
+queued in (events,task,wall) (7, 7, 57) -> (7, 7, 57)
+PASS exact model counterexamples; no device timing
