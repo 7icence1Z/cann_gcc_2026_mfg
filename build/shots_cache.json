@@ -11230,5 +11230,245 @@
   "note": "v513-armprobe\t6b01c9e285ad43bbe0a21458\t\t2026-11-22T00:42:10",
   "status": "Pass",
   "variant": "v513-armprobe"
+ },
+ "6b01d83885ad43bbe0c2feca": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 21.744
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 16.097
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 71.813
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1342.823
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 930.744
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 445.441
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 18.987
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 16.46
+   }
+  ],
+  "fetched": "2026-11-22T01:45:48",
+  "note": "v514-wburst\t6b01d83885ad43bbe0c2feca\t\t2026-11-22T01:43:20",
+  "status": "Pass",
+  "variant": "v514-wburst"
+ },
+ "6b01dcef85ad43bbe0cc6f89": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 17.747
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 14.763
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 69.718
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1331.709
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 929.182
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 422.645
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 14.477
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 13.173
+   }
+  ],
+  "fetched": "2026-11-22T02:05:56",
+  "note": "v518-f2merge2x\t6b01dcef85ad43bbe0cc6f89\t\t2026-11-22T02:03:27",
+  "status": "Pass",
+  "variant": "v518-f2merge2x"
+ },
+ "6b01e70d85ad43bbe0e0cdc3": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 18.387
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 15.817
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 71.592
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1331.316
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 928.52
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 422.316
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 20.487
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 18.64
+   }
+  ],
+  "fetched": "2026-11-22T02:49:05",
+  "note": "v519-ubref\t6b01e70d85ad43bbe0e0cdc3\t\t2026-11-22T02:46:37",
+  "status": "Pass",
+  "variant": "v519-ubref"
+ },
+ "6b01f52985ad43bbe0f966e7": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 19.814
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 15.994
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 76.28
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1342.903
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 936.674
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 457.231
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 18.28
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 15.073
+   }
+  ],
+  "fetched": "2026-11-22T03:49:17",
+  "note": "v520-tab2x\t6b01f52985ad43bbe0f966e7\t\t2026-11-22T03:46:49",
+  "status": "Pass",
+  "variant": "v520-tab2x"
+ },
+ "6b01ff8c85ad43bbe00a5191": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 22.837
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 17.793
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 71.851
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1332.373
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 929.728
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 454.029
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 17.257
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 13.033
+   }
+  ],
+  "fetched": "2026-11-22T04:37:09",
+  "note": "v528-nodup\t6b01ff8c85ad43bbe00a5191\t\t2026-11-22T04:31:07",
+  "status": "Pass",
+  "variant": "v528-nodup"
  }
 }
