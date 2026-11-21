@@ -42,7 +42,7 @@ def d2(x,q):
 def pd(n):
     return ((n+63)//64)*64
 
-def run(x,y,qbase,k,r,ignore,fast,cap=0,interaction=256):
+def run(x,y,qbase,k,r,ignore,fast,cap=0,interaction=256,build=slab):
     """Single owner stripe, single batch. Point visit is always increasing original j."""
     r2=np.float32(r)*np.float32(r)
     y32=y.astype(np.float32)
@@ -67,7 +67,7 @@ def run(x,y,qbase,k,r,ignore,fast,cap=0,interaction=256):
                         hits[i].append(gj)
                         if len(hits[i])==k: break
             continue
-        slots, masks=slab(xx,y32[alive],r2,32,c)
+        slots, masks=build(xx,y32[alive],r2,32,c)
         live=(1<<len(alive))-1
         if cap:
             # One bounded original-order list per candidate query, no output
