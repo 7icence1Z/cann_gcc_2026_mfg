@@ -18,6 +18,53 @@ template<class To,class From> To bits(From v) {
 }
 constexpr float kLive=-0x1.000002p+0f;
 using Row=std::pair<uint32_t,uint16_t>;
+// Test both shim bit conventions. Target should choose exactly one after a device witness.
+uint32_t first(uint32_t w) {
+    assert(w);
+#if defined(PORTABLE_BITS)
+    uint32_t n=0;
+    for (uint32_t k=16;k;k>>=1) {
+#ifdef SHIM_GMASK_MSB
+        if (!(w>>(32-k))) { w<<=k; n+=k; }
+#else
+        if (!(w&((1u<<k)-1u))) { w>>=k; n+=k; }
+#endif
+    }
+    return n;
+#elif defined(SHIM_GMASK_MSB)
+    return uint32_t(__builtin_clz(w));
+#else
+    return uint32_t(__builtin_ctz(w));
+#endif
+}
+void walk_bitmap(LocalTensor<uint32_t> bitmap, LocalTensor<float> carr, uint32_t n,
+                 std::vector<Row>& out) {
+    const uint32_t words=(n+31)/32;
+    for (uint32_t wi=0;wi<words;wi++) {
+        uint32_t w=bitmap.GetValue(wi);
+        const uint32_t rem=n&31u;
+        if (wi+1==words && rem) {
+#ifdef SHIM_GMASK_MSB
+            w&=UINT32_MAX<<(32-rem);
+#else
+            w&=UINT32_MAX>>(32-rem);
+#endif
+        }
+        while(w) {
+            const uint32_t i=first(w);
+#ifdef SHIM_GMASK_MSB
+            w^=0x80000000u>>i;
+#else
+            w&=w-1u;
+#endif
+            const uint32_t j=32*wi+i;
+            assert(j<n);
+            const uint16_t v=uint16_t(bits<uint32_t>(carr.GetValue(j)));
+            assert(v && (out.empty() || j>out.back().first));
+            out.emplace_back(j,v);
+        }
+    }
+}
 int main() {
     auto tbl=at<float>(Table); auto carr=at<float>(Carrier);
     auto off=at<uint32_t>(Off); auto ix=at<int32_t>(Index);
@@ -40,7 +87,7 @@ int main() {
         if(n) Gather(carr,tbl,off,0u,n);
         PipeBarrier<PIPE_ALL>();
         // Scalar control and independent expected enumeration from original table words.
-        std::vector<Row> a,b,oracle;
+        std::vector<Row> a,b,c,oracle;
         auto before=g_n_get;
         for(uint32_t j=0;j<n;j++) {
             auto w=uint16_t(bits<uint32_t>(carr.GetValue(j)));
@@ -65,14 +112,31 @@ int main() {
             b.emplace_back(j,w);
         }
         assert(g_n_get-before==2*int64_t(count));
+        before=g_n_get;
+        walk_bitmap(mask.ReinterpretCast<uint32_t>(),carr,n,c);
+        assert(g_n_get-before==(n+31)/32+int64_t(count));
         for(uint32_t j=0;j<n;j++) {
             const auto w=uint16_t(bits<uint32_t>(tbl.GetValue(MaxN-1-j)));
             if(w) oracle.emplace_back(j,w);
         }
-        assert(a==b && b==oracle);
+        assert(a==b && b==c && c==oracle);
         if(count<MaxN) assert(sel.GetValue(count)==-1);
         checks++; total+=n; kept+=count;
     }
-    std::printf("carrier_words=65536 checked_streams=%u valid_records=%llu selected=%llu\n",
+    for (uint32_t j=0;j<MaxN;j++) {
+        for (uint32_t k=0;k<MaxN;k++) carr.SetValue(k,k==j?kLive:-1.0f);
+        CompareScalar(mask,carr,kLive,CMPMODE::LE,MaxN);
+        PipeBarrier<PIPE_ALL>();
+        const auto w=mask.ReinterpretCast<uint32_t>();
+#ifdef SHIM_GMASK_MSB
+        assert(w.GetValue(j/32)==(0x80000000u>>(j&31u)));
+#else
+        assert(w.GetValue(j/32)==(1u<<(j&31u)));
+#endif
+        std::vector<Row> actual;
+        walk_bitmap(w,carr,MaxN,actual);
+        assert(actual.size()==1 && actual[0]==Row(j,1));
+    }
+    std::printf("carrier_words=65536 one_hots=2048 checked_streams=%u valid_records=%llu selected=%llu\n",
         checks,(unsigned long long)total,(unsigned long long)kept);
 }
