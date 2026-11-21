@@ -34,7 +34,7 @@ def indices(y,width,begin,end):
     for g in groups.values():
         for part in range(0,len(g),64):yield np.asarray(g[part:part+64])
 
-def oracle(x,y,r2):
+def oracle(x,y,r2,pad=False):
     out=np.full((2,len(y),K),-1,dtype=np.int64)
     visits=0
     for qi in range(0,len(y),64):
@@ -42,10 +42,11 @@ def oracle(x,y,r2):
         for ii, row in enumerate(b,qi):
             ok=np.flatnonzero(row<=r2); ok=ok[ok!=ii][:K]
             out[0,ii,:len(ok)]=ii;out[1,ii,:len(ok)]=ok
-            visits+=min(len(x), ((int(ok[-1])//NB)+1)*NB) if len(ok)==K else len(x)
+            visit=min(len(x), ((int(ok[-1])//NB)+1)*NB) if len(ok)==K else len(x)
+            visits+=((visit+63)//64)*64 if pad else visit
     return out, visits
 
-def work(x,y,r2,width,lower_only=False):
+def work(x,y,r2,width,lower_only=False,grouper=indices,min_live=4,budget=None):
     out=np.full((2,len(y),K),-1,dtype=np.int64)
     got=np.zeros(len(y),np.int32)
     bcount=ecount=aligned=0
@@ -53,27 +54,47 @@ def work(x,y,r2,width,lower_only=False):
     loads=0
     for begin in range(0,len(y),OWN):
         end=min(len(y),begin+OWN)
-        groups=list(indices(y,width,begin,end))
+        groups=list(grouper(y,width,begin,end))
         boxes=[(q,y[q].min(axis=0),y[q].max(axis=0)) for q in groups]
+        cooled=np.zeros(len(boxes),dtype=bool)
         ng+=len(groups)
         covered+=sum(len(q) for q in groups if len(q)>=4)
         for j in range(0,len(x),NB):
             if np.all(got[begin:end]==K):break
             xp=x[j:j+NB]  # stage/deinterleave X once, shared across the owner's groups
             loads+=1
-            for q,l,u in boxes:
+            for gi,(q,l,u) in enumerate(boxes):
                 live=q[got[q]<K]
                 if not len(live):continue
-                if len(q)<4:
+                if budget is not None:
+                    budget["eligible_live"][min(len(live),64)]+=1
+                liable=len(live)>=min_live and not cooled[gi]
+                if not liable:
                     sure=np.zeros(len(xp),dtype=bool)
                     cand=np.arange(len(xp))
                 else:
                     a=xp-u;b=xp-l;aa=a*a;bb=b*b
                     lo=sumd(np.where((a<=0)&(b>=0),0,np.minimum(aa,bb)))
                     sure=np.zeros(len(xp),dtype=bool) if lower_only else sumd(np.maximum(aa,bb))<=r2
-                    cand=np.flatnonzero((~sure)&(lo<=r2))
+                    cand=np.flatnonzero((~sure)&~(lo>r2))
                     probes+=len(xp)
-                    bcount+=(1 if lower_only else 2)*((len(xp)+63)//64)*64
+                    xp_pad=((len(xp)+63)//64)*64
+                    bcount+=(1 if lower_only else 2)*xp_pad
+                    if budget is not None:
+                        cp=((len(cand)+63)//64)*64
+                        # A counted bad tile has already paid the bound and
+                        # count-only index compaction. Skip the remaining packs.
+                        # Cool until the next owner group; semantic no-op.
+                        ncols=x.shape[1]+1
+                        if cp*2>xp_pad or 3*xp_pad+len(live)*cp>len(live)*xp_pad:
+                            ncols=1
+                            budget["overpriced"]+=1
+                            cooled[gi]=True
+                        budget["pack_B"]+=ncols*4*(len(xp)+len(cand))+(ncols+1)*xp_pad//8
+                        budget["pack_events"]+=ncols
+                        if cooled[gi]:
+                            cand=np.arange(len(xp))
+                            sure=np.zeros(len(xp),dtype=bool)
                 ecount+=len(cand)*len(live);aligned+=((len(cand)+63)//64)*64*len(live)
                 exact=(all_dist(xp[cand],y[live])<=r2)
                 for i,mask in zip(live,exact,strict=True):
