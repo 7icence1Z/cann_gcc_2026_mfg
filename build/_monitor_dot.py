@@ -99,7 +99,14 @@ def main() -> int:
         commits = []
     else:
         rng = "%s..%s" % (seen, BRANCH)
-        log = git("log", "--reverse", "--date=iso-local", "--pretty=format:%h\t%ad\t%s", rng).strip()
+        # [2026-11-22 01:2x 修] merge 之后 dot 上会同时出现**我们自己的**提交，把它们当"对端动态"
+        #   报出来是噪声（一次报了 72 个，其中 71 个是我们自己的）⇒ 用 `--not OURS` 只留我们线路里没有的。
+        #   注意：`--not` 必须作为**独立参数**传，拼进同一个字符串会让 git 把整段当成一个 revision。
+        logargs = ["log", "--reverse", "--date=iso-local", "--pretty=format:%h\t%ad\t%s"]
+        if git("rev-parse", OURS).strip():
+            logargs += ["--not", OURS]          # --not 必须排在位置参数之前
+        logargs += [rng]
+        log = git(*logargs).strip()
         commits = [l for l in log.split("\n") if l.strip()]
         print("  新提交 %d 个：" % len(commits))
         for line in commits:
