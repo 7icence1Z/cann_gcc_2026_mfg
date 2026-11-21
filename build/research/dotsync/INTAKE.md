@@ -25,6 +25,8 @@
 
 | `flat_mask`（02:20 新增） | 两个最近边界轴掩码的交集压成 2-D 表，16 位掩码塞进 fp32 尾数载荷（`0x3f800000\|mask`）⇒ 一次 `Gather` 拿合成掩码而不是两次 | 仍是 inverse 家族的构件（他自己写「表构建本身可能把收益吃掉」，且 r6 全合格、r1 只有 1 个 owner 合格）。**我们稠密臂的两/三次 `Gather` 是"按轴拆交织平面"（`Gather(c0, raw, idx, 0u)` / `4u`），不是掩码组合**，语义不同 ⇒ 不可移植 | 无 |
 
+| `stream_compact`（02:36 新增） | 压实三臂对照：walk-all / index-only / tagged，用"原始 carrier >1"做掩码再 `GatherMask` | 这是 inverse 家族的 Stage C，**只对稀疏格有意义**。他自己的普查就写着：r6 稀疏（3.84% 存活）能省 21 万次标量读，**r100 稠密档存活 97.5~100% ⇒ "compaction should not be the default"**。我们的 c4/c5/c6 是稠密格（门几乎全开）⇒ **直接判死**，与 v519 的结论同向 | 无 |
+
 ## 2. 真正被拿下来做的：一句话，两个来源
 
 `c3-one-tile` 与 `c3-tagged-compact` 都摊开了同一张**成本清单**：稠密/向量臂里每条查询有
