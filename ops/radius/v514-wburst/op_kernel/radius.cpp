@@ -994,7 +994,7 @@ __aicore__ inline bool RadiusGridScan(const RadiusCoreArgs &a, int64_t qs0, int6
     // [v514 - single variable] cap queries per round to WSLOT/a.k so that the write-end
     // burst guard (nq*kk <= WSLOT) always holds.  With QM=512 and a.k=64 the product is
     // 32768 > 4096, so the burst sink was always OFF and every slot cost 2 GM scalar stores.
-    const int64_t qcap = (a.k > 0) ? ((int64_t)4096 / a.k) : GRID_QMAX;
+    const int64_t qcap = (a.k > 0 && a.k <= 4096) ? ((int64_t)4096 / a.k) : GRID_QMAX;
     const int64_t QM  = (qcap < GRID_QMAX) ? qcap : GRID_QMAX;
     const int64_t n   = a.n;
     const int64_t kk  = a.k;

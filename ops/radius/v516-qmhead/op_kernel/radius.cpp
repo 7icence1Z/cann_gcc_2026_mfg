@@ -994,7 +994,7 @@ __aicore__ inline bool RadiusGridScan(const RadiusCoreArgs &a, int64_t qs0, int6
     // [v514 变量 ①] 查询块上限按 kk 收缩，只为了让 `nslot = nq*kk <= WSLOT` 这条攒批门能开。
     //   v511 里 `kk=64` 时 QM=512 ⇒ nslot=32768 > WSLOT=4096 ⇒ `bs=0`，写端退回逐槽 GM 标量写。
     //   本地探针（build/_probe_wburst.py）实测 v511：c3/c5/c6 档 `bs=0`；v514：`bs=1`（nslot=4096）。
-    const int64_t qcap = (a.k > 0) ? ((int64_t)4096 / a.k) : GRID_QMAX;
+    const int64_t qcap = (a.k > 0 && a.k <= 4096) ? ((int64_t)4096 / a.k) : GRID_QMAX;
     const int64_t QM   = (qcap < GRID_QMAX) ? qcap : GRID_QMAX;
     const int64_t n   = a.n;
     const int64_t kk  = a.k;

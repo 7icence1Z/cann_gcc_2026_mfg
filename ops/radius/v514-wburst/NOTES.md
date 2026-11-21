@@ -73,3 +73,20 @@ bs = wOK && (nslot <= WSLOT) && ...          // nslot = nq * kk,  WSLOT = 4096
 - 主看 **c3**（71.146）：`≤ 60` ⇒ 攒批真值钱，继续在写端挖；`≥ 69` ⇒ 写端狭窄化对 fp16 档无效，这条线关闭。
 - 次看 **c5/q5**（928.517）：同结构，量化收益不同。
 - c4 预期 **no-op（±0.1%）**；若 c4 动了 >1% ⇒ 我对臂的判断错了，要回头查。
+
+## 9. [01:1x 修] K ≥ 4097 会让 `QM = 0` ⇒ 查询块循环步长为 0 ⇒ **TLE（作废整次提交）**
+
+远端 `handoff/gpt/radius-overnight-20261121/wburst_guard/README.md`（同步自 dot 分支）抓到的真缺陷：
+`data/statements.md:271` 只限 `M×K ≤ 4e6`，**没有把 K 钉在 4096** ⇒ K=4097/8192 是合法输入；
+原写法 `qcap = (a.k > 0) ? 4096/a.k : GRID_QMAX` 在 K ≥ 4097 时给出 `QM = 0`，`for (qbase += QM)` 不前进。
+
+改法（只加一个界，K ≤ 4096 内**逐字不变**）：
+```cpp
+const int64_t qcap = (a.k > 0 && a.k <= 4096) ? ((int64_t)4096 / a.k) : GRID_QMAX;
+```
+K > 4096 时回落到基线 `GRID_QMAX`：`nslot = nq*kk > WSLOT` ⇒ 原有的归属门 / 长度门自己会关掉 burst，
+退回逐槽写（即 v511 的旧行为）⇒ 只是变慢，不会算错、不会挂死。
+
+复验（改后重跑）：`_suite_vec` **0/29 PASS**。新 md5 `BF36615A13BE583B95A526BDBC2D82EA`
+（git blob `05423cbbcddc78f127a808cffb5c10de3f95d0d1`）。`_probe_wburst` 五档 A==B 仍全 True，
+`c4lik` 仍走 F2（`[F2B] nblk=1`），c3/c6 档的 `bs=1` 判据不受影响（该界只在 K>4096 时生效）。
