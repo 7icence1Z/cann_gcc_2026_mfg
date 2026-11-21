@@ -159,7 +159,7 @@
 2026-11-20 10:42:32	v368-bxone	6affb39885ad43bbe09d655f	Pass prec=1 39.624us	Pass prec=1 19.163us	Pass	3-7=PPPPP 8=P@12.653us
 2026-11-20 11:21:04	v369-idxtab	6affbca085ad43bbe0ae77ef	Runtime Error prec=0	Skipped prec=0	Runtime Error	3-7=SSSSS 8=S
 2026-11-20 11:51:29	v371-ixarith	6affc3c185ad43bbe0bc8499	Runtime Error prec=0	Skipped prec=0	Runtime Error	3-7=SSSSS 8=S
-2026-11-20 12:21:53	v419-c3fixed	6affcae185ad43bbe0c9b811	Pass prec=1 22.340us	Pass prec=1 15.937us	Pass	3-7=PPPPP 8=P@14.697us
+2026-11-20 12:21:53	v433-vsync	6affcae185ad43bbe0c9b811	Pass prec=1 22.340us	Pass prec=1 15.937us	Pass	3-7=PPPPP 8=P@14.697us
 2026-11-20 12:51:46	v372-burstsink	6affd1e285ad43bbe0d5e929	Pass prec=1 21.337us	Pass prec=1 15.017us	Pass	3-7=PPPPP 8=P@13.923us
 2026-11-20 13:12:32	v374-vecidx	6affd6c085ad43bbe0dded83	Runtime Error prec=0	Skipped prec=0	Runtime Error	3-7=SSSSS 8=S
 2026-11-20 14:23:20	v378-p6tail	6affe75885ad43bbe0fb311a	Pass prec=1 26.806us	Pass prec=1 18.660us	Pass	3-7=PPPPP 8=P@18.834us
@@ -192,3 +192,6 @@
 2026-11-21 08:45:28	v428-c3only	6b00e9a885ad43bbe0bcf6f4	Pass prec=1 24.367us	Pass prec=1 19.867us	Pass	3-7=PPPPP 8=P@16.660us
 2026-11-21 08:49:11	v427-onetab	6b00ea8785ad43bbe0bdf597	Pass prec=1 23.240us	Pass prec=1 19.487us	Pass	3-7=PPPPP 8=P@15.820us
 2026-11-21 08:59:41	v429-pairone	6b00ecfd85ad43bbe0c0c934	Pass prec=1 20.187us	Pass prec=1 17.560us	Pass	3-7=PPPPP 8=P@18.454us
+2026-11-21 09:10:11	v431-pairnb	6b00ef7385ad43bbe0c48e2d	Pass prec=1 19.140us	Pass prec=1 15.504us	Pass	3-7=PPPPP 8=P@18.443us
+2026-11-21 09:21:41	v425-nbshape	6b00f22585ad43bbe0c82278	Pass prec=1 25.000us	Pass prec=1 19.057us	Pass	3-7=PPPPP 8=P@16.957us
+2026-11-21 09:32:12	v432-hostcache	6b00f49c85ad43bbe0cbbbbf	Pass prec=1 23.593us	Pass prec=1 20.563us	Pass	3-7=PPPPP 8=P@17.887us
