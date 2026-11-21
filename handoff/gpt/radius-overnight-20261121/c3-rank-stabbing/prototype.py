@@ -42,7 +42,27 @@ def d2(x,q):
 def pd(n):
     return ((n+63)//64)*64
 
-def run(x,y,qbase,k,r,ignore,fast,cap=0,interaction=256,build=slab):
+def point_emit(slots,masks,nq,cap,c):
+    live=(1<<nq)-1
+    pulled=[[] for _ in range(nq)]
+    overflowing=set()
+    for p in range(len(slots)):
+        if not live: break
+        c["point_probes"]+=1
+        hitmask=masks[0][slots[p,0]] & masks[1][slots[p,1]] & live
+        while hitmask:
+            bit=hitmask&-hitmask
+            gi=bit.bit_length()-1
+            c["candidate_events"]+=1
+            if len(pulled[gi])>=cap:
+                overflowing.add(gi)
+                live^=bit
+            else:
+                pulled[gi].append(p)
+            hitmask^=bit
+    return pulled,overflowing
+
+def run(x,y,qbase,k,r,ignore,fast,cap=0,interaction=256,build=slab,emit=point_emit):
     """Single owner stripe, single batch. Point visit is always increasing original j."""
     r2=np.float32(r)*np.float32(r)
     y32=y.astype(np.float32)
@@ -72,22 +92,7 @@ def run(x,y,qbase,k,r,ignore,fast,cap=0,interaction=256,build=slab):
         if cap:
             # One bounded original-order list per candidate query, no output
             # before admission. Overflow consumes none of the provisional list.
-            pulled=[[] for _ in alive]
-            overflowing=set()
-            for p in range(len(xx)):
-                if not live: break
-                c["point_probes"]+=1
-                hitmask=masks[0][slots[p,0]] & masks[1][slots[p,1]] & live
-                while hitmask:
-                    bit=hitmask&-hitmask
-                    gi=bit.bit_length()-1
-                    c["candidate_events"]+=1
-                    if len(pulled[gi])>=cap:
-                        overflowing.add(gi)
-                        live^=bit
-                    else:
-                        pulled[gi].append(p)
-                    hitmask^=bit
+            pulled,overflowing=emit(slots,masks,len(alive),cap,c)
             c["fallback_queries"]+=len(overflowing)
             for gi,js in enumerate(pulled):
                 ix=np.arange(len(xx)) if gi in overflowing else np.asarray(js,dtype=np.int32)
