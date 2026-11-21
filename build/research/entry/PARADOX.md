@@ -232,7 +232,52 @@ CK(aclrtEventElapsedTime(&ms, e0, e1));
 3. 先把 `A1` 读数写下来当锚；每臂 `RUNS=3` 取 `med` 的中位数，**|Δ| < 1 µs 一律当无信号**。
 4. `A8`：driver 日志里 `R0 i0:` 首元素 = 进核 cycle、`R1 i0:` 首元素 = 出核 cycle ⇒ `(差)/1.803e9` = 核内体秒。
 
-## 11. 一句话交接
+## 12. 🔴 2026-11-21 19:2x **两件新事实把"核数/任务类型/workspace"三条同时排除，并把 v175 的解释掀翻**
+
+**12.1 上届那发 3.90 µs 的提交，配置逐字抄下来（`cann-eigh-w27/eigh/variants/w206-bw32v2/`）**
+
+```cpp
+// op_host_linalg_eigh.cpp:12
+int32_t num_cores_aiv = platform.GetCoreNumAiv();
+...
+// :48
+context->SetBlockDim(num_cores_aiv);          // ← 全部 AIV 核，不是 20
+// linalg_eigh.cpp:3619
+KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_AIV_ONLY);   // ← AIV_ONLY，不是 MIX
+```
+以及 `:51-61`：`50 < n <= 256` 时 **workspace > 0**（`EIGH_WS_PAD_BYTES + batch*slice`），n=256 的早退那发**是带着大 workspace 跑的**。
+
+⇒ **一举排除三条**（都是我们此前的主嫌）：
+| 嫌疑 | 排除依据 |
+|---|---|
+| **核数**（40 vs 20） | 他们 `SetBlockDim(num_cores_aiv)` = **全部核**，和我们的 40 一样 |
+| **任务类型**（MIX vs AIV_ONLY） | 他们确实用 `AIV_ONLY`，但**我们自己的 `v177` 也是 AIV_ONLY + 空核，读 13.283 µs** ⇒ 同一平台、同任务类型、都空核，13.283 vs 3.90 = **9.4 µs 的差与任务类型无关** |
+| **workspace** | 我们强制 0，他们带着大 workspace 反而只读 3.90 µs |
+
+**12.2 由此 `v175`（"host 时间不入窗口"）的实验必须重新解释 —— 它其实什么都没证明**
+
+`v175-spinprobe` 在 `TilingFunc` 里塞了 50 万次 volatile LCG（≈1.5 ms），判题机只 +3.3 µs，我们据此写了"host 时间在窗口外"。
+但 devlab driver 用的是 **`aclSetAclOpExecutorRepeatable(exec)`** —— **tiling 只在第一次算，之后不再调用 `TilingFunc`**
+⇒ **那 1.5 ms 自旋很可能一次都没执行** ⇒ `+3.3 µs` 是噪声 ⇒ **"host 时间不入窗口"这个结论从未被验证过。**
+
+**12.3 新仪器 `build/devlab/entry_hostspin.sh`（0 额度，今晚第一件跑）**
+
+在 driver 的 `aclrtRecordEvent(e0)` 与 `aclnnRadius(...)` 之间插一段**host 自旋**（`HSPIN` 迭代数，打印真实自旋 µs），
+看 `med` 是否随自旋线性上升：
+
+- **med 1:1 跟着涨 ⇒ 计时窗口包含 host 入队/调用时间** ⇒ 那 9 µs 的税在 **host/调用侧**（我们的 op 有 5 个张量 + 2 个 attr，eigh 只有 1 张量 + 1 attr ⇒ 可疑），核内怎么改都没用。
+- **med 不动 ⇒ 窗口是纯设备侧** ⇒ 税在设备派发，回去打 `A3/A7`。
+
+自检：patcher 注入位置/幂等性已过（`build/_hs_selftest.py` ⇒ ALL OK）。
+
+**12.4 今晚执行顺序（最终版）**
+
+1. `bash entry_hostspin.sh` —— **两分钟，先跑这个**。它决定后面所有臂怎么读。
+2. `bash entry_arms.sh check`（对路径名）→ `bash entry_arms.sh A1 A2 A0 A3 A7 A4 A5 A6 A8`（先空核后满核，A8 最后）。
+3. 若第 1 步证明 host 时间入窗 ⇒ 加一臂 **`A9` = 宿主侧瘦身**（把 5 个张量里的 `ptr_x/ptr_y` 换成 attr？这会改 op 定义，下一步再说），今晚先只量「host 入队有多少」。
+4. 若第 1 步证明不入窗 ⇒ 主线回到 `A7 vs A1`（AIV_ONLY+全核 vs MIX+全核）与 `A4`（自动识别）。
+
+## 13. 一句话交接
 
 
 > **上一届蒸馏说的是「那 9 µs 是我们的」——它今天仍然成立；但它给的归因（体积）已被我们的真机实验否掉。
