@@ -175,7 +175,16 @@ run_arm () {  # $1 = arm name
   : > /tmp/er_$arm.log
   local i
   for i in $(seq 1 $RUNS); do
-    bash "$RUN_SH" $REPS $SH_K $SH_N $SH_M $SH_H >> /tmp/er_$arm.log 2>&1
+    if [ -n "$HBK" ] && [ -x /workspace/dsh/c6/harness/driver_bl ]; then
+      # [backlog mode] 用 entry_backlog.sh 编出来的 driver_bl：e0 之前先塞 HBK 个占位核，
+      #   让 [e0,e1] 只量设备时间（判题等价尺，见 PARADOX.md §14.9）。
+      HBK=$HBK \
+      LD_LIBRARY_PATH=/workspace/dsh/c6/install/vendors/custom/op_api/lib:/usr/local/Ascend/cann-9.2.1/aarch64-linux/lib64:$LD_LIBRARY_PATH \
+      ASCEND_CUSTOM_OPP_PATH=/workspace/dsh/c6/install/vendors/custom \
+        /workspace/dsh/c6/harness/driver_bl $REPS $SH_K $SH_N $SH_M $SH_H >> /tmp/er_$arm.log 2>&1 || echo "driver rc=$?" >> /tmp/er_$arm.log
+    else
+      bash "$RUN_SH" $REPS $SH_K $SH_N $SH_M $SH_H >> /tmp/er_$arm.log 2>&1
+    fi
   done
   local meds med mins mis
   meds=$(grep -oE 'med=[[:space:]]*[0-9]+\.[0-9]+' /tmp/er_$arm.log | grep -oE '[0-9]+\.[0-9]+')
