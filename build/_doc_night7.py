@@ -33,7 +33,7 @@ P2 = "build/research/night/NEXT_DAY.md"
 s = io.open(P2, encoding="utf-8").read()
 o2 = u"- `tab2x` −1.81（仪器炮，c3 +7.2% / c6 +8.5%）⇒ **它不能当基线**。"
 n2 = (u"- `tab2x` −1.81 **不是回归，是标定价**：它故意多造一遍表，差值就是造表单价（c3 +5.13 µs=7.2%、c6 +35.66=8.5%）。\n"
-      u"  ⇒ **它可以被引用为"造表要花多少钱"，但绝不能当差分基线**"
+      u"  ⇒ **它可以被引用为「造表要花多少钱」，但绝不能当差分基线**"
       u"（我今晚两次拿它当基线，制造了 −0.78%/−5.8% 两个假信号）。")
 assert o2 in s
 io.open(P2, "w", encoding="utf-8", newline="\n").write(s.replace(o2, n2))
