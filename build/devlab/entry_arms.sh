@@ -9,6 +9,9 @@
 #   A4 = A1 + 删掉 KERNEL_TASK_TYPE_DEFAULT(...)  （MIX 任务包壳是否更贵）
 #   A5 = A4 + host block_dim=1
 #   A6 = 现网内核 + host SetScheduleMode(1)     （上届 eigh 的 host 在宽形状上就是这么写的，我们从没用过）
+#   A7 = 空核 + KERNEL_TYPE_AIV_ONLY + block_dim=20  ← **复刻上届 eigh 早退那发（判题机 3.6~4.1 µs）的全部配置**
+#        A7 是这轮唯一能把「9.16 vs 3.9」直接对上的臂：若 A7≈A1，则核数/任务类型都不是税；
+#        若 A7 明显更小，税就在这两项里（且立刻能搬到全核上）。
 #
 # 用法（在机器上）：
 #   bash /workspace/dsh/dsh/entry_arms.sh [每臂重复次数，默认 15]
@@ -40,7 +43,7 @@ m = re.search(r'GET_TILING_DATA_WITH_STRUCT\s*\(\s*\w+\s*,\s*(\w+)\s*,\s*\w+\s*\
 if not m:
     sys.exit('NO_TILING_MACRO')
 var = m.group(1)
-early = arm in ('A1', 'A3', 'A4', 'A5')
+early = arm in ('A1', 'A3', 'A4', 'A5', 'A7')
 at_first = arm == 'A2'
 if early:
     s = s[:m.end()] + '\n    if (%s.m == 0u) { return; }\n    return;\n' % var + s[m.end():]
@@ -51,6 +54,12 @@ if arm in ('A4', 'A5'):
     before = s.count('KERNEL_TASK_TYPE_DEFAULT')
     s = re.sub(r'[ \t]*KERNEL_TASK_TYPE_DEFAULT\s*\([^;]*\)\s*;[ \t]*\n', '', s)
     print('removed KERNEL_TASK_TYPE_DEFAULT x%d' % before)
+if arm == 'A7':
+    n = s.count('KERNEL_TYPE_MIX_AIV_1_0')
+    s = s.replace('KERNEL_TYPE_MIX_AIV_1_0', 'KERNEL_TYPE_AIV_ONLY')
+    print('MIX_AIV_1_0 -> AIV_ONLY x%d' % n)
+    if n == 0:
+        sys.exit('NO_TASK_TYPE_TOKEN')
 io.open(src, 'w', encoding='utf-8').write(s)
 print('armed %s len %d' % (arm, len(s)))
 PY
@@ -67,6 +76,12 @@ if mode == '1':
     if n != 1:
         sys.exit('NO_SETBLOCKDIM')
     print('host armed block_dim=1')
+elif mode == '20':
+    h, n = re.subn(r'context->SetBlockDim\(block_dim\);',
+                   'block_dim = 20;\n        context->SetBlockDim(block_dim);', h, count=1)
+    if n != 1:
+        sys.exit('NO_SETBLOCKDIM')
+    print('host armed block_dim=20 (eigh 配置)')
 elif mode == 'sched':
     h, n = re.subn(r'context->SetBlockDim\(block_dim\);',
                    'context->SetBlockDim(block_dim);\n        context->SetScheduleMode(1);', h, count=1)
@@ -128,10 +143,11 @@ apply_arm () {
     A4) patch_kernel A4; patch_host 0 ;;
     A5) patch_kernel A4; patch_host 1 ;;
     A6) patch_kernel A0; patch_host sched ;;
+    A7) patch_kernel A7; patch_host 20 ;;
   esac
 }
 
-for arm in A0 A1 A2 A3 A4 A5 A6; do
+for arm in A0 A1 A2 A3 A4 A5 A6 A7; do
   apply_arm $arm || { echo "PATCH FAIL $arm"; continue; }
   run_arm $arm
 done
@@ -143,4 +159,5 @@ echo "===== TABLE ($OUT) ====="
 cat $OUT
 echo
 echo "读法：A1-A2 = tiling 读的价；A3 vs A1 = 核数的价；A4 vs A1 = MIX 包壳的价；"
-echo "      A0-A1   = 我们代码真活的价（判题机上已知 ≈9.0 µs）；A6 vs A0 = SetScheduleMode(1) 的价。"
+echo "      A0-A1   = 我们代码真活的价（判题机上已知 ≈9.0 µs）；A6 vs A0 = SetScheduleMode(1) 的价；"
+echo "      A7 vs A1 = 核数 40->20 + AIV_ONLY 的价（= 上届早退那发读到 3.6~4.1 µs 的配置）。"
