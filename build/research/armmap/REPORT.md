@@ -207,3 +207,38 @@ c3/c5/c6 全在噪声内 ⇒ 八格皆 no-op，包裹在真格上从未执行。
 同一发里每块多一次 `PipeBarrier<PIPE_ALL>`：c7 `14.477 -> 20.487`、c8 `13.173 -> 18.640`
 ⇒ **一次全屏障 ≈ 1.5 µs**，fp16 小格的钱有一部分是串行化，不是算力。
 下一发（v520-tab2x）改用"加倍 + 看 Δ"给**每核固定建表**定价。
+
+
+## 13. 2026-11-22 04:0x —— **两个门控臂是死代码**（本夜最贵的一次自查）
+
+`RadiusRunRange`（fp32）的路由：
+
+```cpp
+if (!FP16 && (!a.seg || a.bx == 1) && a.n >= 256) {
+    if (RadiusBucketScan<DD>(...)) { return; }
+    if (a.n >= 256) { if (RadiusGridScan<DD,false>(...)) { return; } }
+    RadiusVecGateScan<DD>(...);              // 仅在 RadiusGridScan 返回 false 时到达
+    return;
+}
+```
+
+`RadiusGridScan` 的 `return false` 只有两处：L1030 的 UB 静态闸（`ubEnd > 188*1024`）与
+L1093（在 `#if NRC_GM_PLANE` 内，本仓不编）。实测 `ubEnd = 164608 B` ⇒ **闸恒过 ⇒ 恒返回 true**
+⇒ `RadiusVecGateScan` / `RadiusVecGateScanHalf` 在本仓 8 个格子上**不可能被执行**。
+
+### 因此作废的三条
+
+1. **v519-ubref 的两条"定律"**（"每块加一次 `PIPE_ALL` ⇒ +6 µs，说明臂是串行化受限"；
+   "删 2048×DD 次 GM 重读，c4 −0.39 µs ⇒ 稠密 ms 格不是标量受限"）——两处改动都在死臂里，
+   **前者是 ±3 µs 噪声的尾部，后者什么都没删**。稠密格对"每块标量活"的敏感度**至今未测**。
+2. **v521-pipe 撤发**（挪的正是死臂里的旗标 ⇒ 精确 no-op）。
+3. **第 166 炮那条"c8 走 `RadiusVecGateScanHalf`"的反推**：`n >= 256 → 64` 是 no-op 只证明 c8 的 `n >= 256`，
+   而进臂是"先 GridScan"⇒ c8 走的也是 `RadiusGridScan<,true>`。
+
+### 仍然成立
+
+- **v520 的读数是真读数**（改的是 `RadiusGridScan` 的建表段）：**建表 17 ns/项，c6 值 35 µs（+8.3%）**。
+- 真正在跑的稠密循环是 `RadiusGridScan` L1183–1290，它的形状是：
+  `for 块 { DataCopy(raw) → 立刻等 ; Duplicate×3 + Gather×3 ; for 查询 { Adds/Mul/... + CompareScalar
+  + GatherMask + **PipeBarrier<PIPE_ALL>** + 标量读 sel } ; SetFlag+WaitFlag<V_MTE2> }`
+  ⇒ 每块**一次裸露的 DMA 延迟** + 每（块×查询）**一次全排空**。这两处才是 c4/c5/c6 的账。

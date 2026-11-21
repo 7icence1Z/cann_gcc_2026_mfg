@@ -1,3 +1,11 @@
+> ## 🔴 撤发（04:0x，未消耗任何额度）
+>
+> 本包改的是 `RadiusVecGateScan`（fp32）与 `RadiusVecGateScanHalf`（fp16）里的旗标位置。
+> 04:0x 复核进臂路由时发现：`RadiusRunRange` 先试 `RadiusGridScan`，而它**只在 `ubEnd > 188 KB` 时
+> `return false`**（实测 164608 B ⇒ 恒返回 true）⇒ **这两个门控臂对 c1–c8 是死代码**，
+> 本包改动**精确 no-op**。已 kill 掉 04:47 的武装，未发。同理 v519 的两条"定律"作废（见
+> `ops/radius/v522-vslock/NOTES.md` §0 与 `build/research/armmap/REPORT.md` §13）。
+
 # v521-pipe —— 每块一次的全 V 排空，不该挡住本块的查询循环
 
 血统：`v511-f2cast`（纪录包，均分 **24.867**）。
