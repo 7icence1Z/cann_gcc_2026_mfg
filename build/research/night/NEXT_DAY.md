@@ -193,6 +193,9 @@ POST hidevlab.../checkStatus/2123632912856330240  ⇒  HTTP 200  {"code":401,"ms
 
 `.secret/webide_session.txt`（81 B = 一行 `sessionId=…`）是唯一的门，寿命 **7–8 小时**：
 `_session_old.txt` 11-20 19:26 → `.bak` 11-21 12:28 → 当前 11-21 19:46（已死）。
+⚠️ **不许写成「devlab 整晚不可用」**：`.secret/ide_query.txt` 的 mtime = 最后一次成功握手 = **11-21 22:20**
+⇒ 那时通道是活的，cookie 理论活到约 **11-22 03:00**；00:0x–02:4x 是否尝试过、失败在哪一步**今晚无记录**。
+⇒ 可用窗口公式 **≈ 粘贴时刻 + 7~8 h** ⇒ 粘贴后**立刻** `ping`、**立刻**发写端 A/B，别把一次粘贴摊给一整天。
 `.secret/agent_info.json` 的 `{"port": 9502, "token": …}` 没坏，通不了只是因为它在上游。
 
 **人做两步即解冻**：① 覆盖 `.secret/webide_session.txt` 为新的 `sessionId=…`；
