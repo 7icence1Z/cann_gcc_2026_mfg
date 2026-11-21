@@ -201,3 +201,13 @@ POST hidevlab.../checkStatus/2123632912856330240  ⇒  HTTP 200  {"code":401,"ms
 **人做两步即解冻**：① 覆盖 `.secret/webide_session.txt` 为新的 `sessionId=…`；
 ② `ping` 回 JSON ⇒ 通；若 `ECONNREFUSED` ⇒ IDE 终端跑 `bash /workspace/dsh/bin/start_agent.sh`。
 步骤与第一发（写端 A/B）见 [`build/devlab/notes/PORTAL_STATE.md`](../../build/devlab/notes/PORTAL_STATE.md) §3–§4。
+
+### 搭车与合并（05:5x 由 `v518` 这个对照组换来的两条，直接可执行）
+
+`v518-f2merge2x`（合并两趟 cast，**同段重构**）c6 = **422.645**，对 v511 是 **+0.25%（噪声内 = 零）**
+⇒ **重构不付费，新增才付费**；且 `v528`（两处新增）+7.7% 与 `v530`（一处新增）+7.52% 同价
+⇒ **税在第一次新增就饱和**（`n=2`，带尾注引用）。
+
+- **搭车**：`v511` 底子上要叠真优化时，把「合并两趟 cast」一起带上，**不额外花 c6 的钱**。
+- **合并**：真必须新增时**压进同一发**；任何新增上车前先证明能在 c6 上省回 ≥7.5%。
+- `v518` 的 c3 69.718 是今晚最低，但 `−2.0%` 在 c3 ±2.4% 噪声内 ⇒ **不是"合并 cast 赢了 c3"**。
