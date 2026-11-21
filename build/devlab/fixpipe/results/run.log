@@ -1,0 +1,84 @@
+===== 1. generated API =====
+aclnn_fix_pipe_bw.h
+/* function: aclnnFixPipeBwGetWorkspaceSize
+ * parameters :
+ * a : required
+ * b : required
+ * par : required
+ * out : required
+ * workspaceSize : size of workspace(output).
+ * executor : executor context(output).
+ */
+__attribute__((visibility("default")))
+aclnnStatus aclnnFixPipeBwGetWorkspaceSize(
+    const aclTensor *a,
+    const aclTensor *b,
+    const aclTensor *par,
+    const aclTensor *out,
+    uint64_t *workspaceSize,
+    aclOpExecutor **executor);
+
+/* function: aclnnFixPipeBw
+ * parameters :
+ * workspace : workspace memory addr(input).
+ * workspaceSize : size of workspace(input).
+ * executor : executor context(input).
+===== 2. compile driver =====
+g++ rc=0
+75456
+===== 3. run rounds=3 reps=10 =====
+DATA a=16384 b=16384 rounds=3 reps=10
+WS cell=EMPTY    mode=3 R=1 S=1 cons=0 ws=0 dt0=0 F=0 bytes=0 acc=1 aiv=5a5a0000 sample=0
+WS cell=M0n      mode=0 R=1024 S=1 cons=0 ws=0 dt0=5284 F=1024 bytes=16777216 acc=0 aiv=5a5a0000 sample=14382
+WS cell=M1n      mode=1 R=1024 S=1 cons=0 ws=0 dt0=16019 F=1024 bytes=16777216 acc=0 aiv=5a5a0000 sample=14382
+WS cell=M2e      mode=2 R=1024 S=1 cons=0 ws=0 dt0=12508 F=1024 bytes=16777216 acc=0 aiv=5a5a0000 sample=14382
+WS cell=M0c      mode=0 R=1024 S=1 cons=1 ws=0 dt0=10558 F=1024 bytes=16777216 acc=0 aiv=5a5a0000 sample=14382
+WS cell=M1c      mode=1 R=1024 S=1 cons=1 ws=0 dt0=21246 F=1024 bytes=16777216 acc=0 aiv=5a5a0000 sample=14382
+WS cell=M2c      mode=2 R=1024 S=1 cons=1 ws=0 dt0=17148 F=1024 bytes=16777216 acc=0 aiv=5a5a0000 sample=14382
+WS cell=M1n_S4   mode=1 R=1024 S=4 cons=0 ws=0 dt0=6063 F=256 bytes=4194304 acc=2 aiv=5a5a0000 sample=57530
+WS cell=M2e_S4   mode=2 R=1024 S=4 cons=0 ws=0 dt0=3496 F=256 bytes=4194304 acc=2 aiv=5a5a0000 sample=57530
+WS cell=M1n_R2k  mode=1 R=2048 S=1 cons=0 ws=0 dt0=33302 F=2048 bytes=33554432 acc=0 aiv=5a5a0000 sample=14382
+WS cell=M1n_K64  mode=1 R=1024 S=1 cons=0 ws=0 dt0=23886 F=1024 bytes=16777216 acc=0 aiv=5a5a0000 sample=20881
+WS cell=M1n_T32  mode=1 R=4096 S=1 cons=0 ws=0 dt0=50938 F=4096 bytes=16777216 acc=0 aiv=5a5a0000 sample=-50670
+WS cell=M1n_T16  mode=1 R=4096 S=1 cons=0 ws=0 dt0=42208 F=4096 bytes=4194304 acc=0 aiv=5a5a0000 sample=-15463
+ROUND rd=0 EMPTY=0 M0n=5284 M1n=16938 M2e=12519 M0c=10557 M1c=21240 M2c=17237 M1n_S4=5961 M2e_S4=3416 M1n_R2k=33118 M1n_K64=23805 M1n_T32=52756 M1n_T16=42922
+ROUND rd=1 EMPTY=0 M0n=5284 M1n=16938 M2e=12519 M0c=10557 M1c=21240 M2c=17237 M1n_S4=5961 M2e_S4=3416 M1n_R2k=33118 M1n_K64=23805 M1n_T32=52756 M1n_T16=42922
+ROUND rd=2 EMPTY=0 M0n=5284 M1n=16938 M2e=12519 M0c=10557 M1c=21240 M2c=17237 M1n_S4=5961 M2e_S4=3416 M1n_R2k=33118 M1n_K64=23805 M1n_T32=52756 M1n_T16=42906
+RESULT rounds=3 reps=10 blocks=20
+cell,mode,R,S,K,T,cons,n,med_ticks,p10,p90,min,max
+EMPTY,3,1,1,16,64,0,600,0,0,0,0,0
+M0n,0,1024,1,16,64,0,600,5284,5282,5285,5282,5285
+M1n,1,1024,1,16,64,0,600,16938,15871,17897,15840,18505
+M2e,2,1024,1,16,64,0,600,12519,12250,12926,12195,12986
+M0c,0,1024,1,16,64,1,600,10557,9242,10559,9242,10561
+M1c,1,1024,1,16,64,1,600,21240,21124,22428,21118,22492
+M2c,2,1024,1,16,64,1,600,17237,16999,17593,16853,18048
+M1n_S4,1,1024,4,16,64,0,600,5961,5943,6056,5943,6064
+M2e_S4,2,1024,4,16,64,0,600,3416,3325,3496,3297,3581
+M1n_R2k,1,2048,1,16,64,0,600,33118,31726,34574,31671,36933
+M1n_K64,1,1024,1,64,64,0,600,23805,23757,23877,23757,23886
+M1n_T32,1,4096,1,16,32,0,600,52756,47677,52812,47567,52866
+M1n_T16,1,4096,1,16,16,0,600,42906,42207,47482,42205,47485
+BLOCKS cell=M1n,block,med_ticks
+B,M1n,0,16019
+B,M1n,1,16004
+B,M1n,2,15887
+B,M1n,3,17154
+B,M1n,4,17897
+B,M1n,5,17713
+B,M1n,6,16723
+B,M1n,7,15840
+B,M1n,8,17275
+B,M1n,9,17921
+B,M1n,10,17547
+B,M1n,11,17216
+B,M1n,12,16505
+B,M1n,13,16258
+B,M1n,14,18505
+B,M1n,15,17877
+B,M1n,16,17171
+B,M1n,17,15871
+B,M1n,18,16475
+B,M1n,19,15876
+driver rc=0
+===== done =====
