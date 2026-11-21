@@ -208,5 +208,10 @@ D2/D3 = Q64 .94/.98、Q128 .65/.77、Q256 **.36/.49**、Q512 **.26/.27**。
 - **新定律 1（布局税）**：往 `RadiusGridScan` 命中遍历段加任何代码 ⇒ c6 −7.5%，与机制无关（`v528` +7.7%、`v530` +7.52%）。⇒ 该段封。
 - **新定律 2（造表单价）**：`v520-tab2x` 的差值是造表成本（c3 7.2% / c6 8.5%），**全免费只值 +0.40 均分** ⇒ 造表向量化线永不开。
 - **新读数**：每（块,查询）遍 ≈ 217 周期 ≈ 1 周期/车道步 ⇒ c4 遍历段已在 roofline。
-- **卡口**：剩下的钱全在写端（UB→GM `DataCopyPad` A/B）与 cube，两者都要 devlab；
-  `.secret/devlab.json` 的 `host/port` 仍是 `None`（本地无 910B）⇒ **需要人给 IP/端口**。
+- **卡口（05:45 已查清，之前的说法是错的）**：剩下的钱全在写端（UB→GM `DataCopyPad` A/B）与 cube，两者都要 devlab。
+  ~~`.secret/devlab.json` 的 `host/port` 是 `None`~~ —— **那个文件不存在，这个说法作废**。
+  真因是 **Web IDE 的 `sessionId` cookie 过期**：`build/_devlab.py ping` ⇒ `ERROR: 'data'`，
+  原始报文 `{"code":401,"msg":"身份认证失败"}`。该 cookie 寿命约 **7–8 小时**，每次都要人重新粘一行。
+  **解冻 = 人做两步**：① 把 Web IDE 控制台的 `sessionId=…` 整行覆盖 `.secret/webide_session.txt`；
+  ② `python -X utf8 -B build/_devlab.py ping` 回 JSON 即通（若报 ECONNREFUSED 则在 IDE 终端跑
+  `bash /workspace/dsh/bin/start_agent.sh`）。全文 [`build/devlab/notes/PORTAL_STATE.md`](../../build/devlab/notes/PORTAL_STATE.md)。

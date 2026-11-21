@@ -162,3 +162,25 @@ sid `6b020e2e85ad43bbe022a743`。逐格对 v511：`c3 +1.43%`（噪声 ±2.4%，
 - **今晚最好的二进制 = `v511-f2cast`（24.395），从头到尾没被超越**（00:03:31 之后 5 发里 c6 的 421.570 是唯一进 42x 的读数）。
 - **06:34 空过**（`v526` 取消：同一位置上的第三种新增，只会再量一遍同一笔税，且结果不改变任何动作）。
 - **计算路径到底**：剩下的钱全在写端/cube，两者都要 devlab（`.secret/devlab.json` 的 `host/port = None`）。
+
+## 11. devlab 通道的确切状态（2026-11-22 05:45 实读，取代一切旧说法）
+
+**结论：卡在人给一次 cookie，不是 IP、不是端口、不是账号。**
+
+| 旧说法 | 实测 |
+|---|---|
+| 「`.secret/devlab.json` 的 `host/port = None`」 | **该文件不存在，说法作废** |
+| 「401 ⇒ cookie 过期，跳过」 | 对，但要写清是**哪一层**：`checkStatus` 就 401，`data` 都拿不到 |
+
+```
+python -X utf8 -B build/_devlab.py ping   ⇒  ERROR: 'data'
+POST hidevlab.../checkStatus/2123632912856330240  ⇒  HTTP 200  {"code":401,"msg":"身份认证失败"}
+```
+
+`.secret/webide_session.txt`（81 B = 一行 `sessionId=…`）是唯一的门，寿命 **7–8 小时**：
+`_session_old.txt` 11-20 19:26 → `.bak` 11-21 12:28 → 当前 11-21 19:46（已死）。
+`.secret/agent_info.json` 的 `{"port": 9502, "token": …}` 没坏，通不了只是因为它在上游。
+
+**人做两步即解冻**：① 覆盖 `.secret/webide_session.txt` 为新的 `sessionId=…`；
+② `ping` 回 JSON ⇒ 通；若 `ECONNREFUSED` ⇒ IDE 终端跑 `bash /workspace/dsh/bin/start_agent.sh`。
+步骤与第一发（写端 A/B）见 [`build/devlab/notes/PORTAL_STATE.md`](../../build/devlab/notes/PORTAL_STATE.md) §3–§4。
