@@ -1,0 +1,5 @@
+PASS DRIVER_RC0_CORRECTNESS_NOT_CHECKED rc=0
+PASS COMPILE_FAILED rc=7
+PASS COMPILE_FAILED rc=70
+PASS DRIVER_FAILED rc=9
+PASS fresh directories and manifests; no fake device/correctness claim
