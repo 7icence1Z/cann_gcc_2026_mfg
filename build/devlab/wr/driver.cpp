@@ -213,6 +213,17 @@ int main(int argc, char** argv)
             }
         }
     }
+    // [WR511] 追加 4 格「非 TP1 签名」：m*K != 2400 ⇒ host 会置 qblk > 0 ⇒ 走
+    //   `RadiusRunRangeBlocked`（判题 c4/c5/c6 那条路），而上面 32 格**永远走不到它**。
+    //   没有这 4 格，"写端在 ms 级格上值多少"在仪器上是个盲区。
+    const int bigmk[2][2] = {{20, 32}, {200, 64}};
+    for (int f = 0; f < 2; ++f) {
+        for (int i = 0; i < 2; ++i) {
+            Cell c; c.fp16 = f; c.n = 2048; c.m = bigmk[i][0]; c.K = bigmk[i][1];
+            cells.push_back(c);
+        }
+    }
+
     int dl[8]; int nd = 0;
     {   // [WR] 逗号列表形态：argv[4] = "0,64" ⇒ 各臂的 diag **值**（不再是位掩码，bit>62 的臂也能选）
         const char* sp = argv[4];
