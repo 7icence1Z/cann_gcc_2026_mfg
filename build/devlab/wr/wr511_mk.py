@@ -106,6 +106,17 @@ PATCHES = [
      '        this->Attr("ignore_same_index").AttrType(OPTIONAL).Bool();\n'
      '        this->Attr("diag").AttrType(OPTIONAL).Int(0);   // [WR511] devlab only, never submit',
      "opdef +diag"),
+
+    # ---- 11. 入口天花板（bit2）：Process 一进门就返回 ----
+    #   量的是「launch + tiling GM→UB DMA + Init + Process 入口守卫」这一整段固定开销。
+    #   这是全项目最大的一笔钱（c1/c2/c7/c8 的 tbest 全 ≤ 7.1 µs，比我们空核地板还低），
+    #   但 ENTRY_DECOMP 只能把它三分，**这一位把它直接读成一个数**。
+    ("op_kernel/radius.cpp",
+     "    if (bn <= 0 || bid < 0 || bid >= bn) {\n        return;\n    }",
+     "    if (bn <= 0 || bid < 0 || bid >= bn) {\n        return;\n    }\n"
+     "    if ((td_.diag & 4u) != 0u) {   // [WR511] bit2 入口天花板：读 tiling 后立即返回\n"
+     "        return;\n    }",
+     "entry-return bit2"),
 ]
 
 
