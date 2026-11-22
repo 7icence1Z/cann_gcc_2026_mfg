@@ -1,33 +1,29 @@
-# Same-binary timing instability note
+# Timing and declaration correction
 
 Date: 2026-11-22
 Branch: dot/radius-algorithms-20261122
 
-## Observed pair
+## Correction to the earlier note
 
-Two executions of the same code both passed 8/8 with 0.00% output error. Reported aggregate time changed in opposite directions for two groups:
+The two screenshots originally treated as same-code repeats were **not** the same host declaration:
+- v597-bd20all hard-coded `cap = 20`;
+- v598-bd20mix used the mixed cap branches, leaving c4/c5/c6 at the default path.
 
-| case group | run A (us) | run B (us) | best time A/B (us) |
-|---|---:|---:|---:|
-| c1/c2/c7/c8 | 21.50 / 15.98 / 13.90 / 13.06 | 9.89 / 6.80 / 10.26 / 7.28 | 5.13 / 4.56 / 5.20 / 4.66 (unchanged) |
-| c3/c4/c5/c6 | 71.21 / 1330 / 928.27 / 423.57 | 109.18 / 2620 / 1780 / 814.85 | 34.61 / 94.30 / 72.10 / 38.86 (unchanged) |
+The device kernel bytes were the same, but the host-side blockDim declaration differed. Therefore the earlier claim that the screenshot pair alone proves aggregate timing contamination is retracted.
 
-These figures are evidence of unstable aggregate timing or contaminated accounting, not evidence that identical code changed its algorithmic cost. The invariant best-time column plus changing aggregate column is the key discriminator.
+The real same-declaration comparison reported by the overnight branch is v598 versus v600:
+- c4: 1331.606 vs 2620.065 us
+- c5: 928.271 vs 1777.475 us
+- c6: 423.568 vs 814.989 us
+- c1: 21.497 vs 9.850 us
 
-## Required follow-up
+This instead supports the question: actual executed width is not uniquely determined by the host declaration, or another platform/container state is affecting execution. The v598/v600 pair must be analyzed before attributing the effect to queue noise.
 
-Run each case in isolation and retain raw per-repetition samples. Report:
-- min, p50, p90, p99, max;
-- exact timing scope (host wall, device event, or synchronized end-to-end);
-- warm-up count and explicit device synchronization;
-- fixed and reversed case order;
-- queue/stream identity and whether concurrent work is present;
-- OUTBIN byte equality and canary status.
+## Correct next diagnostic
 
-Interpretation:
-- only p90/p99 move: queue, synchronization, cache/TLB, or background work;
-- all quantiles move together: device state or configuration changed;
-- c1/c2/c7/c8 and c3/c4/c5/c6 remain two stable groups: shape/workload route split;
-- best time changes while all other quantiles do not: best-of-N reporting artifact.
+Keep the following separate:
+1. **Declaration effect:** v597 versus v598, where host caps differ.
+2. **Same-declaration reproducibility:** v598 versus v600, with the same host declaration.
+3. **Empty-kernel floor:** the overnight branch's multi-process sweep found a floor around 6.3 us with no reliable block-count slope, so the earlier 0.121 us/block model is retired.
 
-Until this is resolved, do not compare a single aggregate “用时” as an optimization result and do not attribute the difference to core count alone.
+For (2), collect raw per-repetition samples and record actual runtime block/route information if available. Keep OUTBIN/canary checks. Do not call the result "same-binary timing instability" until the host declaration and effective execution width are both controlled.
