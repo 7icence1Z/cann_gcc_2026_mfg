@@ -13150,5 +13150,53 @@
   "note": "v603-mssplit\t6b02f76f85ad43bbe023e92d\t\t2026-11-22T22:08:47",
   "status": "Pass",
   "variant": "v603-mssplit"
+ },
+ "6b0304d685ad43bbe044a99d": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 10.09
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 7.513
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 111.041
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 2655.969
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1795.755
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 854.684
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 10.43
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 7.973
+   }
+  ],
+  "fetched": "2026-11-22T23:08:50",
+  "note": "v605-c3skip\t6b0304d685ad43bbe044a99d\t\t2026-11-22T23:05:57",
+  "status": "Pass",
+  "variant": "v605-c3skip"
  }
 }

@@ -1,0 +1,39 @@
+=== staged ===
+c7c5d1376b12b05dc0bbf83ddae76e92  /workspace/dsh/wr/ab/vsrc/h1.cpp
+acbc477d2d5fc7e05f3749e3232705b6  /workspace/dsh/wr/ab/vsrc/h2.cpp
+41375cd0a0c8bc35bff93a7ccd0ef26a  /workspace/dsh/wr/ab/vsrc/h1k.cpp
+h1k configure rc=0
+h1 configure rc=0
+h2 configure rc=0
+h2 build rc=0
+h2 install rc=0
+=== BUILD DONE h2 ===
+h1 build rc=0
+h1k build rc=0
+h1 install rc=0
+=== BUILD DONE h1 ===
+h1k install rc=0
+=== BUILD DONE h1k ===
+=== all builds joined ===
+=== BASE bd592 ===
+R bd592 wA p1 TIMING n=10 kernel_us median=228.800 min=217.260 mean=228.426 max=233.620 md5=5bb361e23ac4b1b6
+R bd592 wA p2 TIMING n=10 kernel_us median=228.200 min=223.700 mean=227.930 max=229.700 md5=5bb361e23ac4b1b6
+R bd592 wA p3 TIMING n=10 kernel_us median=228.220 min=217.720 mean=226.396 max=231.600 md5=5bb361e23ac4b1b6
+R bd592 wB p1 TIMING n=10 kernel_us median=152.420 min=141.700 mean=150.488 max=154.100 md5=32d280bcfb1be732
+R bd592 wB p2 TIMING n=10 kernel_us median=152.420 min=141.220 mean=151.628 max=157.520 md5=32d280bcfb1be732
+R bd592 wB p3 TIMING n=10 kernel_us median=151.360 min=149.880 mean=152.266 max=160.380 md5=32d280bcfb1be732
+=== PROBES h1 h2 wA ===
+R h1 wA p1 TIMING n=10 kernel_us median=32.700 min=30.260 mean=32.954 max=38.080 md5=b9687e86523929a6
+R h1 wA p2 TIMING n=10 kernel_us median=25.700 min=16.520 mean=26.228 max=31.740 md5=b9687e86523929a6
+R h1 wA p3 TIMING n=10 kernel_us median=22.660 min=16.320 mean=22.078 max=26.680 md5=b9687e86523929a6
+R h2 wA p1 TIMING n=10 kernel_us median=30.700 min=21.520 mean=29.178 max=31.900 md5=1025b13909b52042
+R h2 wA p2 TIMING n=10 kernel_us median=33.700 min=29.380 mean=34.606 max=43.780 md5=1025b13909b52042
+R h2 wA p3 TIMING n=10 kernel_us median=30.660 min=22.480 mean=30.912 max=39.280 md5=1025b13909b52042
+=== KNIFE h1k ===
+R h1k wA p1 TIMING n=10 kernel_us median=110.560 min=109.920 mean=110.572 max=111.820 md5=5bb361e23ac4b1b6
+R h1k wA p2 TIMING n=10 kernel_us median=110.860 min=101.600 mean=108.716 max=115.340 md5=5bb361e23ac4b1b6
+R h1k wA p3 TIMING n=10 kernel_us median=112.680 min=107.700 mean=112.060 max=113.900 md5=5bb361e23ac4b1b6
+R h1k wB p1 TIMING n=10 kernel_us median=78.320 min=76.240 mean=77.752 max=78.600 md5=32d280bcfb1be732
+R h1k wB p2 TIMING n=10 kernel_us median=74.800 min=66.440 mean=75.054 max=83.420 md5=32d280bcfb1be732
+R h1k wB p3 TIMING n=10 kernel_us median=78.600 min=75.700 mean=78.870 max=85.180 md5=32d280bcfb1be732
+== GCDONE ==

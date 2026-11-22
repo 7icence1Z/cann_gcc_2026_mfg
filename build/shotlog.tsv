@@ -273,3 +273,8 @@
 2026-11-22 21:45:58	v601-spin0	6b02f21685ad43bbe016d436	Pass prec=1 10.280us	Pass prec=1 7.610us	Pass	3-7=PPPPP 8=P@7.803us
 2026-11-22 21:58:27	v602-cap12	6b02f50385ad43bbe01dee1e	Pass prec=1 12.657us	Pass prec=1 7.230us	Pass	3-7=PPPPP 8=P@9.360us
 2026-11-22 22:08:47	v603-mssplit	6b02f76f85ad43bbe023e92d	Pass prec=1 18.163us	Pass prec=1 16.197us	Pass	3-7=PPPPP 8=P@7.853us
+2026-11-22 23:05:57	v605-c3skip	6b0304d685ad43bbe044a99d	Pass prec=1 10.090us	Pass prec=1 7.513us	Pass	3-7=PPPPP 8=P@7.973us
+2026-11-22 23:16:31	v604-msbulk	6b03075685ad43bbe04a5ac2	Pass prec=1 10.363us	Pass prec=1 7.787us	Pass	3-7=PPPPP 8=P@8.307us
+2026-11-22 23:45:12	v606-kk512	6b030bcc85ad43bbe0555610	Pass prec=1 9.897us	Pass prec=1 7.213us	Pass	3-7=PPPPP 8=P@7.647us
+2026-11-22 23:58:4x	v607-emptyvec	6b030e6b85ad43bbe05bc2c7	Runtime Error	-	-	RE case1（Duplicate 落 8B 粒度偏移）
+2026-11-22 23:5x	v608-alignfill	6b03103d85ad43bbe06070b2	Pass prec=1 9.730us	Pass prec=1 7.430us	Pass	3-8=PPPPPP 均分28.56 c3=110.852(+1.5%)
