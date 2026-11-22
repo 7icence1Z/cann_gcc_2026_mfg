@@ -22,7 +22,7 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
-BASE = ROOT / "ops" / "radius" / "v511-f2cast"
+BASE = ROOT / "ops" / "radius" / (sys.argv[2] if len(sys.argv) > 2 else "v511-f2cast")
 OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else (
     ROOT / "build" / "devlab" / "wr" / "_pkg511")
 
@@ -255,6 +255,45 @@ PATCHES = [
      "    }\n"
      "    if ((a.diag & 4096u) != 0u) {                                              // bit12 倒扫臂 +16",
      "bucket cost arm bit13"),
+
+    # ---- 20. 屏障臂（bit14 = 16384 ⇒ 用 V_S 事件替代 PIPE_ALL 全冲刷）----
+    #   依 4.9(b)：网格臂 0.53 cycle/对 vs 同族理想 0.156 ⇒ 差异全在**每 (查询,块) 的固定开销**里，
+    #   而这里每 (查询,块) 有一次 `PipeBarrier<PIPE_ALL>()`（全流水冲刷）。语义只需要
+    #   「向量写完 → 标量读」，正是 V_S 事件对 ⇒ 用最小的同步替代全冲刷（**替换，不是新增**）。
+    ("op_kernel/radius.cpp",
+     "                PipeBarrier<PIPE_ALL>();   // V(GatherMask) 写完 → 标量读 sel（与 v355 同位同形态）",
+     "                if ((a.diag & 16384u) != 0u) {   // [WR511] bit14：最小同步 V_S 取代全冲刷\n"
+     "                    SetFlag<HardEvent::V_S>(6);\n"
+     "                    WaitFlag<HardEvent::V_S>(6);\n"
+     "                } else {\n"
+     "                    PipeBarrier<PIPE_ALL>();   // V(GatherMask) 写完 → 标量读 sel（与 v355 同位同形态）\n"
+     "                }",
+     "barrier arm bit14"),
+
+    # ---- 21. 抽取臂（bit15 = 32768 ⇒ 只做向量 ALU + CompareScalar，跳过压实与逐命中写）----
+    #   4.9(b) 说网格臂 0.53 cycle/对，而每对子的 ALU 只有 9 条向量指令（8 算术 + 1 比较）
+    #   = 9 × 32 = 288 cycle / 2048 对 = 0.14 cycle/对 ⇒ **每 (查询,块) 有约 777 cycle 的固定开销**。
+    #   本臂把「压实(GatherMask) + 逐命中标量写」整段跳过 ⇒ 差值就是那 777 的开销在哪一半。
+    #   输出当然不对（只有本仪器用，判题包没有这段）。
+    ("op_kernel/radius.cpp",
+     "                PipeBarrier<PIPE_V>();     // CompareScalar 写掩码 → GatherMask 读掩码",
+     "                if ((a.diag & 32768u) != 0u) { continue; }   // [WR511] bit15：只量 ALU+比较\n"
+     "                PipeBarrier<PIPE_V>();     // CompareScalar 写掩码 → GatherMask 读掩码",
+     "extract-skip arm bit15"),
+
+    # ---- 22. 真·地板臂（bit16 = 65536 ⇒ 进 `RadiusRunRange` 即返回；`a.diag` 已可见）----
+    #   4.10 的教训：`bit2` 用的是 `td_.diag`，在大格上**没真提前返回**（hash 与 d0 相同）。
+    #   这里把返回点挪到函数入口，位置在 `#ifdef RADIUS_HAVE_VEC` **之前** ⇒ 无条件编译、
+    #   且此时 `args_.diag = td.diag` 已经赋值过（Process 里 L2131 早于调用）。
+    ("op_kernel/radius.cpp",
+     "template <int DD, bool FP16>\n"
+     "__aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,\n"
+     "                                      int64_t a0, int64_t b0, int64_t a1, int64_t b1) {",
+     "template <int DD, bool FP16>\n"
+     "__aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,\n"
+     "                                      int64_t a0, int64_t b0, int64_t a1, int64_t b1) {\n"
+     "    if ((a.diag & 65536u) != 0u) { a.o0[0] = -888888LL; return; }   // [WR511] bit16 MARKER",
+     "true floor arm bit16"),
 ]
 
 

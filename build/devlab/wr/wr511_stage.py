@@ -18,6 +18,7 @@
 ⚠️ 远端目录与 `wr_stage.py` 共用 `/workspace/dsh/wr`（临时诊断区）⇒ **wr511 的 up 会覆盖 v373 孪生**，
    需要时重新 `wr_stage.py up` 即可。两具孪生不同时在线，这是刻意的（避免读错包）。
 """
+import os
 import pathlib
 import sys
 
@@ -26,7 +27,8 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE))
 import wr_stage  # noqa: E402
 
-PKG = HERE / "_pkg511"
+# [v540] 允许用环境变量换孪生目录：`WR_PKG=_pkg511p` ⇒ 送 v540-plane 那具做真机 A/B。
+PKG = HERE / os.environ.get("WR_PKG", "_pkg511")
 if not PKG.exists():
     print("缺 %s —— 先跑 python -B build/devlab/wr/wr511_mk.py" % PKG)
     sys.exit(2)

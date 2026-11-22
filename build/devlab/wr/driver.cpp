@@ -35,12 +35,16 @@ static unsigned short f2h(float f)
     return (unsigned short)(s | ((unsigned)e << 10) | (m >> 13));
 }
 
-struct Cell { int fp16; int n; int m; int K; };
+// [WR541] bx/by/d 三字段是给 **多批（seg）格** 用的：判题 c2/c8 是 bx=2、by=2 的 seg 形状
+//   （v538 权重解码，见 PORTAL §4.7/§4.11），而本仪器原来只会造 `px=[0,n]` 的单批输入
+//   ⇒ seg 那条路（逐查询标量 `RadiusScanQuery`）在真机上**从来没有被逐字节看过**。
+//   默认 1/1/3 ⇒ 老格子的行为一字不变。
+struct Cell { int fp16; int n; int m; int K; int bx = 1; int by = 1; int d = 3; };
 
 static int run_cell(aclrtStream stream, const Cell& c, const int* dl, int nd, int reps,
                     double* mn, double* md)
 {
-    const int D = 3;
+    const int D = c.d;
     const double fill = 0.12125;                       // c1 golden: 291/2400 slots filled
     int hits = (int)(fill * c.K + 0.5);
     if (hits < 1) { hits = 1; }
@@ -67,18 +71,23 @@ static int run_cell(aclrtStream stream, const Cell& c, const int* dl, int nd, in
     int rc = 0;
     rc |= (int)aclrtMalloc(&dx, bx, ACL_MEM_MALLOC_HUGE_FIRST);
     rc |= (int)aclrtMalloc(&dy, by, ACL_MEM_MALLOC_HUGE_FIRST);
-    rc |= (int)aclrtMalloc(&dpx, 16, ACL_MEM_MALLOC_HUGE_FIRST);
-    rc |= (int)aclrtMalloc(&dpy, 16, ACL_MEM_MALLOC_HUGE_FIRST);
+    rc |= (int)aclrtMalloc(&dpx, 64, ACL_MEM_MALLOC_HUGE_FIRST);
+    rc |= (int)aclrtMalloc(&dpy, 64, ACL_MEM_MALLOC_HUGE_FIRST);
     rc |= (int)aclrtMalloc(&dout, bo, ACL_MEM_MALLOC_HUGE_FIRST);
     if (rc != 0) { printf("malloc fail\n"); return 2; }
 
-    std::vector<int64_t> pxh = {0, (int64_t)c.n}, pyh = {0, (int64_t)c.m};
+    // [WR541] 多批：px = [0, n/bx, 2n/bx, …, n]（题面 L267 要求单调不减且末项 = n）
+    std::vector<int64_t> pxh, pyh;
+    for (int b = 0; b <= c.bx; ++b) { pxh.push_back((int64_t)((long long)c.n * b / c.bx)); }
+    for (int b = 0; b <= c.by; ++b) { pyh.push_back((int64_t)((long long)c.m * b / c.by)); }
+    const size_t pbx = pxh.size() * 8u, pby = pyh.size() * 8u;
     CK(aclrtMemcpy(dx, bx, c.fp16 ? (void*)hxh.data() : (void*)hx.data(), bx, ACL_MEMCPY_HOST_TO_DEVICE));
     CK(aclrtMemcpy(dy, by, c.fp16 ? (void*)hyh.data() : (void*)hy.data(), by, ACL_MEMCPY_HOST_TO_DEVICE));
-    CK(aclrtMemcpy(dpx, 16, pxh.data(), 16, ACL_MEMCPY_HOST_TO_DEVICE));
-    CK(aclrtMemcpy(dpy, 16, pyh.data(), 16, ACL_MEMCPY_HOST_TO_DEVICE));
+    CK(aclrtMemcpy(dpx, pbx, pxh.data(), pbx, ACL_MEMCPY_HOST_TO_DEVICE));
+    CK(aclrtMemcpy(dpy, pby, pyh.data(), pby, ACL_MEMCPY_HOST_TO_DEVICE));
 
-    int64_t dimsX[2] = {c.n, D}, dimsY[2] = {c.m, D}, dimsP[1] = {2};
+    int64_t dimsX[2] = {c.n, D}, dimsY[2] = {c.m, D}, dimsP[1] = {(int64_t)pxh.size()};
+    int64_t dimsQ[1] = {(int64_t)pyh.size()};
     int64_t dimsO[2] = {2, (int64_t)c.m * c.K};
     int64_t stX[2] = {D, 1}, stY[2] = {D, 1}, stP[1] = {1};
     int64_t stO[2] = {(int64_t)c.m * c.K, 1};
@@ -86,7 +95,7 @@ static int run_cell(aclrtStream stream, const Cell& c, const int* dl, int nd, in
     aclTensor* tx = aclCreateTensor(dimsX, 2, dt, stX, 0, ACL_FORMAT_ND, dimsX, 2, dx);
     aclTensor* ty = aclCreateTensor(dimsY, 2, dt, stY, 0, ACL_FORMAT_ND, dimsY, 2, dy);
     aclTensor* tpx = aclCreateTensor(dimsP, 1, ACL_INT64, stP, 0, ACL_FORMAT_ND, dimsP, 1, dpx);
-    aclTensor* tpy = aclCreateTensor(dimsP, 1, ACL_INT64, stP, 0, ACL_FORMAT_ND, dimsP, 1, dpy);
+    aclTensor* tpy = aclCreateTensor(dimsQ, 1, ACL_INT64, stP, 0, ACL_FORMAT_ND, dimsQ, 1, dpy);
     aclTensor* to = aclCreateTensor(dimsO, 2, ACL_INT64, stO, 0, ACL_FORMAT_ND, dimsO, 2, dout);
     if (!tx || !ty || !tpx || !tpy || !to) { printf("tensor fail\n"); return 2; }
 
@@ -124,6 +133,15 @@ static int run_cell(aclrtStream stream, const Cell& c, const int* dl, int nd, in
     aclrtEvent e0 = nullptr, e1 = nullptr;
     CK(aclrtCreateEvent(&e0));
     CK(aclrtCreateEvent(&e1));
+    // [WR541] **每格预热 2 发**（不计时）：`0,4` 与 `4,0` 两列暴露了"臂 0 位置"的固定代价
+    //   （fp16 那两行两臂代码完全相同，却差 24~49 µs ⇒ 该格第一次进来的 TLB/缓存冷启算在了臂 0 头上）。
+    //   预热把这份冷启挪出计时区，之后臂位置才可比。⚠️ 加了预热后与旧日志不可直接比（旧日志无预热）。
+    for (int k = 0; k < nd; ++k) {
+        CK(aclrtSynchronizeStream(stream));
+        CK(aclnnRadius(ws[k], wsSize[k], exec[k], stream));
+        CK(aclnnRadius(ws[k], wsSize[k], exec[k], stream));
+        CK(aclrtSynchronizeStream(stream));
+    }
     const int PASSES = 5;
     std::vector< std::vector<double> > tv((size_t)nd), dv((size_t)nd);
     for (int k = 0; k < nd; ++k) { tv[(size_t)k].reserve((size_t)(reps * PASSES)); }
@@ -165,7 +183,8 @@ static int run_cell(aclrtStream stream, const Cell& c, const int* dl, int nd, in
         }
         hh[k] = h; ez[k] = z;
     }
-    printf("CELL fp16=%d n=%-5d m=%-3d K=%-4d fills=%-5ld |", c.fp16, c.n, c.m, c.K, fills);
+    printf("CELL fp16=%d n=%-5d m=%-3d K=%-4d bx=%d by=%d D=%d fills=%-5ld |",
+           c.fp16, c.n, c.m, c.K, c.bx, c.by, c.d, fills);
     for (int k = 0; k < nd; ++k) {
         printf(" d%d:%7.3f", dl[k], mn[k]);
     }
@@ -244,6 +263,29 @@ int main(int argc, char** argv)
         const int dcf[2] = {1, 0};
         for (int i = 0; i < 2; ++i) {
             Cell c; c.fp16 = dcf[i]; c.n = dc[i][0]; c.m = dc[i][1]; c.K = dc[i][2];
+            cells.push_back(c);
+        }
+    }
+    // [WR511] **判题风格的小 m**（v536 尺子读数：8 格全部 m < 512）：
+    //   每核查询数 = m/40 < 13 ⇒ 这些格子才是 c4/c5/c6 的真实形状。
+    //   若 m=256 档在本机也读 ~1300 µs ⇒ 判题 c4 的形状被复现；若只读 ~40 µs ⇒ 我们对 c4 还有未知项。
+    {
+        const int sm[4][2] = {{20000, 256}, {20000, 64}, {20000, 32}, {60000, 256}};
+        for (int i = 0; i < 4; ++i) {
+            Cell c; c.fp16 = 0; c.n = sm[i][0]; c.m = sm[i][1]; c.K = 64;
+            cells.push_back(c);
+        }
+    }
+
+    // [WR541] **多批（seg）格**：判题 c2（D=2 fp32，bx=by=2）与 c8（D=2 fp16，bx=by=2）是 8 格里
+    //   **唯一走逐查询标量 `RadiusScanQuery`** 的两格（v538 权重解码 + `bx>1 && by>1` ⇒ seg）。
+    //   这四格之前在本仪器上完全不存在 ⇒ seg 路的任何改动都只能靠判题单发（±3 µs 噪声）。
+    //   现在可以：① 看 seg 路的绝对耗时；② 用 diag 臂做 **旧臂 vs 新臂逐字节对拍 + 配对计时**。
+    {
+        const int sg[4][4] = {{512, 20, 16, 0}, {1024, 20, 16, 0}, {512, 20, 16, 1}, {1024, 20, 16, 1}};
+        for (int i = 0; i < 4; ++i) {
+            Cell c; c.fp16 = sg[i][3]; c.n = sg[i][0]; c.m = sg[i][1]; c.K = sg[i][2];
+            c.bx = 2; c.by = 2; c.d = 2;
             cells.push_back(c);
         }
     }
