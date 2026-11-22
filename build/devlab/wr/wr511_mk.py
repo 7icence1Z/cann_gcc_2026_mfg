@@ -117,6 +117,23 @@ PATCHES = [
      "    if ((td_.diag & 4u) != 0u) {   // [WR511] bit2 入口天花板：读 tiling 后立即返回\n"
      "        return;\n    }",
      "entry-return bit2"),
+
+    # ---- 12. 核数臂（bit3 = 8）：把 block_dim 压到 4 ----
+    #   为什么要问这个：入口那 12 µs 里唯一还可能是**我们自己的**旋钮就是核数。
+    #   框架 fork 出来的核越多、每个核都要各自做一次 tiling GM→UB 读 + 唤醒；c1/c2/c8 的 m 都只有 20
+    #   ⇒ 20 个核每个只摊到 1 条查询，若"每核唤醒/读 tiling"是常数，压核数就能直接省下入口。
+    #   语义不变：内核本来就按 `q0 = m*bid/bn` 分查询（核数 < m 是正常路径）。
+    ("op_host/radius.cpp",
+     "        int32_t block_dim = num_cores_aiv;\n"
+     "        if (m > 0 && m < static_cast<int64_t>(block_dim)) {\n"
+     "            block_dim = static_cast<int32_t>(m);\n"
+     "        }",
+     "        int32_t block_dim = num_cores_aiv;\n"
+     "        if (m > 0 && m < static_cast<int64_t>(block_dim)) {\n"
+     "            block_dim = static_cast<int32_t>(m);\n"
+     "        }\n"
+     "        if ((tiling->diag & 8u) != 0u) { block_dim = 4; }   // [WR511] bit3 核数臂",
+     "blocks arm bit3"),
 ]
 
 

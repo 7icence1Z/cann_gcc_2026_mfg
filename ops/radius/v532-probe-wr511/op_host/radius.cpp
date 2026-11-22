@@ -112,6 +112,7 @@ namespace optiling {
         if (m > 0 && m < static_cast<int64_t>(block_dim)) {
             block_dim = static_cast<int32_t>(m);
         }
+        if ((tiling->diag & 8u) != 0u) { block_dim = 4; }   // [WR511] bit3 核数臂
         if (block_dim < 1) { block_dim = 1; }
         context->SetBlockDim(block_dim);
 
