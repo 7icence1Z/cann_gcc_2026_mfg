@@ -134,6 +134,26 @@ PATCHES = [
      "        }\n"
      "        if ((tiling->diag & 8u) != 0u) { block_dim = 4; }   // [WR511] bit3 核数臂",
      "blocks arm bit3"),
+
+    # ---- 13. 单核臂（bit4 = 16）：block_dim 压到 1 ----
+    #   用户问「小 case 会不会放单核反而更快」。20→4 已经慢 3.31 µs，这里把曲线补到 1，
+    #   直接量「每核唤醒/读 tiling」的常数到底存不存在。
+    ("op_host/radius.cpp",
+     "        if ((tiling->diag & 8u) != 0u) { block_dim = 4; }   // [WR511] bit3 核数臂",
+     "        if ((tiling->diag & 8u) != 0u) { block_dim = 4; }   // [WR511] bit3 核数臂\n"
+     "        if ((tiling->diag & 16u) != 0u) { block_dim = 1; }  // [WR511] bit4 单核臂",
+     "onecore arm bit4"),
+
+    # ---- 14. 2^n 核臂（bit5 = 32 → 16 核，bit6 = 64 → 8 核）----
+    #   用户补的常识：2^n 核通常比邻近的非 2^n 核快。本仓 `block_dim = min(m, num_cores)` 在 m=20 时给出
+    #   **20 核（非 2^n）**、m=40 时 **40 核**、m=75 时 40 核 ⇒ 若这条常识成立，改成 16 / 32 就是**纯赚**
+    #   （host-only 改动，内核一字不动，语义完全不变 ⇒ 没有体积税、没有入口税）。
+    ("op_host/radius.cpp",
+     "        if ((tiling->diag & 16u) != 0u) { block_dim = 1; }  // [WR511] bit4 单核臂",
+     "        if ((tiling->diag & 16u) != 0u) { block_dim = 1; }  // [WR511] bit4 单核臂\n"
+     "        if ((tiling->diag & 32u) != 0u && block_dim > 16) { block_dim = 16; }  // [WR511] bit5 =16 核\n"
+     "        if ((tiling->diag & 64u) != 0u && block_dim > 8)  { block_dim = 8;  }  // [WR511] bit6 =8 核",
+     "pow2 arms bit5/bit6"),
 ]
 
 
