@@ -154,6 +154,107 @@ PATCHES = [
      "        if ((tiling->diag & 32u) != 0u && block_dim > 16) { block_dim = 16; }  // [WR511] bit5 =16 核\n"
      "        if ((tiling->diag & 64u) != 0u && block_dim > 8)  { block_dim = 8;  }  // [WR511] bit6 =8 核",
      "pow2 arms bit5/bit6"),
+
+    # ---- 15. 计时尺臂（bit7 = 128 → spin=8；bit8 = 256 → spin = n>>8）----
+    #   v511 里 [v319] 的计时尺还在（`if (td_.spin != 0u)` 那段 64 位乘加链，1 权重 = 30000 次），
+    #   只是 host 把它置 0 了。这里把 spin 接到 diag 上 ⇒ **纯 host 改动**，量出 1 权重的 µs，
+    #   再用「spin = n>>8」做**解码正控**（devlab 的 n 是已知的）。
+    ("op_host/radius.cpp",
+     "    tiling->spin = spin;",
+     "    tiling->spin = spin;\n"
+     "    if ((tiling->diag & 128u) != 0u) { tiling->spin = 8u; }                    // [WR511] bit7 尺子标定\n"
+     "    if ((tiling->diag & 256u) != 0u) {                                          // [WR511] bit8 n 档位正控\n"
+     "        tiling->spin = (static_cast<uint32_t>(n) >> 8);\n"
+     "    }",
+     "ruler arms bit7/bit8"),
+
+    # ---- 16. 烧时间助手（"哪条臂跑了"的信号发生器）----
+    #   只在本 devlab 孪生包里存在；判题包（v511 血统）没有这段 ⇒ 永不进判题。
+    ("op_kernel/radius.cpp",
+     "template <int DD, bool FP16>\n__aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,",
+     "// [WR511] 烧时间助手：1 权重 = 30000 次 64 位串行乘加（同 [v319] 尺子口径，平台实测 70 us/权重）。\n"
+     "//   把「这条臂跑没跑」编码进耗时（跑了才烧）⇒ 一发读出路由 + 各臂实测代价。\n"
+     "__aicore__ inline void Wr511Burn(const RadiusCoreArgs &a, uint32_t w) {\n"
+     "    if (w == 0u) { return; }\n"
+     "    const int64_t iters = static_cast<int64_t>(w) * 30000LL;\n"
+     "    uint64_t acc = 0;\n"
+     "    for (int64_t t = 0; t < iters; ++t) { acc = acc * 6364136223846793005ULL + static_cast<uint64_t>(t); }\n"
+     "    if (acc == 0x5DEECE66DULL) { a.o0[0] = -777777LL; }\n"
+     "}\n"
+     "\n"
+     "template <int DD, bool FP16>\n"
+     "__aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,",
+     "burn helper"),
+
+    # ---- 17. 强制臂（bit9=512 门控 / bit10=1024 网格 / bit11=2048 桶 / bit12=4096 倒扫）----
+    #   每条强制臂带**专属烧量** ⇒ Δ 直接解出"跑了哪条、成没成"；臂真实代价 = Δ − 已知烧量（70 us/权重）。
+    ("op_kernel/radius.cpp",
+     "#ifdef RADIUS_HAVE_VEC\n    // [v368 · 第 158 炮] **本发唯一变量**：进臂门从 `!a.seg` 松成 `(!a.seg || a.bx == 1)`。",
+     "#ifdef RADIUS_HAVE_VEC\n"
+     "    // ---- [WR511] 强制臂：diag bit=0 时一字不执行（判题路径不受影响）----\n"
+     "    if ((a.diag & 512u) != 0u) {                                               // bit9 门控臂 +8\n"
+     "        if (FP16) { RadiusVecGateScanHalf<DD>(a, qs0, qs1, a0, b0, a1, b1); }\n"
+     "        else      { RadiusVecGateScan<DD>(a, qs0, qs1, a0, b0, a1, b1); }\n"
+     "        Wr511Burn(a, 8u);\n"
+     "        return;\n"
+     "    }\n"
+     "    if ((a.diag & 1024u) != 0u) {                                              // bit10 网格臂: 成+2 / 败+16\n"
+     "        if (RadiusGridScan<DD, FP16>(a, qs0, qs1, a0, b0, a1, b1)) { Wr511Burn(a, 2u); return; }\n"
+     "        Wr511Burn(a, 16u);\n"
+     "    }\n"
+     "    if ((a.diag & 2048u) != 0u) {                                              // bit11 桶臂: 成+4 / 败+32\n"
+     "        if (!FP16 && RadiusBucketScan<DD>(a, qs0, qs1, a0, b0, a1, b1)) { Wr511Burn(a, 4u); return; }\n"
+     "        Wr511Burn(a, 32u);\n"
+     "        RadiusRunRangeBlocked<DD, FP16>(a, qs0, qs1, a0, b0, a1, b1);\n"
+     "        return;\n"
+     "    }\n"
+     "    if ((a.diag & 4096u) != 0u) {                                              // bit12 倒扫臂 +16\n"
+     "        RadiusRunRangeBlocked<DD, FP16>(a, qs0, qs1, a0, b0, a1, b1);\n"
+     "        Wr511Burn(a, 16u);\n"
+     "        return;\n"
+     "    }\n"
+     "    // [v368 · 第 158 炮] **本发唯一变量**：进臂门从 `!a.seg` 松成 `(!a.seg || a.bx == 1)`。",
+     "force arms with burns"),
+
+    # ---- 18. 桶建成本微基准（bit13 = 8192）----
+    #   c4/c5 的 13× 只能靠"跳过对子"补，而跳过必须先建空间格（每核 O(n) 一次）。
+    #   每核查询数 = m/40（c4 约 102、c5 约 26）⇒ 建格必须显著便宜于 n×0.5 cycle/对才划算。
+    #   这里直接量"每点一次 UB 随机读改写"（scatter 的主导项）：建格总成本 ≈ n × 这个数。
+    ("op_kernel/radius.cpp",
+     "template <int DD, bool FP16>\n__aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,",
+     "// [WR511] 桶建成本微基准：每点 1 次 xorshift + 1 次 UB 随机读改写（= 计数排序 scatter 的主导项）。\n"
+     "//   返回后调用方立刻 return ⇒ 输出不写（只在本仪器里用，判题包没有这段）。\n"
+     "__aicore__ inline void Wr511BucketCost(const RadiusCoreArgs &a) {\n"
+     "    enum { WGC = 4096 };\n"
+     "    AscendC::LocalTensor<int32_t> cnt(AscendC::TPosition::VECCALC, 160u * 1024u, (uint32_t)WGC);\n"
+     "    for (int64_t i = 0; i < (int64_t)WGC; ++i) { cnt.SetValue(i, 0); }\n"
+     "    uint32_t h = 2463534242u;\n"
+     "    int64_t acc = 0;\n"
+     "    const int64_t np = static_cast<int64_t>(a.n);\n"
+     "    for (int64_t i = 0; i < np; ++i) {\n"
+     "        h ^= h << 13; h ^= h >> 17; h ^= h << 5;\n"
+     "        const int32_t id = static_cast<int32_t>(h & 4095u);\n"
+     "        const int32_t v = cnt.GetValue(id);\n"
+     "        cnt.SetValue(id, v + 1);\n"
+     "        acc += v;\n"
+     "    }\n"
+     "    if (acc == 0x7fffffffLL) { a.o0[0] = -777777LL; }\n"
+     "}\n"
+     "\n"
+     "template <int DD, bool FP16>\n"
+     "__aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,",
+     "bucket cost helper"),
+
+    # ---- 19. 微基准臂（bit13 = 8192）----
+    ("op_kernel/radius.cpp",
+     "    if ((a.diag & 4096u) != 0u) {                                              // bit12 倒扫臂 +16",
+     "    if ((a.diag & 8192u) != 0u) {                                              // bit13 只建桶 +1\n"
+     "        Wr511BucketCost(a);\n"
+     "        Wr511Burn(a, 1u);\n"
+     "        return;\n"
+     "    }\n"
+     "    if ((a.diag & 4096u) != 0u) {                                              // bit12 倒扫臂 +16",
+     "bucket cost arm bit13"),
 ]
 
 

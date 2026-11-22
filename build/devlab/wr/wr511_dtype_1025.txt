@@ -1,0 +1,51 @@
+﻿[wr511] PKG=D:\cann_gcc_2026_mfg\build\devlab\wr\_pkg511
+kernel md5 = 2e13fc0d1a65136fec64954ab381df8e
+g++ bin=74848 B
+VARIANT=wr-diag MD5=2e13fc0d1a65136fec64954ab381df8e D=3 reps=10 dmask=0
+CELL fp16=0 n=256   m=20  K=120  fills=228   | d0:  8.760
+CELL fp16=0 n=256   m=20  K=120  fills=236   | d0:  9.240
+CELL fp16=0 n=256   m=20  K=120  fills=252   | d0: 12.720
+CELL fp16=0 n=512   m=20  K=120  fills=224   | d0: 11.960
+CELL fp16=0 n=512   m=75  K=32   fills=241   | d0: 12.200
+CELL fp16=0 n=512   m=40  K=60   fills=245   | d0: 20.620
+CELL fp16=0 n=512   m=60  K=40   fills=242   | d0: 16.220
+CELL fp16=0 n=1024  m=20  K=120  fills=235   | d0: 12.420
+CELL fp16=0 n=1024  m=75  K=32   fills=248   | d0: 20.940
+CELL fp16=0 n=1024  m=40  K=60   fills=241   | d0: 13.760
+CELL fp16=0 n=1024  m=60  K=40   fills=283   | d0: 12.360
+CELL fp16=0 n=1792  m=20  K=120  fills=233   | d0: 15.000
+CELL fp16=0 n=1792  m=75  K=32   fills=285   | d0: 13.500
+CELL fp16=0 n=1792  m=40  K=60   fills=242   | d0: 23.820
+CELL fp16=0 n=1792  m=60  K=40   fills=277   | d0: 22.860
+CELL fp16=0 n=256   m=20  K=120  fills=217   | d0: 16.920
+CELL fp16=0 n=256   m=75  K=32   fills=219   | d0: 19.520
+CELL fp16=0 n=256   m=40  K=60   fills=190   | d0: 12.600
+CELL fp16=0 n=256   m=60  K=40   fills=268   | d0: 19.740
+CELL fp16=1 n=512   m=20  K=120  fills=245   | d0: 17.260
+CELL fp16=1 n=512   m=75  K=32   fills=247   | d0: 20.300
+CELL fp16=1 n=512   m=40  K=60   fills=221   | d0: 12.700
+CELL fp16=1 n=512   m=60  K=40   fills=251   | d0: 19.880
+CELL fp16=1 n=1024  m=20  K=120  fills=216   | d0: 18.360
+CELL fp16=1 n=1024  m=75  K=32   fills=269   | d0: 13.100
+CELL fp16=1 n=1024  m=40  K=60   fills=258   | d0: 22.380
+CELL fp16=1 n=1024  m=60  K=40   fills=258   | d0: 21.200
+CELL fp16=1 n=1792  m=20  K=120  fills=211   | d0: 11.380
+CELL fp16=1 n=1792  m=75  K=32   fills=281   | d0: 22.880
+CELL fp16=1 n=1792  m=40  K=60   fills=275   | d0: 15.340
+CELL fp16=1 n=1792  m=60  K=40   fills=252   | d0: 22.300
+CELL fp16=1 n=256   m=20  K=120  fills=231   | d0: 16.760
+CELL fp16=1 n=256   m=75  K=32   fills=274   | d0: 19.680
+CELL fp16=1 n=256   m=40  K=60   fills=233   | d0: 12.380
+CELL fp16=1 n=256   m=60  K=40   fills=232   | d0: 12.840
+CELL fp16=0 n=2048  m=20  K=32   fills=65    | d0: 19.760
+CELL fp16=0 n=2048  m=200 K=64   fills=1555  | d0: 22.720
+CELL fp16=1 n=2048  m=20  K=32   fills=81    | d0: 21.400
+CELL fp16=1 n=2048  m=200 K=64   fills=1480  | d0: 27.600
+CELL fp16=0 n=20000 m=4096 K=64   fills=30873 | d0:559.240
+CELL fp16=1 n=60000 m=4096 K=64   fills=31448 | d0:1312.020
+CELL fp16=0 n=8000  m=4096 K=64   fills=30484 | d0:340.780
+CELL fp16=0 n=20000 m=1024 K=64   fills=7896  | d0:136.560
+CELL fp16=1 n=20000 m=4096 K=64   fills=31128 | d0:561.320
+CELL fp16=0 n=60000 m=4096 K=64   fills=31583 | d0:1288.700
+----- driver rc=0 -----
+rc=0
