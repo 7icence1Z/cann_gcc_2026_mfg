@@ -85,6 +85,10 @@ namespace optiling {
         //   `op_kernel/radius.cpp` 与 v323 **逐字节相同**（S3 会证明这一点）。
         uint32_t spin = 0u;
         tiling->spin = spin;
+    if ((tiling->diag & 128u) != 0u) { tiling->spin = 8u; }                    // [WR511] bit7 尺子标定
+    if ((tiling->diag & 256u) != 0u) {                                          // [WR511] bit8 n 档位正控
+        tiling->spin = (static_cast<uint32_t>(n) >> 8);
+    }
 
         // ---- [v325] 查询分块宽度（一发之内同时扫三个 QB 档 + 两组对照格） ----
         //   只对单批（bx<=1 && by<=1 ⇒ kernel 里 seg=false）生效；多批（sg=true）照旧走 v324。

@@ -25,6 +25,4 @@ struct RadiusTilingData {
     //   只对 !seg（单批）路径生效，且**只改读侧复用与循环次序**，不改每查询的 j 升序
     //   ⇒ 输出与 v324 逐字节相同（本地 A/B 已证）。
     uint32_t qblk;
-    // [WR] write-end diagnostic: bit0 = skip hit writes, bit1 = skip empty fills.
-    uint32_t diag;
 };

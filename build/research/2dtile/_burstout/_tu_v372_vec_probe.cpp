@@ -478,6 +478,36 @@ inline void DataCopyPad(GlobalTensor<T> dst, const LocalTensor<T> &src, DataCopy
     for (uint32_t i = 0; i < n; ++i) { dst.p[i] = src.p[i]; }
 }
 
+// [detable · v380-notab] `DataCopyPadExtParams<T>` + GM->UB 跨步 `DataCopyPad`（原 shim 缺这两个声明）。
+//   语义按 CANN 的 `DataCopyExtParams` 口径实现：
+//     blockLen  = **字节**
+//     srcStride = 源侧**块间间隔**(gap)，单位**字节**  ⇒ 块 b 的源起点 = b*(blockLen + srcStride)
+//     dstStride = 目的侧**块间间隔**(gap)，单位 **32 B** ⇒ 块 b 的目的起点 = b*(perBlock + dstStride*8)
+//   这正是 `#if NRC_GM_PLANE` 支路要的形态：blockLen=4、srcStride=(DD-1)*4 ⇒ 每块跨 DD*4 字节 = 一个点。
+template <typename T>
+struct DataCopyPadExtParams {
+    bool isPad = false;
+    uint8_t leftPadding = 0;
+    uint8_t rightPadding = 0;
+    T paddingValue = (T)0;
+};
+
+template <typename T>
+inline void DataCopyPad(LocalTensor<T> dst, const GlobalTensor<T> &src,
+                        DataCopyExtParams p, DataCopyPadExtParams<T> pp) {
+    (void)pp;
+    ++g_n_dc;
+    const uint32_t esz = (uint32_t)sizeof(T);
+    const uint32_t perBlock = p.blockLen / esz;              // 每块元素数
+    const uint32_t srcGap = p.srcStride / esz;               // 源块间隔（元素）
+    const uint32_t dstGap = (p.dstStride * 32u) / esz;       // 目的块间隔（元素）
+    for (uint32_t b = 0; b < (uint32_t)p.blockCount; ++b) {
+        for (uint32_t i = 0; i < perBlock; ++i) {
+            dst.p[b * (perBlock + dstGap) + i] = src.p[b * (perBlock + srcGap) + i];
+        }
+    }
+}
+
 // CANN 语义（arithprogression_common_impl.h）：count > 8 时按每轮 64 元素 Adds 推进，
 //   每轮一个 PipeBarrier<PIPE_V>；NB=3840 约 60 轮。
 // 静态断言与 CreateVecIndex 同一条纪律：**必须显式 <int32_t>**

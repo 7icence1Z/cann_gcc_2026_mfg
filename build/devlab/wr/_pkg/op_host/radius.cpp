@@ -48,7 +48,6 @@ namespace optiling {
         const float *attr_r = (attrs != nullptr) ? attrs->GetFloat(0) : nullptr;
         const int64_t *attr_k = (attrs != nullptr) ? attrs->GetInt(1) : nullptr;
         const bool *attr_ign = (attrs != nullptr) ? attrs->GetBool(2) : nullptr;
-        const int64_t *attr_diag = (attrs != nullptr) ? attrs->GetInt(3) : nullptr;   // [WR]
         float r = (attr_r != nullptr) ? *attr_r : 1.0f;
         int64_t k = (attr_k != nullptr) ? *attr_k : 32;
         bool ignore_same = (attr_ign != nullptr) ? *attr_ign : false;
@@ -63,7 +62,6 @@ namespace optiling {
         tiling->by = static_cast<uint32_t>(by);
         tiling->isFp16 = (dtype_x == ge::DT_FLOAT16) ? 1u : 0u;
         tiling->ignoreSame = ignore_same ? 1u : 0u;
-        tiling->diag = (attr_diag != nullptr && *attr_diag > 0) ? static_cast<uint32_t>(*attr_diag) : 0u;   // [WR]
         tiling->r = r;
         // [v01-fix2] 必须用 "r > 0" 判据而不是 r*r：r 为负时 r*r > 0 会让 kernel 走进扫描分支
         //   并真的产生命中，而契约 C3 要求 r <= 0 一律无命中（题面：r = 0 时整段 (-1,-1)）。
@@ -157,7 +155,6 @@ namespace ops {
             this->Attr("r").AttrType(OPTIONAL).Float(1.0);
             this->Attr("max_num_neighbors").AttrType(OPTIONAL).Int(32);
             this->Attr("ignore_same_index").AttrType(OPTIONAL).Bool();
-            this->Attr("diag").AttrType(OPTIONAL).Int(0);   // [WR] diagnostic only
             this->SetInferShape(ge::InferShape).SetInferDataType(ge::InferDataType);
             this->AICore()
                 .SetTiling(optiling::TilingFunc)

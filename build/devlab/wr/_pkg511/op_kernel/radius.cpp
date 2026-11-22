@@ -1265,11 +1265,17 @@ __aicore__ inline bool RadiusGridScan(const RadiusCoreArgs &a, int64_t qs0, int6
                 // [v427] src0 从恒等表 `ixs` 换成**字节偏移表** `ix`（同一张表两用，见造表段）：
                 //   sel[r] = ix[第 r 个命中] = hit*(DD*4) ⇒ 下面除以编译期常量 `DD*4` 还原 hit。
                 //   本行以外的一切（掩码、maskCount、reduceMode、出参 selv）与基线逐字相同。
+                if ((a.diag & 32768u) != 0u) { continue; }   // [WR511] bit15：只量 ALU+比较
                 PipeBarrier<PIPE_V>();     // CompareScalar 写掩码 → GatherMask 读掩码
                 uint64_t selv = 0;
                 GatherMask(sel, ix.ReinterpretCast<int32_t>(), mk8.ReinterpretCast<uint32_t>(), true, nvu,
                            {1, 1, 0, 0}, selv);
-                PipeBarrier<PIPE_ALL>();   // V(GatherMask) 写完 → 标量读 sel（与 v355 同位同形态）
+                if ((a.diag & 16384u) != 0u) {   // [WR511] bit14：最小同步 V_S 取代全冲刷
+                    SetFlag<HardEvent::V_S>(6);
+                    WaitFlag<HardEvent::V_S>(6);
+                } else {
+                    PipeBarrier<PIPE_ALL>();   // V(GatherMask) 写完 → 标量读 sel（与 v355 同位同形态）
+                }
                 int64_t cntq = (int64_t)qct.GetValue((uint32_t)q);
                 int64_t nh = (int64_t)selv;
                 if (nh > (int64_t)NB) { nh = (int64_t)NB; }   // 防御：出参异常时不许越读 UB
@@ -1862,13 +1868,70 @@ __aicore__ inline bool RadiusBucketScan(const RadiusCoreArgs &a, int64_t qs0, in
 #endif  // RADIUS_HAVE_VEC
 
 // 一个核负责的查询区间 [q0, q1)：批号从二分起头，之后随 i 单调前进（O(B + 查询数)）
+// [WR511] 烧时间助手：1 权重 = 30000 次 64 位串行乘加（同 [v319] 尺子口径，平台实测 70 us/权重）。
+//   把「这条臂跑没跑」编码进耗时（跑了才烧）⇒ 一发读出路由 + 各臂实测代价。
+__aicore__ inline void Wr511Burn(const RadiusCoreArgs &a, uint32_t w) {
+    if (w == 0u) { return; }
+    const int64_t iters = static_cast<int64_t>(w) * 30000LL;
+    uint64_t acc = 0;
+    for (int64_t t = 0; t < iters; ++t) { acc = acc * 6364136223846793005ULL + static_cast<uint64_t>(t); }
+    if (acc == 0x5DEECE66DULL) { a.o0[0] = -777777LL; }
+}
+
+// [WR511] 桶建成本微基准：每点 1 次 xorshift + 1 次 UB 随机读改写（= 计数排序 scatter 的主导项）。
+//   返回后调用方立刻 return ⇒ 输出不写（只在本仪器里用，判题包没有这段）。
+__aicore__ inline void Wr511BucketCost(const RadiusCoreArgs &a) {
+    enum { WGC = 4096 };
+    AscendC::LocalTensor<int32_t> cnt(AscendC::TPosition::VECCALC, 160u * 1024u, (uint32_t)WGC);
+    for (int64_t i = 0; i < (int64_t)WGC; ++i) { cnt.SetValue(i, 0); }
+    uint32_t h = 2463534242u;
+    int64_t acc = 0;
+    const int64_t np = static_cast<int64_t>(a.n);
+    for (int64_t i = 0; i < np; ++i) {
+        h ^= h << 13; h ^= h >> 17; h ^= h << 5;
+        const int32_t id = static_cast<int32_t>(h & 4095u);
+        const int32_t v = cnt.GetValue(id);
+        cnt.SetValue(id, v + 1);
+        acc += v;
+    }
+    if (acc == 0x7fffffffLL) { a.o0[0] = -777777LL; }
+}
+
 template <int DD, bool FP16>
 __aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
                                       int64_t a0, int64_t b0, int64_t a1, int64_t b1) {
+    if ((a.diag & 65536u) != 0u) { a.o0[0] = -888888LL; return; }   // [WR511] bit16 MARKER
     // [v326] fp32 且单批（!seg）⇒ 走向量门控扫描（第 137 炮起的新主力路径）
     //   门控条件全部是**编译期或可证**的：`!FP16` 编译期常量；`!a.seg` 与 ① ② 两条等价性前提
     //   一一对应 ⇒ 其余所有格（fp16 的 c3/c5/c7、多批的 c2/c8）走的还是 v325 原路径，一个字节不动。
 #ifdef RADIUS_HAVE_VEC
+    // ---- [WR511] 强制臂：diag bit=0 时一字不执行（判题路径不受影响）----
+    if ((a.diag & 512u) != 0u) {                                               // bit9 门控臂 +8
+        if (FP16) { RadiusVecGateScanHalf<DD>(a, qs0, qs1, a0, b0, a1, b1); }
+        else      { RadiusVecGateScan<DD>(a, qs0, qs1, a0, b0, a1, b1); }
+        Wr511Burn(a, 8u);
+        return;
+    }
+    if ((a.diag & 1024u) != 0u) {                                              // bit10 网格臂: 成+2 / 败+16
+        if (RadiusGridScan<DD, FP16>(a, qs0, qs1, a0, b0, a1, b1)) { Wr511Burn(a, 2u); return; }
+        Wr511Burn(a, 16u);
+    }
+    if ((a.diag & 2048u) != 0u) {                                              // bit11 桶臂: 成+4 / 败+32
+        if (!FP16 && RadiusBucketScan<DD>(a, qs0, qs1, a0, b0, a1, b1)) { Wr511Burn(a, 4u); return; }
+        Wr511Burn(a, 32u);
+        RadiusRunRangeBlocked<DD, FP16>(a, qs0, qs1, a0, b0, a1, b1);
+        return;
+    }
+    if ((a.diag & 8192u) != 0u) {                                              // bit13 只建桶 +1
+        Wr511BucketCost(a);
+        Wr511Burn(a, 1u);
+        return;
+    }
+    if ((a.diag & 4096u) != 0u) {                                              // bit12 倒扫臂 +16
+        RadiusRunRangeBlocked<DD, FP16>(a, qs0, qs1, a0, b0, a1, b1);
+        Wr511Burn(a, 16u);
+        return;
+    }
     // [v368 · 第 158 炮] **本发唯一变量**：进臂门从 `!a.seg` 松成 `(!a.seg || a.bx == 1)`。
     //   依据：`seg = (bx > 1) || (by > 1)`；而 `bx == 1` 时 `px = [0, n]`（题面 L267/L268 钉死端点）
     //   ⇒ 任何查询的扫描窗恒为 `[0, n)`（`b >= bx` 的查询被标量链钳回批 0），且「从 xbe = n 回绕」
