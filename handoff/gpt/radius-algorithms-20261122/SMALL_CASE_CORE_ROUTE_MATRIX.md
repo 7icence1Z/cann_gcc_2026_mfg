@@ -5,51 +5,38 @@ Branch: dot/radius-algorithms-20261122
 
 ## Scope
 
-This handoff turns the latest 910B observations into one executable follow-up. It does not claim a new operator result or Judge result.
+This handoff turns the 910B observations into an executable follow-up. It does not claim a new operator result or Judge result.
 
-Observed hardware points from owner:
-- empty-kernel calibration: 48 blockDim = 9.250 us; 1 core = 3.547 us
-- full-path candidate: 8 core, tc2 = 8.49 us
-- full-path candidate: tc8 = 9.40 us, presumed same 8-core protocol
+Latest overnight corrections:
+- v597 and v598 were not identical host declarations; do not use them as a same-code repeat.
+- The empty-kernel multi-process sweep found a floor around 6.3 us with no reliable block-count slope. Retire the earlier 0.121 us/block model and any optimum-core formula derived from it.
+- c2/c8 are already near that floor (6.804 / 7.278 us in the corrected report). Core-count work on those cells is low priority.
+- The remaining algorithmic opportunity is primarily the W term of c3/c4/c5/c6, not another global small-cell core sweep.
 
-The last two must be rechecked with the same fixture, timing scope, warm/cold state, repetition count, and OUTBIN/canary check before being treated as final.
+## Valid declaration separation
 
-## Experiment A: core-count sweep
+Keep these comparisons separate:
+1. v597 hard cap=20 versus v598 mixed cap branches: declaration effect.
+2. v598 versus v600: same declaration comparison; investigate why c4/c5/c6 and c1 still differ.
+3. Algorithmic changes: compare only after the declaration and effective execution width are controlled.
 
-Keep binary, input bytes, shape, workspace, launch order, and output comparison fixed. Sweep:
-`core_count in {1,2,4,8,16,32,48}`
+## Algorithmic experiment targets
 
-For each c2/c4/c5/c6:
-1. discard a fixed warm-up prefix;
-2. collect at least 10 groups x 50 repetitions, preserving pair order and recording reverse-order repeats;
-3. report median and a robust spread, not the best run;
-4. record host wall time and device/event time separately if available;
-5. compare OUTBIN byte-for-byte and run canaries/guard regions.
+For c2/c8, do not spend another broad core sweep unless a new route changes the work itself. Candidate work-changing routes are:
+- query-owner direct top-k with fixed K selection;
+- fused distance + selection + writeback;
+- shape-gated dispatch with a known-good fallback.
 
-Do not rank a route unless correctness is unchanged.
+For c3/c4/c5/c6, prioritize algorithms that reduce W:
+- hierarchical partial top-k with K, 2K, and 4K partial winners;
+- tile reuse and fused distance/select to reduce GM round-trips;
+- layout/inline changes only when tied to a measured reduction in the W-like term.
 
-## Experiment B: route classification
+Every candidate requires exact OUTBIN, tie-break preservation, canaries, and synchronized timing.
 
-For every candidate winner record:
-- blockDim/core count and grid/tiling fields;
-- first global-memory read and output-write range;
-- whether a cross-core reduction/barrier occurs;
-- selected kernel/branch and compile flags;
-- cold versus warm timing;
-- whether the timing includes launch, synchronization, or only device execution.
+## Compact return format
 
-## Decision rules
-
-- If c2 and c8 both have stable single-digit minima at the same low core count, prioritize a per-cell route table.
-- If only c2 wins, do not generalize to c4/c5/c6.
-- If host and device scopes disagree materially, classify the result as timing-boundary evidence, not operator speedup.
-- If OUTBIN/canary differs, classify as invalid even if timing improves.
-- If the optimum moves with input address or order, investigate cache/TLB/reuse before changing arithmetic.
-- Only after this fingerprint is stable should CreateVecIndex be isolated as a single-variable A/B.
-
-## Immediate deliverable
-
-The next hardware return should be a compact table with rows c2/c4/c5/c6 and columns:
-`core_count, median_us, spread_us, timing_scope, warm/cold, OUTBIN_equal, canary_ok, route_id`.
+For each algorithm and cell report:
+`cell, route_id, declaration, effective_width_if_observable, median_us, p90_us, timing_scope, OUTBIN_equal, canary_ok`.
 
 No main update, no Judge submission, and no new branch are implied by this handoff.
