@@ -63,7 +63,9 @@ def main(a):
                 py.tofile(str(out / "ptry.bin"))
                 ref.tofile(str(out / "ref.bin"))
                 (out / "meta.txt").write_text(
-                    "%d %d %d %d 1 1 %.6f %s\n" % (m, K, n, D, r, dt.__name__), encoding="utf-8")
+                    "%d %d %d %d 1 1 %.6f %s\n"
+                    % (m, K, n, D, r, "fp16" if dt is np.float16 else "fp32"),
+                    encoding="utf-8")
                 emp = int((K - hits).sum())
                 print("FULLFIX %s m=%d K=%d n=%d D=%d %s r=%.6f slack=%.2f seed=%d "
                       "顶满=%d/%d 零命中=%d 空槽=%d 空槽占比=%.2f%% minHits=%d meanHits=%.1f"
