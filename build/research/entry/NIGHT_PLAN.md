@@ -122,3 +122,48 @@ host 侧改动、`KERNEL_TASK_TYPE MIX_AIV_1_0`、`MulAddDst`/FMA。
 
 **在满填档上重做 g1 分解**：昨夜 h1（空槽收尾）在 wA（填 8/64）上是 22.66 µs、刀后 −51.5%；但判题 c3 接近满填 ⇒ 空槽不是它的成本。
 需要把夹具填充率拉到 ~100%（放大半径或压 K），再测 g1/h1/g3/g4 ⇒ 差值就是**已填槽写入**的真实成本，那才是 c3 稠密臂 36% 的正主。
+### 2026-11-23 10:1x · `dotapi` 审计判决（dot 两个内核骨架）
+
+- **不能落地**：两骨架正文 **`AscendC::` 调用 0 处、`LocalTensor` 0 处**（唯一 include 是 `<cstdint>`），AscendC/Sort/Select 全在注释里 ⇒ 是 **host 标量伪码**，不是待编设备代码。
+- **算法契约违约（致命）**：`radius_partial_topk.h:14-22` 按 `(dist2,index)` 排序 = **最近 K**，而题面 L255「按扫描序取前 K，不是按距离」+ L310 禁止按距离排序 ⇒ 就算 API 全补齐也 **必 WA**；`:35` 空槽写 `{0.0f,-1}` 违反 `(-1,-1)`。
+- **无先例**：`Sort/MrgSort/Sort32/Select/WholeReduceSum/CumSum/ReduceSum` 在本仓 `ops/radius/v*/op_kernel/radius.cpp` **0 处活调用** ⇒ 「UB 内确定性 merge」整段不可落地。
+- **`#3 distance-select 融合 ≡ 现状（0 收益）`**：`v599:1006,1039,1239-1250` 里 `d2` 是 UB 张量、`Adds/Mul/Add` 原地累加后立刻 `CompareScalar(LE,r2)`，全文件**无一处对 `d2` 的 DataCopy** ⇒ **从来没有 distance 张量**可省；且累加次序被钉死 ⇒ FMA 化即 WA。**这条候选正式关闭。**
+- **平台兼容性门不一致**：对端只问「API 家族在不在」，漏掉我们真正死的两维：**放哪儿**（造表位置放向量原语 ⇒ 3 发独立 RE）与**地址形态**（UB 源基址 32 B、向量目的基址 32 B、`Gather` 偏移 24564 B 上限）。
+- 可复用清单（有本仓真机先例）：`Adds/Mul/Add`、`CompareScalar`(v373:1161)、`GatherMask`(:1178)、`Gather`(:1129，NB≤2048/偏移≤24564 B)、`Duplicate`(UB 起址 32 B：v607 RE → v608 Pass)、`DataCopyPad`(GM→UB :1103；UB→GM 源基址 32 B)、`Cast`(:1119)、`WholeReduceMax/Mins/Maxs/Muls`。
+### 2026-11-23 10:2x · dot 三审完毕（全部不可落地）+ 满填档夹具已就位 + h1k 撤回
+
+**① dot 包三个验证子代理的判决（`build/dotverify/{dotapi,dotsem,dottriage}/REPORT.md`）**
+
+| 审 | 判决 | 最硬的一条 |
+|---|---|---|
+| `dotapi`（API） | **不能落地** | 两骨架**正文 `AscendC::` 调用 0 处、`LocalTensor` 0 处**（唯一 include `<cstdint>`）⇒ 是 host 标量伪码；`Sort/MrgSort/Select/WholeReduceSum/CumSum` 本仓 **0 处活调用** |
+| `dotsem`（语义） | **不能当第二口径** | 14 个 variant 全部把「前 K 命中」实现成**最近 K**（排序键 `(distance,index)`），违反题面 L255/L310；签名没有 `ptr_x/ptr_y` ⇒ 批窗、`b>=bx` 空段、回绕尾段三件事**无法表达**；12 例逐槽不符 105/202 |
+| `dottriage`（39 条） | **16 关闭 / 22 半关闭 / 0 活口 / 1 不可行** | `#3 distance-select 融合 ≡ 现状`、`#10 pair-key 比较器` 无对应代码段且契约违约、`#11 直接写 OUTBIN` **本来就是直接写**、`#37 AABB` 与被关闭的块预筛是同一件事（第三次判） |
+
+⇒ **NIGHT_PLAN §「下一刀」里 #3/#10/#11 三条候选正式关闭**：33.3 µs 算术段与 23.1 µs 压实段**没有可删的结构**。
+⇒ `dottriage` 顺手给出一条判题级事实：**`tbest(c4)` 折合 0.0405 cyc/点对，低于算术硬底 0.109** ⇒ 榜首少扫 60~70% 的点；而「空间置换省点」因大 `n` 装不进 UB 已关闭 ⇒ **ms 三格没有 ≥2× 的路**。
+
+**② ⚠️ 语义边界（新，未裁决，不许改代码）**：`dotsem` 的 c12 用例证明「题面字面 `F[0:c]` 头段」与
+我们 `wrap-attr-global-scan` 格（`L = B ++ C ++ A`）在 **A 段有命中时会给出不同结果**（首差 slot=4）。
+这正是 AGENTS 记的「头尾重复点」缺陷。**现状 8/8 Pass ⇒ 判题 8 格没踩到** ⇒ 记为风险，不动作。
+
+**③ `gridcut` 复核结论：`h1k` 的 −51.5% 撤回，禁止引用。** 它用花括号深度自动定位 + shim 计数钉死：
+`RadiusPut2(...,-1,-1)` 全网格 **1082 次**（与我 `ref.bin` 普查独立吻合）、Δset = −2164、Δget = −950、`sk.burst` = 真。
+**可删上限 10.6 µs（每核 0.53 µs）vs 实测 115.7 µs** ⇒ 差一个数量级。
+最有把握的解释**不是这条 patch**：h1/h2/h1k 是从当时的 `proj_qq` 一棵树直的编，**`op_host/radius.cpp` 的 tiling 与 bd592 不同**
+⇒ OUTBIN 逐字节相同、时间差 2×，正是这个指纹。⇒ **wA 的 217 µs 与判题 c3 的 109 µs 不可比**（tiling 不同）。
+
+**④ 满填档夹具已建好（本地，零真机）**：`build/gridcut/gen_full.py`（新文件）
+
+| 夹具 | 顶满 | 空槽 | 空槽开销（20 核） |
+|---|---|---|---|
+| `fx_full` | 948/950 | **11（0.02%）** | **≈0.01 µs** |
+| `fx_half`（对照） | 0/950 | 30888（50.8%） | ≈15.1 µs |
+| 既有 `fx_wA` | 950/950（98.2% 口径下 1082 空槽） | 1082（1.8%） | ≈8.4 µs |
+
+⇒ **wA 本来就已经是满填档**（真正的缺口是「对照档」，现在有了 `fx_half`）。
+⇒ 一条命令跑完的阶梯 = `build/gridcut/full_ladder.sh`（臂：`bd592 / g1 / g2 / g3 / g4 / h1k`，夹具 `fx_full` + `fx_half`，3 进程 × reps=10 取 min，**全部臂走同一个 `build_priv.sh`+`proj_qq`** ⇒ 顺带把 h1k 的 host 变量消掉）。
+⇒ 判据预登记：**若 `fx_half − fx_full` 只在 `h1k` 上放大 >30 µs，则 h1k 的收益与空槽无关，废；若两臂差都 ≈15 µs，则空槽线正式收口（每核 ≤0.53 µs，不值得再打）。**
+
+**生成器踩的两个坑（已写进脚本头注释，别再踩）**：① 不能用「最小 |d2−r²| 裕度」当门槛（950×16384 里最近的一定 <1e-6）；
+② 也不能用「min(hits) ≥ K+2」当门槛（fp16 坐标只有 ~2^11 个格点 ⇒ 命中数分布远宽于二项，mean 92.8 时 min 低到 27 = 6.7σ）。正确判据 = **顶满率 ≥ 99.5%**。
