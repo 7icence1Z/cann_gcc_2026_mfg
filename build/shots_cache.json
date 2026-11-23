@@ -13198,5 +13198,965 @@
   "note": "v605-c3skip\t6b0304d685ad43bbe044a99d\t\t2026-11-22T23:05:57",
   "status": "Pass",
   "variant": "v605-c3skip"
+ },
+ "6b03075685ad43bbe04a5ac2": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 10.363
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 7.787
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 112.312
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 2659.64
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1796.069
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 871.674
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 10.83
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 8.307
+   }
+  ],
+  "fetched": "2026-11-23T11:43:51",
+  "note": "2026-11-22 23:16:31\tv604-msbulk\t6b03075685ad43bbe04a5ac2\tPass prec=1 10.363us\tPass prec=1 7.787us\tPass\t3-7=PPPPP 8=P@8.307us",
+  "status": "Pass",
+  "variant": "v604-msbulk"
+ },
+ "6b030bcc85ad43bbe0555610": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 9.897
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 7.213
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 111.909
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 2660.326
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1795.693
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 871.377
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 10.317
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 7.647
+   }
+  ],
+  "fetched": "2026-11-23T11:43:52",
+  "note": "2026-11-22 23:45:12\tv606-kk512\t6b030bcc85ad43bbe0555610\tPass prec=1 9.897us\tPass prec=1 7.213us\tPass\t3-7=PPPPP 8=P@7.647us",
+  "status": "Pass",
+  "variant": "v606-kk512"
+ },
+ "6b030e6b85ad43bbe05bc2c7": {
+  "cases": [
+   {
+    "prec": 0.0,
+    "status": "Runtime Error",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   }
+  ],
+  "fetched": "2026-11-23T11:43:53",
+  "note": "2026-11-22 23:58:4x\tv607-emptyvec\t6b030e6b85ad43bbe05bc2c7\tRuntime Error\t-\t-\tRE case1（Duplicate 落 8B 粒度偏移）",
+  "status": "Runtime Error",
+  "variant": "v607-emptyvec"
+ },
+ "6b03103d85ad43bbe06070b2": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 9.73
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 7.43
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 110.852
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 2631.209
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1777.202
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 852.434
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 10.013
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 7.443
+   }
+  ],
+  "fetched": "2026-11-23T11:43:54",
+  "note": "2026-11-22 23:5x\tv608-alignfill\t6b03103d85ad43bbe06070b2\tPass prec=1 9.730us\tPass prec=1 7.430us\tPass\t3-8=PPPPPP 均分28.56 c3=110.852(+1.5%)",
+  "status": "Pass",
+  "variant": "v608-alignfill"
+ },
+ "6b03b5f785ad43bbe08cdb93": {
+  "cases": [
+   {
+    "prec": 0.0,
+    "status": "Runtime Error",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   }
+  ],
+  "fetched": "2026-11-23T11:43:55",
+  "note": "v610-vecidx\t6b03b5f785ad43bbe08cdb93\t\t2026-11-23T11:41:42",
+  "status": "Runtime Error",
+  "variant": "v610-vecidx"
+ },
+ "6b03bbeb85ad43bbe098ce90": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 9.847
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 7.123
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 109.741
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 2620.595
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1777.644
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 815.612
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 9.983
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 7.48
+   }
+  ],
+  "fetched": "2026-11-23T12:09:31",
+  "note": "v613-armvec\t6b03bbeb85ad43bbe098ce90\t\t2026-11-23T12:07:06",
+  "status": "Pass",
+  "variant": "v613-armvec"
+ },
+ "6b03be0285ad43bbe09d265f": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 10.063
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 7.27
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 255.06
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 2766.09
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 2286.794
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 814.606
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 10.483
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 7.993
+   }
+  ],
+  "fetched": "2026-11-23T12:18:30",
+  "note": "v611-nbin\t6b03be0285ad43bbe09d265f\t\t2026-11-23T12:16:01",
+  "status": "Pass",
+  "variant": "v611-nbin"
+ },
+ "6b03c16f85ad43bbe0a48604": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 10.683
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 7.673
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 114.448
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 2646.116
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1789.761
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 811.549
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 11.343
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 8.18
+   }
+  ],
+  "fetched": "2026-11-23T12:33:10",
+  "note": "v615-tabx2\t6b03c16f85ad43bbe0a48604\t\t2026-11-23T12:30:38",
+  "status": "Pass",
+  "variant": "v615-tabx2"
+ },
+ "6b03c64c85ad43bbe0afed1d": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 9.967
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 7.33
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 69.831
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1330.766
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 927.715
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 422.651
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 10.32
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 7.69
+   }
+  ],
+  "fetched": "2026-11-23T12:53:52",
+  "note": "v616-bdmix\t6b03c64c85ad43bbe0afed1d\t\t2026-11-23T12:51:23",
+  "status": "Pass",
+  "variant": "v616-bdmix"
+ },
+ "6b03cb3585ad43bbe0bb61a3": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 11.197
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 7.633
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 72.488
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1333.009
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 929.195
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 423.541
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 11.83
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 9.503
+   }
+  ],
+  "fetched": "2026-11-23T13:14:48",
+  "note": "v617-bd16\t6b03cb3585ad43bbe0bb61a3\t\t2026-11-23T13:12:20",
+  "status": "Pass",
+  "variant": "v617-bd16"
+ },
+ "6b03cd4485ad43bbe0c01c9a": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 10.093
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 7.077
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 71.874
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1331.116
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 928.678
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 422.191
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 10.457
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 7.63
+   }
+  ],
+  "fetched": "2026-11-23T13:23:36",
+  "note": "v618-mruler\t6b03cd4485ad43bbe0c01c9a\t\t2026-11-23T13:21:07",
+  "status": "Pass",
+  "variant": "v618-mruler"
+ },
+ "6b03d23385ad43bbe0cb95e4": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 155.603
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 661.943
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 945.365
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1550.871
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1148.29
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 934.018
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 155.936
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 662.246
+   }
+  ],
+  "fetched": "2026-11-23T13:44:39",
+  "note": "v619-mruler2\t6b03d23385ad43bbe0cb95e4\t\t2026-11-23T13:42:11",
+  "status": "Pass",
+  "variant": "v619-mruler2"
+ },
+ "6b03d71a85ad43bbe0d80ddc": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 10.037
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 7.227
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 78.7
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1357.097
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 963.645
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 436.737
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 10.36
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 7.28
+   }
+  ],
+  "fetched": "2026-11-23T14:05:34",
+  "note": "v620-gatherx2\t6b03d71a85ad43bbe0d80ddc\t\t2026-11-23T14:03:05",
+  "status": "Pass",
+  "variant": "v620-gatherx2"
+ },
+ "6b03e32585ad43bbe0f53109": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 10.177
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 7.093
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 72.733
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1338.656
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 933.07
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 448.745
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 11.607
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 8.247
+   }
+  ],
+  "fetched": "2026-11-23T14:56:56",
+  "note": "v621-dmax2\t6b03e32585ad43bbe0f53109\t\t2026-11-23T14:54:28",
+  "status": "Pass",
+  "variant": "v621-dmax2"
+ },
+ "6b03e80a85ad43bbe001b2cb": {
+  "cases": [
+   {
+    "prec": 0.0006249999999999867,
+    "status": "Wrong Answer",
+    "time_us": 5.09
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   }
+  ],
+  "fetched": "2026-11-23T15:17:29",
+  "note": "v623-entryfloor\t6b03e80a85ad43bbe001b2cb\t\t2026-11-23T15:15:22",
+  "status": "Wrong Answer",
+  "variant": "v623-entryfloor"
+ },
+ "6b03e9e685ad43bbe00640fb": {
+  "cases": [
+   {
+    "prec": 0.0006249999999999867,
+    "status": "Wrong Answer",
+    "time_us": 6.687
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   }
+  ],
+  "fetched": "2026-11-23T15:25:33",
+  "note": "v624-setfloor\t6b03e9e685ad43bbe00640fb\t\t2026-11-23T15:23:17",
+  "status": "Wrong Answer",
+  "variant": "v624-setfloor"
+ },
+ "6b03ec8485ad43bbe00c7e1a": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 9.343
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 7.293
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 73.643
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1340.723
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 936.57
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 419.313
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 9.7
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 7.947
+   }
+  ],
+  "fetched": "2026-11-23T15:37:12",
+  "note": "v626-vecfill\t6b03ec8485ad43bbe00c7e1a\t\t2026-11-23T15:34:27",
+  "status": "Pass",
+  "variant": "v626-vecfill"
+ },
+ "6b03eec585ad43bbe011e0eb": {
+  "cases": [
+   {
+    "prec": 0.0006249999999999867,
+    "status": "Wrong Answer",
+    "time_us": 9.333
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   },
+   {
+    "prec": 0.0,
+    "status": "Skipped",
+    "time_us": null
+   }
+  ],
+  "fetched": "2026-11-23T16:02:18",
+  "note": "2026-11-23 15:46:58\tv632-flushprobe\t6b03eec585ad43bbe011e0eb\tWA prec=0.000625 9.333us\tSkipped prec=0\tWrong Answer\t探针:落盘前返回 ⇒ 落盘=0.01us,每查询链=2.646us",
+  "status": "Wrong Answer",
+  "variant": "v632-flushprobe"
+ },
+ "6b03f26f85ad43bbe01a1da1": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 9.487
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 7.19
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 71.601
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1353.32
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 943.559
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 408.071
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 10.03
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 8.423
+   }
+  ],
+  "fetched": "2026-11-23T16:02:20",
+  "note": "v633-fillk64\t6b03f26f85ad43bbe01a1da1\t\t2026-11-23T15:59:43",
+  "status": "Pass",
+  "variant": "v633-fillk64"
+ },
+ "6b03f47185ad43bbe01eb55b": {
+  "cases": [
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 9.263
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 7.323
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 72.724
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 1330.606
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 929.628
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 430.131
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 9.843
+   },
+   {
+    "prec": 1.0,
+    "status": "Pass",
+    "time_us": 7.947
+   }
+  ],
+  "fetched": "2026-11-23T16:10:51",
+  "note": "v636-chain\t6b03f47185ad43bbe01eb55b\t\t2026-11-23T16:08:16",
+  "status": "Pass",
+  "variant": "v636-chain"
  }
 }

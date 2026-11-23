@@ -281,3 +281,19 @@
 2026-11-23 11:41:43	v610-vecidx	6b03b5f785ad43bbe08cdb93	Runtime Error prec=0	Skipped prec=0	Runtime Error	3-7=SSSSS 8=S
 2026-11-23 12:07:07	v613-armvec	6b03bbeb85ad43bbe098ce90	Pass prec=1 9.847us	Pass prec=1 7.123us	Pass	3-7=PPPPP 8=P@7.480us
 2026-11-23 12:16:02	v611-nbin	6b03be0285ad43bbe09d265f	Pass prec=1 10.063us	Pass prec=1 7.270us	Pass	3-7=PPPPP 8=P@7.993us
+2026-11-23 12:30:39	v615-tabx2	6b03c16f85ad43bbe0a48604	Pass prec=1 10.683us	Pass prec=1 7.673us	Pass	3-7=PPPPP 8=P@8.180us
+2026-11-23 12:51:24	v616-bdmix	6b03c64c85ad43bbe0afed1d	Pass prec=1 9.967us	Pass prec=1 7.330us	Pass	3-7=PPPPP 8=P@7.690us
+2026-11-23 13:12:21	v617-bd16	6b03cb3585ad43bbe0bb61a3	Pass prec=1 11.197us	Pass prec=1 7.633us	Pass	3-7=PPPPP 8=P@9.503us
+2026-11-23 13:21:08	v618-mruler	6b03cd4485ad43bbe0c01c9a	Pass prec=1 10.093us	Pass prec=1 7.077us	Pass	3-7=PPPPP 8=P@7.630us
+2026-11-23 13:42:11	v619-mruler2	6b03d23385ad43bbe0cb95e4	Pass prec=1 155.603us	Pass prec=1 661.943us	Pass	3-7=PPPPP 8=P@662.246us
+2026-11-23 14:03:06	v620-gatherx2	6b03d71a85ad43bbe0d80ddc	Pass prec=1 10.037us	Pass prec=1 7.227us	Pass	3-7=PPPPP 8=P@7.280us
+2026-11-23 14:54:29	v621-dmax2	6b03e32585ad43bbe0f53109	Pass prec=1 10.177us	Pass prec=1 7.093us	Pass	3-7=PPPPP 8=P@8.247us
+2026-11-23 15:15:22	v623-entryfloor	6b03e80a85ad43bbe001b2cb	WA prec=0.000625 5.090us	Skipped prec=0	Wrong Answer	3-7=SSSSS 8=S
+2026-11-23 15:25:49	v624-setfloor	6b03e9e685ad43bbe00640fb	WA prec=0.000625 6.687us	Skipped prec=0	Wrong Answer	3-7=SSSSS 8=S
+2026-11-23 15:38:11	v626-vecfill	6b03ec8485ad43bbe00c7e1a	Pass prec=1 9.343us	Pass prec=1 7.293us	Pass 8/8 衍生均分 30.67	3=34.94 4=13.25 5=13.37 6=14.56 7=39.38 8=43.17
+2026-11-23 15:46:58	v632-flushprobe	6b03eec585ad43bbe011e0eb	WA prec=0.000625 9.333us	Skipped prec=0	Wrong Answer	探针:落盘前返回 ⇒ 落盘=0.01us,每查询链=2.646us
+2026-11-23 16:03:08	v633-fillk64	6b03f26f85ad43bbe01a1da1	Pass prec=1 9.487us	Pass prec=1 7.190us	Pass 8/8 衍生均分 30.34（净负，不重发）	3=35.81 4=13.21 5=13.34 6=14.71 7=38.14 8=40.65
+2026-11-23 16:12:02	v636-chain	6b03f47185ad43bbe01eb55b	Pass prec=1 9.263us	Pass prec=1 7.323us	Pass 8/8 衍生均分 30.66（等价零，不重发）	3=35.32 4=13.28 5=13.40 6=14.43 7=38.83 8=43.17
+2026-11-23 16:31:28	v637-gmfloor	6b03f9e285ad43bbe02c734f	WA prec=0.000625 6.290us	Skipped prec=0	Wrong Answer	探针:CompareScalar 后返回 ⇒ GatherMask+计数+逐命中取出+空槽+落盘=3.05us，算术链≈0.4us
+2026-11-23 16:52:18	v639-duptail	6b03febb85ad43bbe038ce18	Pass prec=1 9.127us	Pass prec=1 6.893us	Pass 8/8 衍生均分 31.47（新纪录 +0.80）	逐格分 41.31 49.57 35.46 13.22 13.37 14.46 40.58 43.82; c1 9.343→9.127 c2 7.293→6.893 c7 9.700→9.410 c8 7.947→7.837
+2026-11-23 17:09:10	v640-tabvec	6b0402a285ad43bbe042a61e	RE prec=0 -	Skipped prec=0	Runtime Error	造表向量化(CreateVecIndex+int32 Muls) 首格 RE ⇒ 该位置第 4 次 RE(Muls/ArithProgression/Cast/本发)，位置无关，造表线永久关闭
