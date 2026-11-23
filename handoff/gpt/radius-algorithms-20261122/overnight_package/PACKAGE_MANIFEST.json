@@ -4,22 +4,27 @@
   "npu_status": "PENDING_PLATFORM_RUNNER",
   "python": "3.12.14",
   "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
-  "generated_unix": 1795365536.4675746,
+  "generated_unix": 1795401708.2906046,
   "files": [
     {
       "path": "CANDIDATE_MATRIX.zh.md",
-      "sha256": "d99c18fe6fd656c833b1e55eb8ef215483a35da10b2f5d66323ba55e95ed7193",
-      "bytes": 3708
+      "sha256": "8a1c7f77d8a5d269a3fdb4483456e205b89aa128081e611c42ceba501af52b39",
+      "bytes": 4051
     },
     {
       "path": "MANIFEST.zh.md",
-      "sha256": "1f7bd6ad47bb8f6b6c515f9d91c12fd9f40acb2103713cff958a0fa0d05b9366",
-      "bytes": 2332
+      "sha256": "2ba7e2090692651af2463acf80e65ca2b3a982a2e15089e63350c0d8b0f0db3e",
+      "bytes": 2554
     },
     {
       "path": "NOVEL_ALGORITHM_ROUTES.zh.md",
-      "sha256": "28631aa9cb87ae875dad0b79d783923c6d39367bab1967a61c5e96c09ef0db5a",
-      "bytes": 4865
+      "sha256": "959b16b88b931dfc243d68adfdb772c8ffeb835c73151715493d1acbb7248777",
+      "bytes": 5495
+    },
+    {
+      "path": "NOVEL_ALGORITHM_ROUTES_2.zh.md",
+      "sha256": "198722e42eea2a49b74de74f36c44e0ca3dada39f8dc635774a196c4f769cc34",
+      "bytes": 3406
     },
     {
       "path": "PLATFORM_COMPATIBILITY_GATE.zh.md",
@@ -32,9 +37,19 @@
       "bytes": 6351
     },
     {
+      "path": "W_REDUCTION_NEW_ROUTES_V2.zh.md",
+      "sha256": "6474ec156437bef344d7e30d008c3ba2a83dad8ad1d64b21cdc3be1e09a619ac",
+      "bytes": 3657
+    },
+    {
+      "path": "adversarial_fuzz.py",
+      "sha256": "273a107a29d4d9302b0c08a0f8a00fb0ed0782f15aedaec90e9a7fa961cb0658",
+      "bytes": 1345
+    },
+    {
       "path": "ascendc_patch_skeletons/README.zh.md",
-      "sha256": "f18c7868e24447cad1d54afb6d28a6ec4f63a0bba5d424cf57b56445ef64637a",
-      "bytes": 1573
+      "sha256": "eadbf1138fd9b9bdb080fef07aadb2046244565ad5e9975bfe2f0a0c761713ae",
+      "bytes": 2230
     },
     {
       "path": "ascendc_patch_skeletons/radius_fused_distance_select.h",
@@ -47,14 +62,24 @@
       "bytes": 1595
     },
     {
+      "path": "ascendc_patch_skeletons/radius_query_persistent.h",
+      "sha256": "4b158c908f94a45ac77f1b6bfe4dca3551ede16f4be708c1279f0e18b6f88a1c",
+      "bytes": 1327
+    },
+    {
+      "path": "ascendc_patch_skeletons/radius_segmented_write_combine.h",
+      "sha256": "a7fa8e1ce7f943a2152286ebaf12451e3d1937dc58cb34fe48aaaf99a1e93769",
+      "bytes": 1477
+    },
+    {
       "path": "platform_runner.sh",
       "sha256": "f86f43a8f51c6760766f870e20db0a66644482f477627bd4f794fabbd2e6dd9d",
       "bytes": 1103
     },
     {
       "path": "reference_variants.py",
-      "sha256": "aa3cb3a2bf96477069229b3f15d6dfb35d28bd4ec8a0d63de23d444e360896fa",
-      "bytes": 9522
+      "sha256": "2c1b1edcd4304097b66f7da22e38e71a075e96c02989068c63fe69a692127e5c",
+      "bytes": 13181
     },
     {
       "path": "selftest.py",
