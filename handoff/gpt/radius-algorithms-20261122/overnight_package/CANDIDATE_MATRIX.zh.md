@@ -44,6 +44,9 @@
 |38|K-way winners merge|c4-c6|每 tile 保留 winners 后 heap merge|tile winner 截断证明|
 |39|duplicate-query cache|batch 中重复 query|按 query bytes memoize exact 结果|ignore_same 下标语义|
 |40|predicate compaction|候选稀疏|先 mask/gather 再 select/writeback|mask/stride 与 NaN|
+|41|query strip-mining|多 query batch|candidate-major 加载并服务 query strip|query 间隔离/寄存器压力|
+|42|dimension-outer SoA|D 中等且布局稳定|维度外循环累加，减少地址计算|累加顺序/NaN|
+|43|bbox tile prune (float64 bound)|c3-c6、半径稀疏|用保守 float64 AABB 下界跳过 tile|下界/NaN 边界|
 
 ## 统一平台交付门槛
 
@@ -53,3 +56,4 @@
 - canary、workspace 上下界和尾块均检查；失败立即 exact fallback。
 - c3/c4/c5/c6 用配对中位数及冷/热分列，不能拿一次 min 冒充收益。
 - 任何平台数据必须由用户真机 runner 产生；本包的 CPU PASS 仅证明参考语义。
+
