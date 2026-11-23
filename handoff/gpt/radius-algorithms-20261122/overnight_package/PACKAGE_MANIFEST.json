@@ -1,0 +1,65 @@
+{
+  "schema": "radius-overnight-preflight-v1",
+  "status": "CPU_REFERENCE_PASS",
+  "npu_status": "PENDING_PLATFORM_RUNNER",
+  "python": "3.12.14",
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "generated_unix": 1795365536.4675746,
+  "files": [
+    {
+      "path": "CANDIDATE_MATRIX.zh.md",
+      "sha256": "d99c18fe6fd656c833b1e55eb8ef215483a35da10b2f5d66323ba55e95ed7193",
+      "bytes": 3708
+    },
+    {
+      "path": "MANIFEST.zh.md",
+      "sha256": "1f7bd6ad47bb8f6b6c515f9d91c12fd9f40acb2103713cff958a0fa0d05b9366",
+      "bytes": 2332
+    },
+    {
+      "path": "NOVEL_ALGORITHM_ROUTES.zh.md",
+      "sha256": "28631aa9cb87ae875dad0b79d783923c6d39367bab1967a61c5e96c09ef0db5a",
+      "bytes": 4865
+    },
+    {
+      "path": "PLATFORM_COMPATIBILITY_GATE.zh.md",
+      "sha256": "58005d2af560c58623ba78a42129f59d1e9bfea69cdfab514e84889133816ca6",
+      "bytes": 1646
+    },
+    {
+      "path": "W_REDUCTION_NEW_ROUTES.zh.md",
+      "sha256": "44491a1b1f4e0d978cfeb85445bd4fd03d7a974f495a49a40da3c827006d8511",
+      "bytes": 6351
+    },
+    {
+      "path": "ascendc_patch_skeletons/README.zh.md",
+      "sha256": "f18c7868e24447cad1d54afb6d28a6ec4f63a0bba5d424cf57b56445ef64637a",
+      "bytes": 1573
+    },
+    {
+      "path": "ascendc_patch_skeletons/radius_fused_distance_select.h",
+      "sha256": "e86e3da745482390c3229d72d75d02654bdc325b3e50d0f6dc78b1f884902255",
+      "bytes": 1304
+    },
+    {
+      "path": "ascendc_patch_skeletons/radius_partial_topk.h",
+      "sha256": "8ac295fce458a73fac73ba1f0a14ad2c314014af59334778ccd274641696400d",
+      "bytes": 1595
+    },
+    {
+      "path": "platform_runner.sh",
+      "sha256": "f86f43a8f51c6760766f870e20db0a66644482f477627bd4f794fabbd2e6dd9d",
+      "bytes": 1103
+    },
+    {
+      "path": "reference_variants.py",
+      "sha256": "aa3cb3a2bf96477069229b3f15d6dfb35d28bd4ec8a0d63de23d444e360896fa",
+      "bytes": 9522
+    },
+    {
+      "path": "selftest.py",
+      "sha256": "50dd8a8fc6aac37079138b711298f8dc0ac125a4d7eaf8f202896092fb041648",
+      "bytes": 2718
+    }
+  ]
+}
