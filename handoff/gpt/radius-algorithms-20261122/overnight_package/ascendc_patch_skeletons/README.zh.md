@@ -10,6 +10,14 @@
 
 `RadiusFusedDistanceSelect` 在同一循环中完成 GM→UB 搬运、距离累加、半径过滤、固定 K 选择和 OUTBIN 写回，不产生中间 distance tensor。K=1/2/4/8/16 可替换为专用 compare-exchange 网络，其他 K 使用 bounded insertion。
 
+## C. `radius_segmented_write_combine.h`
+
+每个 candidate tile 只向连续 scratch segment 写入 K 个 winners，后续 merge 只扫描这些 compact segments，避免全量候选写回。适合 c3–c6 的 W 路径，但需要平台确认 scratch 容量与 segment 生命周期。
+
+## D. `radius_query_persistent.h`
+
+query-major persistent worker 让固定 worker 连续处理 query batch，在 UB 中复用 candidate tile，并按 query 顺序直接写 K 个结果。它与 query-block reuse 不同之处在于 worker 生命周期和 query 调度固定，目标是降低反复 launch/GM 读写开销；收益必须通过同声明配对实验确认。
+
 ## 上机硬门槛
 
 * 同 host declaration、同 fixture、同编译选项；
