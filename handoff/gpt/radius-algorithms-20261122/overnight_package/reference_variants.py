@@ -167,6 +167,34 @@ def heap_tile_merge(x,y,radius,k,ignore_same=False,tile=128):
     return out
 
 
+def bbox_tile_prune(x,y,radius,k,ignore_same=False,tile=128):
+    """Candidate 15: conservative tile bounding-box rejection before distance.
+
+    Bounds are computed in float64 and only reject when the minimum possible
+    squared distance is strictly above r2, so surviving rows use the same
+    float32 distance/tie semantics as baseline.
+    """
+    x=np.asarray(x,np.float32); y=np.asarray(y,np.float32)
+    n,m=x.shape[0],y.shape[0]; out=np.full((2,m,k),-1,np.int64)
+    r2=np.float32(radius)*np.float32(radius)
+    if not (np.float32(radius)>0) or not np.isfinite(r2): return out
+    for q in range(m):
+        cand=[]; qv=y[q].astype(np.float64,copy=False)
+        for st in range(0,n,tile):
+            block=x[st:min(st+tile,n)]
+            lo=np.min(block,axis=0).astype(np.float64); hi=np.max(block,axis=0).astype(np.float64)
+            delta=np.maximum(lo-qv,0.0)+np.minimum(hi-qv,0.0)
+            lb=float(np.dot(delta,delta))
+            if np.isfinite(lb) and lb>float(r2): continue
+            for j in range(st,min(st+tile,n)):
+                if ignore_same and j==q: continue
+                d=np.float32(np.sum(np.float32(x[j]-y[q])**np.float32(2),dtype=np.float32))
+                if np.isfinite(d) and d<=r2: cand.append((d,j))
+        cand.sort(key=lambda z:_key(*z))
+        for t,(_,j) in enumerate(cand[:k]): out[:,q,t]=(q,j)
+    return out
+
+
 def duplicate_query_cache(x,y,radius,k,ignore_same=False):
     """Candidate 13: memoize identical query rows while preserving output IDs."""
     x=np.asarray(x,np.float32); y=np.asarray(y,np.float32); out=np.full((2,y.shape[0],k),-1,np.int64)
@@ -209,4 +237,52 @@ VARIANTS={
  'pair_key':pair_key, 'shape_dispatch':shape_dispatch,
  'bbox_prune':bbox_prune, 'heap_tile_merge':heap_tile_merge,
  'duplicate_query_cache':duplicate_query_cache, 'two_phase_compact':two_phase_compact,
+ 'bbox_tile_prune':bbox_tile_prune,
 }
+
+
+def query_stripmine(x,y,radius,k,ignore_same=False,qtile=8):
+    """Candidate 15: candidate-major query strip-mining.
+
+    One candidate tile is loaded once while a small query strip accumulates K
+    winners.  The scalar reference keeps candidate scan order and tie keys.
+    """
+    x=np.asarray(x,np.float32); y=np.asarray(y,np.float32); n,m=x.shape[0],y.shape[0]
+    out=np.full((2,m,k),-1,np.int64); r2=np.float32(radius)*np.float32(radius)
+    if not (np.float32(radius)>0) or not np.isfinite(r2): return out
+    for qs in range(0,m,qtile):
+        qe=min(qs+qtile,m); best=[[] for _ in range(qe-qs)]
+        for j in range(n):
+            xv=x[j]
+            for qi,q in enumerate(range(qs,qe)):
+                if ignore_same and j==q: continue
+                d=np.float32(np.sum(np.float32(xv-y[q])**np.float32(2),dtype=np.float32))
+                if not np.isfinite(d) or d>r2: continue
+                a=best[qi]; z=(d,j); pos=0
+                while pos<len(a) and _key(*a[pos])<=_key(*z): pos+=1
+                if pos<k: a.insert(pos,z); del a[k:]
+        for qi,q in enumerate(range(qs,qe)):
+            for t,(_,j) in enumerate(best[qi]): out[:,q,t]=(q,j)
+    return out
+
+
+def dimension_outer_soa(x,y,radius,k,ignore_same=False):
+    """Candidate 16: dimension-outer SoA accumulation, exact scalar order."""
+    x=np.asarray(x,np.float32); y=np.asarray(y,np.float32); n,m=x.shape[0],y.shape[0]; d=x.shape[1]
+    out=np.full((2,m,k),-1,np.int64); r2=np.float32(radius)*np.float32(radius)
+    if not (np.float32(radius)>0) or not np.isfinite(r2): return out
+    for q in range(m):
+        dist=np.zeros(n,dtype=np.float32)
+        # Each dimension update is in candidate-index order, matching the
+        # reference's per-candidate float32 sum order.
+        for a in range(d):
+            diff=np.float32(x[:,a]-y[q,a]); dist += np.float32(diff*diff)
+        rows=[]
+        for j in range(n):
+            if ignore_same and j==q: continue
+            if np.isfinite(dist[j]) and dist[j]<=r2: rows.append((dist[j],j))
+        rows.sort(key=lambda z:_key(*z))
+        for t,(_,j) in enumerate(rows[:k]): out[:,q,t]=(q,j)
+    return out
+
+VARIANTS.update({'query_stripmine':query_stripmine, 'dimension_outer_soa':dimension_outer_soa})
