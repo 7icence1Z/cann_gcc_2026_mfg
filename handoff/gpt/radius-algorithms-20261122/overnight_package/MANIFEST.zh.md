@@ -21,6 +21,8 @@
 12. `heap_tile_merge`：每个 tile 产生有序 winners，再做 K-way heap merge，避免全池排序。
 13. `duplicate_query_cache`：批内完全相同 query 复用 exact 结果；`ignore_same` 时自动回退 baseline。
 14. `two_phase_compact`：先做向量化 predicate compaction，再仅对 survivors 选择和写回。
+15. `query_stripmine`：candidate-major query strip-mining，一次加载候选 tile 服务多个 query。
+16. `dimension_outer_soa`：SoA 维度外循环累加，减少重复索引与地址计算，保持 exact 语义。
 
 ## 运行
 
