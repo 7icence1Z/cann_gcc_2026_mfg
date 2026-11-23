@@ -91,3 +91,34 @@ host 侧改动、`KERNEL_TASK_TYPE MIX_AIV_1_0`、`MulAddDst`/FMA。
    —— 用 `gridcut` 的夹具把填充率拉到 ~100%（半径放大或 K 调小）后重测 g1/h1，差值就是"已填槽写入"。
 2. **压实段 23.1 µs**：`GatherMask` 每 (查询, wave) 一次调用 —— wA 是 48×8 = 384 次，每次 ~114 cycle，看起来是**调用开销**而非吞吐。
 3. 小格（c1/c7/c8）仍是杠杆最大的格（1% = 0.35~0.47 分），但 ±3 µs 漂移吃掉一切 <10% 的动作。
+---
+
+# 2026-11-23 10:0x 巡检：dot 分支动了 12 个提交，我们掉到第 11
+
+## ① 远端（dot/radius-algorithms-20261122 `555ef571 → 41f8da9c`，12 个提交）
+
+全是同一个包：`handoff/gpt/radius-algorithms-20261122/overnight_package/`（12 个文件，最大的 `reference_variants.py` 9.5 KB）。
+要点三条：
+
+1. **`CANDIDATE_MATRIX.zh.md` = 39 条提速点的最小 patch 规格**，自己就写明「不含收益承诺」「每项都必须以 exact fallback 保底」
+   ⇒ **全部 [UNVERIFIED]**（对端无 NPU、无判题额度）。
+2. **两个内核骨架**：`ascendc_patch_skeletons/radius_fused_distance_select.h`、`radius_partial_topk.h`（各 ~1.3 KB，只有函数签名与注释，无完整实现）。
+   ⚠️ 按本仓纪律：**AscendC 签名必须逐字抄"本仓真机跑过的那一版"** ⇒ 这两个骨架**不能直接编进去**，只能当思路。
+3. 其余：`NOVEL_ALGORITHM_ROUTES.zh.md`（4865 B）、`W_REDUCTION_NEW_ROUTES.zh.md`（6351 B）、`PLATFORM_COMPATIBILITY_GATE.zh.md`（1646 B）、
+   `selftest.py` / `platform_runner.sh` / `reference_variants.py`（后者是 CPU 语义参考，可当 `_suite_vec` 之外的第二个对拍口径）。
+
+**39 条里我们已有判决的（别重打）**：#37 tile AABB 下界 = 已证跳过率恒 0；#13 索引压缩 / #16 candidate batching / #29 grid-stride tail 属已关闭的 compaction/写端族；
+#4/#5 固定 K 插入网（K≤16）与 #30/#31 高/低 K 专用归约 = 与已关闭的"按 K 分档"同族。
+**还没打过、且不与已关闭方向冲突的三条**：#3 distance-select 融合（取消中间 distance 张量）、#10 pair-key comparator（`(distance,index)` 一次比较）、
+#11 直接 OUTBIN writeback（取消 reorder/pack）—— 这三条都作用在**稠密臂的算术段/压实段**（我们 4 刀阶梯里 33.3 + 23.1 µs 那两段），是下一刀的正经候选。
+
+## ② 我们自己的状态
+
+- **榜上掉到第 11**：`#8 30.45 / #9 29.59 / #10 29.35 / #11 = 我们 29.19`（昨夜 #8/#9 还是 30.45/29.59 级的别人；#1 仍 97.82）。
+- **910B 的 `_devlab.py ping` 报 `ERROR: 'data'`**（不是 401，是响应里没有 `data` 键）⇒ 本巡检不派真机活，等 cookie/接口恢复再验。
+- 今日额度 0/50（11-23 全新），纪录仍是 `v599-bdms20` 的 **29.19**。
+
+## ③ 下一步（等设备）
+
+**在满填档上重做 g1 分解**：昨夜 h1（空槽收尾）在 wA（填 8/64）上是 22.66 µs、刀后 −51.5%；但判题 c3 接近满填 ⇒ 空槽不是它的成本。
+需要把夹具填充率拉到 ~100%（放大半径或压 K），再测 g1/h1/g3/g4 ⇒ 差值就是**已填槽写入**的真实成本，那才是 c3 稠密臂 36% 的正主。
