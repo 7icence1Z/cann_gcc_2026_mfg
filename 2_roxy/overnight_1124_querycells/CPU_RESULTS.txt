@@ -1,0 +1,61 @@
+﻿== 套件：v717-querycells   (29 个用例 × 2 列) ==
+  编译 OK: v717-querycells_A.exe
+  编译 OK: v717-querycells_B.exe
+  n256-d2-k8             A==B: True 
+  n257-d3-k32            A==B: True 
+  n1025-d2-k8            A==B: True 
+  n1025-d3-k8            A==B: True 
+  n1025-d3-f16-k32       A==B: True 
+  n2048-d2-k8            A==B: True 
+  n2049-d2-k16           A==B: True 
+  n4097-d2-k8            A==B: True 
+  n4097-d3-k8            A==B: True 
+  n4097-d2-f16-k8        A==B: True 
+  n4097-d3-k64           A==B: True 
+  n16385-d2-k32          A==B: True 
+  dense-d2-n4097         A==B: True 
+  dense-d3-n1025         A==B: True 
+  dense-f16-d2-n4097     A==B: True 
+  fullk8-d2-n4097        A==B: True 
+  fullk64-d3-n1025       A==B: True 
+  r0-d2-n4097            A==B: True 
+  r0-d3-n1025            A==B: True 
+  ign-d2-n1025           A==B: True 
+  ign-d3-n1025-f16       A==B: True 
+  f16-d3-n4097-k32       A==B: True 
+  f16-d2-n2049-k4        A==B: True 
+  sparse-k64-d2-n2049    A==B: True 
+  sparse-k128-d2-n2049   A==B: True 
+  m75-k64-d2-n256        A==B: True 
+  m75-k128-d2-n256       A==B: True 
+  packmix-d2-n4097       A==B: True 
+  packofl-d2-n4097       A==B: True 
+
+RESULT: PASS   (0 个用例不一致 / 共 29)
+c1-proxy PASS WORK 0 0 0 0 0 0 0 0 0 0 0 0 0 0 272 0 32 0 
+c2-cross PASS WORK 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 PARENT 0 0 0 0 parent_mismatched_int64=80
+c3-proxy PASS WORK 384 1025 7886 76600 128 128 1025 12 45 294 3416 4 4 45 1432 567 1324 5760 PARENT 3075 4199425 78 106522 parent_mismatched_int64=0
+c4-proxy PASS WORK 1280 5120 39783 1777464 128 384 5120 40 164 1268 57536 4 12 164 2634 1948 8025 20992 PARENT 51200 104857600 1280 2621440 parent_mismatched_int64=0
+c5-proxy PASS WORK 3840 5100 154176 6734552 128 384 5100 120 206 5014 286208 4 12 206 3454 5660 10400 26368 PARENT 153000 313344000 3840 7864320 parent_mismatched_int64=0
+c6-proxy PASS WORK 384 4096 11406 445824 128 256 4096 12 176 452 29144 4 8 176 2460 1472 4648 11264 PARENT 49152 25165824 1236 632832 parent_mismatched_int64=0
+c7-proxy PASS WORK 0 0 0 0 0 0 0 0 0 0 0 0 0 0 272 0 32 0 
+c8-missing PASS WORK 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 PARENT 20 8960 1 448 parent_mismatched_int64=160
+strict-empty PASS WORK 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 
+rank-order PASS WORK 378 513 51211 233360 126 128 513 21 38 3327 18488 7 7 38 1478 1010 1190 608 
+closed-edge PASS WORK 381 513 99591 409072 127 128 513 12 22 3334 16424 4 4 22 1258 394 1822 2816 
+sparse-slab-tail PASS WORK 250 442 452 4528 125 128 442 14 32 40 392 7 7 32 1414 720 839 4224 
+slab-exact PASS WORK 125 512 6009 28064 125 128 512 7 38 404 2280 7 7 38 1357 406 1008 608 
+slab-below PASS WORK 0 0 0 0 0 0 0 0 0 0 0 0 0 0 906 0 245 0 
+zero-radius PASS WORK 0 0 0 0 0 0 0 0 0 0 0 0 0 0 360 0 0 0 
+coincident PASS WORK 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1244 0 520 0 
+packed-many PASS WORK 122 513 249856 1050624 122 128 513 7 38 14336 77824 7 7 38 1400 590 3358 4864 
+epoch-tail PASS WORK 130 8193 2633 201600 130 640 8193 4 306 95 8232 4 20 306 3617 2222 6905 4896 
+unaligned PASS WORK 0 0 0 0 0 0 0 0 0 0 0 0 0 0 980 0 1750 0 
+partial-word PASS WORK 0 0 0 0 0 0 0 0 0 0 0 0 0 0 454 0 539 0 
+subnormal-r2 PASS WORK 242 465 797 6760 121 128 465 14 35 64 808 7 7 35 1389 525 738 624 
+c5-one-percent PASS WORK 2225 5100 261905 10735376 128 384 10048 77 206 8206 430416 4 12 412 3330 6370 17598 26368 PARENT 22268 45604864 597 1222656 parent_mismatched_int64=0
+c5-skew PASS WORK 3930 7556 89571 7058840 131 384 9927 120 547 10243 902296 4 12 865 3642 12250 12276 26496 PARENT 153000 313344000 3840 7864320 parent_mismatched_int64=0
+c5-20core PASS WORK 3840 5100 154176 6734552 128 384 5100 210 322 8624 438184 7 21 322 5040 9520 17853 41216 PARENT 153000 313344000 7650 15667200 parent_mismatched_int64=0
+closed-shell PASS WORK 381 79 77 1896 127 128 79 21 9 11 216 7 7 9 1367 483 714 1120 
+closed-shell-half PASS WORK 378 13 15 312 126 128 13 12 6 6 144 4 4 6 1254 360 425 832 
+PASS 26 independent oracle fixtures
