@@ -1,0 +1,147 @@
+c6a 0.1 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=4096 K=32 n=2048 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/262144
+TIMING n=40 kernel_us median=90.160 min=79.020 mean=86.937 max=96.180
+c6a 0.1 v746-cellgate
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v746-cellgate/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=4096 K=32 n=2048 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/262144
+TIMING n=40 kernel_us median=170.100 min=157.700 mean=169.392 max=173.600
+c6a 0.1 v746-cellgate
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v746-cellgate/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=4096 K=32 n=2048 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/262144
+TIMING n=40 kernel_us median=168.140 min=159.240 mean=167.707 max=181.880
+c6a 0.1 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=4096 K=32 n=2048 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/262144
+TIMING n=40 kernel_us median=89.740 min=88.620 mean=90.092 max=102.060
+c6a 0.126 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=4096 K=32 n=2048 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/262144
+TIMING n=40 kernel_us median=91.660 min=90.580 mean=92.253 max=104.360
+c6a 0.126 v746-cellgate
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v746-cellgate/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=4096 K=32 n=2048 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/262144
+TIMING n=40 kernel_us median=170.560 min=169.160 mean=171.032 max=185.300
+c6a 0.126 v746-cellgate
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v746-cellgate/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=4096 K=32 n=2048 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/262144
+TIMING n=40 kernel_us median=170.820 min=160.400 mean=171.351 max=184.840
+c6a 0.126 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=4096 K=32 n=2048 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/262144
+TIMING n=40 kernel_us median=91.760 min=80.340 mean=91.037 max=105.620
+c6a 2 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=4096 K=32 n=2048 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/262144
+TIMING n=40 kernel_us median=120.360 min=113.760 mean=118.592 max=135.440
+c6a 2 v746-cellgate
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v746-cellgate/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=4096 K=32 n=2048 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/262144
+TIMING n=40 kernel_us median=265.480 min=264.420 mean=266.096 max=279.160
+c6a 2 v746-cellgate
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v746-cellgate/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=4096 K=32 n=2048 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/262144
+TIMING n=40 kernel_us median=264.960 min=258.100 mean=264.510 max=278.820
+c6a 2 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=4096 K=32 n=2048 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/262144
+TIMING n=40 kernel_us median=121.160 min=114.080 mean=121.054 max=134.680
+c6b 0.1 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=4096 K=32 n=6144 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/262144
+TIMING n=40 kernel_us median=220.520 min=213.660 mean=218.893 max=234.160
+c6b 0.1 v746-cellgate
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v746-cellgate/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=4096 K=32 n=6144 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/262144
+TIMING n=40 kernel_us median=195.480 min=187.540 mean=195.078 max=218.700
+c6b 0.1 v746-cellgate
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v746-cellgate/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=4096 K=32 n=6144 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/262144
+TIMING n=40 kernel_us median=193.740 min=186.960 mean=192.638 max=207.280
+c6b 0.1 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=4096 K=32 n=6144 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/262144
+TIMING n=40 kernel_us median=220.900 min=214.080 mean=220.829 max=235.520
+c6b 0.126 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=4096 K=32 n=6144 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/262144
+TIMING n=40 kernel_us median=224.860 min=218.000 mean=225.012 max=238.360
+c6b 0.126 v746-cellgate
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v746-cellgate/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=4096 K=32 n=6144 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/262144
+TIMING n=40 kernel_us median=194.940 min=193.980 mean=195.425 max=208.120
+c6b 0.126 v746-cellgate
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v746-cellgate/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=4096 K=32 n=6144 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/262144
+TIMING n=40 kernel_us median=196.300 min=188.620 mean=196.247 max=208.860
+c6b 0.126 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=4096 K=32 n=6144 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/262144
+TIMING n=40 kernel_us median=224.220 min=217.140 mean=222.379 max=238.160
+c6b 2 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=4096 K=32 n=6144 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/262144
+TIMING n=40 kernel_us median=114.860 min=113.400 mean=117.758 max=135.420
+c6b 2 v746-cellgate
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v746-cellgate/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=4096 K=32 n=6144 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/262144
+TIMING n=40 kernel_us median=299.420 min=298.760 mean=299.962 max=314.340
+c6b 2 v746-cellgate
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v746-cellgate/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=4096 K=32 n=6144 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/262144
+TIMING n=40 kernel_us median=298.740 min=291.620 mean=297.040 max=313.100
+c6b 2 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=4096 K=32 n=6144 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/262144
+TIMING n=40 kernel_us median=120.280 min=112.700 mean=118.278 max=133.580
+
+
+RC=0

@@ -1,0 +1,107 @@
+ORACLE_X dt=fp32 m=75 K=32 n=447 D=3 r=0.126 hits=0/2400 avg=0.0/query full_q=0 fill_ratio=0.000
+c1 0.126 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=16.560 min=9.200 mean=15.258 max=31.900
+c1 0.126 v747-tailbounded
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v747-tailbounded/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=17.680 min=9.740 mean=16.154 max=42.880
+c1 0.126 v747-tailbounded
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v747-tailbounded/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=17.760 min=9.680 mean=16.826 max=29.320
+c1 0.126 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=10.540 min=9.340 mean=13.913 max=29.340
+ORACLE_X dt=fp16 m=75 K=32 n=447 D=3 r=0.126 hits=0/2400 avg=0.0/query full_q=0 fill_ratio=0.000
+c7 0.126 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=18.560 min=10.040 mean=18.640 max=35.460
+c7 0.126 v747-tailbounded
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v747-tailbounded/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=18.520 min=9.440 mean=16.816 max=31.540
+c7 0.126 v747-tailbounded
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v747-tailbounded/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=17.280 min=10.100 mean=16.183 max=25.360
+c7 0.126 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=17.040 min=9.920 mean=16.056 max=25.340
+ORACLE_X dt=fp16 m=1500 K=64 n=16384 D=2 r=0.126 hits=12116/96000 avg=8.1/query full_q=0 fill_ratio=0.126
+c3 0.126 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1500 K=64 n=16384 D=2 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/192000
+TIMING n=40 kernel_us median=110.800 min=110.180 mean=112.231 max=125.660
+c3 0.126 v747-tailbounded
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v747-tailbounded/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1500 K=64 n=16384 D=2 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/192000
+TIMING n=40 kernel_us median=109.600 min=109.120 mean=109.972 max=123.820
+c3 0.126 v747-tailbounded
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v747-tailbounded/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1500 K=64 n=16384 D=2 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/192000
+TIMING n=40 kernel_us median=110.100 min=109.420 mean=110.732 max=124.380
+c3 0.126 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1500 K=64 n=16384 D=2 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/192000
+TIMING n=40 kernel_us median=110.200 min=109.600 mean=110.894 max=123.780
+ORACLE_X dt=fp32 m=16000 K=32 n=6144 D=2 r=0.126 hits=48793/512000 avg=3.0/query full_q=0 fill_ratio=0.095
+c6 0.126 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=6144 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=507015 verify=SKIP mismatches=-1/0
+MSG: EZ9999: Inner Error!
+EZ9999[PID: 14597] 2026-11-24-04:45:06.956.243 (EZ9999):  The error from device(chipId:0, dieId:0), serial number is 16889, there is an exception of fftsplus aivector error, core id is 0, error code = 0, dump info: pc start: 0x12c041a00000, current: 0x12c041a2116c, vec error info: 0x8400000056, mte error info: 0x50600008b, ifu error info: 0x2000001068400, ccu error info: 0x1c8
+c6 0.126 v747-tailbounded
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v747-tailbounded/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=6144 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=507015 verify=SKIP mismatches=-1/0
+MSG: EZ9999: Inner Error!
+EZ9999[PID: 14743] 2026-11-24-04:45:13.796.381 (EZ9999):  The error from device(chipId:0, dieId:0), serial number is 16894, there is an exception of fftsplus aivector error, core id is 0, error code = 0, dump info: pc start: 0x12c041a00000, current: 0x12c041a223e8, vec error info: 0x88000000f5, mte error info: 0x50600008b, ifu error info: 0x2000001068400, ccu error info: 0x1c8
+c6 0.126 v747-tailbounded
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v747-tailbounded/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=6144 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=507015 verify=SKIP mismatches=-1/0
+MSG: EZ9999: Inner Error!
+EZ9999[PID: 14873] 2026-11-24-04:45:19.674.939 (EZ9999):  The error from device(chipId:0, dieId:0), serial number is 16899, there is an exception of fftsplus aivector error, core id is 0, error code = 0, dump info: pc start: 0x12c041a00000, current: 0x12c041a223e8, vec error info: 0x88000000f5, mte error info: 0x50600008b, ifu error info: 0x2000001068400, ccu error info: 0x1c8
+c6 0.126 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=6144 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=507015 verify=SKIP mismatches=-1/0
+MSG: EZ9999: Inner Error!
+EZ9999[PID: 15027] 2026-11-24-04:45:25.558.487 (EZ9999):  The error from device(chipId:0, dieId:0), serial number is 16904, there is an exception of fftsplus aivector error, core id is 0, error code = 0, dump info: pc start: 0x12c041a00000, current: 0x12c041a2116c, vec error info: 0x8400000056, mte error info: 0x50600008b, ifu error info: 0x2000001068400, ccu error info: 0x1c8
+
+
+RC=1

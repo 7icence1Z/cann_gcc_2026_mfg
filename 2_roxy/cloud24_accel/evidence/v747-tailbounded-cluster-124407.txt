@@ -1,0 +1,16 @@
+one cell contains 9676 queries; descending hit distances
+cluster 0.125 v747-tailbounded
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v747-tailbounded/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=10000 K=8 n=16384 D=2 r=0.125 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/160000
+TIMING n=40 kernel_us median=5844.700 min=5832.600 mean=5847.657 max=5905.300
+cluster 0.125 v747-tailbounded
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v747-tailbounded/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=10000 K=8 n=16384 D=2 r=0.125 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/160000
+TIMING n=40 kernel_us median=5841.520 min=5830.580 mean=5841.966 max=5897.960
+
+
+RC=0

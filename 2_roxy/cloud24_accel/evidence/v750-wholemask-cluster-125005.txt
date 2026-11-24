@@ -1,0 +1,15 @@
+cluster 0.125 v750-wholemask
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v750-wholemask/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=10000 K=8 n=16384 D=2 r=0.125 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/160000
+TIMING n=40 kernel_us median=5857.200 min=5843.820 mean=5857.593 max=5905.420
+cluster 0.125 v750-wholemask
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v750-wholemask/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=10000 K=8 n=16384 D=2 r=0.125 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/160000
+TIMING n=40 kernel_us median=5859.320 min=5846.440 mean=5858.218 max=5906.920
+
+
+RC=0

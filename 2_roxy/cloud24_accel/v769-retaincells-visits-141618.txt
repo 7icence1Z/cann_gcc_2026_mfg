@@ -1,0 +1,123 @@
+visit3 0.7 v756-boxmask
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v756-boxmask/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1210 K=64 n=8192 D=2 r=0.7 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/154880
+TIMING n=40 kernel_us median=86.220 min=85.520 mean=87.724 max=101.620
+visit3 0.7 v769-retaincells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v769-retaincells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1210 K=64 n=8192 D=2 r=0.7 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/154880
+TIMING n=40 kernel_us median=87.380 min=86.660 mean=88.108 max=103.500
+visit3 0.7 v769-retaincells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v769-retaincells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1210 K=64 n=8192 D=2 r=0.7 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/154880
+TIMING n=40 kernel_us median=87.260 min=86.640 mean=88.335 max=102.660
+visit3 0.7 v756-boxmask
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v756-boxmask/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1210 K=64 n=8192 D=2 r=0.7 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/154880
+TIMING n=40 kernel_us median=86.140 min=85.380 mean=86.839 max=101.660
+visit4 0.65 v756-boxmask
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v756-boxmask/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=25600 K=64 n=20480 D=2 r=0.65 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/3276800
+TIMING n=40 kernel_us median=2058.100 min=2046.040 mean=2056.189 max=2061.880
+visit4 0.65 v769-retaincells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v769-retaincells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=25600 K=64 n=20480 D=2 r=0.65 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/3276800
+TIMING n=40 kernel_us median=3970.560 min=3960.340 mean=3971.198 max=4019.760
+visit4 0.65 v769-retaincells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v769-retaincells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=25600 K=64 n=20480 D=2 r=0.65 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/3276800
+TIMING n=40 kernel_us median=3968.600 min=3955.980 mean=3970.884 max=4029.040
+visit4 0.65 v756-boxmask
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v756-boxmask/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=25600 K=64 n=20480 D=2 r=0.65 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/3276800
+TIMING n=40 kernel_us median=2058.880 min=2045.300 mean=2059.079 max=2110.280
+visit5 0.91 v756-boxmask
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v756-boxmask/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=5100 K=64 n=61440 D=3 r=0.91 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/652800
+TIMING n=40 kernel_us median=997.180 min=994.760 mean=999.339 max=1018.040
+visit5 0.91 v769-retaincells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v769-retaincells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=5100 K=64 n=61440 D=3 r=0.91 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/652800
+TIMING n=40 kernel_us median=738.780 min=727.720 mean=736.052 max=751.880
+visit5 0.91 v769-retaincells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v769-retaincells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=5100 K=64 n=61440 D=3 r=0.91 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/652800
+TIMING n=40 kernel_us median=739.120 min=729.300 mean=735.601 max=744.140
+visit5 0.91 v756-boxmask
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v756-boxmask/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=5100 K=64 n=61440 D=3 r=0.91 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/652800
+TIMING n=40 kernel_us median=1005.900 min=994.320 mean=1005.910 max=1016.920
+visit6 0.3 v756-boxmask
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v756-boxmask/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=51200 K=32 n=6144 D=2 r=0.3 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/3276800
+TIMING n=40 kernel_us median=1821.580 min=1811.500 mean=1822.290 max=1836.020
+visit6 0.3 v769-retaincells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v769-retaincells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=51200 K=32 n=6144 D=2 r=0.3 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/3276800
+TIMING n=40 kernel_us median=1833.340 min=1821.460 mean=1835.163 max=1878.400
+visit6 0.3 v769-retaincells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v769-retaincells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=51200 K=32 n=6144 D=2 r=0.3 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/3276800
+TIMING n=40 kernel_us median=1835.980 min=1822.660 mean=1836.069 max=1847.740
+visit6 0.3 v756-boxmask
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v756-boxmask/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=51200 K=32 n=6144 D=2 r=0.3 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/3276800
+TIMING n=40 kernel_us median=1821.540 min=1809.120 mean=1821.529 max=1832.760
+visit6 1.5 v756-boxmask
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v756-boxmask/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=51200 K=32 n=6144 D=2 r=1.5 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/3276800
+TIMING n=40 kernel_us median=1797.500 min=1787.060 mean=1797.402 max=1803.820
+visit6 1.5 v769-retaincells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v769-retaincells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=51200 K=32 n=6144 D=2 r=1.5 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/3276800
+TIMING n=40 kernel_us median=1911.680 min=1899.480 mean=1911.037 max=1927.340
+visit6 1.5 v769-retaincells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v769-retaincells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=51200 K=32 n=6144 D=2 r=1.5 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/3276800
+TIMING n=40 kernel_us median=1912.580 min=1900.540 mean=1912.186 max=1926.080
+visit6 1.5 v756-boxmask
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v756-boxmask/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=51200 K=32 n=6144 D=2 r=1.5 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/3276800
+TIMING n=40 kernel_us median=1796.200 min=1785.120 mean=1796.617 max=1812.580
+
+
+RC=0

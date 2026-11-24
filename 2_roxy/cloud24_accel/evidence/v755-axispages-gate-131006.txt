@@ -1,0 +1,291 @@
+c3h 0.1 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1500 K=64 n=16384 D=2 r=0.1 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/192000
+TIMING n=40 kernel_us median=90.800 min=88.300 mean=92.282 max=107.480
+c3h 0.1 v755-axispages
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v755-axispages/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1500 K=64 n=16384 D=2 r=0.1 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/192000
+TIMING n=40 kernel_us median=101.100 min=86.700 mean=98.632 max=104.000
+c3h 0.1 v755-axispages
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v755-axispages/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1500 K=64 n=16384 D=2 r=0.1 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/192000
+TIMING n=40 kernel_us median=97.260 min=85.220 mean=95.226 max=108.620
+c3h 0.1 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1500 K=64 n=16384 D=2 r=0.1 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/192000
+TIMING n=40 kernel_us median=91.000 min=86.620 mean=92.716 max=131.140
+c3h 0.126 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1500 K=64 n=16384 D=2 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/192000
+TIMING n=40 kernel_us median=94.180 min=91.220 mean=96.725 max=107.960
+c3h 0.126 v755-axispages
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v755-axispages/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1500 K=64 n=16384 D=2 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/192000
+TIMING n=40 kernel_us median=93.260 min=91.040 mean=94.359 max=107.800
+c3h 0.126 v755-axispages
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v755-axispages/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1500 K=64 n=16384 D=2 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/192000
+TIMING n=40 kernel_us median=93.180 min=91.760 mean=95.141 max=107.940
+c3h 0.126 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1500 K=64 n=16384 D=2 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/192000
+TIMING n=40 kernel_us median=93.320 min=91.400 mean=94.234 max=113.500
+c3h 2 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1500 K=64 n=16384 D=2 r=2 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/192000
+TIMING n=40 kernel_us median=92.900 min=90.860 mean=94.446 max=109.280
+c3h 2 v755-axispages
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v755-axispages/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1500 K=64 n=16384 D=2 r=2 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/192000
+TIMING n=40 kernel_us median=91.240 min=90.200 mean=93.284 max=107.400
+c3h 2 v755-axispages
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v755-axispages/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1500 K=64 n=16384 D=2 r=2 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/192000
+TIMING n=40 kernel_us median=91.780 min=89.780 mean=93.412 max=105.480
+c3h 2 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1500 K=64 n=16384 D=2 r=2 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/192000
+TIMING n=40 kernel_us median=92.060 min=90.860 mean=93.878 max=104.240
+c3f 0.1 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1500 K=64 n=16384 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/192000
+TIMING n=40 kernel_us median=84.140 min=82.620 mean=85.351 max=109.720
+c3f 0.1 v755-axispages
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v755-axispages/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1500 K=64 n=16384 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/192000
+TIMING n=40 kernel_us median=88.060 min=84.840 mean=89.851 max=107.380
+c3f 0.1 v755-axispages
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v755-axispages/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1500 K=64 n=16384 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/192000
+TIMING n=40 kernel_us median=87.540 min=85.500 mean=88.480 max=103.740
+c3f 0.1 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1500 K=64 n=16384 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/192000
+TIMING n=40 kernel_us median=84.880 min=83.040 mean=86.998 max=99.220
+c3f 0.126 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1500 K=64 n=16384 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/192000
+TIMING n=40 kernel_us median=89.840 min=88.260 mean=92.426 max=104.300
+c3f 0.126 v755-axispages
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v755-axispages/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1500 K=64 n=16384 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/192000
+TIMING n=40 kernel_us median=91.440 min=89.780 mean=93.332 max=107.700
+c3f 0.126 v755-axispages
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v755-axispages/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1500 K=64 n=16384 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/192000
+TIMING n=40 kernel_us median=91.680 min=90.100 mean=92.922 max=105.080
+c3f 0.126 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1500 K=64 n=16384 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/192000
+TIMING n=40 kernel_us median=90.340 min=88.980 mean=92.866 max=107.140
+c3f 2 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1500 K=64 n=16384 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/192000
+TIMING n=40 kernel_us median=98.760 min=87.940 mean=96.154 max=110.880
+c3f 2 v755-axispages
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v755-axispages/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1500 K=64 n=16384 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/192000
+TIMING n=40 kernel_us median=89.220 min=87.380 mean=91.562 max=103.980
+c3f 2 v755-axispages
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v755-axispages/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1500 K=64 n=16384 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/192000
+TIMING n=40 kernel_us median=91.220 min=86.900 mean=92.632 max=99.200
+c3f 2 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1500 K=64 n=16384 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/192000
+TIMING n=40 kernel_us median=100.560 min=89.600 mean=100.679 max=114.540
+c6s 0.1 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=2048 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=371.440 min=359.240 mean=371.253 max=374.900
+c6s 0.1 v755-axispages
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v755-axispages/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=2048 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=424.900 min=411.780 mean=423.297 max=430.760
+c6s 0.1 v755-axispages
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v755-axispages/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=2048 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=422.440 min=412.220 mean=422.775 max=436.280
+c6s 0.1 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=2048 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=370.080 min=358.700 mean=368.753 max=381.900
+c6s 0.126 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=2048 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=399.900 min=386.420 mean=399.175 max=407.040
+c6s 0.126 v755-axispages
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v755-axispages/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=2048 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=426.400 min=414.760 mean=426.263 max=446.680
+c6s 0.126 v755-axispages
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v755-axispages/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=2048 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=426.000 min=414.940 mean=426.354 max=440.500
+c6s 0.126 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=2048 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=400.380 min=386.820 mean=400.077 max=416.000
+c6s 2 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=2048 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=595.420 min=584.160 mean=595.347 max=609.000
+c6s 2 v755-axispages
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v755-axispages/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=2048 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=585.220 min=582.120 mean=585.657 max=598.160
+c6s 2 v755-axispages
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v755-axispages/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=2048 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=586.580 min=575.420 mean=587.117 max=599.340
+c6s 2 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=2048 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=591.400 min=580.800 mean=591.011 max=606.160
+c6l 0.1 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=6144 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=457.180 min=446.880 mean=457.214 max=473.280
+c6l 0.1 v755-axispages
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v755-axispages/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=6144 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=1019.540 min=1010.160 mean=1019.852 max=1031.660
+c6l 0.1 v755-axispages
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v755-axispages/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=6144 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=1018.360 min=1005.900 mean=1017.044 max=1032.640
+c6l 0.1 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=6144 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=449.180 min=443.620 mean=449.357 max=461.480
+c6l 0.126 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=6144 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=458.260 min=454.620 mean=459.401 max=472.160
+c6l 0.126 v755-axispages
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v755-axispages/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=6144 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=1022.760 min=1018.720 mean=1023.086 max=1032.360
+c6l 0.126 v755-axispages
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v755-axispages/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=6144 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=1022.340 min=1018.680 mean=1024.030 max=1032.400
+c6l 0.126 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=6144 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=466.620 min=455.720 mean=466.080 max=480.360
+c6l 2 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=6144 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=590.540 min=580.620 mean=588.853 max=602.700
+c6l 2 v755-axispages
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v755-axispages/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=6144 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=584.420 min=575.920 mean=584.309 max=596.460
+c6l 2 v755-axispages
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v755-axispages/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=6144 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=585.080 min=575.220 mean=584.349 max=596.460
+c6l 2 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=6144 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=591.180 min=578.100 mean=591.081 max=605.020
+
+
+RC=0

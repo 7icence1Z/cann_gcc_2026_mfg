@@ -1,0 +1,147 @@
+c4 0.1 v750-wholemask
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v750-wholemask/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=6000 K=64 n=20000 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/768000
+TIMING n=40 kernel_us median=208.660 min=196.660 mean=208.496 max=223.120
+c4 0.1 v752-sharedcells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v752-sharedcells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=6000 K=64 n=20000 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/768000
+TIMING n=40 kernel_us median=191.960 min=191.100 mean=192.777 max=207.860
+c4 0.1 v752-sharedcells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v752-sharedcells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=6000 K=64 n=20000 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/768000
+TIMING n=40 kernel_us median=202.360 min=191.560 mean=202.776 max=225.320
+c4 0.1 v750-wholemask
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v750-wholemask/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=6000 K=64 n=20000 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/768000
+TIMING n=40 kernel_us median=211.200 min=198.440 mean=211.319 max=219.420
+c4 0.126 v750-wholemask
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v750-wholemask/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=6000 K=64 n=20000 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/768000
+TIMING n=40 kernel_us median=230.700 min=228.760 mean=231.081 max=246.320
+c4 0.126 v752-sharedcells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v752-sharedcells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=6000 K=64 n=20000 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/768000
+TIMING n=40 kernel_us median=217.200 min=206.640 mean=217.177 max=231.500
+c4 0.126 v752-sharedcells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v752-sharedcells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=6000 K=64 n=20000 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/768000
+TIMING n=40 kernel_us median=207.460 min=204.760 mean=207.715 max=222.920
+c4 0.126 v750-wholemask
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v750-wholemask/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=6000 K=64 n=20000 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/768000
+TIMING n=40 kernel_us median=241.920 min=230.040 mean=241.390 max=257.800
+c4 2 v750-wholemask
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v750-wholemask/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=6000 K=64 n=20000 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/768000
+TIMING n=40 kernel_us median=607.280 min=606.020 mean=609.998 max=634.760
+c4 2 v752-sharedcells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v752-sharedcells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=6000 K=64 n=20000 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/768000
+TIMING n=40 kernel_us median=617.960 min=617.240 mean=618.380 max=632.900
+c4 2 v752-sharedcells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v752-sharedcells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=6000 K=64 n=20000 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/768000
+TIMING n=40 kernel_us median=630.480 min=617.480 mean=627.571 max=646.900
+c4 2 v750-wholemask
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v750-wholemask/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=6000 K=64 n=20000 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/768000
+TIMING n=40 kernel_us median=616.180 min=603.860 mean=612.456 max=623.240
+c5 0.1 v750-wholemask
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v750-wholemask/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=5100 K=64 n=61440 D=3 r=0.1 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/652800
+TIMING n=40 kernel_us median=252.420 min=250.740 mean=254.618 max=268.460
+c5 0.1 v752-sharedcells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v752-sharedcells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=5100 K=64 n=61440 D=3 r=0.1 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/652800
+TIMING n=40 kernel_us median=433.220 min=422.360 mean=433.007 max=446.080
+c5 0.1 v752-sharedcells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v752-sharedcells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=5100 K=64 n=61440 D=3 r=0.1 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/652800
+TIMING n=40 kernel_us median=436.660 min=425.140 mean=436.725 max=448.800
+c5 0.1 v750-wholemask
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v750-wholemask/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=5100 K=64 n=61440 D=3 r=0.1 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/652800
+TIMING n=40 kernel_us median=264.660 min=253.240 mean=264.945 max=276.360
+c5 0.126 v750-wholemask
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v750-wholemask/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=5100 K=64 n=61440 D=3 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/652800
+TIMING n=40 kernel_us median=275.700 min=264.960 mean=275.488 max=287.100
+c5 0.126 v752-sharedcells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v752-sharedcells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=5100 K=64 n=61440 D=3 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/652800
+TIMING n=40 kernel_us median=438.700 min=427.640 mean=435.537 max=454.320
+c5 0.126 v752-sharedcells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v752-sharedcells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=5100 K=64 n=61440 D=3 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/652800
+TIMING n=40 kernel_us median=432.760 min=421.480 mean=431.097 max=450.160
+c5 0.126 v750-wholemask
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v750-wholemask/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=5100 K=64 n=61440 D=3 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/652800
+TIMING n=40 kernel_us median=275.600 min=264.460 mean=276.252 max=293.300
+c5 2 v750-wholemask
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v750-wholemask/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=5100 K=64 n=61440 D=3 r=2 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/652800
+TIMING n=40 kernel_us median=561.680 min=549.940 mean=559.186 max=572.520
+c5 2 v752-sharedcells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v752-sharedcells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=5100 K=64 n=61440 D=3 r=2 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/652800
+TIMING n=40 kernel_us median=598.380 min=587.360 mean=596.073 max=609.200
+c5 2 v752-sharedcells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v752-sharedcells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=5100 K=64 n=61440 D=3 r=2 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/652800
+TIMING n=40 kernel_us median=599.980 min=587.940 mean=597.230 max=610.280
+c5 2 v750-wholemask
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v750-wholemask/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=5100 K=64 n=61440 D=3 r=2 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/652800
+TIMING n=40 kernel_us median=561.720 min=550.540 mean=559.859 max=573.440
+
+
+RC=0

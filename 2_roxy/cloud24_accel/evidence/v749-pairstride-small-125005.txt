@@ -1,0 +1,301 @@
+ORACLE_X dt=fp32 m=75 K=32 n=447 D=3 r=0.1 hits=0/2400 avg=0.0/query full_q=0 fill_ratio=0.000
+c1 0.1 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=18.380 min=9.560 mean=18.151 max=35.460
+c1 0.1 v749-pairstride
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v749-pairstride/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=18.520 min=8.760 mean=17.756 max=33.560
+c1 0.1 v749-pairstride
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v749-pairstride/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=18.040 min=9.020 mean=18.978 max=35.540
+c1 0.1 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=16.260 min=9.420 mean=16.029 max=45.460
+c1 0.126 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=18.300 min=9.640 mean=18.412 max=36.260
+c1 0.126 v749-pairstride
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v749-pairstride/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=23.160 min=11.080 mean=22.787 max=35.040
+c1 0.126 v749-pairstride
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v749-pairstride/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=19.100 min=9.400 mean=19.973 max=34.500
+c1 0.126 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=18.280 min=9.520 mean=17.747 max=41.420
+ORACLE_X dt=fp32 m=75 K=32 n=447 D=3 r=2 hits=877/2400 avg=11.7/query full_q=0 fill_ratio=0.365
+c1 2 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=18.220 min=11.580 mean=18.861 max=29.260
+c1 2 v749-pairstride
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v749-pairstride/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=18.200 min=10.100 mean=18.059 max=40.920
+c1 2 v749-pairstride
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v749-pairstride/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=19.040 min=10.080 mean=20.020 max=35.400
+c1 2 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=20.020 min=10.960 mean=20.066 max=41.820
+ORACLE_X dt=fp16 m=75 K=32 n=447 D=3 r=0.1 hits=0/2400 avg=0.0/query full_q=0 fill_ratio=0.000
+c7 0.1 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=0.1 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=22.280 min=10.780 mean=23.113 max=52.400
+c7 0.1 v749-pairstride
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v749-pairstride/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=0.1 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=22.180 min=9.480 mean=21.396 max=35.940
+c7 0.1 v749-pairstride
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v749-pairstride/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=0.1 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=22.660 min=10.700 mean=22.810 max=35.860
+c7 0.1 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=0.1 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=23.240 min=10.320 mean=21.339 max=36.780
+c7 0.126 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=22.160 min=10.920 mean=22.020 max=27.100
+c7 0.126 v749-pairstride
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v749-pairstride/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=21.080 min=9.500 mean=19.692 max=25.940
+c7 0.126 v749-pairstride
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v749-pairstride/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=21.580 min=9.880 mean=20.861 max=27.220
+c7 0.126 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=19.000 min=9.700 mean=19.091 max=37.480
+ORACLE_X dt=fp16 m=75 K=32 n=447 D=3 r=2 hits=878/2400 avg=11.7/query full_q=0 fill_ratio=0.366
+c7 2 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=2 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=24.300 min=15.140 mean=24.552 max=36.440
+c7 2 v749-pairstride
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v749-pairstride/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=2 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=24.220 min=22.440 mean=25.031 max=52.780
+c7 2 v749-pairstride
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v749-pairstride/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=2 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=23.120 min=10.000 mean=22.578 max=56.060
+c7 2 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=75 K=32 n=447 D=3 r=2 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/4800
+TIMING n=40 kernel_us median=23.520 min=11.540 mean=22.118 max=27.660
+ORACLE_X dt=fp16 m=20 K=8 n=448 D=2 r=0.1 hits=5/160 avg=0.2/query full_q=0 fill_ratio=0.031
+c8single 0.1 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.1 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=18.880 min=8.640 mean=17.624 max=22.500
+c8single 0.1 v749-pairstride
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v749-pairstride/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.1 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=19.920 min=8.540 mean=18.485 max=28.900
+c8single 0.1 v749-pairstride
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v749-pairstride/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.1 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=19.640 min=15.440 mean=18.740 max=27.440
+c8single 0.1 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.1 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=17.760 min=9.240 mean=17.654 max=24.120
+ORACLE_X dt=fp16 m=20 K=8 n=448 D=2 r=0.126 hits=6/160 avg=0.3/query full_q=0 fill_ratio=0.037
+c8single 0.126 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=20.360 min=9.060 mean=19.361 max=34.420
+c8single 0.126 v749-pairstride
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v749-pairstride/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=19.260 min=7.980 mean=19.168 max=41.720
+c8single 0.126 v749-pairstride
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v749-pairstride/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=20.500 min=19.660 mean=21.403 max=34.000
+c8single 0.126 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=20.420 min=15.600 mean=19.977 max=33.180
+ORACLE_X dt=fp16 m=20 K=8 n=448 D=2 r=2 hits=160/160 avg=8.0/query full_q=20 fill_ratio=1.000
+c8single 2 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=2 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=18.060 min=9.080 mean=18.170 max=35.620
+c8single 2 v749-pairstride
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v749-pairstride/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=2 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=19.740 min=8.580 mean=19.037 max=37.920
+c8single 2 v749-pairstride
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v749-pairstride/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=2 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=20.220 min=15.840 mean=19.230 max=21.520
+c8single 2 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=2 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=20.220 min=15.480 mean=18.554 max=22.680
+ORACLE_X dt=fp32 m=20 K=8 n=448 D=2 r=0.1 hits=5/160 avg=0.2/query full_q=0 fill_ratio=0.031
+c2single 0.1 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=16.960 min=15.080 mean=18.540 max=35.460
+c2single 0.1 v749-pairstride
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v749-pairstride/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=17.320 min=7.760 mean=17.593 max=35.600
+c2single 0.1 v749-pairstride
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v749-pairstride/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=18.540 min=7.900 mean=18.057 max=32.480
+c2single 0.1 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=19.240 min=8.620 mean=17.679 max=36.700
+ORACLE_X dt=fp32 m=20 K=8 n=448 D=2 r=0.126 hits=6/160 avg=0.3/query full_q=0 fill_ratio=0.037
+c2single 0.126 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=18.420 min=8.420 mean=18.118 max=35.380
+c2single 0.126 v749-pairstride
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v749-pairstride/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=18.940 min=8.400 mean=18.330 max=36.120
+c2single 0.126 v749-pairstride
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v749-pairstride/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=19.820 min=8.560 mean=18.407 max=22.500
+c2single 0.126 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=19.020 min=8.960 mean=18.906 max=22.920
+ORACLE_X dt=fp32 m=20 K=8 n=448 D=2 r=2 hits=160/160 avg=8.0/query full_q=20 fill_ratio=1.000
+c2single 2 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=18.900 min=9.340 mean=18.823 max=35.220
+c2single 2 v749-pairstride
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v749-pairstride/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=18.200 min=8.140 mean=17.424 max=35.600
+c2single 2 v749-pairstride
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v749-pairstride/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=18.980 min=8.720 mean=18.030 max=35.420
+c2single 2 v735-qcells-ncby-n
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v735-qcells-ncby-n/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=21.240 min=15.840 mean=20.545 max=33.120
+
+
+RC=0

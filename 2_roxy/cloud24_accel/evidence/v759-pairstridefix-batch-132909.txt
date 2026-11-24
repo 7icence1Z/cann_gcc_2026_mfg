@@ -1,0 +1,147 @@
+c2batch 0.1 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=17.800 min=13.900 mean=18.829 max=29.580
+c2batch 0.1 v759-pairstridefix
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v759-pairstridefix/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=18.640 min=7.860 mean=17.816 max=39.780
+c2batch 0.1 v759-pairstridefix
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v759-pairstridefix/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=18.480 min=7.980 mean=18.054 max=33.680
+c2batch 0.1 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=18.580 min=14.640 mean=18.704 max=36.220
+c2batch 0.126 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=18.840 min=14.120 mean=20.430 max=34.620
+c2batch 0.126 v759-pairstridefix
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v759-pairstridefix/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=18.680 min=8.280 mean=17.763 max=34.060
+c2batch 0.126 v759-pairstridefix
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v759-pairstridefix/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=16.880 min=8.020 mean=15.029 max=23.700
+c2batch 0.126 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=18.720 min=14.320 mean=18.909 max=34.860
+c2batch 2 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=18.620 min=10.900 mean=16.855 max=36.380
+c2batch 2 v759-pairstridefix
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v759-pairstridefix/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=19.140 min=8.060 mean=18.510 max=34.380
+c2batch 2 v759-pairstridefix
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v759-pairstridefix/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=17.020 min=7.880 mean=15.373 max=33.560
+c2batch 2 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=12.880 min=10.680 mean=15.559 max=36.640
+c8batch 0.1 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.1 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=29.400 min=25.540 mean=32.371 max=48.260
+c8batch 0.1 v759-pairstridefix
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v759-pairstridefix/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.1 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=14.360 min=7.620 mean=13.813 max=34.620
+c8batch 0.1 v759-pairstridefix
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v759-pairstridefix/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.1 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=18.740 min=8.160 mean=17.295 max=31.120
+c8batch 0.1 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.1 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=26.340 min=25.240 mean=29.371 max=41.800
+c8batch 0.126 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=26.540 min=25.640 mean=29.422 max=41.900
+c8batch 0.126 v759-pairstridefix
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v759-pairstridefix/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=18.320 min=8.020 mean=15.647 max=34.520
+c8batch 0.126 v759-pairstridefix
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v759-pairstridefix/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=18.980 min=7.940 mean=16.907 max=34.040
+c8batch 0.126 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=26.100 min=25.240 mean=29.129 max=40.460
+c8batch 2 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=2 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=19.140 min=18.200 mean=21.314 max=33.080
+c8batch 2 v759-pairstridefix
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v759-pairstridefix/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=2 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=18.420 min=7.300 mean=17.497 max=38.140
+c8batch 2 v759-pairstridefix
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v759-pairstridefix/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=2 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=18.660 min=7.500 mean=15.982 max=45.140
+c8batch 2 v754-densitycells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v754-densitycells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=20 K=8 n=448 D=2 r=2 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/320
+TIMING n=40 kernel_us median=19.340 min=18.200 mean=20.418 max=43.540
+
+
+RC=0

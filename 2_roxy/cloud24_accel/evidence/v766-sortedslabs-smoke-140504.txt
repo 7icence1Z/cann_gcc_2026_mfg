@@ -1,0 +1,9 @@
+c3h 0.126 v766-sortedslabs
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v766-sortedslabs/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=1500 K=64 n=16384 D=2 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/192000
+TIMING n=40 kernel_us median=390.500 min=379.460 mean=390.016 max=396.900
+
+
+RC=0

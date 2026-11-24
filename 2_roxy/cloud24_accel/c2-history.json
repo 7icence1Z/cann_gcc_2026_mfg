@@ -1,0 +1,74 @@
+[
+  {
+    "variant": "v273-v202-lineowner",
+    "sid": "6afd8ac085ad43bbe0148cc5",
+    "revision": 0,
+    "case": "6af1ca076bd0f9be379a6c8d",
+    "precision": 0.18125000000000002,
+    "status": "Wrong Answer"
+  },
+  {
+    "variant": "v299-output-k-fallback",
+    "sid": "6afeb9c485ad43bbe0fd9203",
+    "revision": 0,
+    "case": "6af1ca076bd0f9be379a6c8d",
+    "precision": 0.18125000000000002,
+    "status": "Wrong Answer"
+  },
+  {
+    "variant": "v300-logical-ptr-length",
+    "sid": "6afebcf585ad43bbe0046899",
+    "revision": 0,
+    "case": "6af1ca076bd0f9be379a6c8d",
+    "precision": 0.18125000000000002,
+    "status": "Wrong Answer"
+  },
+  {
+    "variant": "v305-row0-census",
+    "sid": "6afecdcb85ad43bbe025b318",
+    "revision": 0,
+    "case": "6af1ca076bd0f9be379a6c8d",
+    "precision": 0.5,
+    "status": "Wrong Answer"
+  },
+  {
+    "variant": "v306-ordercensus",
+    "sid": "6afecfe285ad43bbe029ceee",
+    "revision": 0,
+    "case": "6af1ca076bd0f9be379a6c8d",
+    "precision": 0.5,
+    "status": "Wrong Answer"
+  },
+  {
+    "variant": "v313-headfirst",
+    "sid": "6afedd9285ad43bbe045fad1",
+    "revision": 0,
+    "case": "6af1ca076bd0f9be379a6c8d",
+    "precision": 1,
+    "status": "Pass"
+  },
+  {
+    "variant": "v735-qcells-ncby-n",
+    "sid": "6b04e62585ad43bbe037f4af",
+    "revision": 0,
+    "case": "6af1ca076bd0f9be379a6c8d",
+    "precision": 1,
+    "status": "Pass"
+  },
+  {
+    "variant": "v754-densitycells",
+    "sid": "6b051b5085ad43bbe0afeb7a",
+    "revision": 0,
+    "case": "6af1ca076bd0f9be379a6c8d",
+    "precision": 0.18125000000000002,
+    "status": "Wrong Answer"
+  },
+  {
+    "variant": "v769-retaincells",
+    "sid": "6b052dbb85ad43bbe0db35f0",
+    "revision": 0,
+    "case": "6af1ca076bd0f9be379a6c8d",
+    "precision": 0.18125000000000002,
+    "status": "Wrong Answer"
+  }
+]

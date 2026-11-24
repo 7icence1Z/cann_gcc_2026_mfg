@@ -1,0 +1,147 @@
+c4 0.1 v769-retaincells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v769-retaincells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=6000 K=64 n=20000 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/768000
+TIMING n=40 kernel_us median=192.540 min=190.660 mean=192.871 max=207.380
+c4 0.1 v770-queryposts
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v770-queryposts/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=6000 K=64 n=20000 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/768000
+TIMING n=40 kernel_us median=234.040 min=232.440 mean=234.445 max=249.740
+c4 0.1 v770-queryposts
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v770-queryposts/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=6000 K=64 n=20000 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/768000
+TIMING n=40 kernel_us median=224.660 min=222.780 mean=226.091 max=238.380
+c4 0.1 v769-retaincells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v769-retaincells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=6000 K=64 n=20000 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/768000
+TIMING n=40 kernel_us median=194.400 min=192.180 mean=194.662 max=209.460
+c4 0.126 v769-retaincells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v769-retaincells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=6000 K=64 n=20000 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/768000
+TIMING n=40 kernel_us median=234.760 min=223.920 mean=234.314 max=248.340
+c4 0.126 v770-queryposts
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v770-queryposts/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=6000 K=64 n=20000 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/768000
+TIMING n=40 kernel_us median=259.780 min=257.160 mean=260.368 max=274.200
+c4 0.126 v770-queryposts
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v770-queryposts/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=6000 K=64 n=20000 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/768000
+TIMING n=40 kernel_us median=259.760 min=257.860 mean=260.245 max=273.520
+c4 0.126 v769-retaincells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v769-retaincells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=6000 K=64 n=20000 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/768000
+TIMING n=40 kernel_us median=223.700 min=222.820 mean=224.703 max=250.360
+c4 2 v769-retaincells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v769-retaincells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=6000 K=64 n=20000 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/768000
+TIMING n=40 kernel_us median=601.580 min=598.360 mean=602.325 max=627.300
+c4 2 v770-queryposts
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v770-queryposts/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=6000 K=64 n=20000 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/768000
+TIMING n=40 kernel_us median=631.460 min=630.080 mean=632.071 max=646.660
+c4 2 v770-queryposts
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v770-queryposts/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=6000 K=64 n=20000 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/768000
+TIMING n=40 kernel_us median=632.740 min=630.240 mean=633.376 max=647.260
+c4 2 v769-retaincells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v769-retaincells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=6000 K=64 n=20000 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/768000
+TIMING n=40 kernel_us median=601.480 min=598.440 mean=602.430 max=615.940
+c5 0.1 v769-retaincells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v769-retaincells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=5100 K=64 n=61440 D=3 r=0.1 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/652800
+TIMING n=40 kernel_us median=250.120 min=245.900 mean=252.223 max=269.000
+c5 0.1 v770-queryposts
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v770-queryposts/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=5100 K=64 n=61440 D=3 r=0.1 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/652800
+TIMING n=40 kernel_us median=273.160 min=270.760 mean=273.730 max=286.480
+c5 0.1 v770-queryposts
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v770-queryposts/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=5100 K=64 n=61440 D=3 r=0.1 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/652800
+TIMING n=40 kernel_us median=272.500 min=262.260 mean=272.663 max=285.440
+c5 0.1 v769-retaincells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v769-retaincells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=5100 K=64 n=61440 D=3 r=0.1 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/652800
+TIMING n=40 kernel_us median=255.320 min=251.860 mean=255.749 max=268.800
+c5 0.126 v769-retaincells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v769-retaincells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=5100 K=64 n=61440 D=3 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/652800
+TIMING n=40 kernel_us median=269.460 min=268.120 mean=269.919 max=282.940
+c5 0.126 v770-queryposts
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v770-queryposts/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=5100 K=64 n=61440 D=3 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/652800
+TIMING n=40 kernel_us median=287.460 min=285.960 mean=288.026 max=301.160
+c5 0.126 v770-queryposts
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v770-queryposts/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=5100 K=64 n=61440 D=3 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/652800
+TIMING n=40 kernel_us median=291.200 min=280.340 mean=290.899 max=302.800
+c5 0.126 v769-retaincells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v769-retaincells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=5100 K=64 n=61440 D=3 r=0.126 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/652800
+TIMING n=40 kernel_us median=270.420 min=261.640 mean=270.584 max=283.040
+c5 2 v769-retaincells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v769-retaincells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=5100 K=64 n=61440 D=3 r=2 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/652800
+TIMING n=40 kernel_us median=597.880 min=586.160 mean=596.528 max=610.320
+c5 2 v770-queryposts
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v770-queryposts/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=5100 K=64 n=61440 D=3 r=2 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/652800
+TIMING n=40 kernel_us median=617.160 min=603.760 mean=617.067 max=631.740
+c5 2 v770-queryposts
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v770-queryposts/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=5100 K=64 n=61440 D=3 r=2 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/652800
+TIMING n=40 kernel_us median=614.020 min=603.360 mean=614.126 max=629.840
+c5 2 v769-retaincells
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v769-retaincells/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=5100 K=64 n=61440 D=3 r=2 reps=40 dtype=fp16
+RUN rc=0 verify=PASS mismatches=0/652800
+TIMING n=40 kernel_us median=598.100 min=586.860 mean=598.150 max=628.920
+
+
+RC=0

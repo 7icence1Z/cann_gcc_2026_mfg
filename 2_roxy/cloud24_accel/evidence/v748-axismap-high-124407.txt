@@ -1,0 +1,75 @@
+c6s 0.1 v748-axismap
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v748-axismap/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=2048 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=219.240 min=213.640 mean=222.542 max=254.040
+c6s 0.1 v748-axismap
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v748-axismap/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=2048 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=224.500 min=223.100 mean=225.604 max=243.360
+c6s 0.126 v748-axismap
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v748-axismap/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=2048 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=228.680 min=217.980 mean=228.534 max=241.800
+c6s 0.126 v748-axismap
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v748-axismap/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=2048 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=228.220 min=218.920 mean=228.292 max=241.880
+c6s 2 v748-axismap
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v748-axismap/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=2048 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=533.680 min=522.980 mean=534.733 max=560.000
+c6s 2 v748-axismap
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v748-axismap/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=2048 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=532.260 min=528.660 mean=532.627 max=545.920
+c6l 0.1 v748-axismap
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v748-axismap/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=6144 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=584.220 min=582.880 mean=584.883 max=596.580
+c6l 0.1 v748-axismap
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v748-axismap/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=6144 D=2 r=0.1 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=576.060 min=575.240 mean=577.610 max=596.600
+c6l 0.126 v748-axismap
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v748-axismap/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=6144 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=599.680 min=597.800 mean=602.011 max=623.540
+c6l 0.126 v748-axismap
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v748-axismap/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=6144 D=2 r=0.126 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=589.000 min=587.140 mean=591.394 max=602.480
+c6l 2 v748-axismap
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v748-axismap/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=6144 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=520.600 min=519.200 mean=524.095 max=539.240
+c6l 2 v748-axismap
+VARIANT=? MD5=?
+LIB aclnnRadius from /root/rb/inst/v748-axismap/install/vendors/customize/op_api/lib/libcust_opapi.so
+shape m=16000 K=32 n=6144 D=2 r=2 reps=40 dtype=fp32
+RUN rc=0 verify=PASS mismatches=0/1024000
+TIMING n=40 kernel_us median=521.400 min=519.720 mean=525.925 max=570.020
+
+
+RC=0
