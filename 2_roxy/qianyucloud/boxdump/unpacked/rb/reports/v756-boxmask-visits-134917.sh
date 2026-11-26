@@ -1,0 +1,49 @@
+
+set -eo pipefail
+exec 9>/root/rb/ab24-device.lock
+flock -x 9
+export LD_LIBRARY_PATH=/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver
+source /usr/local/Ascend/ascend-toolkit/set_env.sh >/dev/null 2>&1
+save_ld=$LD_LIBRARY_PATH
+S=/root/rb/bin
+V=/root/rb/inst/v756-boxmask
+if ! [ -f "$V/install/vendors/customize/op_api/lib/libcust_opapi.so" ]; then
+  run=$(find "$V/proj/build_out" -maxdepth 1 -name '*.run' | head -1)
+  test -f "$run"
+  bash "$run" --quiet --nox11 --install-path="$V/install" > "$V/logs/install_ab.log" 2>&1
+fi
+while read tag dt d k n m rad; do
+  B=/root/rb/bins/ab24_${tag}_${dt}_${n}_${m}_${k}_${rad}
+  if ! [ -s "$B/ref.bin" ]; then
+    mkdir -p "$B"
+    if [[ $tag == cluster ]]; then
+      python3 "$S/cluster24.py" "$B"
+    elif [[ $tag == *batch ]]; then
+      python3 "$S/batch24.py" "$tag" "$dt" "$rad" "$B"
+    else
+      python3 "$S/oracle_x.py" "$m" "$k" "$n" "$d" "$rad" "$B" "$dt"
+    fi
+  fi
+  test "$(cat "$B/r.txt")" = "$rad"
+  for variant in v735-qcells-ncby-n v756-boxmask v756-boxmask v735-qcells-ncby-n; do
+    I=/root/rb/inst/$variant/install/vendors/customize
+    export ASCEND_CUSTOM_OPP_PATH=$I
+    export LD_LIBRARY_PATH=$I/op_api/lib:/usr/local/Ascend/cann-9.0.0/aarch64-linux/lib64:$save_ld
+    rc=0
+    driver=driver2
+    if [[ $tag == *batch ]]; then driver=driver24; fi
+    line=$(timeout 40s "$S/$driver" "$m" "$k" "$n" "$d" "$rad" 40 "$B" "$dt" 2>&1) || rc=$?
+    printf '%s %s %s\n%s\n' "$tag" "$rad" "$variant" "$line"
+    if ! [[ $rc == 0 && "$line" == *"rc=0 verify=PASS mismatches=0/"* && "$line" =~ kernel_us[[:space:]]median=[0-9]+\.[0-9]+ ]]; then
+      bad=1
+    fi
+  done
+done <<'SHAPES'
+visit3 fp16 2 64 8192 1210 0.7
+visit4 fp32 2 64 20480 25600 0.65
+visit5 fp16 3 64 61440 5100 0.91
+visit6 fp32 2 32 6144 51200 0.3
+visit6 fp32 2 32 6144 51200 1.5
+SHAPES
+exit ${bad:-0}
+
