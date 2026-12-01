@@ -1,0 +1,23 @@
+# v2077-t12-combo — T12 Combo (v2076 Design A + v2074 x-slab + v2072 Stage 5 equal-query partition + v2073 c3 na=4)
+
+- **Status**: Submitted as T12 (`6b0cd1c485ad43bbe0e10400`), 8/8 Pass, **37.80** pts.
+- **Judge Result (2026-11-30 09:30:44 +08:00)**:
+  - `c1 = 7.267`, `c2 = 6.733`, `c3 = 74.228`, `c4 = 450.682`, `c5 = 199.477`, `c6 = 218.584`, `c7 = 7.460`, `c8 = 7.190` µs
+  - vs T11 (`v2072`): `c3` regressed `+5.5 µs` (`68.721 -> 74.228`, `v2073-c3-na4` hit revert criterion `>= 67`), `c4` regressed `+11.6 µs` (`439.072 -> 450.682`, `v2076` Design A hit revert criterion `>= 430`), `c5` flat (`199.451 -> 199.477`), `c6` flat (`218.551 -> 218.584`).
+  - **Revert decisions for T13**: Revert `v2076` Design A and `v2073-c3-na4`.
+- **SID**: `6b0cd1c485ad43bbe0e10400`
+- **Lineage**:
+  - Base: `v2076-c4c5-design-a` (`op_kernel/radius.cpp` md5 `f7cceef6c968df563ede2b9dc5643463`, which itself sits on `v2074-c5-slab-c4-wb` over `v2071-c6-c3-base`)
+  - Merged `+ v2072-t11-combo` (`op_kernel/radius.cpp` md5 `13375616...`): Stage 5 equal-query-count 40-core partition (`Q0i/Q1i` binary search on `u.qOff`, `qLo/qHi/qn` intersection)
+  - Merged `+ v2073-c3-na4` (`op_kernel/radius.cpp` md5 `02e7d680...`): `RadiusTile4Scan` fp16 `na` 2->4 (`d2cap = 4*NBu`, `tbCap = 4` when `hfastRun && al % 256 == 0`, `oSEL` 2->4*NBu, `oMK4` 576->1024, `WSLOT4` 2048->1024)
+- **4-file total**: `281,191 B` (budget `399,360 B`, margin `118,169 B`), `CRLF = 0`, `workspace = 0`.
+- **Why composite is necessary**: All three components touch disjoint code regions (`RadiusTile4Scan` for c3, Stage 5 outer cell/query partition for c4/c5 load balance, Stage 5 neighbor-load x-slab + inner `TbB 4->8` + A1 batched `GatherMask`/`Cast` for c4/c5 throughput) and were independently verified on 40-thread / full-sweep gates (`v2072`, `v2073`, `v2074`, `v2076`). Combining them into T12 delivers simultaneous gains on `c3`, `c4`, and `c5` in a single 40-min judge window.
+- **Expected gains (`[UNVERIFIED]`, no NPU locally)**:
+  - `c3`: `68.7 -> ~52–58 us` (fp16 `na` 2->4 halves vector chain launches per query pair)
+  - `c4`: `439 -> <400 us` (Design A `TbB 4->8` + A1 batched `GatherMask`/`Cast` cuts ~644 `PIPE_ALL` drains to ~80 + x-slab 2D DMA 27->9)
+  - `c5`: `199 -> ~170–185 us` (x-slab 3D DMA 108->36 cuts 72 DMAs/cell; `TbB=1` on DD=3 so Design A is neutral on c5)
+- **Pre-registered pass/revert criteria**:
+  - Any WA/RE -> immediate revert
+  - `c4 >= 430 us` -> Design A ineffective/regressed, investigate
+  - `c3 >= 67 us` -> `na=4` ineffective, investigate
+- **SID**: 未发 (pending T12 submit)
