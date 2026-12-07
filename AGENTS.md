@@ -1,15 +1,8 @@
 # AGENTS.md —— 制造行业算子专场（预赛）交接纪律
 
-> **接手第一份要读的东西。** 它不讲题目（题在 `data/statements.md`，本仓主攻 **04 点云计算：Radius**），
-> 只讲"这个项目里什么东西会咬人"。
-> 素材：上届（电力专场 `eigh`）一个多月、800+ 个变体、约 200 元 token 换来的教训，全文在
-> [`refs/eigh-project/AGENTS-旧项目交接全文.md`](refs/eigh-project/AGENTS-旧项目交接全文.md)（635 行、28 条纪律）。
-> 本文件只保留**跨赛事可迁移**的部分，并补上本届真机换来的事实。
+> **🏁 2026-12-07 赛后结项**：赛事已结束并归档。公开 8 格期最高单发 `v2202-c5-cidfold`（当期 `39.38` / 终盘 `tbest` `36.19`），逐格最优与终局状态见 [`README.md`](README.md)、[`FACTS.md`](FACTS.md) §67、[`devlab_tmp/POSTMORTEM_P0_20261207.md`](devlab_tmp/POSTMORTEM_P0_20261207.md)、[`devlab_tmp/STATUS_P1_20261207.md`](devlab_tmp/STATUS_P1_20261207.md)。下文 §0–§0.8 为 11 月下旬历史截面（其中 `c8 bx=1` 等旧推断已被 12-07 实测证伪）。
 
-> ## ⚠️ 体例说明（2026-11-23 17:4x 全量重写，2026-11-26 又增补）
-> 上一版膨胀到 **84 266 B**、超出注入预算 **≈65 140 B** ⇒ 尾部被**静默截断**。旧截面已整块搬进
-> [`ARCHIVE_AGENTS_1120.md`](build/overnight/ARCHIVE_AGENTS_1120.md)（更早：[`1119`](build/overnight/ARCHIVE_AGENTS_1119.md)、[`1118`](build/overnight/ARCHIVE_AGENTS_1118.md)）。
-> 本文件只剩：**§0 现状 → 远端规则 → 仪器 → 下一步 → §1–§10 纪律**。全仓哪份 `.md` 算数见 [`DOC_MAP_1123.md`](build/overnight/DOC_MAP_1123.md)。
+> **接手第一份要读的东西。** 本仓主攻 **04 点云计算：Radius**，只讲"这个项目里什么东西会咬人"（上届 28 条纪律见 [`refs/eigh-project/AGENTS-旧项目交接全文.md`](refs/eigh-project/AGENTS-旧项目交接全文.md)，旧截面归档于 [`ARCHIVE_AGENTS_1120.md`](build/overnight/ARCHIVE_AGENTS_1120.md)）。
 
 ---
 
