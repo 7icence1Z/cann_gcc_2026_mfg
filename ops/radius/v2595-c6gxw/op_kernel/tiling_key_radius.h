@@ -1,0 +1,30 @@
+#pragma once
+
+#include "ascendc/host_api/tiling/template_argument.h"
+
+ASCENDC_TPL_ARGS_DECL(Radius,
+    ASCENDC_TPL_DATATYPE_DECL(DT_X, C_DT_FLOAT, C_DT_FLOAT16),
+    ASCENDC_TPL_BOOL_DECL(SMALL_US, 0, 1),
+    ASCENDC_TPL_BOOL_DECL(USE_CSR, 0, 1),
+);
+
+ASCENDC_TPL_SEL(
+    // (a) µs 四格：SMALL_US=1 ⇒ USE_CSR 只能是 0
+    ASCENDC_TPL_ARGS_SEL(
+        ASCENDC_TPL_DATATYPE_SEL(DT_X, C_DT_FLOAT, C_DT_FLOAT16),
+        ASCENDC_TPL_BOOL_SEL(SMALL_US, 1),
+        ASCENDC_TPL_BOOL_SEL(USE_CSR, 0),
+    ),
+    // (b) ms 且进不了 CSR（c3/c6）：Tile4Scan / UbDirect 留在这一支
+    ASCENDC_TPL_ARGS_SEL(
+        ASCENDC_TPL_DATATYPE_SEL(DT_X, C_DT_FLOAT, C_DT_FLOAT16),
+        ASCENDC_TPL_BOOL_SEL(SMALL_US, 0),
+        ASCENDC_TPL_BOOL_SEL(USE_CSR, 0),
+    ),
+    // (c) ms 且能进 CSR（c4/c5）：CSR 留在这一支
+    ASCENDC_TPL_ARGS_SEL(
+        ASCENDC_TPL_DATATYPE_SEL(DT_X, C_DT_FLOAT, C_DT_FLOAT16),
+        ASCENDC_TPL_BOOL_SEL(SMALL_US, 0),
+        ASCENDC_TPL_BOOL_SEL(USE_CSR, 1),
+    ),
+);

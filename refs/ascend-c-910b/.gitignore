@@ -1,0 +1,7 @@
+# Local secrets & runtime cache (never commit or share)
+.env
+.env.local
+.cannjudge_cache/
+scripts/.cannjudge_cache/
+__pycache__/
+*.pyc

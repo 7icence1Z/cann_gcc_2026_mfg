@@ -1,0 +1,14 @@
+[
+{
+  "op": "Radius",
+  "input_desc": [
+    {"name": "x",     "param_type": "required", "format": ["ND"], "type": ["float"]},
+    {"name": "y",     "param_type": "required", "format": ["ND"], "type": ["float"]},
+    {"name": "ptr_x", "param_type": "required", "format": ["ND"], "type": ["int64"]},
+    {"name": "ptr_y", "param_type": "required", "format": ["ND"], "type": ["int64"]}
+  ],
+  "output_desc": [
+    {"name": "out", "param_type": "required", "format": ["ND"], "type": ["int64"]}
+  ]
+}
+]

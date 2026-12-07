@@ -1,7 +1,9 @@
-# -*- coding: utf-8 -*-
 import io
-t = io.open('ops/radius/v218-wrapscan/NOTES.md', encoding='utf-8', newline='').read()
-i = t.find('S3')
-with io.open('build/_tmp.txt', 'w', encoding='utf-8', newline='\n') as f:
-    f.write(t[max(0, i - 500):i + 900])
-print('done', len(t))
+p = 'build/v2098_us4/shim2098.h'
+d = io.open(p, encoding='utf-8').read()
+print('len', len(d))
+for kw in ['BinaryRepeatParams', 'void Sub', 'Sub(', 'PairReduceSum', 'UnaryRepeatParams']:
+    print('---', kw, d.count(kw))
+for i, l in enumerate(d.split('\n')):
+    if 'Sub' in l or 'BinaryRepeatParams' in l or 'UnaryRepeatParams' in l:
+        print(i + 1, l)
