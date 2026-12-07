@@ -1,0 +1,8 @@
+v306 status='Wrong Answer' public_only=False theory=0 total='None' rev=0
+v313 status='Wrong Answer' public_only=False theory=0 total='None' rev=0
+v323 status='Wrong Answer' public_only=False theory=0 total='None' rev=0
+v324 status='Wrong Answer' public_only=False theory=0 total='None' rev=0
+ranking row keys: create_time,rank,result,score,status,submission,submission_id,submitter,team,user,user_id
+public_only counter: Counter({'None': 155})
+Pass rows public_only: Counter({'None': 59})
+sample pass row: {'public_only': None, 'status': 'Pass', 'score': 87.64, 'theory_score': None, 'total_te': None, 'judge_revision': None}

@@ -1,0 +1,563 @@
+{
+ "spec": "github:Leon210111/10th-CICIEC-Fantawild-Ascend",
+ "ref": "main",
+ "files": 191,
+ "kept": 138,
+ "bytes": 480662,
+ "items": [
+  {
+   "path": ".gitignore",
+   "bytes": 1115
+  },
+  {
+   "path": "FERquick/README.md",
+   "bytes": 614
+  },
+  {
+   "path": "FERquick/main.py",
+   "bytes": 6358
+  },
+  {
+   "path": "FERquick/src/__init__.py",
+   "bytes": 24
+  },
+  {
+   "path": "FERquick/src/config.py",
+   "bytes": 1470
+  },
+  {
+   "path": "FERquick/src/dvpp.py",
+   "bytes": 7576
+  },
+  {
+   "path": "FERquick/src/engines/__init__.py",
+   "bytes": 189
+  },
+  {
+   "path": "FERquick/src/engines/base.py",
+   "bytes": 2263
+  },
+  {
+   "path": "FERquick/src/engines/emotion_classifier.py",
+   "bytes": 1559
+  },
+  {
+   "path": "FERquick/src/engines/face_detector.py",
+   "bytes": 10042
+  },
+  {
+   "path": "FERquick/src/runtime/__init__.py",
+   "bytes": 327
+  },
+  {
+   "path": "FERquick/src/runtime/context.py",
+   "bytes": 2947
+  },
+  {
+   "path": "FERquick/src/runtime/fer_runtime.py",
+   "bytes": 9439
+  },
+  {
+   "path": "FERquick/src/server/__init__.py",
+   "bytes": 317
+  },
+  {
+   "path": "FERquick/src/server/http_init_server.py",
+   "bytes": 1981
+  },
+  {
+   "path": "FERquick/src/server/local_server.py",
+   "bytes": 2644
+  },
+  {
+   "path": "FERquick/src/server/webrtc_server.py",
+   "bytes": 8121
+  },
+  {
+   "path": "FERquick/src/server/websocket_server.py",
+   "bytes": 3229
+  },
+  {
+   "path": "FERquick/start_ferquick.sh",
+   "bytes": 358
+  },
+  {
+   "path": "FERquick/test/local_webrtc_video_server.py",
+   "bytes": 10672
+  },
+  {
+   "path": "FERquick/test/webrtc_server_test.py",
+   "bytes": 1962
+  },
+  {
+   "path": "README.md",
+   "bytes": 225
+  },
+  {
+   "path": "mmhuman3d/.gitignore",
+   "bytes": 993
+  },
+  {
+   "path": "mmhuman3d/CLAUDE.md",
+   "bytes": 6530
+  },
+  {
+   "path": "mmhuman3d/claude.md",
+   "bytes": 6530,
+   "cached": true
+  },
+  {
+   "path": "mmhuman3d/models/smpl_with_betas.md",
+   "bytes": 2917
+  },
+  {
+   "path": "mmhuman3d/models/spin_full.md",
+   "bytes": 3622
+  },
+  {
+   "path": "mmhuman3d/redis/producer.py",
+   "bytes": 1352
+  },
+  {
+   "path": "mmhuman3d/redis/redis_client.py",
+   "bytes": 685
+  },
+  {
+   "path": "mmhuman3d/redis/smooth_kalman.py",
+   "bytes": 2037
+  },
+  {
+   "path": "mmhuman3d/redis/smooth_lowpass_iir.py",
+   "bytes": 1906
+  },
+  {
+   "path": "mmhuman3d/redis/smooth_moving_avg.py",
+   "bytes": 1749
+  },
+  {
+   "path": "mmhuman3d/redis/smooth_one_euro.py",
+   "bytes": 2519
+  },
+  {
+   "path": "mmhuman3d/redis/smooth_slerp.py",
+   "bytes": 2040
+  },
+  {
+   "path": "mmhuman3d/redis/smoother.py",
+   "bytes": 1960
+  },
+  {
+   "path": "mmhuman3d/redis/video_direct_spin_producer.py",
+   "bytes": 4207
+  },
+  {
+   "path": "mmhuman3d/redis/video_spin_producer.py",
+   "bytes": 5123
+  },
+  {
+   "path": "mmhuman3d/src/direct_spin_pipeline.py",
+   "bytes": 1322
+  },
+  {
+   "path": "mmhuman3d/src/spin_pipeline.py",
+   "bytes": 2875
+  },
+  {
+   "path": "mmhuman3d/src/verify_om_vs_onnx.py",
+   "bytes": 2900
+  },
+  {
+   "path": "mmhuman3d/src/visualize_joints.py",
+   "bytes": 4489
+  },
+  {
+   "path": "rtmpose/.gitignore",
+   "bytes": 445
+  },
+  {
+   "path": "rtmpose/ATC_CONVERSION_GUIDE.md",
+   "bytes": 4247
+  },
+  {
+   "path": "rtmpose/CLAUDE.md",
+   "bytes": 5716
+  },
+  {
+   "path": "rtmpose/README.md",
+   "bytes": 3970
+  },
+  {
+   "path": "rtmpose/claude.md",
+   "bytes": 5716,
+   "cached": true
+  },
+  {
+   "path": "rtmpose/debug_compare.py",
+   "bytes": 3316
+  },
+  {
+   "path": "rtmpose/histroy_message.md",
+   "bytes": 1486
+  },
+  {
+   "path": "rtmpose/main.py",
+   "bytes": 4862
+  },
+  {
+   "path": "rtmpose/models/om/rtmdet-n-person.md",
+   "bytes": 2443
+  },
+  {
+   "path": "rtmpose/models/onnx/fusion_result.json",
+   "bytes": 4793
+  },
+  {
+   "path": "rtmpose/rtmpose.sh",
+   "bytes": 74
+  },
+  {
+   "path": "rtmpose/run.sh",
+   "bytes": 905
+  },
+  {
+   "path": "rtmpose/src/config.py",
+   "bytes": 1006
+  },
+  {
+   "path": "rtmpose/src/cpp/preprocess.cpp",
+   "bytes": 3001
+  },
+  {
+   "path": "rtmpose/src/cpp/preprocess_wrapper.py",
+   "bytes": 2431
+  },
+  {
+   "path": "rtmpose/src/debug_server/__init__.py",
+   "bytes": 164
+  },
+  {
+   "path": "rtmpose/src/debug_server/webui.py",
+   "bytes": 4512
+  },
+  {
+   "path": "rtmpose/src/engines/README.md",
+   "bytes": 5601
+  },
+  {
+   "path": "rtmpose/src/engines/__init__.py",
+   "bytes": 424
+  },
+  {
+   "path": "rtmpose/src/engines/base.py",
+   "bytes": 3577
+  },
+  {
+   "path": "rtmpose/src/engines/object_detection/__init__.py",
+   "bytes": 193
+  },
+  {
+   "path": "rtmpose/src/engines/object_detection/post_processings.py",
+   "bytes": 2134
+  },
+  {
+   "path": "rtmpose/src/engines/object_detection/rtmdet.py",
+   "bytes": 2930
+  },
+  {
+   "path": "rtmpose/src/engines/object_detection/yolox.py",
+   "bytes": 3757
+  },
+  {
+   "path": "rtmpose/src/engines/object_detection/yolox_aipp.py",
+   "bytes": 3399
+  },
+  {
+   "path": "rtmpose/src/engines/pose_estimation/__init__.py",
+   "bytes": 452
+  },
+  {
+   "path": "rtmpose/src/engines/pose_estimation/post_processings.py",
+   "bytes": 4972
+  },
+  {
+   "path": "rtmpose/src/engines/pose_estimation/pre_processings.py",
+   "bytes": 5565
+  },
+  {
+   "path": "rtmpose/src/engines/pose_estimation/rtmo.py",
+   "bytes": 2920
+  },
+  {
+   "path": "rtmpose/src/engines/pose_estimation/rtmpose.py",
+   "bytes": 5767
+  },
+  {
+   "path": "rtmpose/src/engines/pose_estimation/rtmpose3d.py",
+   "bytes": 4940
+  },
+  {
+   "path": "rtmpose/src/engines/pose_estimation/rtmpose_aipp.py",
+   "bytes": 2115
+  },
+  {
+   "path": "rtmpose/src/engines/pose_estimation/rtmpose_batch.py",
+   "bytes": 2640
+  },
+  {
+   "path": "rtmpose/src/engines/pose_estimation/rtmpose_batch_aipp.py",
+   "bytes": 8589
+  },
+  {
+   "path": "rtmpose/src/engines/pose_estimation/rtmpose_batch_cpp.py",
+   "bytes": 2578
+  },
+  {
+   "path": "rtmpose/src/engines/pose_estimation/rtmpose_pipeline.py",
+   "bytes": 4155
+  },
+  {
+   "path": "rtmpose/src/engines/solution/__init__.py",
+   "bytes": 151
+  },
+  {
+   "path": "rtmpose/src/engines/solution/body.py",
+   "bytes": 5387
+  },
+  {
+   "path": "rtmpose/src/engines/solution/wholebody3d.py",
+   "bytes": 4610
+  },
+  {
+   "path": "rtmpose/src/runtime/__init__.py",
+   "bytes": 81
+  },
+  {
+   "path": "rtmpose/src/runtime/context.py",
+   "bytes": 224
+  },
+  {
+   "path": "rtmpose/src/runtime/pose_runtime.py",
+   "bytes": 16707
+  },
+  {
+   "path": "rtmpose/src/server/__init__.py",
+   "bytes": 399
+  },
+  {
+   "path": "rtmpose/src/server/adapter.py",
+   "bytes": 912
+  },
+  {
+   "path": "rtmpose/src/server/base.py",
+   "bytes": 7222
+  },
+  {
+   "path": "rtmpose/src/server/http_init_server.py",
+   "bytes": 2790
+  },
+  {
+   "path": "rtmpose/src/server/local_server.py",
+   "bytes": 5724
+  },
+  {
+   "path": "rtmpose/src/server/webrtc_server.py",
+   "bytes": 9233
+  },
+  {
+   "path": "rtmpose/src/server/websocket_server.py",
+   "bytes": 3645
+  },
+  {
+   "path": "rtmpose/src/server/ws_h264_server.py",
+   "bytes": 4012
+  },
+  {
+   "path": "rtmpose/src/visualization/__init__.py",
+   "bytes": 311
+  },
+  {
+   "path": "rtmpose/src/visualization/draw.py",
+   "bytes": 6818
+  },
+  {
+   "path": "rtmpose/src/visualization/skeleton/__init__.py",
+   "bytes": 357
+  },
+  {
+   "path": "rtmpose/src/visualization/skeleton/animal17.py",
+   "bytes": 5875
+  },
+  {
+   "path": "rtmpose/src/visualization/skeleton/coco133.py",
+   "bytes": 22119
+  },
+  {
+   "path": "rtmpose/src/visualization/skeleton/coco17.py",
+   "bytes": 6003
+  },
+  {
+   "path": "rtmpose/src/visualization/skeleton/coco25.py",
+   "bytes": 8871
+  },
+  {
+   "path": "rtmpose/src/visualization/skeleton/halpe26.py",
+   "bytes": 9930
+  },
+  {
+   "path": "rtmpose/src/visualization/skeleton/hand21.py",
+   "bytes": 6098
+  },
+  {
+   "path": "rtmpose/src/visualization/skeleton/openpose134.py",
+   "bytes": 20822
+  },
+  {
+   "path": "rtmpose/src/visualization/skeleton/openpose18.py",
+   "bytes": 3211
+  },
+  {
+   "path": "rtmpose/task.json",
+   "bytes": 2424
+  },
+  {
+   "path": "rtmpose/test_nat_webrtc_client.py",
+   "bytes": 1693
+  },
+  {
+   "path": "rtmpose/test_nat_webrtc_server.py",
+   "bytes": 1715
+  },
+  {
+   "path": "rtmpose/test_video_pipeline.py",
+   "bytes": 2479
+  },
+  {
+   "path": "rtmpose/test_webrtc_client.py",
+   "bytes": 3603
+  },
+  {
+   "path": "rtmpose/test_webrtc_path.py",
+   "bytes": 1593
+  },
+  {
+   "path": "rtmpose/test_ws_h264.py",
+   "bytes": 2570
+  },
+  {
+   "path": "rtmpose/tests/task0_harness/test_engines_h264.py",
+   "bytes": 6076
+  },
+  {
+   "path": "rtmpose/tests/task0_harness/test_engines_image.py",
+   "bytes": 10751
+  },
+  {
+   "path": "rtmpose/tests/task1_rtmdet/test_onnx.py",
+   "bytes": 2781
+  },
+  {
+   "path": "rtmpose/tests/task1_rtmdet/test_rtmdet_thresh.py",
+   "bytes": 1525
+  },
+  {
+   "path": "rtmpose/tests/task2_batch/test_batch_benchmark.py",
+   "bytes": 2600
+  },
+  {
+   "path": "rtmpose/tests/task2_batch/test_batch_image.py",
+   "bytes": 1809
+  },
+  {
+   "path": "rtmpose/tests/task2_batch/test_compare.py",
+   "bytes": 1093
+  },
+  {
+   "path": "rtmpose/tests/task2_batch/test_compare2.py",
+   "bytes": 1330
+  },
+  {
+   "path": "rtmpose/tests/task3_cpp/test_cpp_benchmark.py",
+   "bytes": 1346
+  },
+  {
+   "path": "rtmpose/tests/task3_cpp/test_cpp_correctness.py",
+   "bytes": 1279
+  },
+  {
+   "path": "rtmpose/tests/task3_cpp/test_cpp_image.py",
+   "bytes": 1289
+  },
+  {
+   "path": "rtmpose/tests/task3_cpp/test_debug_affine.py",
+   "bytes": 851
+  },
+  {
+   "path": "rtmpose/tests/task3_cpp/test_preprocess_only.py",
+   "bytes": 998
+  },
+  {
+   "path": "rtmpose/work_flow.md",
+   "bytes": 638
+  },
+  {
+   "path": "sherpa_onnx/.gitignore",
+   "bytes": 217
+  },
+  {
+   "path": "sherpa_onnx/claude.md",
+   "bytes": 3263
+  },
+  {
+   "path": "sherpa_onnx/harness/README.md",
+   "bytes": 4980
+  },
+  {
+   "path": "sherpa_onnx/harness/build.sh",
+   "bytes": 664
+  },
+  {
+   "path": "sherpa_onnx/harness/log.txt",
+   "bytes": 0
+  },
+  {
+   "path": "sherpa_onnx/harness/mvp_compare.py",
+   "bytes": 2730
+  },
+  {
+   "path": "sherpa_onnx/harness/run_server_cpu.sh",
+   "bytes": 777
+  },
+  {
+   "path": "sherpa_onnx/harness/streaming_baseline.c",
+   "bytes": 3548
+  },
+  {
+   "path": "sherpa_onnx/harness/task.json",
+   "bytes": 1534
+  },
+  {
+   "path": "sherpa_onnx/harness/vad_npu_infer.py",
+   "bytes": 6313
+  },
+  {
+   "path": "sherpa_onnx/requirements-servers.txt",
+   "bytes": 83
+  },
+  {
+   "path": "sherpa_onnx/servers/asr_http_upload_server.py",
+   "bytes": 7997
+  },
+  {
+   "path": "sherpa_onnx/servers/websocket_server.py",
+   "bytes": 4344
+  },
+  {
+   "path": "sherpa_onnx/servers/websocket_server_sensevoice_npu.py",
+   "bytes": 7824
+  },
+  {
+   "path": "sherpa_onnx/start_servers.sh",
+   "bytes": 1696
+  }
+ ]
+}

@@ -1,0 +1,381 @@
+{
+ "spec": "gitcode:organic_compound/BatchNorm3D-CANN",
+ "ref": "main",
+ "files": 93,
+ "kept": 93,
+ "bytes": 1026332,
+ "items": [
+  {
+   "path": ".claude/agents/kernel-reviewer.md",
+   "bytes": 1116
+  },
+  {
+   "path": ".claude/agents/profiler.md",
+   "bytes": 1044
+  },
+  {
+   "path": ".claude/agents/project-reader.md",
+   "bytes": 937
+  },
+  {
+   "path": ".claude/agents/spec-reader.md",
+   "bytes": 1122
+  },
+  {
+   "path": ".claude/agents/test-runner.md",
+   "bytes": 1163
+  },
+  {
+   "path": ".claude/agents/tiling-reviewer.md",
+   "bytes": 934
+  },
+  {
+   "path": "docs/correctness_baseline.md",
+   "bytes": 5013
+  },
+  {
+   "path": "docs/debug_log.md",
+   "bytes": 8614
+  },
+  {
+   "path": "docs/implementation_plan.md",
+   "bytes": 13139
+  },
+  {
+   "path": "docs/optimization_log.md",
+   "bytes": 3450
+  },
+  {
+   "path": "docs/perf_baseline.md",
+   "bytes": 3701
+  },
+  {
+   "path": "docs/project_reading.md",
+   "bytes": 7457
+  },
+  {
+   "path": "docs/spec.md",
+   "bytes": 6554
+  },
+  {
+   "path": "examples/CMakeLists.txt",
+   "bytes": 2287
+  },
+  {
+   "path": "examples/run.sh",
+   "bytes": 705
+  },
+  {
+   "path": "examples/test_aclnn_batch_norm3_d.cpp",
+   "bytes": 7883
+  },
+  {
+   "path": "examples/test_aclnn_batch_norm3_d_verify.cpp",
+   "bytes": 8716
+  },
+  {
+   "path": "op_host/CMakeLists.txt",
+   "bytes": 3142
+  },
+  {
+   "path": "op_host/batch_norm3_d_def.cpp",
+   "bytes": 1843
+  },
+  {
+   "path": "op_host/batch_norm3_d_infershape.cpp",
+   "bytes": 1862
+  },
+  {
+   "path": "op_host/batch_norm3_d_tiling.cpp",
+   "bytes": 7981
+  },
+  {
+   "path": "op_kernel/CMakeLists.txt",
+   "bytes": 377
+  },
+  {
+   "path": "op_kernel/batch_norm3_d.cpp",
+   "bytes": 1080
+  },
+  {
+   "path": "op_kernel/batch_norm3_d.h",
+   "bytes": 18558
+  },
+  {
+   "path": "op_kernel/batch_norm3_d_tiling_data.h",
+   "bytes": 1319
+  },
+  {
+   "path": "op_kernel/batch_norm3_d_tiling_key.h",
+   "bytes": 605
+  },
+  {
+   "path": "tests/ut/cmake/BuildGoogleTest.cmake",
+   "bytes": 4422
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/conversions/from_json.hpp",
+   "bytes": 18880
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/conversions/to_chars.hpp",
+   "bytes": 38503
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/conversions/to_json.hpp",
+   "bytes": 15749
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/input/binary_reader.hpp",
+   "bytes": 103174
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/input/input_adapters.hpp",
+   "bytes": 17372
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/input/json_sax.hpp",
+   "bytes": 21370
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/input/lexer.hpp",
+   "bytes": 54544
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/input/parser.hpp",
+   "bytes": 18722
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/input/position_t.hpp",
+   "bytes": 958
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/iterators/internal_iterator.hpp",
+   "bytes": 1071
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/iterators/iter_impl.hpp",
+   "bytes": 23906
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/iterators/iteration_proxy.hpp",
+   "bytes": 7962
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/iterators/iterator_traits.hpp",
+   "bytes": 1757
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/iterators/json_reverse_iterator.hpp",
+   "bytes": 3861
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/iterators/primitive_iterator.hpp",
+   "bytes": 3227
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/meta/call_std/begin.hpp",
+   "bytes": 453
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/meta/call_std/end.hpp",
+   "bytes": 451
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/meta/cpp_future.hpp",
+   "bytes": 5178
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/meta/detected.hpp",
+   "bytes": 2109
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/meta/identity_tag.hpp",
+   "bytes": 526
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/meta/is_sax.hpp",
+   "bytes": 6960
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/meta/std_fs.hpp",
+   "bytes": 766
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/meta/type_traits.hpp",
+   "bytes": 28099
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/meta/void_t.hpp",
+   "bytes": 597
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/abi_macros.hpp",
+   "bytes": 3807
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/exceptions.hpp",
+   "bytes": 9128
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/hash.hpp",
+   "bytes": 4016
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/json_pointer.hpp",
+   "bytes": 37067
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/json_ref.hpp",
+   "bytes": 1811
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/macro_scope.hpp",
+   "bytes": 42861
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/macro_unscope.hpp",
+   "bytes": 1220
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/string_concat.hpp",
+   "bytes": 6006
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/string_escape.hpp",
+   "bytes": 2168
+  },
+  {
+   "path": "tests/ut/common/nlohmann/detail/value_t.hpp",
+   "bytes": 4326
+  },
+  {
+   "path": "tests/ut/common/nlohmann/thirdparty/hedley/hedley.hpp",
+   "bytes": 86068
+  },
+  {
+   "path": "tests/ut/common/nlohmann/thirdparty/hedley/hedley_undef.hpp",
+   "bytes": 5500
+  },
+  {
+   "path": "tests/ut/common/nlohmann/adl_serializer.hpp",
+   "bytes": 2279
+  },
+  {
+   "path": "tests/ut/common/nlohmann/byte_container_with_subtype.hpp",
+   "bytes": 3533
+  },
+  {
+   "path": "tests/ut/common/nlohmann/json.hpp",
+   "bytes": 193862
+  },
+  {
+   "path": "tests/ut/common/nlohmann/json_fwd.hpp",
+   "bytes": 2469
+  },
+  {
+   "path": "tests/ut/common/nlohmann/ordered_map.hpp",
+   "bytes": 11447
+  },
+  {
+   "path": "tests/ut/common/any_value.h",
+   "bytes": 2990
+  },
+  {
+   "path": "tests/ut/common/infershape_case_executor.cpp",
+   "bytes": 9408
+  },
+  {
+   "path": "tests/ut/common/infershape_case_executor.h",
+   "bytes": 502
+  },
+  {
+   "path": "tests/ut/common/infershape_context_faker.cpp",
+   "bytes": 1394
+  },
+  {
+   "path": "tests/ut/common/infershape_context_faker.h",
+   "bytes": 5291
+  },
+  {
+   "path": "tests/ut/common/tiling_case_executor.cpp",
+   "bytes": 24217
+  },
+  {
+   "path": "tests/ut/common/tiling_case_executor.h",
+   "bytes": 1256
+  },
+  {
+   "path": "tests/ut/common/tiling_context_faker.cpp",
+   "bytes": 2008
+  },
+  {
+   "path": "tests/ut/common/tiling_context_faker.h",
+   "bytes": 8152
+  },
+  {
+   "path": "tests/ut/op_host/CMakeLists.txt",
+   "bytes": 2818
+  },
+  {
+   "path": "tests/ut/op_host/test_batch_norm3_d_infershape.cpp",
+   "bytes": 3388
+  },
+  {
+   "path": "tests/ut/op_host/test_batch_norm3_d_tiling.cpp",
+   "bytes": 8392
+  },
+  {
+   "path": "tests/ut/op_host/test_op_host_main.cpp",
+   "bytes": 1689
+  },
+  {
+   "path": "tests/ut/op_kernel/batch_norm3_d_data/cases.txt",
+   "bytes": 513
+  },
+  {
+   "path": "tests/ut/op_kernel/batch_norm3_d_data/compare_data.py",
+   "bytes": 6163
+  },
+  {
+   "path": "tests/ut/op_kernel/batch_norm3_d_data/gen_data.py",
+   "bytes": 8130
+  },
+  {
+   "path": "tests/ut/op_kernel/CMakeLists.txt",
+   "bytes": 2854
+  },
+  {
+   "path": "tests/ut/op_kernel/batch_norm3_d_tiling.h",
+   "bytes": 1037
+  },
+  {
+   "path": "tests/ut/op_kernel/test_batch_norm3_d.cpp",
+   "bytes": 6985
+  },
+  {
+   "path": "tests/ut/CMakeLists.txt",
+   "bytes": 2578
+  },
+  {
+   "path": "tests/ut/run.sh",
+   "bytes": 2269
+  },
+  {
+   "path": ".gitignore",
+   "bytes": 200
+  },
+  {
+   "path": "CLAUDE.md",
+   "bytes": 10604
+  },
+  {
+   "path": "CMakeLists.txt",
+   "bytes": 827
+  },
+  {
+   "path": "build.sh",
+   "bytes": 3880
+  }
+ ]
+}

@@ -1,0 +1,161 @@
+﻿== check_scope ==
+  基线时间 : 2026-11-23T21:49:26+0800
+  HEAD     : cc2792ecab (动了，见下)
+  受控文件 : 有变化
+  handoff/gpt 内改动 : 36998
+  handoff/ 其它改动  : 27
+  越界改动           : 21254
+
+  [FAIL] 分支变了：overnight/radius-overnight-1121 -> main
+  [FAIL] 受控文件被改：2_roxy/TRANSCRIPT.md
+  [FAIL] 受控文件被改：AGENTS.md
+  [FAIL] 受控文件被改：README.md
+  [FAIL] 受控文件被改：build/_tmp_probe.py
+  [FAIL] 受控文件被改：build/cell_diff/_build_out.txt
+  [FAIL] 受控文件被改：build/cell_diff/out00.txt
+  [FAIL] 受控文件被改：build/cell_diff/out01.txt
+  [FAIL] 受控文件被改：build/cell_diff/out02.txt
+  [FAIL] 受控文件被改：build/cell_diff/out03.txt
+  [FAIL] 受控文件被改：build/cell_diff/out04.txt
+  [FAIL] 受控文件被改：build/cell_diff/out05.txt
+  [FAIL] 受控文件被改：build/cell_diff/out06.txt
+  [FAIL] 受控文件被改：build/cell_diff/out07.txt
+  [FAIL] 受控文件被改：build/cell_diff/out08.txt
+  [FAIL] 受控文件被改：build/cell_diff/out09.txt
+  [FAIL] 受控文件被改：build/cell_diff/out10.txt
+  [FAIL] 受控文件被改：build/cell_diff/out11.txt
+  [FAIL] 受控文件被改：build/devlab/_test_parse.sh
+  [FAIL] 受控文件被改：build/devlab/a2/fxA/r.txt
+  [FAIL] 受控文件被改：build/devlab/a2/fxB/r.txt
+  [FAIL] 受控文件被改：build/devlab/entry_arms.sh
+  [FAIL] 受控文件被改：build/devlab/notes/TABLE_CLOSED.md
+  [FAIL] 受控文件被改：build/devlab/ternary_fixpipe_gate.py
+  [FAIL] 受控文件被改：build/devlab/v441_stage/probe.txt
+  [FAIL] 受控文件被改：build/devlab/v441_stage/radius_probe.h
+  [FAIL] 受控文件被改：build/devlab/wr/wr511_bkt_1015.txt
+  [FAIL] 受控文件被改：build/devlab/wr/wr511_blocked_0912.txt
+  [FAIL] 受控文件被改：build/devlab/wr/wr511_blocks_0903.txt
+  [FAIL] 受控文件被改：build/devlab/wr/wr511_dtype_1025.txt
+  [FAIL] 受控文件被改：build/devlab/wr/wr511_entry_0855.txt
+  [FAIL] 受控文件被改：build/devlab/wr/wr511_paths2_1005.txt
+  [FAIL] 受控文件被改：build/devlab/wr/wr511_paths_0955.txt
+  [FAIL] 受控文件被改：build/devlab/wr/wr511_run_0822.txt
+  [FAIL] 受控文件被改：build/hostwin/host_syntax_check.py
+  [FAIL] 受控文件被改：build/overnight/DOC_MAP_1123.md
+  [FAIL] 受控文件被改：build/radius_half.cpp
+  [FAIL] 受控文件被改：build/radius_half.exe
+  [FAIL] 受控文件被改：build/research/f2/_cmp.py
+  [FAIL] 受控文件被改：build/research/f2/_facts.py
+  [FAIL] 受控文件被改：build/research/f2/_facts2.py
+  [FAIL] 受控文件被改：build/research/f2/_facts3.py
+  [FAIL] 受控文件被改：build/research/f2/_mkdbg.py
+  [FAIL] 受控文件被改：build/research/f2/_mkdbg2.py
+  [FAIL] 受控文件被改：build/research/f2/_mkdbg3.py
+  [FAIL] 受控文件被改：build/research/f2/_p3a.py
+  [FAIL] 受控文件被改：build/research/f2/_p3b.py
+  [FAIL] 受控文件被改：build/research/f2/_p3c.py
+  [FAIL] 受控文件被改：build/research/f2/_p3d.py
+  [FAIL] 受控文件被改：build/research/f2/_p3e.py
+  [FAIL] 受控文件被改：build/research/f2/_p3f.py
+  [FAIL] 受控文件被改：build/research/f2/_p3g.py
+  [FAIL] 受控文件被改：build/research/f2/_p3h.py
+  [FAIL] 受控文件被改：build/research/f2/_patch.py
+  [FAIL] 受控文件被改：build/research/f2/_patch2.py
+  [FAIL] 受控文件被改：build/research/f2/_pp_E.cpp
+  [FAIL] 受控文件被改：build/research/f2/_t.py
+  [FAIL] 受控文件被改：build/research/f2/_t2.py
+  [FAIL] 受控文件被改：build/research/f2/_t7.py
+  [FAIL] 受控文件被改：build/research/f2/_t8.py
+  [FAIL] ... 还有 21194 条
+
+  [WARN] HEAD 比基线前进 1 个提交、改动了 3319 个文件（4295e9e224 -> cc2792ecab）；这些路径本身已由 md5/sweep 校验
+  [WARN] 被修改：handoff/ours/PRICE_LIST.md
+  [WARN] 被修改：handoff/ours/QUEUE.md
+  [WARN] 被修改：handoff/ours/REPLY_1121.md
+  [WARN] 被修改：handoff/ours/REPLY_TO_DOT_1122.md
+  [WARN] 被修改：handoff/ours/SUB_C6_1123.md
+  [WARN] 被修改：handoff/ours/SUB_COMPACT_1123.md
+  [WARN] 被修改：handoff/ours/SUB_REF_1123.md
+  [WARN] 被修改：handoff/ours/SUB_WRITE_1123.md
+  [WARN] 被修改：handoff/ours/inbox/HOST-PRETABLE-DEVLAB.diff
+  [WARN] 被修改：handoff/ours/inbox/PRETABLE_VERDICT.md
+  [WARN] 新变体包缺 NOTES.md：ops/radius/v2310-c3c5-combo/
+  [WARN] 新变体包缺 NOTES.md：ops/radius/v2318-best8-harvest/
+  [WARN] 新变体包缺 NOTES.md：ops/radius/v2351-c8by2/
+  [WARN] 新变体包缺 NOTES.md：ops/radius/v2445-uslean8/
+  [WARN] 新变体包缺 NOTES.md：ops/radius/v2446-uslean32/
+  [WARN] 新变体包缺 NOTES.md：ops/radius/v2452-usq1/
+  [WARN] 新变体包缺 NOTES.md：ops/radius/v728x-probe-nc64/
+  [WARN] 新变体包缺 NOTES.md：ops/radius/v729x-probe-nc32/
+  [WARN] 新变体包缺 NOTES.md：ops/radius/v730x-probe-chunk512/
+  [WARN] 新变体包缺 NOTES.md：ops/radius/v731x-probe-ncfromm/
+  [WARN] 新变体包缺 NOTES.md：ops/radius/v732x-probe-nc80/
+  [WARN] 新变体包缺 NOTES.md：ops/radius/v733x-probe-win/
+  [WARN] 新变体包缺 NOTES.md：ops/radius/v734x-probe-nc40/
+  [WARN] 新变体包缺 NOTES.md：ops/radius/v735x-probe-ncby-n/
+  [WARN] 新变体包缺 NOTES.md：ops/radius/v735y-probe-nc40/
+  [WARN] 新变体包缺 NOTES.md：ops/radius/v736x-probe-exact2/
+
+  [INFO] 新增：build/ARM_GATE_1204.md
+  [INFO] 新增：build/ARM_LADDER_1204.md
+  [INFO] 新增：build/ARM_MAP_1204.md
+  [INFO] 新增：build/ARM_TRUTH_1204.md
+  [INFO] 新增：build/BUDGET_FIX_1204.md
+  [INFO] 新增：build/C4_ATTRIBUTION_1204.md
+  [INFO] 新增：build/C6_507015_REPORT.md
+  [INFO] 新增：build/CLOSED_LINES_20261203.md
+  [INFO] 新增：build/DAY_20261203_TABLE.md
+  [INFO] 新增：build/DOCTRINE_1204.md
+  [INFO] 新增：build/DOC_INDEX_1203.md
+  [INFO] 新增：build/FMA_LEGAL.md
+  [INFO] 新增：build/HANDOFF_1128_GEMINI.md
+  [INFO] 新增：build/HIDDEN_CASES_PLAYBOOK.md
+  [INFO] 新增：build/LAST100_BEST_BY_CASE.md
+  [INFO] 新增：build/LAUNCH_TAX_PROOF_1203.md
+  [INFO] 新增：build/LEAN_1204.md
+  [INFO] 新增：build/LEDGER_MASTER.md
+  [INFO] 新增：build/LEDGER_MASTER.tsv
+  [INFO] 新增：build/MACHINE_DIFF_910B2_vs_910B4.md
+  [INFO] 新增：build/OP_PRICE_1204.md
+  [INFO] 新增：build/OVERNIGHT_1204_STATUS.md
+  [INFO] 新增：build/OVERNIGHT_SUMMARY_1203.md
+  [INFO] 新增：build/PLUGIN_INSTALL_REPORT.md
+  [INFO] 新增：build/POOLMERGE_1204.md
+  [INFO] 新增：build/POSTMORTEM_1204.md
+  [INFO] 新增：build/PRICE_MODELS_DEAD_1204.md
+  [INFO] 新增：build/REFDISTILL_1204.md
+  [INFO] 新增：build/ROUTE_TRUTH_1204.md
+  [INFO] 新增：build/SHAPE_TABLE_1204.md
+  [INFO] 新增：build/SPRINT_1204.md
+  [INFO] 新增：build/T109_LEDGER.md
+  [INFO] 新增：build/TILING_ABI_1203.md
+  [INFO] 新增：build/US_LEAN_1204.md
+  [INFO] 新增：build/US_LEAN_REF.md
+  [INFO] 新增：build/V2319_C6STAGE_REPORT.md
+  [INFO] 新增：build/V2326_MS_OPACCT_REPORT.md
+  [INFO] 新增：build/V2326_QB64_VERDICT.md
+  [INFO] 新增：build/V2326_WRITEBACK_EVIDENCE.md
+  [INFO] 新增：build/V2401_VERDICT.md
+  [INFO] 新增：build/V2431_VERDICT.md
+  [INFO] 新增：build/V2440_VERDICT.md
+  [INFO] 新增：build/V2441_VERDICT.md
+  [INFO] 新增：build/V2442_VERDICT.md
+  [INFO] 新增：build/VERDICTS_1204.md
+  [INFO] 新增：build/WRITE_BOUND_CASE.md
+  [INFO] 新增：build/__pycache__/devlab9502.cpython-314.pyc
+  [INFO] 新增：build/__pycache__/v1820_bin_geom.cpython-314.pyc
+  [INFO] 新增：build/__pycache__/v2117_probe.cpython-314.pyc
+  [INFO] 新增：build/__pycache__/v2122_verify.cpython-314.pyc
+  [INFO] 新增：build/__pycache__/v2125_verify.cpython-314.pyc
+  [INFO] 新增：build/__pycache__/v2134_verify.cpython-314.pyc
+  [INFO] 新增：build/__pycache__/v2136_verify.cpython-314.pyc
+  [INFO] 新增：build/__pycache__/v2140_patch.cpython-314.pyc
+  [INFO] 新增：build/__pycache__/v2142_verify.cpython-314.pyc
+  [INFO] 新增：build/__pycache__/v2148_anatomy.cpython-314.pyc
+  [INFO] 新增：build/__pycache__/v2386_abl.cpython-314.pyc
+  [INFO] 新增：build/__pycache__/v2386_bisect.cpython-314.pyc
+  [INFO] 新增：build/_ab.err
+  [INFO] 新增：build/_ab.out
+  [INFO] ... 还有 36938 条
+
+RESULT: FAIL —— 越界或改了既有源码，整份交付退回。

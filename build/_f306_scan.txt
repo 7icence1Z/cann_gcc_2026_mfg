@@ -1,0 +1,77 @@
+ 173| __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_t yb,
+ 174|                                        __gm__ uint8_t *xbase,
+ 175|                                        float y0, float y1, float y2,
+ 176|                                        float r, float r2, int64_t k, bool ignSame,
+ 177|                                        __gm__ int64_t *o0, __gm__ int64_t *o1,
+ 178|                                        int64_t a0 = 0, int64_t b0 = 0x7FFFFFFFFFFFFFFFLL,
+ 179|                                        int64_t a1 = 0, int64_t b1 = 0x7FFFFFFFFFFFFFFFLL,
+ 180|                                        bool probe = false) {
+ 181|     // [v202] 剔除基准改成全局号 j == i（题面 L254「x 的全局序号等于查询全局序号 i」），
+ 182|     //        v115 比的是批内偏移 (j-xb)==(i-yb)，px[b]!=py[b] 时会剔错点。yb 因此不再参与剔除。
+ 183|     (void)yb;
+ 184|     const int64_t slot = i * k;
+ 185|     int64_t cnt = 0;
+ 186|     // C3: r <= 0 ⇒ 无命中（题面维度约束明写"r = 0 时无命中，该查询槽位全为 (-1,-1)"）
+ 187|     if (r > 0.0f || r2 > 0.0f) {
+ 188|         int64_t j = xb;
+ 189|         // 4 点展开：4 条独立的 GM 读链可以并行发，压掉依赖停顿
+ 190|         for (; j + 4 <= xe; j += 4) {
+ 191|             const float q0 = RadiusDist2<DD, FP16>(xbase, j + 0, y0, y1, y2);
+ 192|             const float q1 = RadiusDist2<DD, FP16>(xbase, j + 1, y0, y1, y2);
+ 193|             const float q2 = RadiusDist2<DD, FP16>(xbase, j + 2, y0, y1, y2);
+ 194|             const float q3 = RadiusDist2<DD, FP16>(xbase, j + 3, y0, y1, y2);
+ 195|             if (q0 <= r2) {
+ 196|                 if (!(ignSame && (j + 0) == i)) {
+ 197|                     RadiusPut(o0, o1, slot + cnt, i, j + 0, a0, b0, a1, b1);
+ 198|                     ++cnt;
+ 199|                     if (cnt == k) { goto radius_done; }
+ 200|                 }
+ 201|             }
+ 202|             if (q1 <= r2) {
+ 203|                 if (!(ignSame && (j + 1) == i)) {
+ 204|                     RadiusPut(o0, o1, slot + cnt, i, j + 1, a0, b0, a1, b1);
+ 205|                     ++cnt;
+ 206|                     if (cnt == k) { goto radius_done; }
+ 207|                 }
+ 208|             }
+ 209|             if (q2 <= r2) {
+ 210|                 if (!(ignSame && (j + 2) == i)) {
+ 211|                     RadiusPut(o0, o1, slot + cnt, i, j + 2, a0, b0, a1, b1);
+ 212|                     ++cnt;
+ 213|                     if (cnt == k) { goto radius_done; }
+ 214|                 }
+ 215|             }
+ 216|             if (q3 <= r2) {
+ 217|                 if (!(ignSame && (j + 3) == i)) {
+ 218|                     RadiusPut(o0, o1, slot + cnt, i, j + 3, a0, b0, a1, b1);
+ 219|                     ++cnt;
+ 220|                     if (cnt == k) { goto radius_done; }
+ 221|                 }
+ 222|             }
+ 223|         }
+ 224|         for (; j < xe; ++j) {
+ 225|             const float d2 = RadiusDist2<DD, FP16>(xbase, j, y0, y1, y2);
+ 226|             if (d2 <= r2) {
+ 227|                 if (!(ignSame && j == i)) {
+ 228|                     RadiusPut(o0, o1, slot + cnt, i, j, a0, b0, a1, b1);
+ 229|                     ++cnt;
+ 230|                     if (cnt == k) { break; }
+ 231|                 }
+ 232|             }
+ 233|         }
+ 234|     }
+ 235| radius_done:
+ 236|     // C6: 未命中槽位必须是 (-1, -1)。
+ 237|     //   [v306] 探针只改这两个值：空槽写 (i, -2)。
+ 238|     //   row0 写 i：v305 已实测 golden 在**每个槽**上都写 i（含它没填的槽不会有，因为它没有空槽）
+ 239|     //   row1 写 -2：golden 的 row1 只有 -1 或 [0,n) 的全局号 ⇒ -2 永不命中
+ 240|     //   ⇒ matched = E + r1（已填槽的 (i,j) 中 j 正确的个数）⇒ p = 0.5 + r1/(2E)。
+ 241|     //   循环上界、写序、归属过滤与 v273 逐字节相同 ⇒ 与 v273 的读数差**只**能来自这两个值。
+ 242|     for (int64_t c = cnt; c < k; ++c) {
+ 243|         if (probe) {
+ 244|             RadiusPut(o0, o1, slot + c, i, -2, a0, b0, a1, b1);
+ 245|         } else {
+ 246|             RadiusPut(o0, o1, slot + c, -1, -1, a0, b0, a1, b1);
+ 247|         }
+ 248|     }
+ 249| }

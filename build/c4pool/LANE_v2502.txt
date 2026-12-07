@@ -1,0 +1,45 @@
+[shim] 算术 8 处 +     ++g_n_gath;   // /     ++g_n_vec; ++g_n_cmp; /     (void)srcMode; ++g_n_vec /     ++g_n_vec; ++g_n_cvi; / ArithProgression + TXT 4 处
+[build] D:\cann_gcc_2026_mfg\build\v2202_suite\_out\_lane_v2502-wideops.exe  (501927 B)
+case                         ok             lane        vec lane/vec    lane/n lane/(q*n)
+c4-n24025-m7585-k64-f32      PASS       28919700      39475    732.6   1203.73     0.1587
+    [LOCAL COUNT] csrok=40 csrno=0 nbatch=None poolg=1047 spok=1047 dc=143416 gmsk=6119
+    [逐原语指令预算] 总计 73428 条（全局，40 核合计）
+      Adds                  27391   37.3%     685 条/核
+      Add                    9998   13.6%     250 条/核
+      Duplicate              7871   10.7%     197 条/核
+      GatherMask             7585   10.3%     190 条/核
+      Gather                 5148    7.0%     129 条/核
+      MrgSort                3721    5.1%      93 条/核
+      Mul                    2368    3.2%      59 条/核
+      Muls                   2334    3.2%      58 条/核
+      Sub                    1607    2.2%      40 条/核
+      Maxs                   1527    2.1%      38 条/核
+      Mins                   1527    2.1%      38 条/核
+      Sort32x4               1167    1.6%      29 条/核
+      CmpScalar              1064    1.4%      27 条/核
+      Cast                    120    0.2%       3 条/核
+    [标量账] gl=2307444  get=1071552 set=1158747 dcCalls=554
+      每核 get+set=55757 次（412605 cycle @7.4）; 扣掉 Gather 铺的 2307444 lane 后 真标量=-1929 次 = -14272 cycle = 占 实测的 -1.9%
+      每核 DataCopyPad=13.8 次（按 1317 cycle/2K-lane 块访问 ≈ 18240 cycle = 2.4%）
+    => 每核 lane=722992 指令=987 ; lane*0.156=112787 cycle vs 实测 763875 cycle/核 => 向量占 14.8% ; 每指令 774.0 cycle（其中 lane 工作 114.3）
+c6-n5184-m15232-k17-f32      PASS       15156912      25473    595.0   2923.79     0.1920
+    [LOCAL COUNT] csrok=40 csrno=0 nbatch=None poolg=2 spok=2 dc=98633 gmsk=6020
+    [逐原语指令预算] 总计 75231 条（全局，40 核合计）
+      Adds                  39602   52.6%     990 条/核
+      GatherMask            15712   20.9%     393 条/核
+      Duplicate              8189   10.9%     205 条/核
+      Add                    5841    7.8%     146 条/核
+      Mul                    2362    3.1%      59 条/核
+      CmpScalar              1061    1.4%      27 条/核
+      Gather                  888    1.2%      22 条/核
+      Sub                     562    0.7%      14 条/核
+      Maxs                    402    0.5%      10 条/核
+      Mins                    402    0.5%      10 条/核
+      Muls                    164    0.2%       4 条/核
+      MrgSort                  32    0.0%       1 条/核
+      Sort32x4                  8    0.0%       0 条/核
+      Cast                      6    0.0%       0 条/核
+    [标量账] gl=1018752  get=1022260 set=697645 dcCalls=475
+      每核 get+set=42998 次（318182 cycle @7.4）; 扣掉 Gather 铺的 1018752 lane 后 真标量=17529 次 = 129713 cycle = 占 实测的 38.9%
+      每核 DataCopyPad=11.9 次（按 1317 cycle/2K-lane 块访问 ≈ 15639 cycle = 4.7%）
+    => 每核 lane=378923 指令=637 ; lane*0.156=59112 cycle vs 实测 333265 cycle/核 => 向量占 17.7% ; 每指令 523.3 cycle（其中 lane 工作 92.8）

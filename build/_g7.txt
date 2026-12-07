@@ -1,0 +1,39 @@
+单元自检: PASS  (0.39 s 编译 + 0.16 s 运行)
+csr-c4-d2k64-f32         b1  PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0    105 ms
+csr-c4-d2k64-f32         b40 PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=40    78 ms
+csr-c4-n24k              b40 PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=40    83 ms
+csr-c4-m1600             b40 PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=40    69 ms
+csr-c5-d3k64-f32         b40 PASS  closed sort32=145   mrg=986   calib=29   spOK=87   poolG=0    csr=40    67 ms
+csr-c5-d3k64-f16         b40 PASS  closed sort32=140   mrg=952   calib=28   spOK=72   poolG=0    csr=40    72 ms
+csr-c5-d3k64-ign         b40 PASS  closed sort32=155   mrg=1054  calib=31   spOK=75   poolG=0    csr=40    74 ms
+csr-c3-d2k64-f16         b40 PASS  closed sort32=120   mrg=600   calib=40   spOK=228  poolG=0    csr=40    80 ms
+csr-k32-d2-f32           b40 PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=40    50 ms
+csr-k16-d2-f16           b40 PASS  closed sort32=123   mrg=611   calib=40   spOK=249  poolG=3    csr=40    54 ms
+csr-c6-k12-n8k           b40 PASS  closed sort32=125   mrg=581   calib=38   spOK=724  poolG=11   csr=40    77 ms
+csr-c6-k10-n6k           b40 PASS  closed sort32=248   mrg=728   calib=40   spOK=524  poolG=128  csr=40    61 ms
+rej-d3-m512              b40 PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0    106 ms
+rej-kw-m512              b40 PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     55 ms
+c1-d3k8-f32              b1  PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     48 ms
+c1-d3k8-f32              b40 PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     53 ms
+c3-d2k64-f16             b1  PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     36 ms
+c4-d2k64-f32             b1  PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     52 ms
+c5-d3k64-f16             b1  PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     49 ms
+c6-d2k8-f32              b1  PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     34 ms
+c7-d3k8-f16              b1  PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     27 ms
+c7-d3k8-f16              b40 PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     35 ms
+k5-d2k5-f32              b1  PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     38 ms
+ign-same-d2k16           b1  PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     49 ms
+dense-d3k64-f16-fullk    b1  PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     47 ms
+dense-d2k8-f32-fullk     b1  PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     37 ms
+nohit-d2k8-f32           b1  PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     44 ms
+r0-d2k8-f32              b1  PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     29 ms
+bigpool-d2k64-f32        b1  PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     77 ms
+c8-d2k8-f16-by2          b1  PASS  wrap+ sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     40 ms
+c2-d2k8-f32-bx2by2       b1  PASS  wrap sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     37 ms
+c2-d2k8-f32-bx2by2       b20 PASS  wrap sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     32 ms
+k64-d3-f32-seg           b1  PASS  wrap sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     50 ms
+c8-ign-d2k8-f16-by2      b1  PASS  wrap+ sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     38 ms
+用例 34/34 PASS
+最强一发: csr-c5-d3k64-ign         Sort32 155 次 / 96224 proposal；MrgSort 1054 次 / 274784 proposal
+单元自检(Sort32/MrgSort 语义, 绕过 kernel): PASS  编译 0.39 s + 运行 0.16 s
+RESULT: PASS

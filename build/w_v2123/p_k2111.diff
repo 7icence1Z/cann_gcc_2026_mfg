@@ -1,0 +1,359 @@
+--- a/op_kernel/radius.cpp
++++ b/op_kernel/radius.cpp
+@@ -2265,8 +2265,18 @@
+     return true;
+ }
+ #endif  // RADIUS_HAVE_VEC
+ 
++#ifdef V2111_PROBE
++// ===== [v2111 · 插桩] 只在 `-DV2111_PROBE` 下编进门禁 TU（提交构建无此宏 ⇒ 0 字节）=====
++//   AGENTS §9 ⑳：门禁全跑 `bn=1`，凡是"按批 / 按核"才成立的新分支，全绿只等于"旧路自比旧路"
++//   ⇒ 必须报**真实执行计数**，否则无从判断 `multiB` 支到底跑没跑。
++static long long g_v2111_mb_enter = 0;   // 真正进 `multiB` 段的调用数（应为被放行的核数）
++static long long g_v2111_mb_seg   = 0;   // 段循环总次数（每次 = 一个 x 批段）
++static long long g_v2111_mb_rot   = 0;   // 其中 `rb != 0`（真做旋转）的段数
++static long long g_v2111_mb_q     = 0;   // 各段覆盖的查询数之和（应 == `sum(nq)`）
++#endif
++
+ #ifdef V2093_QVPROBE
+ // ===== [v2093 · q-vs 插桩] 只在 `-DV2093_QVPROBE` 下编进门禁 TU（提交构建无此宏 ⇒ 0 字节）=====
+ static long long g_v2093_qv_batch = 0;   // 压实段发射轮数（每轮 `rem` 条查询）
+ static long long g_v2093_qv_multi = 0;   // 其中 `rem >= 2` 的轮数 = 真批处理轮数
+@@ -2277,16 +2287,39 @@
+ #ifdef RADIUS_HAVE_VEC
+ template <int DD, bool FP16>
+ __aicore__ inline bool RadiusSmallDirect(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+                                          int64_t a0, int64_t b0, int64_t a1, int64_t b1,
+-                                         bool entryFull = false) {
++                                         bool entryFull = false, bool segRot = false) {
+     const int64_t n  = a.n;
+     const int64_t kk = a.k;
+     const int64_t nq = qs1 - qs0;
++    //   ===== [v2111 · 唯一变量] `multiB`：`ptr_x` 多批（`bx > 1`）的**单趟旋转解交错**臂 =====
++    //   题面（`data/statements.md` L253/L271/L310）要求：每条查询按 **x 批内起始序号升序**扫描、
++    //   批内按 x 扫描序截断、禁止跨批配对。父包对 `bx > 1` 一律回落 `RadiusRunSegVecF32`
++    //   （逐批回 `RadiusGridScan`，**每条查询一次 V→S**）。本支把"找批号 / 建旋转表 /
++    //   环序解交错"三件**批级**动作摊到每批（每批一次），查询维只剩向量算术 ⇒ 每批 0 次 V→S。
++    //   环序等价性：y 批 `b` 的扫描序 = `[rb, n) ++ [0, rb)`（`rb = px[min(b, bx-1)]`，与
++    //   `RadiusRunSegVecF32` 的 `rb` 逐字同式）⇒ 令 `c0[t] = x[(t+rb) mod n]`，则第 0 lane 恰是
++    //   点 `rb`，其后"距离 → 掩码 → 压实 → 写回"整条链与单批支**逐条同路**，无需任何重排。
++    //   只对 `DD == 2 && !FP16`（= c2 形状）开：`DD == 2` 的环序解交错用两条 `Adds` 造表
++    //   （32 B 对齐、无 `st` 特化风险）；`DD == 3`（`st = 12`，12 B 跨步 `Gather`）与 fp16
++    //   （c8 的 `bx == 1` ⇒ `rb = px[0] = 0`，环序 = 升序、零收益却多付一次 `Gather`）
++    //   **一律 fail-closed 回落父包 arm**。
++    const bool multiB = segRot && (DD == 2) && (!FP16);
+     // ===== [v2031 · µs4 止血] 撤销 v2030 的 `uniWin`（`by == 1 ∧ px[0] == 0`）放宽 =====
+-    if (!((!a.seg) || (a.bx == 1)) || n < 64 || n > 2048 || kk <= 0 || kk > 64 ||
++    if (!((!a.seg) || (a.bx == 1) || multiB) || n < 64 || n > 2048 || kk <= 0 || kk > 64 ||
+         nq <= 0 || ((!entryFull) && ((kk & 7) != 0)) || !(a.r > 0.0f) || !(a.r2 <= 3.402823466e38f) ||
+         a.m >= 16777215) {
++        return false;
++    }
++    //   ===== [v2111 · 唯一变量] `multiB` 的额外 fail-closed 闸（任一条不满足 ⇒ 回落父包 arm）=====
++    //   ① `bx ∈ [2, 64]`：`bx == 1` 走父包单批支（`rb = 0`，环序即升序）；`bx > 64` 时"每批一次
++    //      造表"的摊薄分母太小、且本支从没在真机上打过这个形状。
++    //   ② `by >= 1`：`py` 只有 `by` 个元素，二分要用 `a.by - 1`。
++    //   ③ `nq*DD*4 <= 1536`：`y` 的批量 DMA 落点 `oYDC` 只有 1536 B（`YN*4`）；不满足时父包的
++    //      逐查询 GM 标量读也能算对，但本支要的是"整批一次 DMA"这个前提 ⇒ 直接回落，不赌。
++    if (multiB && (a.bx < 2 || a.bx > 64 || a.by < 1 ||
++                   (nq * (int64_t)(DD * 4)) > 1536)) {
+         return false;
+     }
+     const int64_t sLo = qs0 * kk;
+     const int64_t sHi = qs1 * kk;
+@@ -2333,14 +2366,28 @@
+     constexpr uint32_t oO0   = oO1I + 12288u;              // 8 KB (1024 int64)
+     constexpr uint32_t oO1   = oO0 + 8192u;                // 8 KB (1024 int64)
+     constexpr uint32_t oMKP  = oO1 + 8192u;                // 128 B (1024 bit)
+     constexpr uint32_t oPK32 = oMKP + 128u;                // 4 KB (1024 int32)
+-    constexpr uint32_t oIXF  = oPK32 + 4096u;
+-    constexpr uint32_t oIXB  = oIXF + 8192u;
++    //   ===== [v2111 · 唯一变量] 环序表的两块落点：**复用父包声明了却从未读写的两个死槽** =====
++    //   `oIXF`（8 KB = 2048 float）：每批**环序**的浮点恒等表 `ixF[t] = (t + rb) mod n`
++    //       —— 只替掉 `GatherMask` 的点号来源表（父包用升序的 `ixf`）；
++    //   `oIXB`（8 KB = 2048 int32）：一次性建好的**升序**字节偏移基表 `ixB[t] = t*(DD*4)`，
++    //       环序的 `ixT` 由它两条 `Adds` 平移得到。
++    //   两槽在 v2102 里只有声明、**零读写**（`grep ixF/ixB` 只剩 constexpr 那两行）⇒ 复用它们
++    //   不动 `uEnd`、不动任何既有落点，也没有新增 UB 预算。
++    constexpr uint32_t oIXF  = oPK32 + 4096u;              // [v2111] 8 KB：环序浮点恒等表 ixF
++    constexpr uint32_t oIXB  = oIXF + 8192u;               // [v2111] 8 KB：升序字节偏移基表 ixB
+     //   ===== [v2025 · 唯一变量] y 批量 DMA 的**独占**落点（1536 B = `YN*4`）=====
+     constexpr uint32_t oYDC  = oIXB + 8192u;               // [v2025] 1536 B (YN * 4)
+     constexpr uint32_t uEnd  = oYDC + 1536u;               // [v2025] 166016 B = 162.1 KB
++    //   ===== [v2111 · 唯一变量] 环序**字节偏移**表 `ixT`（`Gather` 的解交错源）=====
++    //   8 KB = 2048 int32（`n <= 2048` 已在入口闸）；32 B 对齐（166016 = 32*5188）；落在 `uEnd`
++    //   之上、不改任何既有槽位。`n <= 2048 ∧ al = ceil64(n)` ⇒ 表长上界 2048 恰好够。
++    constexpr uint32_t oIXT  = uEnd;                       // [v2111] 8 KB (2048 int32)
++    constexpr uint32_t uEndR = oIXT + 8192u;               // [v2111] 174208 B = 170.1 KB
+     static_assert(uEnd <= 188u * 1024u, "RadiusSmallDirect UB overflow");
++    static_assert(uEndR <= 188u * 1024u, "v2111: RadiusSmallDirect UB overflow (rot tables)");
++    static_assert((oIXT & 31u) == 0u, "v2111: ixT 必须 32 B 对齐");
+     static_assert(NBB * 4u == 16384u, "v1998: oD2/oTT 各 16 KB = 4096 float");
+     static_assert((NBB >> 5u) * 4u == 512u, "v1998: oMK 512 B = 4096 bit 掩码");
+     static_assert(NBB <= NB * 2u, "v1998: 批缓冲不得越过 4096");
+     //   ===== [v2006 · 动作 B / v2025 改写] y 批量 DMA 的 UB 槽 =====
+@@ -2373,8 +2420,15 @@
+     LocalTensor<uint16_t> rawYu(TPosition::VECCALC, oYDC,  YN);
+     LocalTensor<half>     rawYh(TPosition::VECCALC, oYDC,  YN);  //   [v2054] `oYDC` 的 half 视图（`Cast` 源）
+     LocalTensor<float>    rawYf(TPosition::VECCALC, oRAWH, YN);  //   [v2054] y 的 fp32 落点（`Cast(raw,rawH)` 后 `oRAWH` 已死）
+     LocalTensor<int32_t>  pmsk (TPosition::VECCALC, oIX,   256u);
++    //   ===== [v2111 · 唯一变量] 环序三块表（`multiB == false` 时**一个字节都不读写**）=====
++    //   `ixB`：升序字节偏移表，与 `ixf` 同一套倍长 `Adds` 建**一次**；
++    //   `ixT`：每批环序的字节偏移表（`Gather` 源表）；`ixF`：每批环序的浮点恒等表（`GatherMask` 源表）。
++    //   `rb == 0`（第 0 批）时三块都不建，直接用 `ixB`/`ixf` 原序 ⇒ 唯一一条零代价批。
++    LocalTensor<int32_t>  ixB  (TPosition::VECCALC, oIXB,  NB);
++    LocalTensor<int32_t>  ixT  (TPosition::VECCALC, oIXT,  NB);
++    LocalTensor<float>    ixF  (TPosition::VECCALC, oIXF,  NB);
+ 
+     const uint32_t nvu = (uint32_t)n;
+     const uint32_t al  = (nvu + 63u) & ~63u;
+     //   ===== [v2006 · 动作 2] 批量段步长 `as = ceil256(al)` =====
+@@ -2423,17 +2477,23 @@
+     const int32_t st = (int32_t)(DD * 4);
+     for (int32_t j = 0; j < 8; ++j) {
+         if constexpr (DD != 2) { ixs.SetValue((uint32_t)j, j * st); }
+         ixf.SetValue((uint32_t)j, (float)j);
++        //   [v2111] 环序基表 `ixB[t] = t*st`：本支恒 `DD == 2`（`st = 8`），与 `ixf` 同一批种子
++        if (multiB) { ixB.SetValue((uint32_t)j, j * st); }
+     }
+     // ===== [v2093 · L2c] `DD == 2` 的两条掩码常量提前到点 DMA 等待之前发射 =====
+     //   下面这道 `PIPE_ALL` 同时承担 S→V(`ixf`) 与 V(掩码写)→`GatherMask`(读掩码) 两道序，
+     //   于是原来在 `Cast` 之后的那道 `PIPE_ALL` 可以删掉（2 道 → 1 道），且 Duplicate 与
+     //   在飞的 MTE2 重叠。`pmsk` 落在 `oIX`，与点/查询 DMA 的落点（`oRAW`/`oRAWH`/`oYDC`）不相交。
+     if constexpr (DD == 2) {
+         const uint32_t nwtot = 128u;                 // 与下方同名常量逐字一致
+-        Duplicate(pmsk, (int32_t)0x55555555, (int32_t)nwtot);          // p=0：偶 lane
+-        Duplicate(pmsk[nwtot], (int32_t)0xAAAAAAAA, (int32_t)nwtot);   // p=1：奇 lane
++        //   [v2111] `multiB` 支的解交错改走 `Gather` + 环序表 `ixT`，不读这两条 `pmsk` 常量
++        //   ⇒ 整支不发（省 2 条 `Duplicate`，且避免"表已在别处被覆写"的假依赖）。
++        if (!multiB) {
++            Duplicate(pmsk, (int32_t)0x55555555, (int32_t)nwtot);          // p=0：偶 lane
++            Duplicate(pmsk[nwtot], (int32_t)0xAAAAAAAA, (int32_t)nwtot);   // p=1：奇 lane
++        }
+     }
+     //   ===== [v2098 · µs 格拆地板 ①] 这道 `PIPE_ALL` 换成精确 `S_V` =====
+     //   它原来同时承担三件事：S(`SetValue` 写 `ixf`/`ixs`)→V(倍长 `Adds`)、
+     //   V(`Duplicate` 写 `pmsk`)、以及**排干在飞的 MTE2**（点 DMA / y DMA）。
+@@ -2447,8 +2507,11 @@
+         const uint32_t cnt = (nvu - sp < sp) ? (nvu - sp) : sp;
+         const int32_t  c8  = (int32_t)((cnt + 7u) & ~7u);
+         if constexpr (DD != 2) { Adds(ixs[sp], ixs, (int32_t)sp * st, c8); }
+         Adds(ixf[sp], ixf, (float)(int32_t)sp,    c8);   // AICore 禁 `(float)<unsigned>` ⇒ 必须过 int32_t 中转
++        //   [v2111] 同一个倍长循环顺带建 `ixB`（整数 `Adds<int32_t>` 是本仓真机跑过的形态，
++        //   先例 `v719-tabdouble`：`Adds(ixi[L], ixi[0], (int32_t)(L*st), m8)`，8/8 Pass）
++        if (multiB) { Adds(ixB[sp], ixB, (int32_t)sp * st, c8); }
+         PipeBarrier<PIPE_V>();
+     }
+ 
+     SetFlag<HardEvent::MTE2_V>(0);
+@@ -2462,8 +2525,10 @@
+         Cast(rawYf, rawYh, RoundMode::CAST_NONE, (int32_t)ynd);
+         PipeBarrier<PIPE_V>();
+     }
+     //   ===== [v2006 · 动作 4] 解交错：`DD == 2` 走 `GatherMask`，`DD == 3` **原样保留 `Gather`** =====
++    //   [v2111] `multiB` 支的解交错**必须按批**做（起点 `rb` 每批不同）⇒ 整块挪进段循环，这里跳过。
++    if (!multiB) {
+     if constexpr (DD == 2) {
+         const uint32_t nwtot = 128u;                     // 128 字 = 4096 lane >= n*DD <= 2048*2
+         // [v2093 · L2c] 掩码 `Duplicate` 已提前到本段上方第一道 `PIPE_ALL` 之前（见那处注释）。
+         const uint32_t nacnt = nvu * (uint32_t)DD;
+@@ -2501,8 +2566,9 @@
+         Gather(c1, raw, ix, 4u, nvu);
+         if (DD == 3) { Gather(c2, raw, ix, 8u, nvu); }
+         PipeBarrier<PIPE_V>();
+     }
++    }   // end `if (!multiB)`：多批支的解交错在段循环里按批做
+ 
+     //   ===== [v2025] y 批量 DMA 已在第 1 步发射；v2098 把这里原父包那一道 `PIPE_ALL` 换精确事件 =====
+     //   唯一真实依赖 = "`rawY`/`rawYf` 已就绪，批次循环要用 `GetValue` 逐查询标量取 y"：
+     //     fp32：`rawY` 由 `DataCopyPad`(MTE2) 落 ⇒ 只等 `MTE2_S`
+@@ -2527,11 +2593,101 @@
+     LocalTensor<uint32_t> mk8U = mk8.template ReinterpretCast<uint32_t>();   // 128 个 32-bit 掩码字 = 4096 bit
+ 
+     //   ===== [v2006 · 动作 2/3] 批量宽度 `Tb = min(4, 4096 / as)` =====
+     const int32_t Tb = ((int32_t)(NBB / as) > 4) ? 4 : (int32_t)(NBB / as);
++    //   ===== [v2111 · 唯一变量] 段循环（`multiB` 时一个 x 批一段；否则整段一圈，行为与父包逐字节同）=====
++    //   为什么按"段"而不是按"查询"切：批级动作只有三件（找批号 / 建旋转表 / 环序解交错），
++    //   把它们摊到每批而不是每查询，是这一支唯一的结构性收益来源（每批 0 次 V→S）。
+     int64_t qseg = nq;      // 本段的查询上界（相对 `qs0`）
++    int64_t rbCur = 0;      // 本段的旋转起点（`rb == 0` ⇒ 升序 = 父包形态）
+     for (int64_t qcur = 0; qcur < nq; qcur = qseg) {
+         qseg = nq;
++        rbCur = 0;
++        if (multiB) {
++            //   (a) 全局查询号 `qg` 落在哪个 y 批：二分最大 `b` 使 `py[b] <= qg`（`by` 可能到 1e6）
++            const int64_t qg = qs0 + qcur;
++            int64_t b = 0;
++            {
++                int64_t lo2 = 0, hi2 = a.by - 1;
++                while (lo2 < hi2) {
++                    const int64_t mid = (lo2 + hi2 + 1) >> 1;
++                    if (a.py[mid] <= qg) { lo2 = mid; } else { hi2 = mid - 1; }
++                }
++                b = lo2;
++            }
++            //   (b) 本段上界 = 该 y 批的末号（末批取 `a.m`），再裁到本核窗口 `[qs0, qs1)`
++            int64_t qgEnd = (b + 1 < a.by) ? a.py[b + 1] : a.m;
++            if (qgEnd > qs1) { qgEnd = qs1; }
++            qseg = qgEnd - qs0;
++            if (qseg <= qcur) { qseg = nq; }   // 防呆：ptr 自相矛盾时退回整段（只可能变慢，不会写错序）
++            //   (c) 旋转起点 `rb = px[min(b, bx-1)]`（越界查询钳末批：`RadiusRunSegVecF32` 逐字同式）
++            const int64_t xb = (b < a.bx) ? b : (a.bx - 1);
++            int64_t rb = a.px[xb];
++            if (rb < 0) { rb = 0; }
++            if (rb > n) { rb = n; }
++            rbCur = rb;
++#ifdef V2111_PROBE
++            if (qcur == 0) { ++g_v2111_mb_enter; }   // 每核第一次进段循环 ⇒ 这条支真的被执行了
++            ++g_v2111_mb_seg;
++            ++g_v2111_mb_q;
++            if (rbCur != 0) { ++g_v2111_mb_rot; }
++#endif
++            //   (d) 环序解交错 `c0[t] = x[(t+rb) mod n]`（`c1` 同）⇒ 第 0 lane 恰是点 `rb`，
++            //       之后整条链（距离/掩码/压实/写回）与单批支**逐条同路**，不需要任何额外排序。
++            //   `ixT`/`ixF` 是**整张表**（`n` 个 lane 全有效）：前段 `[0, n-rb)` 加 `+rb`、后段
++            //   `[n-rb, n)` 加 `rb-n`（= 环序回绕到 `0..rb-1`）⇒ 两条 `Adds` 就够，不需要二次 `Gather`。
++            //   ⚠️ `Adds(dst,src,s,cnt)` 的两个实参**各自从自己的 0 lane 起算**（官方语义，
++            //      `src` 不会跟着 `dst` 的子视图平移）⇒ 第二条必须传 `ixB[L8]` / `ixf[L8]`，
++            //      写成 `ixB` 会变成"每个 lane 都加 `ixB[0]+dnst`"（本地桩放过、真机全错）。
++            const uint32_t nvr = (uint32_t)(n - rb);       // 环序前段长（`rb == n` ⇒ 0）
++            if (rb == 0) {
++                Gather(c0, raw, ixB.template ReinterpretCast<uint32_t>(), 0u, nvu);
++                Gather(c1, raw, ixB.template ReinterpretCast<uint32_t>(), 4u, nvu);
++            } else {
++                //   `[0,L8)` 加 `+rb`；`[L8,al)` 加 `rb-n`。`L8 = floor8(n-rb)` ⇒ 负数只落在
++                //   `[L8, n-rb)` 那 ≤7 个 lane（下面标量补正）。`L8`、`al-L8` 都是 8 的倍数
++                //   ⇒ 两条 `Adds` 的 dst 偏移与长度都是 32 B 整数倍（真机 32 B 写粒度）。
++                const uint32_t L8   = (nvr >> 3) << 3;
++                const int32_t  rbst = (int32_t)(rb * (int64_t)st);
++                const int32_t  dnst = (int32_t)((rb - n) * (int64_t)st);
++                if (L8 > 0u) {
++                    Adds(ixT, ixB, rbst, L8);
++                    Adds(ixF, ixf, (float)(int32_t)rb, L8);
++                }
++                PipeBarrier<PIPE_V>();
++                Adds(ixT[L8], ixB[L8], dnst, al - L8);
++                Adds(ixF[L8], ixf[L8], (float)(int32_t)(rb - n), al - L8);
++                PipeBarrier<PIPE_V>();
++                if (L8 < nvr) {
++                    PipeBarrier<PIPE_ALL>();
++                    for (uint32_t e2 = L8; e2 < nvr; ++e2) {
++                        ixT.SetValue(e2, (int32_t)e2 * st + rbst);
++                        ixF.SetValue(e2, (float)(int32_t)(e2 + (uint32_t)rb));
++                    }
++                    PipeBarrier<PIPE_ALL>();   // S(标量补正) → V(下面 `Gather` 读表)
++                }
++                Gather(c0, raw, ixT.template ReinterpretCast<uint32_t>(), 0u, nvu);
++                Gather(c1, raw, ixT.template ReinterpretCast<uint32_t>(), 4u, nvu);
++            }
++            //   (e) 毒尾：`Gather` 只写 `[0, nvu)` ⇒ `[nvu, al)` 必须重铺毒值（否则上一批的旧点值
++            //       会留在那里 ⇒ `CompareScalar` 在毒尾上比出**假命中**，first-K 直接错）。
++            //       `nvu8 = ceil8(n)`：`Duplicate` 的 dst 必须 32 B 对齐，所以 `[nvu, nvu8)`
++            //       那 ≤7 个 lane 只能标量补（与父包 `DD == 2` 支的手法同形）。
++            const uint32_t nvu8 = (nvu + 7u) & ~7u;
++            if (nvu < nvu8) {
++                PipeBarrier<PIPE_ALL>();       // V(Gather) → S(标量投毒)
++                for (uint32_t e2 = nvu; e2 < nvu8; ++e2) {
++                    c0.SetValue(e2, GRID_FAR);
++                    c1.SetValue(e2, GRID_FAR);
++                }
++                PipeBarrier<PIPE_ALL>();       // S → V
++            }
++            if (nvu8 < al) {
++                Duplicate(c0[nvu8], GRID_FAR, al - nvu8);
++                Duplicate(c1[nvu8], GRID_FAR, al - nvu8);
++                PipeBarrier<PIPE_V>();
++            }
++        }
+     for (int64_t q0 = qcur; q0 < qseg; q0 += (int64_t)Tb) {
+         const int32_t rem = (int32_t)(((qseg - q0) < (int64_t)Tb) ? (qseg - q0) : (int64_t)Tb);
+         const int32_t tl  = rem * (int32_t)as;       // 一批的 lane 数 = 掩码 bit 数 <= 4096
+         const int32_t asw = (int32_t)as;             // 段步长（与 `as` 同值，只为写法短）
+@@ -2578,9 +2734,12 @@
+             WaitFlag<HardEvent::V_S>(0);
+             for (int32_t t = 0; t < rem; ++t) {
+                 const int64_t qi = qs0 + q0 + (int64_t)t;
+                 if (qi >= 0 && qi < n) {
+-                    const int64_t pp = qi;
++                    //   [v2111] 环序之后"全局第 `qi` 个点"落在 lane `(qi - rb) mod n`
++                    //   （`rbCur == 0` 时 `pp == qi`，与父包逐位同）
++                    int64_t pp = qi - rbCur;
++                    if (pp < 0) { pp += n; }
+                     d2.SetValue((uint32_t)(t * asw + (int32_t)pp), GRID_FAR);
+                 }
+             }
+             SetFlag<HardEvent::S_V>(0);
+@@ -2609,11 +2768,19 @@
+         PipeBarrier<PIPE_V>();                       // 预填 → GatherMask
+         for (int32_t t = 0; t < rem; ++t) {
+             const uint32_t mOff = batchMask ? (uint32_t)((t * asw) >> 5u) : 0u;
+             uint64_t selv = 0;                       // 只作 GatherMask 的引用左值，**永不读**
+-            GatherMask(tmpf[t * asw].template ReinterpretCast<int32_t>(),
+-                       ixf.template ReinterpretCast<int32_t>(),
+-                       mk8U[mOff], true, nvu, {1, 1, 0, 0}, selv);
++            //   [v2111] 点号表的来源：环序批必须用**旋转后**的浮点恒等表 `ixF`（第 t lane 是点
++            //   `(t+rb) mod n`），升序批 / 单批支仍用父包的 `ixf` ⇒ 两条路逐位等价。
++            if (multiB && rbCur != 0) {
++                GatherMask(tmpf[t * asw].template ReinterpretCast<int32_t>(),
++                           ixF.template ReinterpretCast<int32_t>(),
++                           mk8U[mOff], true, nvu, {1, 1, 0, 0}, selv);
++            } else {
++                GatherMask(tmpf[t * asw].template ReinterpretCast<int32_t>(),
++                           ixf.template ReinterpretCast<int32_t>(),
++                           mk8U[mOff], true, nvu, {1, 1, 0, 0}, selv);
++            }
+         }
+         PipeBarrier<PIPE_V>();                       // GatherMask → Adds
+         for (int32_t t = 0; t < rem; ++t) {
+             const uint32_t rowOff = (uint32_t)((q0 + (int64_t)t) * kk8);
+@@ -2625,9 +2792,9 @@
+         g_v2093_qv_query += (long long)rem;
+         if (rem >= 2) { ++g_v2093_qv_multi; g_v2093_qv_save += 3 * (rem - 1); }
+ #endif
+     }
+-    }   // end `for (qcur …)`（恒只跑一圈：`qseg == nq`）
++    }   // end `for (qcur …)` 段循环（`multiB == false` 时恒只跑一圈：`qseg == nq`）
+ 
+     //   ===== [v1998] 整批浮点魔数链（原"每查询 5 条串行 op + 5 道屏障"）=====
+     for (int64_t q = 0; q < nq; ++q) {
+         Duplicate(qv[(uint32_t)(q * kk8)], (float)(int32_t)(qs0 + q + 1), (uint32_t)kk8i);
+@@ -5021,10 +5188,20 @@
+                          : (((fk & 3LL) == 0LL) ? 2LL
+                          : (((fk & 1LL) == 0LL) ? 4LL : 8LL));
+         const int64_t kpad0 = (fk + 7LL) & ~7LL;     // = `RadiusSmallDirect` 里的 `kk8`（槽数）
+         //   ===== [v2031 · µs4 止血] 撤销 v2030 的 `uniWin` 入口放宽 =====
++        //   ===== [v2111 · 唯一变量] c2（`bx > 1` ∧ fp32 ∧ D=2）放行进薄路径：`segRot = segB` =====
++        //   父包只放 `bx == 1`，于是**全部 `bx > 1` 都被打回** `RadiusRunRange` 的
++        //   `RadiusRunSegVecF32`（逐批回 `RadiusGridScan`，每条查询一次 V→S）。
++        //   `data/statements.md` L253/L271/L310 对多批的要求（批内按 x 扫描序升序扫描、批内按
++        //   扫描序截断、禁止跨批配对）已经由 `RadiusSmallDirect` 的 `multiB` 支按**批**实现
++        //   （见该函数的注释）⇒ 这里只放行入口。
++        //   ⚠️ 刻意**不**写 `tvBy == 1u`（那是 v2107 的改法，T28 判题证明它把 c8 踢出薄路径、
++        //   均分 39.06 → 36.28）；c8（`bx == 1 ∧ by > 1 ∧ fp16`）在本包里仍原样走父包的
++        //   `bx == 1` 分支，与 v2102 逐字节同。
++        const bool segB = (tvBx > 1u) && (tvD == 2u) && (tvFp16 == 0u) && (tvBy >= 1u);
+         const bool fastOK =
+-            (tvBx == 1u) && (tvSpin == 0u) &&   // [v1950] `tvBy==1u` 不要求；[v2031] 严格 `bx == 1`
++            ((tvBx == 1u) || segB) && (tvSpin == 0u) &&   // [v1950] `tvBy==1u` 不要求；[v2111] 多批走 `segB`
+             (tvM <= 1048575u) &&                // [v2098] 只为下面 32 位除法取的安全界（`m<=511` 恒真）
+             (tvN >= 64u) && (tvN <= 2048u) && (tvK > 0u) && (tvK <= 64u) &&
+             (tvD == 2u || tvD == 3u) && (tvR > 0.0f) && (tvR2 <= 3.402823466e38f) &&
+             ((reinterpret_cast<uint64_t>(out) & 63ULL) == 0ULL) &&
+@@ -5081,13 +5258,13 @@
+                     fa.o0 = reinterpret_cast<__gm__ int64_t *>(out);
+                     fa.o1 = fa.o0 + ze;
+                     bool hit = false;
+                     if constexpr (sizeof(DT_X) == 2u) {
+-                        hit = (tvD == 3u) ? RadiusSmallDirect<3, true>(fa, q0, q1, 0, ze, 0, ze, true)
+-                                          : RadiusSmallDirect<2, true>(fa, q0, q1, 0, ze, 0, ze, true);
++                        hit = (tvD == 3u) ? RadiusSmallDirect<3, true>(fa, q0, q1, 0, ze, 0, ze, true, false)
++                                          : RadiusSmallDirect<2, true>(fa, q0, q1, 0, ze, 0, ze, true, false);
+                     } else {
+-                        hit = (tvD == 3u) ? RadiusSmallDirect<3, false>(fa, q0, q1, 0, ze, 0, ze, true)
+-                                          : RadiusSmallDirect<2, false>(fa, q0, q1, 0, ze, 0, ze, true);
++                        hit = (tvD == 3u) ? RadiusSmallDirect<3, false>(fa, q0, q1, 0, ze, 0, ze, true, segB)
++                                          : RadiusSmallDirect<2, false>(fa, q0, q1, 0, ze, 0, ze, true, segB);
+                     }
+                     if (hit) {
+                         return;   // 快路兑现：0 次 KernelRadius 构造 / 0 次 SetTiling 48 B 拷贝 / 0 次接缝计算
+                     }

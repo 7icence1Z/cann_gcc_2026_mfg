@@ -1,0 +1,80 @@
+﻿#################### cannjudge_problems_full.json
+------------------------------------------------------------
+{
+ "problem_id": "6af1ca066bd0f9be379a6c84",
+ "ID": 3160,
+ "name": "radius",
+ "canonical_name": "radius",
+ "title": "���Ƽ��㣺Radius",
+ "contests": [
+  "gcc_2026_mfg"
+ ],
+ "code_template": "custom_template",
+ "kernel_pattern": null,
+ "difficulty": 3,
+ "score_mode": 1,
+ "iterations": 5,
+ "use_baseline": false,
+ "cann_version": "9.0.0",
+ "testcase_count": 8,
+ "testcase_ids": [
+  "6af1ca066bd0f9be379a6c89",
+  "6af1ca076bd0f9be379a6c8d",
+  "6af1ca076bd0f9be379a6c91",
+  "6af1ca076bd0f9be379a6c95",
+  "6af1ca076bd0f9be379a6c99",
+  "6af1ca076bd0f9be379a6c9d",
+  "6af1ca076bd0f9be379a6ca1",
+  "6af1ca076bd0f9be379a6ca5"
+ ],
+ "file_paths": [
+  "CMakeLists.txt",
+  "op_host/CMakeLists.txt",
+  "op_host/radius.cpp",
+  "op_kernel/CMakeLists.txt",
+  "op_kernel/radius_tiling.h",
+  "op_kernel/radius.cpp",
+  "op_kernel/tiling_key_radius.h",
+  "README.md"
+ ]
+}
+------------------------------------------------------------
+{
+ "problem_id": "6ae0779f1dac5d235b6a7fda",
+ "ID": 2480,
+ "name": "ballquerykernel",
+ "canonical_name": "ballquerykernel",
+ "title": "BallQueryKernel",
+ "contests": [
+  "s2"
+ ],
+ "code_template": "npu_kernel_dev",
+ "kernel_pattern": "vector",
+ "difficulty": 3,
+ "score_mode": 1,
+ "iterations": 5,
+ "use_baseline": false,
+ "cann_version": "9.0.0",
+ "testcase_count": 5,
+ "testcase_ids": [
+  "6ae0779f1dac5d235b6a7fdf",
+  "6ae0779f1dac5d235b6a7fe3",
+  "6ae0779f1dac5d235b6a7fe7",
+  "6ae0779f1dac5d235b6a7feb",
+  "6ae0779f1dac5d235b6a7fef"
+ ],
+ "golden_reference_py": "import numpy as np\n\n\ndef impl(\n    input_xyz,\n    center_xyz,\n    xyz_batch_cnt,\n    center_xyz_batch_cnt,\n    min_radius,\n    max_radius,\n    sample_num\n):\n    if xyz_batch_cnt is not None and len(input_xyz.shape) == 2:\n        return _stack_ball_query(\n            input_xyz,\n            center_xyz,\n            xyz_batch_cnt,\n            center_xyz_batch_cnt,\n            max_radius,\n            sample_num\n        )\n    else:\n        return _ball_query(\n            input_xyz,\n            center_xyz,\n            min_radius,\n            max_radius,\n            sample_num\n        )\n\n\ndef _ball_query(xyz, center_xyz, min_radius, max_radius, sample_num):\n    (b, m, _) = center_xyz.shape\n    (b, n, _) = xyz.shape\n    res = np.zeros([b, m, sample_num], dtype=np.int32)\n    for i in range(b):\n        for j in range(m):\n            center_x = center_xyz[i][j][0]\n            center_y = center_xyz[i][j][1]\n            center_z = center_xyz[i][j][2]\n            cnt = 0\n            for k in range(n):\n                x = xyz[i][k][0]\n                y = xyz[i][k][1]\n                z = xyz[i][k][2]\n                dis = np.sqrt((center_x - x) ** 2 + (center_y - y) ** 2 + (center_z - z) ** 2)\n                if dis == 0 or min_radius <= dis < max_radius:\n                    if cnt == 0:\n                        for t in range(sample_num):\n                            res[i][j][t] = k\n                    res[i][j][cnt] = k\n                    cnt += 1\n                    if cnt >= sample_num:\n                        break\n    return res\n\n\ndef _stack_ball_query(\n    xyz,\n    center_xyz,\n    xyz_batch_cnt,\n    center_xyz_batch_cnt,\n    max_radius,\n    sample_num\n):\n    radius2 = max_radius * max_radius\n    center_xyz_length = center_xyz.shape[0]\n    idx = np.zeros((center_xyz_length, sample_num), dtype=np.int32)\n    for i in range(center_xyz_length):\n        current_b_idx = 0\n        tmp_b = 0\n        for _b in range(len(center_xyz_batch_cnt)):\n            tmp_b += center_xyz_batch_cnt[_b]\n            if tmp_b > i:\n                current_b_idx = _b\n                break\n        new_x = center_xyz[i][0]\n        new_y = center_xyz[i][1]\n        new_z = center_xyz[i][2]\n        n = xyz_batch_cnt[current_b_idx]\n        xyz_offset = 0\n        for _t in range(current_b_idx):\n            xyz_offset += xyz_batch_cnt[_t]\n        cnt = 0\n        for j in range(n):\n            x = xyz[xyz_offset + j][0]\n            y = xyz[xyz_offset + j][1]\n            z = xyz[xyz_offset + j][2]\n            dis = (new_x - x) ** 2 + (new_y - y) ** 2 + (new_z - z) ** 2\n            if dis < radius2:\n                if cnt == 0:\n                    for f in range(sample_num):\n                        idx[i][f] = j\n                idx[i][cnt] = j\n                cnt += 1\n                if cnt >= sample_num:\n                    break\n    return idx\n",
+ "sample_py": "import argparse\nfrom pathlib import Path\n\nimport numpy as np\nimport reference\n\n\nROOT = Path(__file__).resolve().parent\n\nOUTPUTS = [\n    ('idx.bin', [5, 64, 17], np.dtype('int32'), 21760, 0, 0, 0),\n]\n\n\ndef generate(directory):\n    rng = np.random.default_rng(42)\n    for name in ('input', 'output', 'golden'):\n        (directory / name).mkdir(parents=True, exist_ok=True)\n    for item in OUTPUTS:\n        (directory / 'output' / item[0]).unlink(missing_ok=True)\n        (directory / 'golden' / item[0]).unlink(missing_ok=True)\n    x0 = rng.uniform(-10.0, 10.0, [5, 32, 3]).astype(np.dtype('float16'))\n    (directory / 'input' / 'input_xyz.bin').write_bytes(x0.tobytes())\n    x1 = rng.uniform(-10.0, 10.0, [5, 64, 3]).astype(np.dtype('float16'))\n    (directory / 'input' / 'center_xyz.bin').write_bytes(x1.tobytes())\n    result = reference.impl(x0, x1, None, None, **{\n        'min_radius': 10.0,\n        'max_radius': 50.0,\n        'sample_num': 17\n    })\n    result = (result,)\n    values = [result[0]]\n    for item, array in zip(OUTPUTS, values):\n        name, shape, dtype = item[:3]\n        if np.isscalar(array):\n            array = np.asarray(array).reshape(shape)\n        array = np.asarray(array)\n        if array.dtype != dtype or list(array.shape) != shape:\n            raise ValueError('reference dtype/shape mismatch: ' + name)\n        (directory / 'golden' / name).write_bytes(array.tobytes())\n    print('Sample data generated.')\n\n\ndef verify(directory):\n    passed = True\n    expected = {item[0] for item in OUTPUTS}\n    for folder in ('output', 'golden'):\n        actual = {p.name for p in (directory / folder).iterdir()}\n        if actual != expected:\n            print('VERIFY ERROR: unexpected or missing files in ' + folder)\n            return 1\n    for item in OUTPUTS:\n        name, shape, dtype, size, rtol, atol, tol = item[:7]\n        try:\n            raw = (directory / 'output' / name).read_bytes()\n            golden = (directory / 'golden' / name).read_bytes()\n            if len(raw) != size or len(golden) != size:\n                raise ValueError('exact byte size mismatch')\n            a, b = [np.frombuffer(v, dtype=dtype) for v in (raw, golden)]\n            if rtol == 0 and atol == 0:\n                close = a == b\n            else:\n                close = np.isclose(a, b, rtol=rtol, atol=atol)\n            bad = int(np.count_nonzero(~close))\n            ok = bad <= to
+#################### unique_problems.json
+------------------------------------------------------------
+python : Traceback (most recent call last):
+所在位置 行:1 字符: 154
++ ... gcc_2026_mfg; python -B build\gitcodemine\show_radius.py 2>&1 | Out-F ...
++                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "D:\cann_gcc_2026_mfg\build\gitcodemine\show_radius.py", line 11, in <module>
+    print(json.dumps(rec, ensure_ascii=False, indent=1)[:6000])
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'gbk' codec can't encode character '\xb2' in position 692: illegal multibyte sequence

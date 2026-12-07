@@ -1,0 +1,137 @@
+{
+ "spec": "github:ShwStone/Ascend-S7",
+ "ref": "main",
+ "files": 33,
+ "kept": 32,
+ "bytes": 117962,
+ "items": [
+  {
+   "path": ".gitignore",
+   "bytes": 13
+  },
+  {
+   "path": "Fmax/op_host/CMakeLists.txt",
+   "bytes": 6474
+  },
+  {
+   "path": "Fmax/op_host/fmax.cpp",
+   "bytes": 7510
+  },
+  {
+   "path": "Fmax/op_host/fmax_tiling.h",
+   "bytes": 651
+  },
+  {
+   "path": "Fmax/op_kernel/CMakeLists.txt",
+   "bytes": 208
+  },
+  {
+   "path": "Fmax/op_kernel/fmax.cpp",
+   "bytes": 11442
+  },
+  {
+   "path": "Fmax/op_kernel/kernel_inc.h",
+   "bytes": 1593
+  },
+  {
+   "path": "L1Loss/op_host/CMakeLists.txt",
+   "bytes": 6474
+  },
+  {
+   "path": "L1Loss/op_host/l1_loss.cpp",
+   "bytes": 6111
+  },
+  {
+   "path": "L1Loss/op_host/l1_loss_tiling.h",
+   "bytes": 744
+  },
+  {
+   "path": "L1Loss/op_kernel/CMakeLists.txt",
+   "bytes": 208
+  },
+  {
+   "path": "L1Loss/op_kernel/kernel_inc.h",
+   "bytes": 877
+  },
+  {
+   "path": "L1Loss/op_kernel/l1_loss.cpp",
+   "bytes": 13176
+  },
+  {
+   "path": "PdistGrad/op_host/CMakeLists.txt",
+   "bytes": 6474
+  },
+  {
+   "path": "PdistGrad/op_host/pdist_grad.cpp",
+   "bytes": 3176
+  },
+  {
+   "path": "PdistGrad/op_host/pdist_grad_tiling.h",
+   "bytes": 319
+  },
+  {
+   "path": "PdistGrad/op_kernel/CMakeLists.txt",
+   "bytes": 208
+  },
+  {
+   "path": "PdistGrad/op_kernel/kernel_inc.h",
+   "bytes": 786
+  },
+  {
+   "path": "PdistGrad/op_kernel/pdist_grad.cpp",
+   "bytes": 7443
+  },
+  {
+   "path": "README.md",
+   "bytes": 11003
+  },
+  {
+   "path": "Softplus/op_host/CMakeLists.txt",
+   "bytes": 6474
+  },
+  {
+   "path": "Softplus/op_host/softplus.cpp",
+   "bytes": 3560
+  },
+  {
+   "path": "Softplus/op_host/softplus_tiling.h",
+   "bytes": 314
+  },
+  {
+   "path": "Softplus/op_kernel/CMakeLists.txt",
+   "bytes": 208
+  },
+  {
+   "path": "Softplus/op_kernel/kernel_inc.h",
+   "bytes": 1991
+  },
+  {
+   "path": "Softplus/op_kernel/softplus.cpp",
+   "bytes": 4586
+  },
+  {
+   "path": "Trace/op_host/CMakeLists.txt",
+   "bytes": 6474
+  },
+  {
+   "path": "Trace/op_host/trace.cpp",
+   "bytes": 2959
+  },
+  {
+   "path": "Trace/op_host/trace_tiling.h",
+   "bytes": 291
+  },
+  {
+   "path": "Trace/op_kernel/CMakeLists.txt",
+   "bytes": 208
+  },
+  {
+   "path": "Trace/op_kernel/kernel_inc.h",
+   "bytes": 1356
+  },
+  {
+   "path": "Trace/op_kernel/trace.cpp",
+   "bytes": 4651
+  }
+ ]
+}

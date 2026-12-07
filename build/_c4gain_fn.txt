@@ -1,0 +1,75 @@
+819: __aicore__ __attribute__((noinline)) bool RadiusGridScan(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+1251: __aicore__ __attribute__((noinline)) bool RadiusTile4Scan(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+2165: __aicore__ __attribute__((noinline)) bool RadiusQueryCells(const RadiusCoreArgs &a,int64_t qs0,int64_t qs1,
+2925: __aicore__ __attribute__((noinline)) bool RadiusUbDirect(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+3446: // ============ [v2023] `RadiusGlobalCSR`：阶段 3 直方图 / 阶段 5 铺池 / 阶段 5-6 整行写回 ============
+3450: // ===== [v2045 · 升级 1] `RadiusCsrUB` 参数化：DD==2（c4）与 v2043 **逐字节相同**，DD==3（c5）另开一版 =====
+3452: struct RadiusCsrUB {
+3519: static_assert(RadiusCsrUB<2>::oPX == 46080, "v2045 DD==2 ppx offset must equal v2043");
+3520: static_assert(RadiusCsrUB<2>::oHT == 144896, "v2045 DD==2 hits offset must equal v2043");
+3521: static_assert(RadiusCsrUB<2>::oHV == 169472, "v2045 DD==2 halves offset must equal v2043");
+3522: static_assert(RadiusCsrUB<2>::oR3 == 172544, "v2045 DD==2 row32 offset must equal v2043");
+3523: static_assert(RadiusCsrUB<2>::ubEnd == 188928, "v2045 DD==2 UB peak must equal v2043");
+3524: static_assert(RadiusCsrUB<2>::spBOff + 2048 * 4 <= 40960, "v2045 DD==2 spB aliases dead cAcc/qAcc");
+3525: static_assert(RadiusCsrUB<2>::ubEnd <= 192512, "v2045 DD==2 csr UB end");
+3526: static_assert(RadiusCsrUB<3>::ubEnd <= 188 * 1024, "v2045 RadiusCsrUB<3> peak must be <= 188 KB");
+3527: static_assert(RadiusCsrUB<3>::oSR >= RadiusCsrUB<3>::oR3 + 2048 * 4, "v2045 DD==3 sramp clear of row32");
+3528: static_assert(RadiusCsrUB<3>::oOF >= RadiusCsrUB<3>::oSR + RadiusCsrUB<3>::nmax * 4, "v2112 DD==3 off8 clear of sramp");
+3529: static_assert(RadiusCsrUB<3>::oSA >= RadiusCsrUB<3>::oOF + RadiusCsrUB<3>::nmax * 4, "v2112 DD==3 spA clear of off8");
+3530: static_assert(RadiusCsrUB<3>::oSB >= RadiusCsrUB<3>::oSA + RadiusCsrUB<3>::spcap * 4, "v2112 DD==3 spB clear of spA");
+3531: static_assert(RadiusCsrUB<3>::ccap >= 1729, "v2112 DD==3 C=1728 + offT[C] must fit the 9 ccap tables");
+3533: static_assert(RadiusCsrUB<3>::oPX + 8 * 1024 * 4 <= RadiusCsrUB<3>::oPJ + RadiusCsrUB<3>::pcap * 4,
+3539: __aicore__ inline void RadiusSort256(RadiusCsrUB<DD> &u, const LocalTensor<float> &sf,
+3584: __aicore__ inline LocalTensor<float> RadiusSortGP(RadiusCsrUB<DD> &u, const LocalTensor<float> &sf,
+3643: __aicore__ inline void RadiusSortPoolG(RadiusCsrUB<DD> &u, uint32_t pbase, uint32_t n,
+3679: __aicore__ inline int32_t RadiusSortCalib(RadiusCsrUB<DD> &u, uint32_t &pbase,
+3722:     return (DD == 3) ? RadiusCsrUB<DD>::nmax : 1024;   // [v2112] 1728 = 第三腿成功档 ⇒ 与 `spA/spB` 容量自洽
+3813: __aicore__ inline void RadiusCsrPrefixVec(RadiusCsrUB<DD> &u, const LocalTensor<float> &src,
+3916: __aicore__ __attribute__((noinline)) bool RadiusGlobalCSR(const RadiusCoreArgs &a, SyncFn syncAll) {
+3964:     if (nq > (int64_t)RadiusCsrUB<DD>::pcap) { return false; }
+4020:                     if (cap * 2 <= (int64_t)RadiusCsrUB<DD>::pcap) { break; }
+4075:     static_assert(((DD == 2) ? 1024 : 1000) <= RadiusCsrUB<DD>::ccap, "v2013 csr cell count fits");
+4102:     RadiusCsrUB<DD> u;
+4222:     const bool cidCache = (npt + nq <= (int64_t)((int32_t)RadiusCsrUB<DD>::pcap - cidBase));
+4223:     LocalTensor<int32_t> cidTabI = u.row32[3 * RadiusCsrUB<DD>::pblk];
+4225:     RadiusCsrGatherTab(DD, cidTabI, u.row32, (int32_t)RadiusCsrUB<DD>::pblk);
+4251:     for (int64_t st = p0; st < p1; st += (int64_t)RadiusCsrUB<DD>::pblk) {
+4253:         const int32_t len = (int32_t)(rem < (int64_t)RadiusCsrUB<DD>::pblk ? rem : (int64_t)RadiusCsrUB<DD>::pblk);
+4270:     for (int64_t st = q0; st < q1; st += (int64_t)RadiusCsrUB<DD>::pblk) {
+4272:         const int32_t len = (int32_t)(rem < (int64_t)RadiusCsrUB<DD>::pblk ? rem : (int64_t)RadiusCsrUB<DD>::pblk);
+4502:     for (int64_t st = p0; st < p1; st += (int64_t)RadiusCsrUB<DD>::pblk) {
+4504:         const int32_t len = (int32_t)(rem < (int64_t)RadiusCsrUB<DD>::pblk ? rem : (int64_t)RadiusCsrUB<DD>::pblk);
+4566:     for (int64_t st = q0; st < q1; st += (int64_t)RadiusCsrUB<DD>::pblk) {
+4568:         const int32_t len = (int32_t)(rem < (int64_t)RadiusCsrUB<DD>::pblk ? rem : (int64_t)RadiusCsrUB<DD>::pblk);
+4689:         if (real > 0 && al64 <= (int32_t)RadiusCsrUB<DD>::pcap) {
+4690:             bool spOK = useHalo ? true : ((qn >= 2) && (real >= 64) && (al64 <= (int32_t)RadiusCsrUB<DD>::nmax));
+4696:                     RadiusSortTabs(u.sramp, u.off8, (int32_t)RadiusCsrUB<DD>::nmax);
+4803:             for (int32_t qp = 0; qp < qn; qp += RadiusCsrUB<DD>::qblk) {
+4804:                 const int32_t qm = (qn - qp) < RadiusCsrUB<DD>::qblk ? (qn - qp) : RadiusCsrUB<DD>::qblk;
+4807:                 DataCopyPad(u.qcb[RadiusCsrUB<DD>::qblk], gQY[(uint32_t)qbase], {1u, (uint32_t)(qm * 4), 0u, 0u, 0u}, padF);
+4809:                     DataCopyPad(u.qcb[2 * RadiusCsrUB<DD>::qblk], gQZ[(uint32_t)qbase], {1u, (uint32_t)(qm * 4), 0u, 0u, 0u}, padF);
+4815:                 const int32_t laneB = (int32_t)RadiusCsrUB<DD>::pcap;
+4819:                 int32_t rowBo = (int32_t)(((int32_t)RadiusCsrUB<DD>::pcap / 2) / kk8);
+4840:                             const float y = u.qcb.GetValue((uint32_t)(d * RadiusCsrUB<DD>::qblk + q + ts));
+5029:             for (int32_t qp = 0; qp < qn; qp += RadiusCsrUB<DD>::qblk) {
+5030:                 const int32_t qm = (qn - qp) < RadiusCsrUB<DD>::qblk ? (qn - qp) : RadiusCsrUB<DD>::qblk;
+5033:                 DataCopyPad(u.qcb[RadiusCsrUB<DD>::qblk], gQY[(uint32_t)qbase], {1u, (uint32_t)(qm * 4), 0u, 0u, 0u}, padF);
+5038:                     const float qy = u.qcb.GetValue((uint32_t)(RadiusCsrUB<DD>::qblk + q));
+5071:             for (int32_t qp = 0; qp < qn; qp += RadiusCsrUB<DD>::qblk) {
+5072:                 const int32_t qm = (qn - qp) < RadiusCsrUB<DD>::qblk ? (qn - qp) : RadiusCsrUB<DD>::qblk;
+5075:                 DataCopyPad(u.qcb[RadiusCsrUB<DD>::qblk], gQY[(uint32_t)qbase], {1u, (uint32_t)(qm * 4), 0u, 0u, 0u}, padF);
+5077:                     DataCopyPad(u.qcb[2 * RadiusCsrUB<DD>::qblk], gQZ[(uint32_t)qbase], {1u, (uint32_t)(qm * 4), 0u, 0u, 0u}, padF);
+5083:                     const float qy = u.qcb.GetValue((uint32_t)(RadiusCsrUB<DD>::qblk + q));
+5084:                     const float qz = (DD == 3) ? u.qcb.GetValue((uint32_t)(2 * RadiusCsrUB<DD>::qblk + q)) : 0.0f;
+5119:             for (int32_t qp = 0; qp < qn; qp += RadiusCsrUB<DD>::qblk) {
+5120:                 const int32_t qm = (qn - qp) < RadiusCsrUB<DD>::qblk ? (qn - qp) : RadiusCsrUB<DD>::qblk;
+5124:                 int32_t rowBe = (int32_t)(((int32_t)RadiusCsrUB<DD>::pcap / 2) / kk8);
+5164:     int32_t rowB = (int32_t)(((int32_t)RadiusCsrUB<DD>::pcap / 2) / kk8);
+5317: template bool RadiusGlobalCSR<2, false, RadiusCsrNoSync>(const RadiusCoreArgs &, RadiusCsrNoSync);
+5318: template bool RadiusGlobalCSR<2, true,  RadiusCsrNoSync>(const RadiusCoreArgs &, RadiusCsrNoSync);
+5319: template bool RadiusGlobalCSR<3, false, RadiusCsrNoSync>(const RadiusCoreArgs &, RadiusCsrNoSync);
+5320: template bool RadiusGlobalCSR<3, true,  RadiusCsrNoSync>(const RadiusCoreArgs &, RadiusCsrNoSync);
+5429:                     if (RadiusGlobalCSR<2, false>(args_, DevSyncAll{})) { return; }
+5431:                     if (RadiusGlobalCSR<3, false>(args_, DevSyncAll{})) { return; }
+5436:                         if (RadiusGlobalCSR<2, true>(args_, DevSyncAll{})) { return; }
+5438:                         if (RadiusGlobalCSR<3, true>(args_, DevSyncAll{})) { return; }

@@ -1,0 +1,200 @@
+﻿1001             const int32_t  c8  = (int32_t)((cnt + 7u) & ~7u);
+1002             Adds(ixi_tab[sp], ixi_tab, (int32_t)sp * st, c8);
+1003             PipeBarrier<PIPE_V>();
+1004         }
+1005     }
+1006 #endif
+1007     PipeBarrier<PIPE_ALL>();
+1008     // ===== [v1996 · 唯一机制变量] 解交错用户掩码：**只给 DD == 2 造**（造在 `oIX` 空槽里，零新增 UB）=====
+1009     const uint32_t nwtot = (uint32_t)((int64_t)DD * NB / 32);
+1010     if constexpr (DD == 2) {
+1011         RadiusBuildDeintMask<DD>(pmsk, nwtot);
+1012     } else {
+1013         (void)nwtot;   // DD == 3 不建掩码（保持原 Gather）；显式标记避免 -Wunused
+1014     }
+1015     // ===== [v427 · 第 177 炮] **一张表顶两张**（本炮唯一变量）=====
+1016 
+1017     for (int64_t qbase = qs0; qbase < qs1; qbase += QM) {
+1018         const int64_t nq = ((qs1 - qbase) < QM) ? (qs1 - qbase) : QM;
+1019         const int64_t sbase = qbase * kk;
+1020         const int64_t nslot = nq * kk;
+1021         bool bs = wOK && (nslot <= (int64_t)WSLOT) && (a0 <= sbase) && (b0 >= sbase + nslot) &&
+1022                   (a1 <= sbase) && (b1 >= sbase + nslot) && (((sbase * 8) & 31) == 0) &&
+1023                   (((nslot * 8) & 31) == 0) &&
+1024                   ((reinterpret_cast<uint64_t>(a.o0) & 31u) == 0);
+1025         // ===== [v2597] 进入门（每 chunk 算一次）：只有 burst 缓冲这一种落点 =====
+1026         const bool vecOK = vOK && bs && (DD == 2) && (!a.ignSame) && (kk >= 64) &&
+1027                            (kk <= (int64_t)vcap) && ((kk & 7) == 0);
+1028         RadiusGridSink sk;
+1029         sk.u0 = LocalTensor<int64_t>(TPosition::VECCALC, oW0, (uint32_t)WSLOT);
+1030         sk.u1 = LocalTensor<int64_t>(TPosition::VECCALC, oW1, (uint32_t)WSLOT);
+1031         sk.ubase = sbase;
+1032         sk.burst = bs;
+1033         // ===== [v626 · 唯一变量] 空槽尾段从「逐槽标量写 (-1,-1)」改成「整段向量铺底」=====
+1034         if (bs) {
+1035             LocalTensor<int32_t> w0v = sk.u0.template ReinterpretCast<int32_t>();
+1036             LocalTensor<int32_t> w1v = sk.u1.template ReinterpretCast<int32_t>();
+1037             Duplicate(w0v, (int32_t)-1, (uint32_t)(2 * nslot));
+1038             Duplicate(w1v, (int32_t)-1, (uint32_t)(2 * nslot));
+1039             SetFlag<HardEvent::V_S>(0);   // 铺底（向量写 UB）-> 下面逐槽标量写命中槽
+1040             WaitFlag<HardEvent::V_S>(0);
+1041         }
+1042         int64_t remain = 0;
+1043         bool vecUBw = false;   // [v2597] 本 chunk 是否用向量往 burst UB 缓冲写过（决定收尾要不要 V→MTE3）
+1044         // ===== [v2571 · 唯一机制变量 · 护栏 1/2/3] 每 chunk 一次把 `nq` 条查询的 y 批载进 UB =====
+1045         // 护栏 1：GM 起点按 32 B 向下取整（y0 一般不是 8/16 的倍数，直接搬会踩 32 B 粒度）
+1046         // 护栏 2：count 取整到 32 B 的倍数（fp32 = 8 float、fp16 = 16 half）
+1047         // 护栏 3：ybase + yfin 必须落在 `m*DD` 之内，否则**整 chunk** 回退逐查询标量路（不做部分加载）
+1048         const int64_t yLen  = nq * DD;
+1049         const int64_t yGran = FP16 ? 16 : 8;
+1050         const int64_t y0    = qbase * DD;
+1051         const int64_t ybase = y0 & ~(yGran - 1);
+1052         const int64_t yoff  = y0 - ybase;
+1053         const int64_t yfin  = ((yoff + yLen + yGran - 1) / yGran) * yGran;
+1054         const bool ybulk = (yfin <= (int64_t)(QM * DD + 16)) && (ybase + yfin <= a.m * DD);
+1055         if (ybulk) {
+1056             if (FP16) {
+1057                 DataCopy(qybh, gyh[(uint32_t)ybase], (uint32_t)yfin);
+1058                 SetFlag<HardEvent::MTE2_V>(0);
+1059                 WaitFlag<HardEvent::MTE2_V>(0);
+1060                 Cast(qyb, qybh, RoundMode::CAST_NONE, (int32_t)yfin);
+1061             } else {
+1062                 DataCopy(qyb, gy[(uint32_t)ybase], (uint32_t)yfin);
+1063                 SetFlag<HardEvent::MTE2_V>(0);
+1064                 WaitFlag<HardEvent::MTE2_V>(0);
+1065             }
+1066             PipeBarrier<PIPE_ALL>();      // MTE2/V(批载) → S(下面逐查询标量读 qyb)
+1067         }
+1068         for (int64_t q = 0; q < nq; ++q) {
+1069             if (!ybulk) {
+1070                 if (FP16) {
+1071                     __gm__ uint16_t *yh = reinterpret_cast<__gm__ uint16_t *>(a.y) + (qbase + q) * DD;
+1072                     qy0.SetValue((uint32_t)q, RadiusHalf2Float(yh[0]));
+1073                     qy1.SetValue((uint32_t)q, RadiusHalf2Float(yh[1]));
+1074                     if (DD == 3) { qy2.SetValue((uint32_t)q, RadiusHalf2Float(yh[2])); }
+1075                 } else {
+1076                     __gm__ float *yf = reinterpret_cast<__gm__ float *>(a.y) + (qbase + q) * DD;
+1077                     qy0.SetValue((uint32_t)q, yf[0]);
+1078                     qy1.SetValue((uint32_t)q, yf[1]);
+1079                     if (DD == 3) { qy2.SetValue((uint32_t)q, yf[2]); }
+1080                 }
+1081             }
+1082             qct.SetValue((uint32_t)q, 0u);
+1083             const bool fl = !canScan;
+1084             qfl.SetValue((uint32_t)q, fl ? 1u : 0u);
+1085             if (!fl) { ++remain; }
+1086         }
+1087         PipeBarrier<PIPE_ALL>();
+1088 
+1089         for (int64_t rot = 0; rot < 2 && remain > 0; ++rot) {
+1090             const int64_t lo = (rot == 0) ? a.n0 : 0;
+1091             const int64_t hi = (rot == 0) ? n : (a.n0 + a.head);
+1092         for (int64_t nbase = lo; nbase < hi && remain > 0; nbase += NB) {
+1093             const int64_t valid = ((hi - nbase) < NB) ? (hi - nbase) : NB;
+1094             const uint32_t nvu = (uint32_t)valid;
+1095             const uint32_t al  = (uint32_t)(((valid + 63) / 64) * 64);   // CompareScalar 要 64 对齐
+1096 
+1097 #if NRC_GM_PLANE
+1098             DataCopyExtParams cpp;
+1099             cpp.blockCount = (uint16_t)nvu; cpp.blockLen = 4u;
+1100             cpp.srcStride = (uint32_t)((DD - 1) * 4); cpp.dstStride = 0u; cpp.rsv = 0u;
+1101             DataCopyPadExtParams<float> ppp;
+1102             ppp.isPad = false; ppp.leftPadding = 0u; ppp.rightPadding = 0u; ppp.paddingValue = 0.0f;
+1103             DataCopyPad(c0, gx[(uint32_t)(nbase * DD) + 0u], cpp, ppp);
+1104             DataCopyPad(c1, gx[(uint32_t)(nbase * DD) + 1u], cpp, ppp);
+1105             if (DD == 3) { DataCopyPad(c2, gx[(uint32_t)(nbase * DD) + 2u], cpp, ppp); }
+1106             SetFlag<HardEvent::MTE2_V>(0);
+1107             WaitFlag<HardEvent::MTE2_V>(0);
+1108 #else
+1109             const bool pre = (rot == 0 && nbase == preNb);
+1110             if (pre) { preNb = -1; }
+1111             const uint32_t nf8 = (uint32_t)(((valid * DD) + 7) & ~((int64_t)7));
+1112             if (FP16) {
+1113                 const uint32_t nfh = (uint32_t)(((valid * DD) + 15) & ~((int64_t)15));
+1114                 if (!pre) { DataCopy(rawH, gxh[(uint32_t)(nbase * DD)], nfh); }
+1115                 SetFlag<HardEvent::MTE2_V>(0);
+1116                 WaitFlag<HardEvent::MTE2_V>(0);
+1117                 Cast(raw, rawH, RoundMode::CAST_NONE, (int)(al * DD));
+1118             } else {
+1119                 if (!pre) { DataCopy(raw, gx[(uint32_t)(nbase * DD)], nf8); }
+1120                 SetFlag<HardEvent::MTE2_V>(0);
+1121                 WaitFlag<HardEvent::MTE2_V>(0);
+1122             }
+1123             // ===== [v639 · 本包唯一变量] 尾部投毒作用域 NB -> [pf, al) =====
+1124             if constexpr (DD == 2) {
+1125                 {
+1126                     const uint32_t nacnt = (uint32_t)(nvu * (uint32_t)DD);
+1127                     LocalTensor<int32_t> rawI = raw.template ReinterpretCast<int32_t>();
+1128                     uint64_t rsv = 0;
+1129                     GatherMask(c0.template ReinterpretCast<int32_t>(), rawI, pmsk.template ReinterpretCast<uint32_t>(),
+1130                                true, nacnt, {1, 1, 0, 0}, rsv);
+1131                     PipeBarrier<PIPE_V>();
+1132                     GatherMask(c1.template ReinterpretCast<int32_t>(), rawI, pmsk[nwtot].template ReinterpretCast<uint32_t>(),
+1133                                true, nacnt, {1, 1, 0, 0}, rsv);
+1134                     PipeBarrier<PIPE_V>();
+1135                 }
+1136                 const uint32_t nvu8 = (uint32_t)((nvu + 7u) & ~7u);
+1137                 if (nvu < al) {
+1138                     for (uint32_t e = nvu; e < nvu8; ++e) {
+1139                         c0.SetValue(e, GRID_FAR);
+1140                         c1.SetValue(e, GRID_FAR);
+1141                     }
+1142                     PipeBarrier<PIPE_ALL>();   // S(标量投毒) → V(下面 Duplicate)
+1143                     if (nvu8 < al) {
+1144                         Duplicate(c0[nvu8], GRID_FAR, (uint32_t)(al - nvu8));
+1145                         Duplicate(c1[nvu8], GRID_FAR, (uint32_t)(al - nvu8));
+1146                     }
+1147                     PipeBarrier<PIPE_V>();
+1148                 }
+1149             } else {
+1150                 const uint32_t pf  = (uint32_t)((nvu / 64u) * 64u);
+1151                 const uint32_t pfl = (uint32_t)(al - pf);
+1152                 if (pfl > 0u) {
+1153                     Duplicate(c0[pf], GRID_FAR, pfl);
+1154                     Duplicate(c1[pf], GRID_FAR, pfl);
+1155                     if (DD == 3) { Duplicate(c2[pf], GRID_FAR, pfl); }
+1156                 }
+1157                 PipeBarrier<PIPE_V>();
+1158                 Gather(c0, raw, ix, 0u, nvu);
+1159                 Gather(c1, raw, ix, 4u, nvu);
+1160                 if (DD == 3) { Gather(c2, raw, ix, 8u, nvu); }
+1161                 PipeBarrier<PIPE_V>();
+1162             }
+1163             if (rot == 0 && a.head > 0 && nbase == lo) {
+1164                 for (int64_t p = 0; p < a.head; ++p) {
+1165                     c0.SetValue((uint32_t)p, GRID_FAR);
+1166                     c1.SetValue((uint32_t)p, GRID_FAR);
+1167                     if (DD == 3) { c2.SetValue((uint32_t)p, GRID_FAR); }
+1168                 }
+1169                 PipeBarrier<PIPE_ALL>();   // S(标量写 UB) → V(向量读 c0/c1)
+1170             }
+1171 #endif
+1172 
+1173             for (int64_t q = 0; q < nq; ++q) {
+1174                 if (qfl.GetValue((uint32_t)q) != 0u) { continue; }
+1175                 const uint32_t yq = (uint32_t)(yoff + q * DD);
+1176                 const float yy0 = ybulk ? qyb.GetValue(yq)       : qy0.GetValue((uint32_t)q);
+1177                 const float yy1 = ybulk ? qyb.GetValue(yq + 1u)  : qy1.GetValue((uint32_t)q);
+1178                 const float yy2 = (DD == 3) ? (ybulk ? qyb.GetValue(yq + 2u)
+1179                                                      : qy2.GetValue((uint32_t)q)) : 0.0f;
+1180 
+1181                 const int64_t qi   = qbase + q;
+1182                 const int64_t qrow = qi * kk;
+1183 
+1184                 Adds(d2, c0, -yy0, al);
+1185                 Mul(d2, d2, d2, al);
+1186                 Adds(tt, c1, -yy1, al);
+1187                 Mul(tt, tt, tt, al);
+1188                 Add(d2, d2, tt, al);
+1189                 if (DD == 3) {
+1190                     Adds(tt, c2, -yy2, al);
+1191                     Mul(tt, tt, tt, al);
+1192                     Add(d2, d2, tt, al);
+1193                 }
+1194                 CompareScalar(mk8, d2, a.r2, CMPMODE::LE, al);
+1195                 PipeBarrier<PIPE_V>();
+1196                 int64_t cntq = (int64_t)qct.GetValue((uint32_t)q);
+1197                 // ===== [v2597 · 本包唯一机制变量] 整行向量写回 =====
+1198                 // 本块就把这一行填满（`nh >= kk`）⇒ 走批缓冲，**本查询在本块即告完成**（`continue`）。
+1199                 // 填不满 ⇒ 复用刚压实的 `sel` 逐命中标量取出（**不再压一遍**，稀疏档因此零额外开销）。
+1200                 if constexpr (DD == 2) {

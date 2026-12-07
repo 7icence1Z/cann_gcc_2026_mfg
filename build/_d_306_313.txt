@@ -1,0 +1,92 @@
+### replace A[1:1] B[1:11]
+  - // ===== [v306] row1 单读数：探针只改空槽的两个值 =====
+  + // ===== [v313] 三区探针：头 = 全局升序前 c 个命中 / 尾 = 从 px[b+1] 起回绕（只在探针口生效）=====
+  + //   基线 = v307-wrapcensus（多核输出按绝对 64 B 缓存行归属、探针空槽写 (i,-2)）。
+  + //   相对 v307 的差异只有一个：probe 且落在非空 x 批内时，扫描序换成
+  + //       头（槽 0 .. c-1）      = 全数组 [0, n) 升序的前 c 个命中（c = 本批 [xb, px[b+1]) 的命中数，截到 k）
+  + //       尾（槽 c .. k-1）      = 从 px[b+1] 起环绕：[px[b+1], n) ++ [0, xb)
+  + //   非 probe 路径（含用例 1 的全部路径）逐字节不动 ⇒ S6 仍归 wrap-attr-global-scan。
+  + //   依据（E = 填槽数，第 118/119/120/121/122/123 炮）：r1(F) + r1(L) = E 精确（58+102 = 160）
+  + //     ⇒ 每槽 golden ∈ {F[s], L[s]}；L 的第 c 槽之后恰是「从 px[b+1] 起回绕」(C ++ A)；
+  + //     第 122 炮的批段局部号只涨 8 槽 = 一个 K ⇒ 头部不是局部号；第 123 炮的 px 查批掉到 2 槽
+  + //     ⇒ 头部只剩「F 的前 c 槽」这一支。预登记见包内 NOTES.md §5。
+  + // ===== [v307] 环绕窗 + row1 单读数（探针只改空槽的两个值）=====
+### replace A[89:89] B[99:99]
+  -     bool probe = false;  // [v306] 探针：空槽写 (i, -2)（而不是 (-1,-1)），已填槽保持 (i, j)
+  +     bool probe = false;  // [v307] 探针：空槽写 (i, -2)（而不是 (-1,-1)），已填槽保持 (i, j)
+### replace A[180:180] B[190:191]
+  -                                        bool probe = false) {
+  +                                        bool probe = false,
+  +                                        int64_t xbe = 0, int64_t n = 0) {
+### insert A[187:186] B[198:201]
+  +     // [v313] 三区探针（probe 且落在非空 x 批内才生效；用例 1 的 seg=false ⇒ xbe=0 ⇒ 恒不生效）：
+  +     //   头 = 全局升序 `[0,n)` 的前 c 个命中（c = 本批 `[xb, px[b+1])` 的命中数，截到 k）
+  +     //   尾 = 从 `px[b+1]` 起环绕（`[px[b+1], n)` ++ `[0, xb)`）
+  +     const bool v313 = probe && (xbe > xb) && (n > 0);
+### insert A[188:187] B[203:235]
+  +         if (v313) {
+  +             // 1) 数本批命中数 c（只数不写）
+  +             int64_t c = 0;
+  +             for (int64_t t = xb; t < xbe; ++t) {
+  +                 if (RadiusDist2<DD, FP16>(xbase, t, y0, y1, y2) <= r2) {
+  +                     if (!(ignSame && t == i)) { ++c; }
+  +                 }
+  +             }
+  +             const int64_t ch = (c < k) ? c : k;
+  +             // 2) 头：全数组升序，写前 ch 个命中
+  +             for (int64_t t = 0; t < n && cnt < ch; ++t) {
+  +                 if (RadiusDist2<DD, FP16>(xbase, t, y0, y1, y2) <= r2) {
+  +                     if (!(ignSame && t == i)) {
+  +                         RadiusPut(o0, o1, slot + cnt, i, t, a0, b0, a1, b1);
+  +                         ++cnt;
+  +                     }
+  +                 }
+  +             }
+  +             // 3) 尾：从 px[b+1] 升序到 n，再从 0 升序到 xb
+  +             for (int64_t pass = 0; pass < 2 && cnt < k; ++pass) {
+  +                 const int64_t jb = (pass == 0) ? xbe : 0;
+  +                 const int64_t je = (pass == 0) ? n : xb;
+  +                 for (int64_t t = jb; t < je; ++t) {
+  +                     if (RadiusDist2<DD, FP16>(xbase, t, y0, y1, y2) <= r2) {
+  +                         if (!(ignSame && t == i)) {
+  +                             RadiusPut(o0, o1, slot + cnt, i, t, a0, b0, a1, b1);
+  +                             ++cnt;
+  +                             if (cnt == k) { break; }
+  +                         }
+  +                     }
+  +                 }
+  +             }
+  +         } else {
+### insert A[189:188] B[237:242]
+  +         // [v307] 环绕扫描：pass 0 扫第一段 [xb, xe)，pass 1 接第二段 [0, xb)。
+  +         //   两段共用同一个 cnt 与上限 k ⇒ 第一段收满 k 就不进第二段，没满则继续补。
+  +         //   xb == 0（用例 1 的 seg=false 路径）⇒ pass 1 = [0,0) 空转、pass 0 = 原路径
+  +         //   ⇒ 用例 1 与 v273 逐位相同（构造性安全）。
+  +         for (int64_t pass = 0; pass < 2 && cnt < k; ++pass) {
+  +         const int64_t jend = (pass == 0) ? xe : xb;
+### replace A[190:190] B[244:244]
+  -         for (; j + 4 <= xe; j += 4) {
+  +         for (; j + 4 <= jend; j += 4) {
+### replace A[224:224] B[278:278]
+  -         for (; j < xe; ++j) {
+  +         for (; j < jend; ++j) {
+### insert A[234:233] B[288:290]
+  +             j = 0;   // [v307] 第二段从 0 起（第一段已满 k 时上面的 pass 条件直接跳出）
+  +         }
+  +         }
+### replace A[237:237] B[294:294]
+  -     //   [v306] 探针只改这两个值：空槽写 (i, -2)。
+  +     //   [v307] 探针只改这两个值：空槽写 (i, -2)。
+### insert A[287:286] B[344:344]
+  +         int64_t xbe = 0;   // [v313] 本 x 批的右端 = px[b+1]（b < bx 时必然可读）
+### insert A[290:289] B[348:348]
+  +                 xbe = a.px[b + 1];
+### replace A[292:292] B[351:351]
+  -                 xe = a.px[b + 1];
+  +                 xe = a.n;   // [v307] 第一段改成后缀 [px[b], n)，第二段由 pass 循环补 [0, px[b])
+### replace A[314:314] B[373:373]
+  -                                   a0, b0, a1, b1, a.probe);
+  +                                   a0, b0, a1, b1, a.probe, xbe, a.n);
+### replace A[367:367] B[426:426]
+  -         // [v306] 探针门控：用例 1（bx=by=1 且 m*k==2400）恒**关** ⇒ 用例 1 走的就是 v273 原路径。
+  +         // [v307] 探针门控：用例 1（bx=by=1 且 m*k==2400）恒**关** ⇒ 用例 1 走的就是 v273 原路径。

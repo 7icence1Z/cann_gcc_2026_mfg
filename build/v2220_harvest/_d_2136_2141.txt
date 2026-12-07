@@ -1,0 +1,176 @@
+A v2136-c2-thin-unlock  5755 行  291382 B
+B v2141-c6-vec  5891 行  298609 B
+hunks = 5
+raw -8 / +144 行
+----------------------------------------------------------------------------------------------------
+H1  replace  A[3179:3181](2) -> B[3179:3310](131)   A:L3180  B:L3180
+    3179 |         }
+ -  3180 |         for (int64_t qq = 0; qq < gn; ++qq) {
+ -  3181 |             if (((fastMask >> (uint32_t)qq) & 1u) != 0u) { continue; }
+ +  3180 |         //   ======== [v2141 · VECSLOW] 慢路的**查询维批量**阶梯：T2 = 4×1024、T3 = 2×2048 ========
+ +  3181 |         //   父包（v2136）：`fastMask` 位上为 0 的查询被**逐条**重扫，且 `S` 的每一档都**从 0 重来**
+ +  3182 |         //   ⇒ 一条慢查询先白扫 512 lane（§`S=512` 那档），再扫 512/2048 ——— 而每一步都是
+ +  3183 |         //   「512-lane 的 6 条链 op **只为 1 条查询**服务」（快路同一条链服务 8 条）⇒ 每条慢查询
+ +  3184 |         //   按快路单价的 ~8 倍计价，且前 512 lane 是**重复扫描**（v2092 的「零重扫」证明与本包同源）。
+ +  3185 |         //   本包：把未凑满的查询按 4/2 条一组铺进**同一条 4096-lane 链**，窗口 [0,1024) / [0,2048)，
+ +  3186 |         //   起点恒 0（不跨窗拼接、不逐命中 `append`、不重排候选）⇒ 单次 `GatherMask(1024|2048)`
+ +  3187 |         //   的压实结果**就是**该查询在 `[0,W)` 内的 first-K 前缀（扫描序、升序）。
+ +  3188 |         //   凑满 `kk` 即整行成立（`rowI` 已由 L3112 的 `Adds(rowI, tmpl, qg, gn*kpad)` 一次填满，
+ +  3189 |         //   本档**不写** `rowI`）；未凑满则整行留给下一档覆盖，最终由原逐条全扫（下方保留原码）兜底。
+ +  3190 |         //   `calCount=1024/2048` 两个形态在本仓均为真机在跑的既有形态（`RadiusSmallDirect` 1024、
+ +  3191 |         //   本函数原慢路 `S=2048`）⇒ **不引入新的 API 形态**。
+ +  3192 |         int32_t bad[GRP];
+ +  3193 |         int32_t nbad = 0;
+ +  3194 |         for (int32_t t = 0; t < (int32_t)gn; ++t) {
+ +  3195 |             if (((fastMask >> (uint32_t)t) & 1u) == 0u) { bad[nbad] = t; ++nbad; }
+ +  3196 |         }
+ +  3197 |         int32_t still[GRP];
+ +  3198 |         int32_t stillh[GRP];   //   [v2141] 与 `still[]` 并行：该查询在已扫窗口内的**命中数**（< kk32）
+ +  3199 |         int32_t nstill = 0;
+ +  3200 |         if (alN >= 1024u) {
+ +  3201 |             for (int32_t b0 = 0; b0 < nbad; b0 += 4) {
+ +  3202 |                 const int32_t  mm = (((nbad - b0) < 4) ? (nbad - b0) : 4);
+ +  3203 |                 const uint32_t tl = (uint32_t)(mm * 1024);
+ +  3204 |                 float yA[4], yB[4];
+ +  3205 |                 for (int32_t t = 0; t < mm; ++t) {
+ +  3206 |                     yA[t] = yi.GetValue((uint32_t)(bad[b0 + t] * DD));
+ +  3207 |                     yB[t] = yi.GetValue((uint32_t)(bad[b0 + t] * DD + 1));
+ +  3208 |                 }
+ +  3209 |                 for (int32_t t = 0; t < mm; ++t) { Adds(d2b[t * 1024u], c0, -yA[t], 1024u); }
+ +  3210 |                 PipeBarrier<PIPE_V>();
+ +  3211 |                 Mul(d2b, d2b, d2b, tl);
+ +  3212 |                 PipeBarrier<PIPE_V>();
+ +  3213 |                 for (int32_t t = 0; t < mm; ++t) { Adds(ttb[t * 1024u], c1, -yB[t], 1024u); }
+ +  3214 |                 PipeBarrier<PIPE_V>();
+ +  3215 |                 Mul(ttb, ttb, ttb, tl);
+ +  3216 |                 PipeBarrier<PIPE_V>();
+ +  3217 |                 Add(d2b, d2b, ttb, tl);
+ +  3218 |                 PipeBarrier<PIPE_V>();
+ +  3219 |                 CompareScalar(mkb8, d2b, a.r2, CMPMODE::LE, tl);
+ +  3220 |                 PipeBarrier<PIPE_V>();
+ +  3221 |                 uint64_t sv[4];
+ +  3222 |                 for (int32_t t = 0; t < mm; ++t) { sv[t] = 0; }
+ +  3223 |                 for (int32_t t = 0; t < mm; ++t) {
+ +  3224 |                     GatherMask(tmp8[t * 1024u], ixi, mkbu[(uint32_t)(t * 32)], true, 1024u,
+ +  3225 |                                {1, 1, 0, 0}, sv[t]);
+ +  3226 |                 }
+ +  3227 |                 PipeBarrier<PIPE_ALL>();   // 4 条查询**共用** 1 次 V→S
+ +  3228 |                 for (int32_t t = 0; t < mm; ++t) {
+ +  3229 |                     if (sv[t] >= (uint64_t)kk32) {
+ +  3230 |                         Adds(rowJ[(uint32_t)(bad[b0 + t] * kpad)], tmp8[t * 1024u], (int32_t)0,
+ +  3231 |                              (uint32_t)kpad);
+ +  3232 |                     } else {
+ +  3233 |                         //   [v2141] 未凑满：把**已压实的命中前缀**先落在 rowJ 上，尾巴从 `h0` 接着扫
+ +  3234 |                         //           （`sv[t]` 个命中按扫描序就是最终答案的前 `sv[t]` 个 ⇒ 永不回退）
+ +  3235 |                         Adds(rowJ[(uint32_t)(bad[b0 + t] * kpad)], tmp8[t * 1024u], (int32_t)0,
+ +  3236 |                              (uint32_t)kpad);
+ +  3237 |                         still[nstill] = bad[b0 + t];
+ +  3238 |                         stillh[nstill] = (int32_t)sv[t];   //   [v2141] `[0,1024)` 内的命中数，留给尾巴当起点
+ +  3239 |                         ++nstill;
+ +  3240 |                     }
+ +  3241 |                 }
+ +  3242 |                 PipeBarrier<PIPE_V>();
+ +  3243 |             }
+ +  3244 |         } else {
+ +  3245 |             for (int32_t t = 0; t < nbad; ++t) { still[nstill] = bad[t]; stillh[nstill] = 0; ++nstill; }
+ +  3246 |         }
+ +  3247 |         int32_t low[GRP];
+ +  3248 |         int32_t lowh[GRP];
+ +  3249 |         int32_t nlow = 0;
+ +  3250 |         if (alN >= 2048u) {
+ +  3251 |             for (int32_t b0 = 0; b0 < nstill; b0 += 2) {
+ +  3252 |                 const int32_t  mm = (((nstill - b0) < 2) ? (nstill - b0) : 2);
+ +  3253 |                 const uint32_t tl = (uint32_t)(mm * 2048);
+ +  3254 |                 float yA[2], yB[2];
+ +  3255 |                 for (int32_t t = 0; t < mm; ++t) {
+ +  3256 |                     yA[t] = yi.GetValue((uint32_t)(still[b0 + t] * DD));
+ +  3257 |                     yB[t] = yi.GetValue((uint32_t)(still[b0 + t] * DD + 1));
+ +  3258 |                 }
+ +  3259 |                 for (int32_t t = 0; t < mm; ++t) { Adds(d2b[t * 2048u], c0, -yA[t], 2048u); }
+ +  3260 |                 PipeBarrier<PIPE_V>();
+ +  3261 |                 Mul(d2b, d2b, d2b, tl);
+ +  3262 |                 PipeBarrier<PIPE_V>();
+ +  3263 |                 for (int32_t t = 0; t < mm; ++t) { Adds(ttb[t * 2048u], c1, -yB[t], 2048u); }
+ +  3264 |                 PipeBarrier<PIPE_V>();
+ +  3265 |                 Mul(ttb, ttb, ttb, tl);
+ +  3266 |                 PipeBarrier<PIPE_V>();
+ +  3267 |                 Add(d2b, d2b, ttb, tl);
+ +  3268 |                 PipeBarrier<PIPE_V>();
+ +  3269 |                 CompareScalar(mkb8, d2b, a.r2, CMPMODE::LE, tl);
+ +  3270 |                 PipeBarrier<PIPE_V>();
+ +  3271 |                 uint64_t sv[2];
+ +  3272 |                 for (int32_t t = 0; t < mm; ++t) { sv[t] = 0; }
+ +  3273 |                 for (int32_t t = 0; t < mm; ++t) {
+ +  3274 |                     GatherMask(tmp8[t * 2048u], ixi, mkbu[(uint32_t)(t * 64)], true, 2048u,
+ +  3275 |                                {1, 1, 0, 0}, sv[t]);
+ +  3276 |                 }
+ +  3277 |                 PipeBarrier<PIPE_ALL>();   // 2 条查询**共用** 1 次 V→S
+ +  3278 |                 for (int32_t t = 0; t < mm; ++t) {
+ +  3279 |                     if (sv[t] >= (uint64_t)kk32) {
+ +  3280 |                         Adds(rowJ[(uint32_t)(still[b0 + t] * kpad)], tmp8[t * 2048u], (int32_t)0,
+ +  3281 |                              (uint32_t)kpad);
+ +  3282 |                     } else {
+ +  3283 |                         //   [v2141] 同上：`[0,2048)` 的前缀覆盖 `[0,1024)` 的那一版（扫描序前缀单调）
+ +  3284 |                         Adds(rowJ[(uint32_t)(still[b0 + t] * kpad)], tmp8[t * 2048u], (int32_t)0,
+ +  3285 |                              (uint32_t)kpad);
+ +  3286 |                         low[nlow] = ((4 << 16) | still[b0 + t]);   //   [v2141] 高位 = 已扫 512 块数 = 4
+ +  3287 |                         lowh[nlow] = (int32_t)sv[t];
+ +  3288 |                         ++nlow;
+ +  3289 |                     }
+ +  3290 |                 }
+ +  3291 |                 PipeBarrier<PIPE_V>();
+ +  3292 |             }
+ +  3293 |         } else {
+ +  3294 |             //   `[0,1024)` 已由 T2 扫过（`alN >= 1024`）⇒ 起点块数 2；否则一条都没扫 ⇒ 0
+ +  3295 |             const int32_t nmz = (alN >= 1024u) ? 2 : 0;
+ +  3296 |             for (int32_t t = 0; t < nstill; ++t) {
+ +  3297 |                 low[nlow] = ((nmz << 16) | still[t]);
+ +  3298 |                 lowh[nlow] = stillh[t];
+ +  3299 |                 ++nlow;
+ +  3300 |             }
+ +  3301 |         }
+ +  3302 |         PipeBarrier<PIPE_ALL>();
+ +  3303 |         //   剩余查询（`[0,2048)` 内都凑不满 `kk` 的病态/极稀疏档）走**原逐条全扫**，代码逐字保留。
+ +  3304 |         //   [v2141] 唯一改动：起点不是 0，而是阶梯已经扫掉/压实过的前缀（`nm0` 个 512 块、`h0` 个命中）
+ +  3305 |         //           ⇒ ① 已扫块不重扫（原 `nmask` 的增量语义照旧）；② `[0,512)`/`[0,2048)` 两档已知凑不满
+ +  3306 |         //           ⇒ 跳过（`S`/`rg` 两档的唯一作用就是"找到最小可行窗"，跳过不改变任何结果）。
+ +  3307 |         for (int32_t lb = 0; lb < nlow; ++lb) {
+ +  3308 |             const int32_t nm0 = (int32_t)(low[lb] >> 16);          //   已扫 512 块数：0 / 2 / 4
+ +  3309 |             const int32_t h0  = lowh[lb];                           //   已写入 rowJ 的命中数（< kk32）
+ +  3310 |             const int64_t qq = (int64_t)(low[lb] & 0xFFFF);
+    3182 |             const int64_t qi = qg + qq;
+----------------------------------------------------------------------------------------------------
+H2  replace  A[3185:3186](1) -> B[3314:3315](1)   A:L3186  B:L3315
+    3185 |             const uint32_t rof = (uint32_t)(qq * kpad);
+ -  3186 |             int32_t nmask = 0;
+ +  3315 |             int32_t nmask = nm0;
+    3187 |             int32_t fast  = 0;
+----------------------------------------------------------------------------------------------------
+H3  replace  A[3188:3189](1) -> B[3317:3318](1)   A:L3189  B:L3318
+    3188 |             int64_t S = ((int64_t)alN < 512) ? (int64_t)alN : 512;
+ -  3189 |             for (int32_t rg = 0; rg < 2; ++rg) {
+ +  3318 |             for (int32_t rg = 0; rg < 2 && nm0 == 0; ++rg) {
+    3190 |                 const int32_t need = (int32_t)(S >> 9);
+----------------------------------------------------------------------------------------------------
+H4  replace  A[3222:3224](2) -> B[3351:3360](9)   A:L3223  B:L3352
+    3222 |             } else {
+ -  3223 |                 Duplicate(rowI[rof], (int32_t)-1, (uint32_t)kpad);
+ -  3224 |                 Duplicate(rowJ[rof], (int32_t)-1, (uint32_t)kpad);
+ +  3352 |                 if (nm0 == 0) {
+ +  3353 |                     Duplicate(rowI[rof], (int32_t)-1, (uint32_t)kpad);
+ +  3354 |                     Duplicate(rowJ[rof], (int32_t)-1, (uint32_t)kpad);
+ +  3355 |                 } else {
+ +  3356 |                     //   [v2141] 阶梯已把前 `h0` 个命中写进 `rowJ[rof..]`（`rowI` 由 L3112 预填 `qi`）
+ +  3357 |                     //           ⇒ 只清尾部空槽，不推翻已定的前缀（扫描序 ⇒ 前缀跨窗稳定）。
+ +  3358 |                     Duplicate(rowI[rof + (uint32_t)h0], (int32_t)-1, (uint32_t)(kpad - h0));
+ +  3359 |                     Duplicate(rowJ[rof + (uint32_t)h0], (int32_t)-1, (uint32_t)(kpad - h0));
+ +  3360 |                 }
+    3225 |                 PipeBarrier<PIPE_V>();
+----------------------------------------------------------------------------------------------------
+H5  replace  A[3225:3227](2) -> B[3361:3363](2)   A:L3226  B:L3362
+    3225 |                 PipeBarrier<PIPE_V>();
+ -  3226 |                 int32_t h = 0;
+ -  3227 |                 for (int32_t u0 = 0; u0 < nu && h < kk32; u0 += 4) {
+ +  3362 |                 int32_t h = h0;
+ +  3363 |                 for (int32_t u0 = nm0; u0 < nu && h < kk32; u0 += 4) {
+    3228 |                     const int32_t m = ((nu - u0) < 4) ? (nu - u0) : 4;

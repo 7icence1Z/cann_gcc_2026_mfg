@@ -1,0 +1,60 @@
+  245 def _build_matrix():
+  488 def stub_assignments(case=None):
+  496 def stub_lines(names):
+  506 def _die(msg):
+  511 def _norm_cell(cell):
+  542 def _check_ptr(p, length, name):
+  550 def _as_case_arrays(case):
+  564 def golden(case, cell):
+  736 def _golden_bruteforce(case, cell):
+  846 def _equal_counts(n, b):
+  857 def _force_empty(counts, empty):
+  881 def _bounds(counts):
+  891 def _points(rng, n, dim, lo, hi):
+  899 def _quantize_f16(a):
+  904 def gen_case(seed, n, m, d=2, bx=1, by=None, k=32, r=1.0, ignore_same=False,
+  990 def _write_text(path, lines):
+  996 def _read_text(path):
+ 1001 def _itemsize(dtype):
+ 1005 def _encode_floats(arr, dtype):
+ 1023 def _decode_floats(hexstr, dtype, shape):
+ 1034 def _parse_ints(line, count, what):
+ 1041 def dump_case(case, path):
+ 1070 def load_case(path):
+ 1107 def dump_out(arr, path):
+ 1119 def load_out(path):
+ 1137 def _cmd_gen_case(args):
+ 1151 def _cmd_golden(args):
+ 1162 def _cmd_matrix(args):
+ 1173 def _cmd_diff(args):
+ 1193 def main(argv=None):
+ 1252 def _selftest_check(fn):
+ 1257 def _a(cond, msg):
+ 1262 def _mk_case(x, y, r, k, ptr_x, ptr_y, ignore_same=False, dtype='f32'):
+ 1272 def check_statement_example():
+ 1289 def check_matrix_structure():
+ 1316 def check_contract_every_cell():
+ 1354 def check_bruteforce_agreement():
+ 1369 def check_gen_case_determinism():
+ 1402 def check_case_roundtrip():
+ 1431 def check_f16_dump_guard():
+ 1444 def check_r_edges():
+ 1466 def check_zero_slots():
+ 1484 def check_first_k_is_scan_order():
+ 1499 def check_windows():
+ 1524 def check_excl_forms():
+ 1570 def check_jframe():
+ 1587 def check_empty_batches():
+ 1607 def check_by_gt_bx():
+ 1627 def check_equalbatch_cell():
+ 1663 def check_distidx_cell():
+ 1690 def check_pystart_cell():
+ 1753 def _s6_plan():
+ 1767 def check_equalbatch_neq_pybatch():
+ 1809 def check_k_gt_n():
+ 1823 def check_f16_quantization():
+ 1859 def check_int64_and_big_slots():
+ 1879 def check_out_roundtrip():
+ 1892 def check_cli():
+ 1950 def check_stub_fields():
+ 1975 def run_selftest():

@@ -1,0 +1,6 @@
+[v2236-c6-newfam-fix_v36s] 编译 OK 9.74 s
+   stderr: C6DBG call=1 true=1
+c6-k12-n8192-ru6       b1   FAIL  618 tok / q24..4302  q24[s5] got(-1,-1) gold(24,7974); q142[s6] got(-1,-1) gold(142,6885); q150[s4] got(-1,-1) gold(150,7445)
+   stderr: C6DBG call=3 true=3
+c6-k12-n8192-ru6       b3   FAIL  618 tok / q24..4302  q24[s5] got(-1,-1) gold(24,7974); q142[s6] got(-1,-1) gold(142,6885); q150[s4] got(-1,-1) gold(150,7445)
+---- v2236-c6-newfam-fix：PASS=0 FAIL=2 / 2  期望=pass

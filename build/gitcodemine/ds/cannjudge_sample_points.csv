@@ -1,0 +1,357 @@
+﻿problem_id,ID,name,contests,code_template,testcase_count,sample_source,input_dtype,input_shape,input_file,output_dtype,output_shape,output_file,rtol,atol,tol,has_golden
+6afffa9785ad43bbe02307b6,3239,batcheddiaggmmem,2026_cann_final,npu_kernel_dev,13,sample.py,float32,"[256, 1, 768]",x.bin,,,,,,,yes
+6ab0f890b0477ec41e3146a7,2132,swiglu,2026_electronic,custom_template,9,,,,,,,,,,,no
+6ab0f969b0477ec41e31c112,2133,treelinemindistance,2026_electronic,custom_template,17,,,,,,,,,,,no
+6ab0fb08b0477ec41e32a670,2134,firecandidatedecodefusion,2026_electronic,custom_template,12,,,,,,,,,,,no
+6ab0fd36b0477ec41e33e401,2135,safetybeltviolationgeometry,2026_electronic,custom_template,12,,,,,,,,,,,no
+6ab0fdcab0477ec41e342fc6,2136,splineconv,2026_electronic,custom_template,12,,,,,,,,,,,no
+6ab0fe98b0477ec41e34a06e,2137,det,2026_electronic,custom_template,12,,,,,,,,,,,no
+6ab0ff0ab0477ec41e34ea53,2138,eigh,2026_electronic,custom_template,12,,,,,,,,,,,no
+6ab0ff69b0477ec41e3515bc,2139,lstsq,2026_electronic,custom_template,12,,,,,,,,,,,no
+6ab10035b0477ec41e358e1a,2140,pinv,2026_electronic,custom_template,12,,,,,,,,,,,no
+6ab10091b0477ec41e35b5cc,2141,solve,2026_electronic,custom_template,12,,,,,,,,,,,no
+6af845c56bd0f9be37e82fbe,3206,fuseddisconnectorkptsoftargmax,2026_electronic_final,custom_template,15,,,,,,,,,,,no
+6a98ddadbf41025d60cb67f0,479,nllloss,asic-op-practice,gitcode_template_noopapi,50,,,,,,,,,,,yes
+6a98ddf1bf41025d60cb724d,480,mseloss,asic-op-practice,gitcode_template_noopapi,50,,,,,,,,,,,yes
+6a98df9bbf41025d60cba33a,484,nlllossgrad,asic-op-practice,gitcode_template_noopapi,50,,,,,,,,,,,yes
+6ad9cfab3ff2fef7e8227643,2345,mish,asic-op-s10,gitcode_template_noopapi,50,case.json,float16,[1],x.bin,float16,[1],y.bin,0.00195,0.00195,0.01,yes
+6ad9d3523ff2fef7e82428fe,2346,bessel_i0e,asic-op-s10,gitcode_template_noopapi,50,case.json,float16,[1],x.bin,float16,[1],y.bin,0.00195,0.00195,0.01,yes
+6ad9d4bb3ff2fef7e824d520,2347,dot,asic-op-s10,gitcode_template_noopapi,50,case.json,float16,[1],x1.bin,float16,[1],y.bin,0.00195,0.00195,0.01,yes
+6ad9d60b3ff2fef7e8257053,2348,poisson_nll_loss,asic-op-s10,gitcode_template_noopapi,50,case.json,float16,[4],input_x.bin,float16,[4],loss.bin,0.00195,0.00195,0.01,yes
+6ad9d7423ff2fef7e82610ca,2349,reduce_log_sum_exp,asic-op-s10,gitcode_template_noopapi,50,case.json,float32,[1],x.bin,float32,[1],y.bin,0.000977,1.53e-05,0.01,yes
+6ac8bc7c694b590c3c96728a,2219,sparseflashattentiongrad,ct_starcup_aiop_final,custom_template,15,,,,,,,,,,,no
+6a7c17b6a52e0f540a89c0ce,298,sparsesoftmax,ct_starcup_aiop_g1,custom_template,5,,,,,,,,,,,no
+6a7c1839a52e0f540a89c463,299,denselightningindexergradklloss,ct_starcup_aiop_g1,custom_template,7,,,,,,,,,,,no
+6a7c191ca52e0f540a89ca9e,300,mhcpre,ct_starcup_aiop_g1,custom_template,2,,,,,,,,,,,no
+6a7c1a74a52e0f540a89d39b,301,mhcexpand,ct_starcup_aiop_g2,custom_template,8,,,,,,,,,,,no
+6a7c2267a52e0f540a8a02bd,302,mhcsinkhorn,ct_starcup_aiop_g2,custom_template,5,,,,,,,,,,,no
+6a7c22d6a52e0f540a8a098d,303,sparseflashattention,ct_starcup_aiop_g2,custom_template,6,,,,,,,,,,,no
+6a7c2355a52e0f540a8a12fe,304,lightningindexer,ct_starcup_aiop_g3,custom_template,8,,,,,,,,,,,no
+6a7c23a6a52e0f540a8a1779,305,mhcheadcollapse,ct_starcup_aiop_g3,custom_template,5,,,,,,,,,,,no
+6a7c245da52e0f540a8a2153,306,sparselightningindexergradklloss,ct_starcup_aiop_g3,custom_template,6,,,,,,,,,,,no
+6adf3c391dac5d235b81a4d4,2372,matmul,cube,npu_kernel_dev,15,sample.py,float16,"[16, 16]",x.bin,,,,,,,yes
+6ae0a9121dac5d235b8e36ae,2796,quantbatchmatmulv3pertoken,cube,npu_kernel_dev,15,sample.py,float32,[4],x.bin,,,,,,,yes
+6ae1782e1dac5d235b0d06e7,2896,quantconv2d,cube,npu_kernel_dev,10,sample.py,int64,[2],x.bin,,,,,,,yes
+6ae178661dac5d235b0d347b,2897,quantconv3d,cube,npu_kernel_dev,10,sample.py,int64,[4],x.bin,,,,,,,yes
+6ae0a9b01dac5d235b8eadc5,2799,stft,fusion,npu_kernel_dev,15,sample.py,float32,[512],x.bin,,,,,,,yes
+6ae0a9f91dac5d235b8ee16c,2800,addlora,fusion,npu_kernel_dev,15,sample.py,float16,"[16, 16]",x.bin,,,,,,,yes
+6ae0aa3b1dac5d235b8f156a,2801,deformableconv2d,fusion,npu_kernel_dev,15,sample.py,float32,"[1, 4, 6, 6]",x.bin,,,,,,,yes
+6ae0aaa71dac5d235b8f6399,2802,flashattnlite,fusion,npu_kernel_dev,15,,,,,,,,,,,yes
+6ae0aaeb1dac5d235b8f9aab,2803,rfft1d,fusion,npu_kernel_dev,15,sample.py,float32,[16],x.bin,,,,,,,yes
+6af1c67a6bd0f9be3792fb4a,3157,cylinderquery,gcc_2026_mfg,custom_template,8,,,,,,,,,,,no
+6af1c8736bd0f9be37971169,3158,furthestpointsample,gcc_2026_mfg,custom_template,8,,,,,,,,,,,no
+6af1c92b6bd0f9be3798a712,3159,ballquery,gcc_2026_mfg,custom_template,8,,,,,,,,,,,no
+6af1ca066bd0f9be379a6c84,3160,radius,gcc_2026_mfg,custom_template,8,,,,,,,,,,,no
+6af1cab46bd0f9be379bc6c6,3162,gridcluster,gcc_2026_mfg,custom_template,8,,,,,,,,,,,no
+6af1cbe56bd0f9be379e1c23,3163,gathercoo,gcc_2026_mfg,custom_template,8,,,,,,,,,,,no
+6af1cdaa6bd0f9be37a1afe1,3164,segmentmincsr,gcc_2026_mfg,custom_template,8,,,,,,,,,,,no
+6af275c16bd0f9be37a3bbd5,3169,spmmsum,gcc_2026_mfg,custom_template,8,,,,,,,,,,,no
+6af276736bd0f9be37a4cb08,3171,spspmm,gcc_2026_mfg,custom_template,8,,,,,,,,,,,no
+6af277846bd0f9be37a6755a,3172,randomwalk,gcc_2026_mfg,custom_template,8,,,,,,,,,,,no
+6af2d3706bd0f9be375466ed,3180,complexabs,gcc_2026_mfg,custom_template,8,,,,,,,,,,,no
+6af2d43a6bd0f9be3756251e,3181,complexdiv,gcc_2026_mfg,custom_template,8,,,,,,,,,,,no
+6af2d5b76bd0f9be3759446c,3185,fusedpropstep,gcc_2026_mfg,custom_template,8,,,,,,,,,,,no
+6af2d6646bd0f9be375ab041,3186,fouriertransform2d,gcc_2026_mfg,custom_template,8,,,,,,,,,,,no
+6af6cbd36bd0f9be37ba0aae,3201,complexexp__v2,gcc_2026_mfg,custom_template,8,,,,,,,,,,,no
+6a61bdfa1336c465ba84d146,265,reducescatter_ccu,ghm_final,hccl,18,,,,,,,,,,,no
+6a5779e112722fbde4556a9d,249,hccl_reduce_scatter,ghm_preliminary,hccl,7,,,,,,,,,,,no
+6ad9857c3ff2fef7e8fd34ab,2322,concatd,ictcompetition,gitcode_template_noopapi,50,case.json,float32,[3],input_values_0.bin,float32,[8],output_data.bin,0.0001,0.0001,0.0001,yes
+6ad9878b3ff2fef7e8fe31c1,2323,confusiontransposed,ictcompetition,gitcode_template_noopapi,50,case.json,float32,"[2, 3, 4, 5]",x.bin,float32,"[2, 4, 3, 5]",y.bin,0.0001,0.0001,0.0001,yes
+6ad9a6b63ff2fef7e80bf2ab,2325,ctclossv2,ictcompetition,gitcode_template_noopapi,50,case.json,float32,"[10, 1, 5]",log_probs.bin,float32,[1],neg_log_likelihood.bin,0.0001,0.0001,0.0001,yes
+6ad9a82a3ff2fef7e80ca549,2326,layernormv3,ictcompetition,gitcode_template_noopapi,50,case.json,float32,"[4, 6, 8]",x.bin,float32,"[4, 6, 8]",y.bin,0.0001,0.0001,0.0001,yes
+6ad9a9933ff2fef7e80d562e,2327,multilabelmarginloss,ictcompetition,gitcode_template_noopapi,50,case.json,float32,"[4, 6]",x.bin,float32,[1],y.bin,0.0001,0.0001,0.0001,yes
+6ad9ab403ff2fef7e80e2a1d,2328,padv3grad,ictcompetition,gitcode_template_noopapi,50,case.json,float32,"[1, 1, 8, 8]",x.bin,float32,"[1, 1, 4, 4]",y.bin,0.0001,0.0001,0.0001,yes
+6ad9acd63ff2fef7e80ed46e,2329,prelugradupdate,ictcompetition,gitcode_template_noopapi,50,case.json,float32,"[4, 6, 8]",grads.bin,float32,"[4, 6, 8]",dx.bin,0.0001,0.0001,0.0001,yes
+6ad9af1f3ff2fef7e80fec69,2330,quantupdatescatter,ictcompetition,gitcode_template_noopapi,50,case.json,int8,"[1, 2, 32]",var.bin,int8,"[1, 2, 32]",var_out.bin,0,0,0,yes
+6ad9b1783ff2fef7e81136f2,2331,stridedslicegrad,ictcompetition,gitcode_template_noopapi,50,case.json,int32,[4],shape.bin,float32,"[2, 4, 5, 6]",y.bin,0.0001,0.0001,0.0001,yes
+6ad9b33d3ff2fef7e8129852,2332,syncbatchnormgatherstats,ictcompetition,gitcode_template_noopapi,50,case.json,float32,"[1, 6]",total_sum.bin,float32,[6],batch_mean.bin,0.0001,0.0001,0.0001,yes
+6a0c6d94c76eff36c34ad047,139,hardswish,ladder,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6a0c6edcc76eff36c34ad883,140,selu,ladder,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6a0c6f75c76eff36c34adcb7,141,celu,ladder,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6a0c718fc76eff36c34aec5b,142,cube1,ladder,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6a0c731bc76eff36c34afad3,143,cube2,ladder,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6a2a6e7f05b7e333415872f6,160,conv2d,ladder,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6a4375e01c90154388ee2251,168,confusion_matrix,ladder,gitcode_template_noopapi,8,,,,,,,,,,,yes
+6a4376811c90154388ee258b,169,inplace_update,ladder,gitcode_template_noopapi,10,,,,,,,,,,,yes
+6a43c7441c90154388eed334,170,recompute_w_u,ladder,gitcode_template_noopapi,22,,,,,,,,,,,yes
+6a43c7ec1c90154388eed3d6,171,chunk_scaled_dot_kkt,ladder,gitcode_template_noopapi,22,,,,,,,,,,,yes
+6a43cc1d1c90154388eed8e2,172,causal_conv1d_update,ladder,gitcode_template_noopapi,22,,,,,,,,,,,yes
+6a43e2f51c90154388eee028,173,chunk_gated_delta_rule_fwd_h,ladder,gitcode_template_noopapi,23,,,,,,,,,,,yes
+6a705fd8eff6447fafa33d1b,270,conv2d,ladder_august,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6a7061e8eff6447fafa35c82,271,cube1,ladder_august,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6a706a7aeff6447fafa385bd,272,cube2,ladder_august,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6a706bebeff6447fafa38bd5,273,hardswish,ladder_august,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6a78276ca52e0f540a76070e,279,groupnorm,ladder_august,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6a79703fa52e0f540a7c7803,288,ctcloss,ladder_august,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6a79796fa52e0f540a7ce9ec,289,causal_conv1d_update,ladder_august,gitcode_template_noopapi,22,,,,,,,,,,,yes
+6a798793a52e0f540a7d7bb7,290,chunk_gated_delta_rule_fwd_h,ladder_august,gitcode_template_noopapi,23,,,,,,,,,,,yes
+6a7989faa52e0f540a7d9640,293,chunk_scaled_dot_kkt,ladder_august,gitcode_template_noopapi,22,,,,,,,,,,,yes
+6a798ab6a52e0f540a7da4a7,294,confusion_matrix,ladder_august,gitcode_template_noopapi,8,,,,,,,,,,,yes
+6a798e67a52e0f540a7dc768,296,inplace_update,ladder_august,gitcode_template_noopapi,10,,,,,,,,,,,yes
+6a799124a52e0f540a7de69e,297,recompute_w_u,ladder_august,gitcode_template_noopapi,22,,,,,,,,,,,yes
+6a7c3b98a52e0f540a8aaeaf,309,topk,ladder_august,gitcode_template_noopapi,10,,,,,,,,,,,yes
+6a7c3c0aa52e0f540a8ab266,310,index,ladder_august,gitcode_template_noopapi,9,,,,,,,,,,,yes
+6aceefd6e769892927123166,2265,trace,ladder_october,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6acef021e769892927127ff1,2266,confusionmulgrad,ladder_october,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6acef047e76989292712aaae,2267,multiaddrmsnormdynamicquant,ladder_october,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6acef064e76989292712c8e3,2268,mhcsinkhorngrad,ladder_october,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6acef084e76989292712e8ef,2269,quantmatmulsigmoidmulquant,ladder_october,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6acef0f7e76989292713697f,2272,flashattention,ladder_october,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6acef213e769892927149a50,2273,convtranspose2d,ladder_october,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6ad9bf583ff2fef7e81a21ca,2335,batch_norm_3d,ladder_october,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6ad9c0583ff2fef7e81ab6bb,2336,bntrainingupdate,ladder_october,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6ad9c1ff3ff2fef7e81b9d0e,2337,depthwiseconv2d,ladder_october,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6ad9c2a83ff2fef7e81bf865,2339,group_norm,ladder_october,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6ad9c36f3ff2fef7e81c55cc,2340,groupnormsiluquant,ladder_october,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6ad9c4023ff2fef7e81ca27e,2341,index,ladder_october,gitcode_template_noopapi,9,,,,,,,,,,,yes
+6ad9c4a23ff2fef7e81cf6c6,2342,mseloss,ladder_october,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6ad9c71b3ff2fef7e81e2f75,2343,cube1,ladder_october,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6ad9c7f83ff2fef7e81e894c,2344,cube2,ladder_october,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6aec3a341dac5d235b9509a4,3038,gf2k_mul_square,ladder_october,gitcode_template_noopapi,15,case.json,uint8,"[1, 1]",a.bin,uint8,"[1, 1]",c.bin,0,0,0,yes
+6aec3c8d1dac5d235b9a3c50,3039,gf2_poly,ladder_october,gitcode_template_noopapi,20,case.json,uint8,"[1, 1]",a.bin,uint8,"[1, 1]",y.bin,0,0,0,yes
+6aec3d2e1dac5d235b9ba60d,3040,bit_plane_transform,ladder_october,gitcode_template_noopapi,15,case.json,uint8,"[33, 1]",x.bin,uint8,"[2, 8, 4]",y.bin,0,0,0,yes
+6aedc7dc6bd0f9be37baf2c2,3048,gategateupact,ladder_october,npu_kirin_op,14,,,,,,,,,,,no
+6a968980bf41025d60778cb8,448,mseloss,ladder_september,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6a968a31bf41025d6077aaad,449,batch_norm_3d,ladder_september,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6a968bd1bf41025d6077e032,451,bntrainingupdate,ladder_september,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6a968cfebf41025d60780e63,452,depthwiseconv2d,ladder_september,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6a96912bbf41025d6078af8d,457,groupnormsiluquant,ladder_september,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6a969379bf41025d607912df,459,compressor_grad,ladder_september,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6aabe752b0477ec41ec58440,2120,conv2d,ladder_september,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6aabe88db0477ec41ec625cb,2121,ctcloss,ladder_september,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6aabe969b0477ec41ec697fa,2122,groupnorm,ladder_september,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6aabea6ab0477ec41ec72652,2123,index,ladder_september,gitcode_template_noopapi,9,,,,,,,,,,,yes
+6aabece9b0477ec41ec8c4e1,2124,cube1,ladder_september,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6aabee71b0477ec41ec9a228,2125,cube2,ladder_september,gitcode_template_noopapi,15,,,,,,,,,,,yes
+6aebefc41dac5d235bfde5c6,3016,neighborlistpbcfixedk,mat-chem-sim-pred,npu_kernel_dev,15,sample.py,float32,"[2, 10, 3]",x.bin,,,,,,,yes
+6aebf7241dac5d235b0bc936,3019,meshedgemessagepassing,mat-chem-sim-pred,npu_kernel_dev,15,sample.py,float32,"[8, 16]",x.bin,,,,,,,yes
+6aebf8f01dac5d235b0f60dd,3021,sphericalharmonicsylm,mat-chem-sim-pred,npu_kernel_dev,15,sample.py,float32,"[1, 1, 1, 3]",x.bin,,,,,,,yes
+6aebfaa01dac5d235b12715e,3022,radialbasisbatch,mat-chem-sim-pred,npu_kernel_dev,15,sample.py,float32,"[2, 16, 8]",x.bin,,,,,,,yes
+6aebfb561dac5d235b13dcd3,3024,cgtensorproduct,mat-chem-sim-pred,npu_kernel_dev,15,sample.py,float32,"[64, 3]",x.bin,,,,,,,yes
+6aebfd131dac5d235b171bcc,3028,revinnorm,mat-chem-sim-pred,npu_kernel_dev,15,sample.py,float32,"[1, 2, 1]",x.bin,,,,,,,yes
+6aebfe201dac5d235b191412,3029,bucketpackmask,mat-chem-sim-pred,npu_kernel_dev,15,sample.py,float32,"[16, 1]",x.bin,,,,,,,yes
+6aebff361dac5d235b1b1864,3031,patchembedoverlap,mat-chem-sim-pred,npu_kernel_dev,15,sample.py,float32,"[1, 1, 8]",x.bin,,,,,,,yes
+6aebffff1dac5d235b1c9ee6,3032,slidingwindowgather,mat-chem-sim-pred,npu_kernel_dev,15,sample.py,float32,"[10, 1]",x.bin,,,,,,,yes
+6aec00af1dac5d235b1ddcea,3033,bodysliceextract,mat-chem-sim-pred,npu_kernel_dev,15,sample.py,float32,"[1, 10, 10, 10]",x.bin,,,,,,,yes
+6aec02631dac5d235b211316,3035,sgemmfp16cube,mat-chem-sim-pred,npu_kernel_dev,19,sample.py,float32,"[1, 1, 1]",x.bin,,,,,,,yes
+6aec03491dac5d235b22a27a,3036,quantscalecalib,mat-chem-sim-pred,npu_kernel_dev,19,sample.py,float32,"[4, 2, 8]",x.bin,,,,,,,yes
+6aec04911dac5d235b24d0f0,3037,fft3dbatchcomplex,mat-chem-sim-pred,npu_kernel_dev,15,sample.py,float32,"[1, 4, 1, 1, 2]",x.bin,,,,,,,yes
+6af70cbb6bd0f9be374b8e4f,3204,edgeindexcoalesce__v2,mat-chem-sim-pred,npu_kernel_dev,15,sample.py,float32,"[3, 1]",x.bin,,,,,,,yes
+6a98eeb2bf41025d60cde753,486,hccl_scatter_ccu,northeast_final,hccl,30,,,,,,,,,,,no
+6a98ef17bf41025d60cdf8e3,487,hccl_scatter_aicpu,northeast_preliminary,hccl,11,,,,,,,,,,,no
+6a61bc931336c465ba8473d4,264,allgather_ccu,north_china_final,hccl,18,,,,,,,,,,,no
+6a5778d612722fbde45563f9,248,hccl_allgather,north_china_preliminary,hccl,7,,,,,,,,,,,no
+6ae3fbe81dac5d235b154efa,2955,groupedmatmulpertokenquant,op_challenge_hangxia_final,npu_kernel_dev,20,sample.py,float32,[4096],x.bin,,,,,,,yes
+6a9a9ec4bf41025d6014adbe,1745,quantmatmulreluquant,op_challenge_hangxia_prelim,npu_kernel_dev,15,,,,,,,,,,,yes
+6a15d75105b7e33341e4979c,155,batch_to_space,op_challenge_jiangshan_final,custom_template,10,,,,,,,,,,,no
+69e782b3baa77b2077c515f4,82,erf,op_challenge_jiangshan_prelim,custom_template,15,,,,,,,,,,,no
+6adb272d1dac5d235bd66d0b,2359,varlenndrotaryposemb,op_challenge_jingdong_final,npu_kernel_dev,20,sample.py,float16,"[26400, 1, 1024]",x.bin,,,,,,,yes
+6a9a9befbf41025d60143218,1743,rotaryposemb,op_challenge_jingdong_prelim,npu_kernel_dev,15,,,,,,,,,,,yes
+6ae3fad11dac5d235b148620,2954,groupmatmulgelu,op_challenge_shanghe_final,npu_kernel_dev,20,sample.py,float32,"[16, 1024]",x.bin,,,,,,,yes
+6a9aa054bf41025d6014f3ef,1746,batchmatmulmaxsum,op_challenge_shanghe_prelim,npu_kernel_dev,15,,,,,,,,,,,yes
+6adac72c3ff2fef7e891bb6e,2356,grouped_topk_moe,op_challenge_xibei_final,npu_kernel_dev,20,sample.py,float16,"[4093, 8192]",x.bin,,,,,,,yes
+6a9a9d9ebf41025d60147e04,1744,sqrtsoftplustopk,op_challenge_xibei_prelim,npu_kernel_dev,15,,,,,,,,,,,yes
+6adb28021dac5d235bd73b85,2360,sinkhorn_norm,op_challenge_xinan_final,npu_kernel_dev,20,sample.py,float32,"[7, 128, 16640]",x.bin,,,,,,,yes
+6a9a9a99bf41025d6013eb85,1742,addrmsnormbias,op_challenge_xinan_prelim,npu_kernel_dev,15,,,,,,,,,,,yes
+6ae066fd1dac5d235b5f6c08,2446,clipbyvaluekernel,s1,npu_kernel_dev,5,sample.py,float16,[64],x.bin,,,,,,,yes
+6ae0672c1dac5d235b5f8cb3,2447,addcmulkernel,s1,npu_kernel_dev,5,sample.py,float16,[32],x.bin,,,,,,,yes
+6ae0675b1dac5d235b5fab66,2448,fastgelukernel,s1,npu_kernel_dev,5,sample.py,float16,[1024],x.bin,,,,,,,yes
+6ae0678a1dac5d235b5fc69f,2449,fastgelugradkernel,s1,npu_kernel_dev,5,sample.py,float16,[1024],x.bin,,,,,,,yes
+6ae067bd1dac5d235b5fefbc,2450,instancenormkernel,s1,npu_kernel_dev,5,sample.py,float16,"[3, 1024, 1024, 3]",x.bin,,,,,,,yes
+6ae070051dac5d235b655f18,2454,lessequalkernel,s1,npu_kernel_dev,5,sample.py,float16,[256],x.bin,,,,,,,yes
+6ae070341dac5d235b657cb7,2455,mselosskernel,s1,npu_kernel_dev,5,sample.py,float16,[512],x.bin,,,,,,,yes
+6ae0706b1dac5d235b659e2f,2458,mselossgradkernel,s1,npu_kernel_dev,5,sample.py,float16,[512],x.bin,,,,,,,yes
+6ae0709a1dac5d235b65d157,2459,scattermaxkernel,s1,npu_kernel_dev,5,sample.py,float16,[256],x.bin,,,,,,,yes
+6ae070ca1dac5d235b65f066,2461,scattersubkernel,s1,npu_kernel_dev,5,sample.py,float16,[256],x.bin,,,,,,,yes
+6ae070fa1dac5d235b6608c1,2462,spencekernel,s1,npu_kernel_dev,5,sample.py,float16,[32],x.bin,,,,,,,yes
+6ae071961dac5d235b667f73,2463,addcmul__v2,s1,custom_template,5,,,,,,,,,,,no
+6ae072311dac5d235b66d442,2464,clipbyvalue__v2,s1,custom_template,5,,,,,,,,,,,no
+6ae072be1dac5d235b671ee6,2465,fastgelu__v2,s1,custom_template,5,,,,,,,,,,,no
+6ae073491dac5d235b676871,2466,fastgelugrad__v2,s1,custom_template,5,,,,,,,,,,,no
+6ae073d71dac5d235b67b8f9,2467,spence__v2,s1,custom_template,5,,,,,,,,,,,no
+6ae074721dac5d235b681fe0,2469,scattermax__v2,s1,custom_template,5,,,,,,,,,,,no
+6ae075131dac5d235b689852,2470,scattersub__v2,s1,custom_template,5,,,,,,,,,,,no
+6ae075a31dac5d235b68f224,2472,instancenorm__v2,s1,custom_template,5,,,,,,,,,,,no
+6ae0763e1dac5d235b695161,2473,lessequal__v2,s1,custom_template,5,,,,,,,,,,,no
+6ae076cb1dac5d235b69be76,2475,mseloss__v2,s1,custom_template,5,,,,,,,,,,,no
+6ae0775d1dac5d235b6a483c,2477,mselossgrad__v2,s1,custom_template,5,,,,,,,,,,,no
+6ae19fca1dac5d235b2ab363,2909,lpnormv2kernel,s1,npu_kernel_dev,5,sample.py,float16,[64],x.bin,,,,,,,yes
+6ae0779f1dac5d235b6a7fda,2480,ballquerykernel,s2,npu_kernel_dev,5,sample.py,float16,"[5, 32, 3]",x.bin,,,,,,,yes
+6ae0784c1dac5d235b6b13ca,2485,depthtospacekernel,s2,npu_kernel_dev,5,sample.py,float16,"[3, 32, 32, 4]",x.bin,,,,,,,yes
+6ae0787b1dac5d235b6b3daa,2486,gelukernel,s2,npu_kernel_dev,5,sample.py,float16,[32],x.bin,,,,,,,yes
+6ae078aa1dac5d235b6b6acd,2488,globalavgpoolkernel,s2,npu_kernel_dev,5,sample.py,float16,"[3, 32, 32]",x.bin,,,,,,,yes
+6ae078da1dac5d235b6b8c2e,2489,groupnormv2kernel,s2,npu_kernel_dev,5,sample.py,float16,"[3, 4, 32]",x.bin,,,,,,,yes
+6ae0790a1dac5d235b6ba611,2491,lerpkernel,s2,npu_kernel_dev,5,sample.py,float16,[32],x.bin,,,,,,,yes
+6ae079d31dac5d235b6c0b92,2496,threennkernel,s2,npu_kernel_dev,5,sample.py,float32,"[1, 64, 3]",x.bin,,,,,,,yes
+6ae07a021dac5d235b6c230b,2498,trilkernel,s2,npu_kernel_dev,5,sample.py,float16,"[2, 16]",x.bin,,,,,,,yes
+6ae07a301dac5d235b6c3891,2499,triukernel,s2,npu_kernel_dev,5,sample.py,float16,"[2, 16]",x.bin,,,,,,,yes
+6ae07abc1dac5d235b6c7a50,2500,triu__v2,s2,custom_template,5,,,,,,,,,,,no
+6ae07b4b1dac5d235b6cc283,2501,tril__v2,s2,custom_template,5,,,,,,,,,,,no
+6ae07bdd1dac5d235b6d4002,2502,gelu__v2,s2,custom_template,5,,,,,,,,,,,no
+6ae07c691dac5d235b6dc8aa,2503,globalavgpool__v2,s2,custom_template,5,,,,,,,,,,,no
+6ae07cfc1dac5d235b6e278a,2505,lerp__v2,s2,custom_template,5,,,,,,,,,,,no
+6ae07e681dac5d235b6efdc9,2513,ballquery__v2,s2,custom_template,5,,,,,,,,,,,no
+6ae07f011dac5d235b6f5354,2515,depthtospace__v2,s2,custom_template,5,,,,,,,,,,,no
+6ae07f9c1dac5d235b6fed55,2517,threenn__v2,s2,custom_template,5,,,,,,,,,,,no
+6ae080311dac5d235b70686e,2519,groupnormv2__v2,s2,custom_template,5,,,,,,,,,,,no
+6ae15ebe1dac5d235bfacf82,2804,cumsumkernel,s2,npu_kernel_dev,5,sample.py,float16,[32],x.bin,,,,,,,yes
+6ae15eed1dac5d235bfaecb6,2805,asstridedkernel,s2,npu_kernel_dev,5,sample.py,float16,[64],x.bin,,,,,,,yes
+6ae15f1c1dac5d235bfb010b,2806,histogramkernel,s2,npu_kernel_dev,5,sample.py,float16,[32],x.bin,,,,,,,yes
+6ae15f4b1dac5d235bfb1f10,2807,reducesumkernel,s2,npu_kernel_dev,5,sample.py,float16,[32],x.bin,,,,,,,yes
+6ae15fe01dac5d235bfb7bcc,2808,histogram__v2,s2,custom_template,5,,,,,,,,,,,no
+6ae1607c1dac5d235bfbd030,2809,cumsum__v2,s2,custom_template,5,,,,,,,,,,,no
+6ae161101dac5d235bfc24a0,2810,asstrided__v2,s2,custom_template,5,,,,,,,,,,,no
+6ae161ae1dac5d235bfc7dc5,2811,reducesum__v2,s2,custom_template,5,,,,,,,,,,,no
+6ae06b6d1dac5d235b627bfb,2451,softmaxrowfp32,vector,npu_kernel_dev,15,sample.py,float32,"[28, 1]",x.bin,,,,,,,yes
+6ae080671dac5d235b708646,2521,relu,vector,npu_kernel_dev,15,sample.py,float16,"[1, 4, 2, 2]",x.bin,,,,,,,yes
+6ae0809e1dac5d235b70a61c,2522,softmax,vector,npu_kernel_dev,15,sample.py,float16,"[1, 4, 2, 2]",x.bin,,,,,,,yes
+6ae080e31dac5d235b70cd52,2523,addrmsnorm,vector,npu_kernel_dev,15,sample.py,float32,"[1, 4]",x.bin,,,,,,,yes
+6ae0812d1dac5d235b70fae0,2524,add,vector,npu_kernel_dev,15,sample.py,float32,"[1, 4, 2, 2]",x.bin,,,,,,,yes
+6ae081741dac5d235b7125fe,2525,acoshgrad,vector,npu_kernel_dev,15,sample.py,float32,"[1, 8]",x.bin,,,,,,,yes
+6ae081ad1dac5d235b7148df,2526,adaptiveavgpool2dgrad,vector,npu_kernel_dev,15,sample.py,float32,"[1, 1, 2, 2]",x.bin,,,,,,,yes
+6ae081ee1dac5d235b717554,2527,adaptivemaxpool3d,vector,npu_kernel_dev,15,sample.py,float32,"[1, 1, 4, 4, 4]",x.bin,,,,,,,yes
+6ae0823a1dac5d235b71a163,2528,addn,vector,npu_kernel_dev,15,sample.py,float16,"[1, 4, 2, 2]",x.bin,,,,,,,yes
+6ae082831dac5d235b71d14d,2529,addv2,vector,npu_kernel_dev,15,sample.py,float32,"[1, 4, 2, 2]",x.bin,,,,,,,yes
+6ae082ce1dac5d235b71f545,2530,adds,vector,npu_kernel_dev,15,sample.py,float32,"[1, 4, 2, 2]",x.bin,,,,,,,yes
+6ae084731dac5d235b72f7f5,2543,argmaxwithvalue,vector,npu_kernel_dev,15,sample.py,float16,"[2, 4, 8]",x.bin,,,,,,,yes
+6ae084ae1dac5d235b732154,2545,argminwithvalue,vector,npu_kernel_dev,15,sample.py,float16,"[2, 4, 8]",x.bin,,,,,,,yes
+6ae084ee1dac5d235b7353a9,2546,asin,vector,npu_kernel_dev,15,sample.py,float32,"[1, 8]",x.bin,,,,,,,yes
+6ae085321dac5d235b738a0a,2548,asingrad,vector,npu_kernel_dev,15,sample.py,float32,"[1, 8]",x.bin,,,,,,,yes
+6ae085831dac5d235b73d50c,2549,asinh,vector,npu_kernel_dev,15,sample.py,float16,"[1, 4, 2, 2]",x.bin,,,,,,,yes
+6ae085ca1dac5d235b740721,2551,asinhgrad,vector,npu_kernel_dev,15,sample.py,float32,"[1, 8]",x.bin,,,,,,,yes
+6ae0861a1dac5d235b743efd,2552,assignadd,vector,npu_kernel_dev,15,sample.py,float32,"[1, 4, 2, 2]",x.bin,,,,,,,yes
+6ae086691dac5d235b747990,2553,assignsub,vector,npu_kernel_dev,15,sample.py,float32,"[1, 4, 2, 2]",x.bin,,,,,,,yes
+6ae086a51dac5d235b74a26e,2554,avgpool1davgmatrix,vector,npu_kernel_dev,15,sample.py,float32,"[1, 1, 1, 4]",x.bin,,,,,,,yes
+6ae086f21dac5d235b74ce17,2556,axpy,vector,npu_kernel_dev,15,sample.py,float32,"[1, 4, 2, 2]",x.bin,,,,,,,yes
+6ae0872c1dac5d235b74f4f7,2557,bn3dtrainingreduce,vector,npu_kernel_dev,15,sample.py,float16,"[1, 4, 1, 2, 2]",x.bin,,,,,,,yes
+6ae087861dac5d235b75281d,2559,bnll,vector,npu_kernel_dev,15,sample.py,float32,"[1, 64]",x.bin,,,,,,,yes
+6ae087c91dac5d235b755293,2561,batchnormv3,vector,npu_kernel_dev,15,sample.py,float16,"[1, 4, 2, 2]",x.bin,,,,,,,yes
+6ae0880a1dac5d235b7579fc,2563,biasaddgrad,vector,npu_kernel_dev,15,sample.py,float32,"[1, 2, 2, 3]",x.bin,,,,,,,yes
+6ae0884d1dac5d235b75a762,2564,binarycrossentropy,vector,npu_kernel_dev,15,sample.py,float32,[4],x.bin,,,,,,,yes
+6ae08be31dac5d235b780159,2578,cdist,vector,npu_kernel_dev,13,sample.py,float32,"[16, 32]",x.bin,,,,,,,yes
+6ae08c7b1dac5d235b78655a,2580,cdistgrad,vector,npu_kernel_dev,14,sample.py,float16,"[4, 8]",x.bin,,,,,,,yes
+6ae08cd81dac5d235b78a4d1,2582,celu,vector,npu_kernel_dev,15,sample.py,float16,"[1, 4, 2, 2]",x.bin,,,,,,,yes
+6ae08dce1dac5d235b795b73,2588,cosinesimilarity,vector,npu_kernel_dev,15,sample.py,float32,"[1, 1]",x.bin,,,,,,,yes
+6ae08e0e1dac5d235b7984c4,2590,crossentropylossgrad,vector,npu_kernel_dev,15,sample.py,float32,[1],x.bin,,,,,,,yes
+6ae08e541dac5d235b79bf63,2591,crossv2,vector,npu_kernel_dev,15,sample.py,float32,"[2, 2, 3]",x.bin,,,,,,,yes
+6ae08ea01dac5d235b79f237,2592,cummin,vector,npu_kernel_dev,15,sample.py,float16,"[2, 4, 8]",x.bin,,,,,,,yes
+6ae08edf1dac5d235b7a1951,2593,dilation2d,vector,npu_kernel_dev,15,sample.py,float16,"[1, 4, 4, 3]",x.bin,,,,,,,yes
+6ae08f241dac5d235b7a4653,2594,div,vector,npu_kernel_dev,15,sample.py,float32,"[1, 4, 2, 2]",x.bin,,,,,,,yes
+6ae08f5f1dac5d235b7a682b,2596,eltwise,vector,npu_kernel_dev,15,sample.py,float16,"[1, 8, 8]",x.bin,,,,,,,yes
+6ae08f9c1dac5d235b7a8c0c,2597,embeddingdensegrad,vector,npu_kernel_dev,15,sample.py,float32,"[8, 4]",x.bin,,,,,,,yes
+6ae08fdf1dac5d235b7ab63f,2599,exp,vector,npu_kernel_dev,15,sample.py,float32,"[1, 4, 2, 2]",x.bin,,,,,,,yes
+6ae090181dac5d235b7adc4d,2600,expsegsumgrad,vector,npu_kernel_dev,14,sample.py,float32,"[1, 1, 1, 1]",x.bin,,,,,,,yes
+6ae090641dac5d235b7b0ff2,2603,fastgeluv2,vector,npu_kernel_dev,15,sample.py,float32,[17],x.bin,,,,,,,yes
+6ae090a41dac5d235b7b37b5,2604,fills,vector,npu_kernel_dev,15,sample.py,float32,"[1, 4, 2, 2]",x.bin,,,,,,,yes
+6ae090ee1dac5d235b7b6788,2606,fusedcrossentropylosswithmaxsum,vector,npu_kernel_dev,13,sample.py,float32,[8],x.bin,,,,,,,yes
+6ae091281dac5d235b7b8db2,2607,gatherelements,vector,npu_kernel_dev,15,sample.py,float32,"[4, 4]",x.bin,,,,,,,yes
+6ae091851dac5d235b7bc45d,2609,gelumul,vector,npu_kernel_dev,15,sample.py,float16,"[1, 2, 16]",x.bin,,,,,,,yes
+6ae091c91dac5d235b7be54e,2610,greaterequal,vector,npu_kernel_dev,15,sample.py,float16,"[1, 4, 2, 2]",x.bin,,,,,,,yes
+6ae092141dac5d235b7c1d60,2612,hardshrink,vector,npu_kernel_dev,15,sample.py,float16,"[1, 4, 2, 2]",x.bin,,,,,,,yes
+6ae0926c1dac5d235b7c6123,2613,hardshrinkgrad,vector,npu_kernel_dev,15,sample.py,float16,"[4, 4]",x.bin,,,,,,,yes
+6ae092c91dac5d235b7ca5ca,2615,hardsigmoidgrad,vector,npu_kernel_dev,15,sample.py,float16,"[1, 4, 2, 2]",x.bin,,,,,,,yes
+6ae093c81dac5d235b7d5abd,2624,ininferv2,vector,npu_kernel_dev,15,sample.py,float16,"[1, 4, 2, 2]",x.bin,,,,,,,yes
+6ae094051dac5d235b7d863b,2625,im2col,vector,npu_kernel_dev,15,sample.py,float16,"[1, 1, 4, 4]",x.bin,,,,,,,yes
+6ae096c11dac5d235b7f753f,2648,l2loss,vector,npu_kernel_dev,15,sample.py,float16,"[4, 4]",x.bin,,,,,,,yes
+6ae097be1dac5d235b802886,2655,leakyrelu,vector,npu_kernel_dev,15,sample.py,float16,"[1, 4, 2, 2]",x.bin,,,,,,,yes
+6ae097fb1dac5d235b8053a8,2657,less,vector,npu_kernel_dev,15,sample.py,float32,[8],x.bin,,,,,,,yes
+6ae098411dac5d235b80851e,2658,log1p,vector,npu_kernel_dev,15,sample.py,float16,[256],x.bin,,,,,,,yes
+6ae0988e1dac5d235b80b640,2659,mvnv2,vector,npu_kernel_dev,15,sample.py,float16,"[1, 3, 4, 4]",x.bin,,,,,,,yes
+6ae098d01dac5d235b80e661,2661,matrixsetdiag,vector,npu_kernel_dev,15,sample.py,float16,"[8, 8]",x.bin,,,,,,,yes
+6ae0991f1dac5d235b811992,2662,maxpool3dgrad,vector,npu_kernel_dev,15,sample.py,float32,"[1, 4, 4, 4, 1]",x.bin,,,,,,,yes
+6ae099561dac5d235b813ced,2664,maxpool3dgradwithargmax,vector,npu_kernel_dev,15,sample.py,float32,"[1, 1, 4, 4, 4]",x.bin,,,,,,,yes
+6ae0998e1dac5d235b815ea7,2665,maxpoolgradgradwithargmax,vector,npu_kernel_dev,15,sample.py,float32,"[1, 2, 2, 3]",x.bin,,,,,,,yes
+6ae099c91dac5d235b81854e,2667,maxpoolgradwithargmax,vector,npu_kernel_dev,15,sample.py,float16,"[1, 2, 2, 2]",x.bin,,,,,,,yes
+6ae09a071dac5d235b81af8e,2668,maxpoolgradwithargmaxv3,vector,npu_kernel_dev,15,sample.py,float32,"[1, 4, 8, 8]",x.bin,,,,,,,yes
+6ae09a531dac5d235b81e015,2670,maxpoolv3grad,vector,npu_kernel_dev,15,sample.py,float32,"[1, 1, 4, 4]",x.bin,,,,,,,yes
+6ae09a951dac5d235b820e7c,2671,memsetv2,vector,npu_kernel_dev,15,sample.py,float32,[8],x.bin,,,,,,,yes
+6ae09b0d1dac5d235b82618e,2673,mul,vector,npu_kernel_dev,15,sample.py,float16,"[1, 4, 2, 2]",x.bin,,,,,,,yes
+6ae09b451dac5d235b828d63,2675,muladdn,vector,npu_kernel_dev,15,sample.py,float32,"[2, 1, 8, 1]",x.bin,,,,,,,yes
+6ae09c3a1dac5d235b837246,2682,nantonum,vector,npu_kernel_dev,15,sample.py,float32,[8],x.bin,,,,,,,yes
+6ae09c7c1dac5d235b83dfd7,2683,nonfinitecheck,vector,npu_kernel_dev,15,sample.py,float16,"[1, 16]",x.bin,,,,,,,yes
+6ae09e2e1dac5d235b85ab77,2697,poissonnllloss,vector,npu_kernel_dev,15,sample.py,float32,[4],x.bin,,,,,,,yes
+6ae09e731dac5d235b85d955,2698,pows,vector,npu_kernel_dev,15,sample.py,float32,"[1, 4, 4, 4]",x.bin,,,,,,,yes
+6ae09f181dac5d235b866b61,2703,real,vector,npu_kernel_dev,15,sample.py,float32,"[2, 2, 2, 2, 2]",x.bin,,,,,,,yes
+6ae09f601dac5d235b869aa4,2704,reducemeanwithcount,vector,npu_kernel_dev,15,sample.py,float32,[8],x.bin,,,,,,,yes
+6ae09f9a1dac5d235b86ccc8,2707,reducestdv2,vector,npu_kernel_dev,15,sample.py,float32,[16],x.bin,,,,,,,yes
+6ae09fd31dac5d235b86f790,2708,reducevar,vector,npu_kernel_dev,15,sample.py,float32,"[1, 128]",x.bin,,,,,,,yes
+6ae0a1351dac5d235b880c0b,2758,relu6d,vector,npu_kernel_dev,15,sample.py,float16,"[1, 4, 4, 4]",x.bin,,,,,,,yes
+6ae0a19f1dac5d235b886147,2759,relugrad,vector,npu_kernel_dev,15,sample.py,float16,"[1, 4, 2, 2]",x.bin,,,,,,,yes
+6ae0a1f51dac5d235b88a83a,2760,relugradv2,vector,npu_kernel_dev,15,sample.py,float16,"[1, 4, 2, 2]",x.bin,,,,,,,yes
+6ae0a23a1dac5d235b88e48a,2761,reluv2,vector,npu_kernel_dev,15,sample.py,float16,"[1, 4, 2, 8]",x.bin,,,,,,,yes
+6ae0a27f1dac5d235b891b88,2766,round,vector,npu_kernel_dev,15,sample.py,float32,"[1, 4, 4, 4]",x.bin,,,,,,,yes
+6ae0a2c01dac5d235b8945cc,2768,scatternonaliasingadd,vector,npu_kernel_dev,15,sample.py,float32,[8],x.bin,,,,,,,yes
+6ae0a2f71dac5d235b897216,2769,segsum,vector,npu_kernel_dev,14,sample.py,float32,"[1, 1, 1]",x.bin,,,,,,,yes
+6ae0a3451dac5d235b89ad48,2772,shrink,vector,npu_kernel_dev,15,sample.py,float32,[37],x.bin,,,,,,,yes
+6ae0a3a71dac5d235b8a088b,2773,sigmoidcrossentropylogitsgradv2,vector,npu_kernel_dev,15,sample.py,float16,"[4, 8]",x.bin,,,,,,,yes
+6ae0a3e51dac5d235b8a36f2,2775,signbitspack,vector,npu_kernel_dev,15,sample.py,float32,[16],x.bin,,,,,,,yes
+6ae0a41e1dac5d235b8a65d9,2776,sinkhorn,vector,npu_kernel_dev,15,sample.py,float32,"[1, 1]",x.bin,,,,,,,yes
+6ae0a46f1dac5d235b8aa540,2777,smoothl1loss,vector,npu_kernel_dev,15,sample.py,float32,"[2, 4]",x.bin,,,,,,,yes
+6ae0a4ce1dac5d235b8af86e,2778,smoothl1lossgradv2,vector,npu_kernel_dev,15,sample.py,float32,"[2, 4]",x.bin,,,,,,,yes
+6ae0a50b1dac5d235b8b2787,2779,softshrinkgrad,vector,npu_kernel_dev,15,sample.py,float16,"[2, 3, 7]",x.bin,,,,,,,yes
+6ae0a5481dac5d235b8b5944,2780,softmaxgrad,vector,npu_kernel_dev,15,sample.py,float32,"[1, 64]",x.bin,,,,,,,yes
+6ae0a5a21dac5d235b8b9dd5,2781,softmaxgradext,vector,npu_kernel_dev,15,sample.py,float32,"[1, 64]",x.bin,,,,,,,yes
+6ae0a5e71dac5d235b8bd596,2782,sort,vector,npu_kernel_dev,15,,,,,,,,,,,yes
+6ae0a6321dac5d235b8c1442,2784,spacetodepth,vector,npu_kernel_dev,15,sample.py,float32,"[1, 8, 8, 3]",x.bin,,,,,,,yes
+6ae0a6801dac5d235b8c5aff,2785,square,vector,npu_kernel_dev,15,sample.py,float32,"[1, 4, 2, 2]",x.bin,,,,,,,yes
+6ae0a6d21dac5d235b8c9cb1,2786,syncbatchnormbackwardelemt,vector,npu_kernel_dev,15,sample.py,float16,"[4, 16]",x.bin,,,,,,,yes
+6ae0a71a1dac5d235b8cc7fe,2787,tensormove,vector,npu_kernel_dev,13,sample.py,float32,"[1, 4, 2, 2]",x.bin,,,,,,,yes
+6ae0a7721dac5d235b8d0e66,2788,thresholdgradv2d,vector,npu_kernel_dev,15,sample.py,float16,[64],x.bin,,,,,,,yes
+6ae0a7b81dac5d235b8d4407,2791,topkpqdistancev2,vector,npu_kernel_dev,15,sample.py,float32,"[1, 16]",x.bin,,,,,,,yes
+6ae0a8111dac5d235b8d7de3,2792,truncatediv,vector,npu_kernel_dev,15,sample.py,float32,"[1, 4, 2, 2]",x.bin,,,,,,,yes
+6ae0a85a1dac5d235b8dbbe1,2793,uniquewithcountsandsorting,vector,npu_kernel_dev,15,,,,,,,,,,,yes
+6ae0a8921dac5d235b8ddf0b,2794,addrmsnormqwen3,vector,npu_kernel_dev,10,,,,,,,,,,,yes
+6ae0a8e31dac5d235b8e1b84,2795,matmulleakyrelu,vector,npu_kernel_dev,15,sample.py,float16,"[16, 16]",x.bin,,,,,,,yes
+6ae1617b1dac5d235bfc63b4,2813,applyfusedemaadam,vector,npu_kernel_dev,15,sample.py,float32,"[2, 2, 2]",x.bin,,,,,,,yes
+6ae161b71dac5d235bfc85d7,2814,argmin,vector,npu_kernel_dev,15,sample.py,float16,"[2, 4, 8]",x.bin,,,,,,,yes
+6ae162341dac5d235bfccb7a,2817,calcbucketslimitandoffset,vector,npu_kernel_dev,15,sample.py,int32,[16],x.bin,,,,,,,yes
+6ae1626d1dac5d235bfcec36,2829,nonzerowithvalueshape,vector,npu_kernel_dev,14,sample.py,int32,[1],x.bin,,,,,,,yes
+6ae162a41dac5d235bfd0a06,2830,nonzerowithvalueshapev2,vector,npu_kernel_dev,14,sample.py,int32,[1],x.bin,,,,,,,yes
+6ae162e11dac5d235bfd30be,2835,rmsnormquant,vector,npu_kernel_dev,15,sample.py,float16,"[1, 128]",x.bin,,,,,,,yes
+6ae163271dac5d235bfd56af,2837,topkpqdistance,vector,npu_kernel_dev,15,sample.py,float32,[16],x.bin,,,,,,,yes
+6ae166911dac5d235bff60d8,2840,ampupdatescale,vector,npu_kernel_dev,15,sample.py,float32,[1],x.bin,,,,,,,yes
+6ae166cd1dac5d235bff86d9,2841,ctclossv3,vector,npu_kernel_dev,15,sample.py,float32,"[4, 1, 8]",x.bin,,,,,,,yes
+6ae1671c1dac5d235bffbced,2842,ctclossv3grad,vector,npu_kernel_dev,15,sample.py,float32,[1],x.bin,,,,,,,yes
+6ae1674e1dac5d235bffd71c,2843,casecondition,vector,npu_kernel_dev,15,sample.py,int32,[3],x.bin,,,,,,,yes
+6ae167851dac5d235b00019c,2844,expand,vector,npu_kernel_dev,15,sample.py,float16,"[1, 4]",x.bin,,,,,,,yes
+6ae167c51dac5d235b0026eb,2845,groupedbiasaddgrad,vector,npu_kernel_dev,15,sample.py,float16,"[64, 32]",x.bin,,,,,,,yes
+6ae167fb1dac5d235b004b5b,2846,indexcheck,vector,npu_kernel_dev,14,sample.py,int64,[1],x.bin,,,,,,,yes
+6ae168391dac5d235b0075a0,2847,indexput,vector,npu_kernel_dev,15,sample.py,float32,[8],x.bin,,,,,,,yes
+6ae168781dac5d235b009e6c,2848,indextoaddr,vector,npu_kernel_dev,15,sample.py,int64,[2],x.bin,,,,,,,yes
+6ae168b61dac5d235b00c58d,2849,inplaceindexfill,vector,npu_kernel_dev,15,sample.py,float32,"[4, 4]",x.bin,,,,,,,yes
+6ae169071dac5d235b00fe6f,2850,layernormquant,vector,npu_kernel_dev,15,sample.py,float16,"[1, 64]",x.bin,,,,,,,yes
+6ae169421dac5d235b012d87,2851,matrixdiagv3,vector,npu_kernel_dev,15,sample.py,float16,[16],x.bin,,,,,,,yes
+6ae1697c1dac5d235b0161c7,2852,maxpoolv2,vector,npu_kernel_dev,15,sample.py,float16,"[1, 4, 8, 8]",x.bin,,,,,,,yes
+6ae169cb1dac5d235b0199f8,2853,nlllossgrad,vector,npu_kernel_dev,15,sample.py,float32,"[8, 16]",x.bin,,,,,,,yes
+6ae16a111dac5d235b01c763,2854,padv3gradreplicate,vector,npu_kernel_dev,15,sample.py,float32,"[1, 1, 7, 9]",x.bin,,,,,,,yes
+6ae16a4f1dac5d235b01f119,2855,reducenansum,vector,npu_kernel_dev,15,sample.py,float32,"[1, 128]",x.bin,,,,,,,yes
+6ae16a891dac5d235b021bfb,2856,repeatinterleave,vector,npu_kernel_dev,15,sample.py,float32,[3],x.bin,,,,,,,yes
+6ae16ac31dac5d235b0244c6,2857,rightshift,vector,npu_kernel_dev,15,sample.py,int8,[8],x.bin,,,,,,,yes
+6ae16b051dac5d235b027ae8,2858,spacetobatchnd,vector,npu_kernel_dev,15,sample.py,float32,"[2, 4, 8]",x.bin,,,,,,,yes
+6ae16c431dac5d235b0364a4,2859,applymomentum,vector,npu_kernel_dev,15,sample.py,float16,"[4, 7]",x.bin,,,,,,,yes
+6ae16caf1dac5d235b03b7df,2860,applyadagradd,vector,npu_kernel_dev,15,sample.py,float16,"[1, 64]",x.bin,,,,,,,yes
+6ae16ceb1dac5d235b03e4e8,2861,avgpoolgrad,vector,npu_kernel_dev,15,sample.py,float32,"[1, 2, 2, 3]",x.bin,,,,,,,yes
+6ae16d201dac5d235b04112b,2862,broadcastgradientargs,vector,npu_kernel_dev,2,sample.py,int32,[5],x.bin,,,,,,,yes
+6ae16d511dac5d235b043729,2863,cholesky,vector,npu_kernel_dev,10,,,,,,,,,,,yes
+6ae16d971dac5d235b048df2,2864,conjugatetranspose,vector,npu_kernel_dev,15,sample.py,float32,"[2, 8]",x.bin,,,,,,,yes
+6ae16dc61dac5d235b04c5ba,2865,dynamicpartition,vector,npu_kernel_dev,3,sample.py,float16,[8],x.bin,,,,,,,yes
+6ae16e1b1dac5d235b051f8c,2866,hardtanhgrad,vector,npu_kernel_dev,15,sample.py,float32,[8],x.bin,,,,,,,yes
+6ae16e771dac5d235b057e27,2867,heaviside,vector,npu_kernel_dev,15,sample.py,float32,"[1, 4, 2, 2]",x.bin,,,,,,,yes
+6ae16f841dac5d235b0650c5,2870,histogramv2,vector,npu_kernel_dev,15,sample.py,float32,"[13, 31]",x.bin,,,,,,,yes
+6ae170021dac5d235b06b520,2871,inplaceapplyadamax,vector,npu_kernel_dev,15,sample.py,float32,"[4, 4]",x.bin,,,,,,,yes
+6ae1712c1dac5d235b078ff0,2874,inplaceapplymomentum,vector,npu_kernel_dev,15,sample.py,float16,"[4, 7]",x.bin,,,,,,,yes
+6ae171921dac5d235b07d82b,2875,inplaceapplypowersign,vector,npu_kernel_dev,15,sample.py,float16,"[1, 4, 2, 2]",x.bin,,,,,,,yes
+6ae172c81dac5d235b08b534,2878,lambnextmv,vector,npu_kernel_dev,15,sample.py,float16,"[1, 4, 2, 2]",x.bin,,,,,,,yes
+6ae173241dac5d235b08f983,2879,multilabelmarginloss,vector,npu_kernel_dev,15,sample.py,float32,[4],x.bin,,,,,,,yes
+6ae174381dac5d235b09bd98,2882,nonzerowithvalue,vector,npu_kernel_dev,12,,,,,,,,,,,yes
+6ae1749a1dac5d235b0a1da7,2883,padv3,vector,npu_kernel_dev,15,sample.py,float16,"[1, 4, 8, 8]",x.bin,,,,,,,yes
+6ae175801dac5d235b0b0991,2886,prodforcesea,vector,npu_kernel_dev,15,sample.py,float32,"[1, 16]",x.bin,,,,,,,yes
+6ae175c41dac5d235b0b3ceb,2887,rint,vector,npu_kernel_dev,15,sample.py,float32,[32],x.bin,,,,,,,yes
+6ae176ad1dac5d235b0bd3e3,2890,sgd,vector,npu_kernel_dev,15,sample.py,float32,[16],x.bin,,,,,,,yes
+6ae176f91dac5d235b0c1109,2891,select,vector,npu_kernel_dev,15,sample.py,bool,[32],x.bin,,,,,,,yes
+6ae177f21dac5d235b0cda17,2894,selectv2,vector,npu_kernel_dev,15,sample.py,bool,[32],x.bin,,,,,,,yes
+6ae1784c1dac5d235b0d1d27,2895,thresholdv2,vector,npu_kernel_dev,15,sample.py,float16,[8],x.bin,,,,,,,yes
+6a57714112722fbde4552bba,246,hccl_allreduce_ccu,western_final,hccl,18,,,,,,,,,,,no
+6a4fae03eb903bac17addcac,222,hccl_allreduce,western_preliminary,hccl,7,,,,,,,,,,,no
+6a5773f112722fbde4554569,247,hccl_broadcast_ccu,yangtzeriverdelta_final,hccl,27,,,,,,,,,,,no
+6a4faea4eb903bac17adde44,223,hccl_broadcast,yangtzeriverdelta_preliminary,hccl,11,,,,,,,,,,,no

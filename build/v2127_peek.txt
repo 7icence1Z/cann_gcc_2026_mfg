@@ -1,0 +1,118 @@
+===== 3755..3800 =====
+3755|//   本包为什么必须用它（这就是 v2121 T31 的 c6 507015 的**根因**）：
+3756|//     `kW` 档（`k % 8 != 0`）两条批量写 `{1u, nb*kk*8}` 的长度 = `nb*kk*8`，
+3757|//     `kk % 4 != 0` 时 `kk*8 % 32 != 0`，而末批 `nb = nq - tb` 不受 `qa` 整除
+3758|//     ⇒ `nb*kk*8 % 32 != 0` 是**结构性**的（几乎所有 (m,k) 组合都会命中），与数据无关。
+3759|//     `k % 4 == 0` 的 c3/c4/c5 因 `kk*8 ≡ 0 (mod 32)` 永远不触发 ⇒ 只有 c6 一类会炸。
+3760|//   修法即 FACTS 原文给的那条：「长度不齐就把尾部 ≤3 个元素改标量写」——
+3761|//     标量 GM 存**不受** 32 B 写粒度约束（AGENTS §4 第 1 条管的是向量 / DMA 写）。
+3762|//   语义等价：前缀 + 尾部覆盖的行区间与原来逐字节相同，一个字节都不多写（因此也不会越界）。
+3763|//   参数：`_gt` = 目的 GlobalTensor（int64），`_gp` = 同一块 GM 的裸指针（标量存用），
+3764|//         `_dstOff` = 目的元素偏移，`_src` = 源 LocalTensor<int64_t>（压实后的紧行），`_n` = 元素数。
+3765|#define RADIUS_TAILPAD(_gt, _gp, _dstOff, _src, _n) \
+3766|    do { \
+3767|        const int32_t _np = (int32_t)(_n); \
+3768|        const int32_t _hd = (((_np * 8) & ~31) >> 3); \
+3769|        RPAD((int64_t)(_dstOff) * 8, (int64_t)_hd * 8); \
+3770|        if (_hd > 0) { \
+3771|            DataCopyPad((_gt)[(uint32_t)(_dstOff)], (_src), \
+3772|                        {1u, (uint32_t)(_hd * 8), 0u, 0u, 0u}); \
+3773|        } \
+3774|        if (_hd < _np) { \
+3775|            SetFlag<HardEvent::V_S>(0); \
+3776|            WaitFlag<HardEvent::V_S>(0); \
+3777|            for (int32_t _e = _hd; _e < _np; ++_e) { \
+3778|                (_gp)[(int64_t)(_dstOff) + (int64_t)_e] = \
+3779|                    (int64_t)(int32_t)(_src).GetValue((uint32_t)_e); \
+3780|            } \
+3781|            SetFlag<HardEvent::S_V>(0); \
+3782|            WaitFlag<HardEvent::S_V>(0); \
+3783|        } \
+3784|    } while (0)
+3785|
+3786|#ifdef RADIUS_PROBE
+3787|// ===== [v2114] 32 B 写粒度自检（探针 id 20 = 受检次数 / 21 = 违例次数）=====
+3788|//   真机规则：向量 / DMA **写**的基址必须落在 32 B 边界，否则 507035。
+3789|//   这里只判**相对偏移**；GM 基址对齐由 host 门（o0/o1 & 63）＋本函数布局（每个平面 +31 & ~31）保证。
+3790|//   [v2127] id 21 的**长度**判据只到 8 B（旧口径）；真机实测法则是 **32 B**（FACTS §12.26 规则 1）
+3791|//     ⇒ 追加 id 24 = 「`blockLen % 32 != 0`」违例数。id 20/21 语义与旧读数保持可比，不改。
+3792|__aicore__ inline void RadiusAlnProbe(int64_t byteOff, int64_t byteLen) {
+3793|    RadiusProbeHook(20, 1);
+3794|    if (((byteOff & 31) != 0) || ((byteLen & 7) != 0)) { RadiusProbeHook(21, 1); }
+3795|    if ((byteLen & 31) != 0) { RadiusProbeHook(24, 1); }
+3796|}
+3797|#define RPAD(off, len) RadiusAlnProbe((int64_t)(off), (int64_t)(len))
+3798|#else
+3799|#define RPAD(off, len) do {} while (0)
+3800|#endif
+===== 4895..4915 =====
+4895|                    if (!kW) {
+4896|                        Cast(u.row64(), u.row32, RoundMode::CAST_NONE, (uint32_t)(nb * kk8));
+4897|                        PipeBarrier<PIPE_V>();
+4898|                    }
+4899|                    SetFlag<HardEvent::V_MTE3>(0);
+4900|                    WaitFlag<HardEvent::V_MTE3>(0);
+4901|                    for (int32_t tq = 0; tq < nb; ++tq) {
+4902|                        const int64_t qi = (int64_t)(int32_t)u.qif.GetValue((uint32_t)(q + tq));
+4903|                        if (kW) {
+4904|                            RPAD((int64_t)qi * (int64_t)rst * 4, (int64_t)rst * 4);
+4905|                            DataCopyPad(gST[(uint32_t)(qi * rst)], u.row32[(uint32_t)(tq * kk8)],
+4906|                                        {1u, (uint32_t)(rst * 4), 0u, 0u, 0u});
+4907|                        } else {
+4908|                            DataCopyPad(gO1[(uint32_t)(qi * kk)], u.row64()[(uint32_t)(tq * kk8)],
+4909|                                        {1u, (uint32_t)(kk8 * 8), 0u, 0u, 0u});
+4910|                        }
+4911|                    }
+4912|                    SetFlag<HardEvent::MTE3_V>(0);
+4913|                    WaitFlag<HardEvent::MTE3_V>(0);
+4914|                    q += nb;
+4915|                }       // while (q < qm)
+===== 5040..5060 =====
+5040|    }
+5041|    PipeBarrier<PIPE_ALL>();
+5042|    syncAll();                                   // #4
+5043|
+5044|    // ================= 阶段 6：读本核行区间的 cnt → sync#5 → 写 out0 行 =================
+5045|    DataCopyPad(u.dd, gCN[(uint32_t)q0], {1u, (uint32_t)(nq * 4), 0u, 0u, 0u}, padF);
+5046|    PipeBarrier<PIPE_ALL>();
+5047|    syncAll();                                   // #5（先把 cnt 读进 UB，避免与本阶段的 out0 覆写相撞）
+5048|    int32_t rowB = (int32_t)(((int32_t)RadiusCsrUB<DD>::pcap / 2) / kk8);
+5049|    if (rowB < 1) { rowB = 1; }
+5050|    if (rowB > 64) { rowB = 64; }        // [v2051] 记账栈数组上界（`kk8 >= 32` ⇒ 实际上 <= 64，恒不触发）
+5051|    // ===== [v2066] kW 写回：把 staging / 行缓冲里 rst 槽的行按周期掩码压成 kk 槽紧行 =====
+5052|    if (kW) {
+5053|        rowB = (rowB / qa) * qa; if (rowB < qa) { rowB = qa; }
+5054|        //   [v2114] 周期数 = rst / gcd(rst, 32)；rst ∈ {16,24,32} 时与父包同值，rst ∈ {40,48,56,64} => 5/3/7/2
+5055|        int32_t nwp = 1;
+5056|        {
+5057|            int32_t ga = rst, gb = 32;
+5058|            while (gb != 0) { const int32_t gt = ga % gb; ga = gb; gb = gt; }
+5059|            nwp = rst / (ga > 0 ? ga : 1);
+5060|        }
+===== 5160..5185 =====
+5160|                }
+5161|            }
+5162|            PipeBarrier<PIPE_ALL>();              // S 补 -1 / V 铺 qi → 读 row32
+5163|        }
+5164|        if (kW) {
+5165|            uint64_t nh = 0;
+5166|            GatherMask(u.spA.template ReinterpretCast<int32_t>(), u.row32,
+5167|                       u.msk.template ReinterpretCast<uint32_t>(), true, (uint32_t)(nb * rst), {1, 1, 0, 0}, nh);
+5168|            PipeBarrier<PIPE_V>();
+5169|            Cast(u.row64(), u.spA.template ReinterpretCast<int32_t>(), RoundMode::CAST_NONE,
+5170|                 (uint32_t)(nb * (int32_t)kk));
+5171|            PipeBarrier<PIPE_V>();
+5172|            SetFlag<HardEvent::V_MTE3>(0);
+5173|            WaitFlag<HardEvent::V_MTE3>(0);
+5174|            // [v2127] 507015 修复点：`blockLen` 必须 32 B 整倍数（FACTS 12.26 规则 1）
+5175|            RADIUS_TAILPAD(gO0, a.o0, (int64_t)(q0 + tb) * (int64_t)kk, u.row64(), nb * (int32_t)kk);
+5176|        } else {
+5177|            Cast(u.row64(), u.row32, RoundMode::CAST_NONE, (uint32_t)(nb * kk8));
+5178|            PipeBarrier<PIPE_V>();
+5179|            SetFlag<HardEvent::V_MTE3>(0);    // `Cast`(V) → `DataCopyPad`(MTE3) 跨队列，PIPE_V 管不到
+5180|            WaitFlag<HardEvent::V_MTE3>(0);
+5181|            RPAD((int64_t)(q0 + tb) * (int64_t)kk * 8, (int64_t)nb * (int64_t)kk8 * 8);
+5182|            DataCopyPad(gO0[(uint32_t)((q0 + tb) * kk)], u.row64(),
+5183|                        {1u, (uint32_t)(nb * kk8 * 8), 0u, 0u, 0u});
+5184|        }
+5185|        SetFlag<HardEvent::MTE3_V>(0);        // 下一批 `Duplicate(row32)`/`Cast(row64)` 前必须等 MTE3 读完

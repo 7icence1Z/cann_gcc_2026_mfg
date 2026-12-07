@@ -1,0 +1,10 @@
+包 v2268-c2rev-c4soa 编译 OK 10.21 s -> _v2268-c2rev-c4soa_c4p.exe
+====================================================================================================
+---- c4-judgehz     n=20480  m=24576  half=250  bn=40 golden=OK
+  blocks=40/40(核)  npt=20480 (512.0/核)  nq=24576 (614.4/核)  cidCache=40  myf=40  gxy=40960(格)
+  格: 格数=1060 (26.5/核)  Σqn=24576  qn/格=23.2  al64/格=206.1  real/格=183.5  real/al64=0.890
+  网格: G=0  C=0  span/轴=250.0  gxy=1024
+  路由: spOK=1058(99.8%)  postS=19  halo=0  soaBase0=1042  soaBase=1042  soaOK=1039
+  SoA: batch=3521  Σnb=24468  GatherMask=24468  Σnh=0  nh/查询=0.00
+  排序: poolg=1039  calib=40  spcal=1058  sort32=1159 (pair 269056)  mrg=3579 (pair 566400)
+  一致性: Σqn=24576 vs Σnq=24576（应相等）

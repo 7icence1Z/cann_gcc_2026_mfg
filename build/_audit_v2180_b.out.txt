@@ -1,0 +1,48 @@
+--- A. 4 uploaded files: size / md5 / CRLF / BOM / >0x7f ---
+NEW  op_host/radius.cpp                      22801 B  md5=3A9117F4CBEC71B55C9DC38203ABCD38  CRLF=0  BOM=False  <390K=True
+OLD  op_host/radius.cpp                      22801 B  md5=3A9117F4CBEC71B55C9DC38203ABCD38  CRLF=0  BOM=False  <390K=True
+
+NEW  op_kernel/radius.cpp                   322593 B  md5=3BEC7AC0600965F4138B0146283C1486  CRLF=0  BOM=False  <390K=True
+OLD  op_kernel/radius.cpp                   314012 B  md5=F1C4236DCE5F6642A1446DEDFF3938A3  CRLF=0  BOM=False  <390K=True
+
+NEW  op_kernel/radius_tiling.h                1562 B  md5=1036A15004028CF2B3069319C56A7618  CRLF=0  BOM=False  <390K=True
+OLD  op_kernel/radius_tiling.h                1562 B  md5=1036A15004028CF2B3069319C56A7618  CRLF=0  BOM=False  <390K=True
+
+NEW  op_kernel/tiling_key_radius.h            3430 B  md5=AFADA4AE46BF3485043760DD0BD40BDE  CRLF=0  BOM=False  <390K=True
+OLD  op_kernel/tiling_key_radius.h            3430 B  md5=AFADA4AE46BF3485043760DD0BD40BDE  CRLF=0  BOM=False  <390K=True
+
+--- B. workspace==0 ---
+  NEW L264: currentWorkspace = context->GetWorkspaceSizes(1);
+  NEW L265: currentWorkspace[0] = 0;
+  OLD L264: currentWorkspace = context->GetWorkspaceSizes(1);
+  OLD L265: currentWorkspace[0] = 0;
+
+--- C. RADIUS_PROBE definition / probe hook decl ---
+  L3855  #ifdef RADIUS_PROBE
+  L3934  #ifdef RADIUS_PROBE
+  L4059  #ifdef RADIUS_PROBE
+  L4227  #ifdef RADIUS_PROBE
+  L4285  #ifdef RADIUS_PROBE
+  L4335  #ifdef RADIUS_PROBE
+  L4735  #ifdef RADIUS_PROBE
+  L4745  #ifdef RADIUS_PROBE
+  L4774  #ifdef RADIUS_PROBE
+  L4794  #ifdef RADIUS_PROBE
+  L4911  #ifdef RADIUS_PROBE
+  L4923  #ifdef RADIUS_PROBE
+  L5015  #ifdef RADIUS_PROBE
+  L5068  #ifdef RADIUS_PROBE
+  L5325  #ifdef RADIUS_PROBE
+  L5738  #ifdef RADIUS_PROBE
+  L5774  #ifdef RADIUS_PROBE
+  L5781  #ifdef RADIUS_PROBE
+  L5814  #ifdef RADIUS_PROBE
+  L5820  #ifdef RADIUS_PROBE
+  L5828  #ifdef RADIUS_PROBE
+
+  RadiusProbeHook occurrences: 28
+  #define RADIUS_PROBE : False
+  #include lines:
+    L2     #include "kernel_operator.h"
+    L6     #include "radius_tiling.h"
+    L7     #include "tiling_key_radius.h"

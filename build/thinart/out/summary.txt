@@ -1,0 +1,595 @@
+=== us ===
+   16782  __mingw_sformat
+    8250  __strtodg
+    7904  bool RadiusGridScan<3, true>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long) [clone .isra.0]
+    7808  void RadiusRunRange<3, true, true, false>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    7632  bool RadiusGridScan<2, false>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long) [clone .isra.0]
+    7376  bool RadiusGridScan<3, false>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long) [clone .isra.0]
+    7328  bool RadiusGridScan<2, true>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long) [clone .isra.0]
+    7232  bool RadiusSmallDirect<2, false>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long, bool)
+    7120  main
+    6400  void RadiusRunRange<2, true, true, false>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    5494  __gdtoa
+    5120  bool RadiusSmallDirect<3, true>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long, bool)
+    5056  bool RadiusSmallDirect<2, true>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long, bool)
+    4864  bool RadiusSmallDirect<3, false>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long, bool)
+    4416  bool RadiusTile4Scan<2, false, AscendC::half>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    4416  bool RadiusTile4Scan<2, true, AscendC::half>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    4352  void RadiusRunRange<3, false, true, false>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    4192  void RadiusScanBlock<3, true, 4>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    4176  void RadiusScanBlock<3, true, 8>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    4112  void RadiusScanBlock<3, true, 2>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    4032  void RadiusRunRange<2, false, true, false>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    3488  void RadiusScanBlock<3, true, 1>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    3344  void RadiusScanBlock<2, true, 8>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    3205  __mingw_pformat
+    3184  void RadiusScanBlock<2, true, 2>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    2960  void RadiusScanBlock<2, true, 4>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    2752  __gethex_D2A
+    2576  void RadiusScanBlock<2, true, 1>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    1712  void RadiusScanBlock<3, false, 8>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    1600  void RadiusScanBlock<2, false, 8>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    1584  void RadiusScanBlock<3, false, 2>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    1568  void RadiusScanBlock<3, false, 4>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    1456  void RadiusScanBlock<2, false, 4>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    1392  void RadiusScanBlock<2, false, 2>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    1245  __pformat_emit_xfloat
+    1152  void RadiusScanBlock<3, false, 1>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    1040  void RadiusScanBlock<2, false, 1>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+     983  __hexnan_D2A
+     970  __pformat_emit_float
+     952  rvOK
+     899  __pformat_int
+     894  do_pseudo_reloc
+     880  AscendC::CompareScalar(AscendC::LocalTensor<unsigned char>, AscendC::LocalTensor<float> const&, float, AscendC::CMPMODE, unsigned int) [clone .isra.0]
+     864  void RadiusChainBatch<float>(AscendC::LocalTensor<float>, AscendC::LocalTensor<float>, AscendC::LocalTensor<float>, AscendC::LocalTensor<float>, float const*, float const*, unsigned int, unsigned int, unsigned int, float, AscendC::LocalTensor<unsigned char>) [clone .isra.0]
+     844  __g__fmt
+     803  __tmainCRTStartup
+     798  __pformat_xint
+     734  mark_section_writable
+     642  __quorem_D2A
+     640  _gnu_exception_handler
+     608  __sum_D2A
+     578  __strtopx
+     550  __mult_D2A
+     505  __diff_D2A
+     467  __pformat_gfloat
+     464  void RadiusLoadPoint<3, true>(unsigned char*, long long, float&, float&, float&)
+     462  __mbrtowc_cp
+     448  std::vector<long long, std::allocator<long long> >::_M_fill_assign(unsigned long long, long long const&)
+     445  __pow5mult_D2A
+     432  __d2b_D2A
+     416  std::vector<long long, std::allocator<long long> >::_M_default_append(unsigned long long)
+     399  main.cold
+     397  __lshift_D2A
+     390  __b2d_D2A
+     372  __add_nanbits_D2A
+     369  wcsrtombs
+     351  __pformat_wputchars
+     349  __pformat_xdouble
+     348  __rshift_D2A
+     341  mbsrtowcs
+     328  __pformat_emit_efloat
+     328  in_ch
+     325  __pformat_emit_radix_point
+     321  __Balloc_D2A
+     319  duplicate_ppstrings
+     306  dtoa_lock
+     304  __strtod
+     304  _matherr
+     302  __multadd_D2A
+     301  __pformat_cvt
+     298  bitstob
+     289  __s2b_D2A
+     281  __pformat_xldouble
+     267  __increment_D2A
+     260  check_managed_app
+     256  io_tok(_iobuf*)
+     255  __mingw_TLScallback
+     255  __pformat_putchars
+     235  __pformat_emit_inf_or_nan
+     228  __mingw_enum_import_library_names
+     221  release_ptrs
+     217  __set_ones_D2A
+     216  restore_modified_sections
+     208  __any_on_D2A
+     208  __cmp_D2A
+     208  __pformat_float
+     208  __strtof
+     208  AscendC::Cast(AscendC::LocalTensor<long long>, AscendC::LocalTensor<int> const&, AscendC::RoundMode, int) [clone .isra.0]
+     207  match_string
+     198  _FindPESectionByName
+     195  cleanup_return
+     193  ___w64_mingwthr_remove_key_dtor
+     192  __wcrtomb_cp
+     192  AscendC::Cast(AscendC::LocalTensor<float>, AscendC::LocalTensor<AscendC::half> const&, AscendC::RoundMode, int) [clone .isra.0]
+     176  __gcc_register_frame
+     176  _pei386_runtime_relocator
+     176  io_unhex(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+     176  back_ch
+     172  _FindPESectionExec
+     171  __copybits_D2A
+     171  __pformat_efloat
+     161  ___w64_mingwthr_add_key_dtor
+     161  __ratio_D2A
+     160  AscendC::Cast(AscendC::LocalTensor<int>, AscendC::LocalTensor<float> const&, AscendC::RoundMode, int) [clone .isra.0]
+     160  std::vector<long long, std::allocator<long long> >::vector(unsigned long long, long long const&, std::allocator<long long> const&) [clone .isra.0]
+     160  void std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_construct<true>(char const*, unsigned long long)
+     159  __lo0bits_D2A
+     159  __mingwthr_run_key_dtors
+     159  resize_wbuf
+     156  __dyn_tls_init
+     153  .text
+     153  _FindPESection
+     150  _unlock_file
+     149  all_on
+     144  __fpclassifyl
+     144  __mingw_vsscanf
+     144  __pformat_int_bufsiz
+     144  void AscendC::GatherMask<int>(AscendC::LocalTensor<int>, AscendC::LocalTensor<int> const&, AscendC::LocalTensor<unsigned int> const&, bool, unsigned int, AscendC::GatherMaskParams, unsigned long long&) [clone .isra.0]
+     143  __trailz_D2A
+     139  __Bfree_D2A
+     138  _lock_file
+     134  __pformat_puts
+     134  __pformat_wcputs
+     134  mbrtowc
+     132  __pformat_putc
+     131  __match_D2A
+     128  __fpclassify
+     128  __tcf_ZN12_GLOBAL__N_1L12g_v2202_dumpE
+     128  RadiusHalf2Float(unsigned short)
+     124  _ValidateImageBase
+     120  __do_global_ctors
+     120  optimize_alloc
+     119  mbrlen
+     115  __decrement_D2A
+     114  dtoa_lock_cleanup
+     113  _IsNonwritableInCurrentImage
+     112  __gcc_deregister_frame
+     112  __mingw_fprintf
+     112  void RadiusBuildDeintMask<2>(AscendC::LocalTensor<int> const&, unsigned int) [clone .isra.0]
+     112  CaseIn::~CaseIn()
+     112  std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > >::~vector()
+     112  isnanl
+     109  __nrv_alloc_D2A
+     109  __pformat_emit_numeric_value
+     106  __mingw_raise_matherr
+     101  __report_error
+      96  _initterm_e
+      96  void AscendC::DataCopy<float>(AscendC::LocalTensor<float>, AscendC::GlobalTensor<float> const&, unsigned int) [clone .isra.0]
+      96  isnan
+      95  wcrtomb
+      93  mantbits
+      85  resize_gcollect
+      82  __pformat_ecvt
+      82  __pformat_fcvt
+      82  __rv_alloc_D2A
+      80  __mingw_GetSectionCount
+      80  __mingw_GetSectionForAddress
+      80  __mingw_sscanf
+      80  void AscendC::DataCopy<AscendC::half>(AscendC::LocalTensor<AscendC::half>, AscendC::GlobalTensor<AscendC::half> const&, unsigned int) [clone .isra.0]
+      80  strnlen
+      80  wcsnlen
+      79  __freedtoa
+      79  get_va_nth
+      78  strtold
+      71  __dyn_tls_dtor
+      71  __write_memory
+      70  __i2b_D2A
+      68  __strcp_D2A
+      68  dtoa_unlock
+      64  __hi0bits_D2A
+      64  ___chkstk_ms
+      64  void AscendC::Mul<float>(AscendC::LocalTensor<float>, AscendC::LocalTensor<float> const&, AscendC::LocalTensor<float> const&, unsigned int) [clone .isra.0]
+      64  void AscendC::Adds<float>(AscendC::LocalTensor<float>, AscendC::LocalTensor<float> const&, float, unsigned int) [clone .isra.0]
+      64  void AscendC::Gather<float>(AscendC::LocalTensor<float>, AscendC::LocalTensor<float> const&, AscendC::LocalTensor<unsigned int> const&, unsigned int, unsigned int) [clone .isra.0]
+      64  std::vector<long long, std::allocator<long long> >::resize(unsigned long long)
+      63  __do_global_dtors
+      59  init_fpreg_ldouble
+      54  __mingw_setusermatherr
+      52  _GetPEImageBase
+      51  mingw_set_invalid_parameter_handler
+      48  __acrt_iob_func
+      48  _GLOBAL__sub_I_main
+      41  __main
+      37  atexit
+      32  _configthreadlocale
+      30  AscendC::CompareScalar(AscendC::LocalTensor<unsigned char>, AscendC::LocalTensor<float> const&, float, AscendC::CMPMODE, unsigned int) [clone .isra.0] [clone .cold]
+      29  __tlregdtor
+      23  __mingw_invalidParameterHandler
+      22  .l_start
+      22  .l_startw
+      21  io_unhex(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) [clone .cold]
+      17  io_tok(_iobuf*) [clone .cold]
+      16  .weak.__deregister_frame_info.hmod_libgcc
+      16  .weak.__register_frame_info.hmod_libgcc
+      16  __p___initenv
+      16  __p__commode
+      16  __p__fmode
+      16  _setargv
+      16  std::_Vector_base<unsigned char, std::allocator<unsigned char> >::~_Vector_base() [clone .isra.0]
+      16  std::_Vector_base<long long, std::allocator<long long> >::~_Vector_base() [clone .isra.0]
+      16  std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_dispose()
+      16  DeleteCriticalSection
+      16  fpreset
+      16  register_frame_ctor
+      15  mainCRTStartup
+      15  WinMainCRTStartup
+      13  std::vector<long long, std::allocator<long long> >::vector(unsigned long long, long long const&, std::allocator<long long> const&) [clone .isra.0] [clone .cold]
+      13  mingw_get_invalid_parameter_handler
+      10  .l_end
+      10  .l_endw
+       8  ___lc_codepage_func
+       8  ___mb_cur_max_func
+       8  __C_specific_handler
+       8  __emutls_get_address
+       8  __getmainargs
+       8  __gxx_personality_seh0
+       8  __iob_func
+       8  __set_app_type
+       8  __setusermatherr
+       8  _amsg_exit
+       8  _cexit
+       8  _crt_atexit
+       8  _errno
+       8  _initterm
+       8  _lock
+       8  _unlock
+       8  _Unwind_Resume
+       8  operator delete(void*, unsigned long long)
+       8  std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_create(unsigned long long&, unsigned long long)
+       8  std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_mutate(unsigned long long, unsigned long long, char const*, unsigned long long)
+       8  operator new(unsigned long long)
+       8  std::__throw_length_error(char const*)
+       8  abort
+       8  atoll
+       8  calloc
+       8  EnterCriticalSection
+       8  exit
+       8  fclose
+       8  fgetc
+       8  fopen
+       8  fprintf
+       8  fputc
+       8  free
+       8  FreeLibrary
+       8  getc
+       8  GetLastError
+       8  GetModuleHandleA
+       8  GetProcAddress
+       8  InitializeCriticalSection
+       8  IsDBCSLeadByteEx
+       8  isdigit
+       8  isspace
+       8  isxdigit
+       8  LeaveCriticalSection
+       8  LoadLibraryA
+       8  localeconv
+       8  malloc
+       8  memcmp
+       8  memcpy
+       8  memset
+       8  MultiByteToWideChar
+       8  realloc
+       8  SetUnhandledExceptionFilter
+       8  signal
+       8  Sleep
+       8  strerror
+       8  strlen
+       8  strncmp
+       8  strtol
+       8  strtoll
+       8  strtoul
+       8  strtoull
+       8  TlsGetValue
+       8  tolower
+       8  ungetc
+       8  vfprintf
+       8  VirtualProtect
+       8  VirtualQuery
+       8  wcslen
+       8  WideCharToMultiByte
+=== ms ===
+   16782  __mingw_sformat
+    8250  __strtodg
+    7872  bool RadiusGridScan<3, true>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long) [clone .isra.0]
+    7632  bool RadiusGridScan<2, false>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long) [clone .isra.0]
+    7552  void RadiusRunRange<3, true, false, false>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    7376  bool RadiusGridScan<3, false>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long) [clone .isra.0]
+    7296  bool RadiusGridScan<2, true>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long) [clone .isra.0]
+    7152  main
+    6720  bool RadiusUbDirect<2, false>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long) [clone .isra.0]
+    6528  void RadiusRunRange<2, true, false, false>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    6400  void RadiusCellExactFast<3>(RadiusCoreArgs const&, RadiusCellUB&, long long, int, int, int)
+    6336  void RadiusCellExactFast<2>(RadiusCoreArgs const&, RadiusCellUB&, long long, int, int, int)
+    5494  __gdtoa
+    4608  bool RadiusTile4Scan<2, true, AscendC::half>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    4480  void RadiusRunRange<3, false, false, false>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    4480  void RadiusCellGroup<3, true>(RadiusCoreArgs const&, RadiusCellUB&, long long, int, int)
+    4416  bool RadiusTile4Scan<2, false, AscendC::half>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    4416  bool RadiusQueryCells<3, false>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    4288  bool RadiusQueryCells<3, true>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    4160  bool RadiusQueryCells<2, true>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    4096  void RadiusRunRange<2, false, false, false>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    4096  void RadiusCellGroup<2, true>(RadiusCoreArgs const&, RadiusCellUB&, long long, int, int)
+    4096  bool RadiusQueryCells<2, false>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    4032  void RadiusCellGroup<3, false>(RadiusCoreArgs const&, RadiusCellUB&, long long, int, int)
+    4032  void RadiusScanBlock<3, true, 8>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    3744  void RadiusScanBlock<3, true, 4>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    3712  void RadiusCellGroup<2, false>(RadiusCoreArgs const&, RadiusCellUB&, long long, int, int)
+    3648  int RadiusCellExact<3>(RadiusCoreArgs const&, RadiusCellUB&, long long, int, int, int, bool)
+    3520  int RadiusCellExact<2>(RadiusCoreArgs const&, RadiusCellUB&, long long, int, int, int, bool)
+    3424  void RadiusScanBlock<3, true, 2>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    3344  void RadiusScanBlock<2, true, 8>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    3296  void RadiusScanBlock<3, true, 1>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    3205  __mingw_pformat
+    2960  void RadiusScanBlock<2, true, 4>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    2944  void RadiusScanBlock<2, true, 2>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    2752  __gethex_D2A
+    2576  void RadiusScanBlock<2, true, 1>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    1696  void RadiusScanBlock<3, false, 8>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    1600  void RadiusScanBlock<2, false, 8>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    1584  void RadiusScanBlock<3, false, 2>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    1568  void RadiusScanBlock<3, false, 4>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    1456  void RadiusScanBlock<2, false, 4>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    1392  void RadiusScanBlock<2, false, 2>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    1344  void RadiusCellLoad<3, true>(RadiusCellUB&, unsigned char*, long long, int)
+    1245  __pformat_emit_xfloat
+    1152  void RadiusScanBlock<3, false, 1>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    1040  void RadiusScanBlock<2, false, 1>(RadiusCoreArgs const&, long long, long long, long long, long long, long long, long long)
+    1024  void RadiusCellLoad<2, true>(RadiusCellUB&, unsigned char*, long long, int)
+     983  __hexnan_D2A
+     970  __pformat_emit_float
+     952  rvOK
+     928  void RadiusBuildDeintMask<3>(AscendC::LocalTensor<int> const&, unsigned int)
+     899  __pformat_int
+     894  do_pseudo_reloc
+     880  AscendC::CompareScalar(AscendC::LocalTensor<unsigned char>, AscendC::LocalTensor<float> const&, float, AscendC::CMPMODE, unsigned int) [clone .isra.0]
+     864  void RadiusChainBatch<float>(AscendC::LocalTensor<float>, AscendC::LocalTensor<float>, AscendC::LocalTensor<float>, AscendC::LocalTensor<float>, float const*, float const*, unsigned int, unsigned int, unsigned int, float, AscendC::LocalTensor<unsigned char>) [clone .isra.0]
+     844  __g__fmt
+     803  __tmainCRTStartup
+     798  __pformat_xint
+     768  void RadiusCellLoad<3, false>(RadiusCellUB&, unsigned char*, long long, int)
+     734  mark_section_writable
+     704  void RadiusCellLoad<2, false>(RadiusCellUB&, unsigned char*, long long, int)
+     642  __quorem_D2A
+     640  _gnu_exception_handler
+     608  __sum_D2A
+     578  __strtopx
+     550  __mult_D2A
+     505  __diff_D2A
+     467  __pformat_gfloat
+     464  void RadiusLoadPoint<3, true>(unsigned char*, long long, float&, float&, float&)
+     462  __mbrtowc_cp
+     448  std::vector<long long, std::allocator<long long> >::_M_fill_assign(unsigned long long, long long const&)
+     445  __pow5mult_D2A
+     432  __d2b_D2A
+     431  main.cold
+     416  std::vector<long long, std::allocator<long long> >::_M_default_append(unsigned long long)
+     397  __lshift_D2A
+     390  __b2d_D2A
+     372  __add_nanbits_D2A
+     369  wcsrtombs
+     351  __pformat_wputchars
+     349  __pformat_xdouble
+     348  __rshift_D2A
+     341  mbsrtowcs
+     328  __pformat_emit_efloat
+     328  in_ch
+     325  __pformat_emit_radix_point
+     321  __Balloc_D2A
+     319  duplicate_ppstrings
+     306  dtoa_lock
+     304  __strtod
+     304  _matherr
+     302  __multadd_D2A
+     301  __pformat_cvt
+     298  bitstob
+     289  __s2b_D2A
+     281  __pformat_xldouble
+     267  __increment_D2A
+     260  check_managed_app
+     256  io_tok(_iobuf*)
+     255  __mingw_TLScallback
+     255  __pformat_putchars
+     235  __pformat_emit_inf_or_nan
+     228  __mingw_enum_import_library_names
+     221  release_ptrs
+     217  __set_ones_D2A
+     216  restore_modified_sections
+     208  __any_on_D2A
+     208  __cmp_D2A
+     208  __pformat_float
+     208  __strtof
+     207  match_string
+     198  _FindPESectionByName
+     195  cleanup_return
+     193  ___w64_mingwthr_remove_key_dtor
+     192  __wcrtomb_cp
+     176  __gcc_register_frame
+     176  _pei386_runtime_relocator
+     176  io_unhex(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+     176  AscendC::Cast(AscendC::LocalTensor<long long>, AscendC::LocalTensor<int> const&, AscendC::RoundMode, int) [clone .isra.0]
+     176  back_ch
+     172  _FindPESectionExec
+     171  __copybits_D2A
+     171  __pformat_efloat
+     161  ___w64_mingwthr_add_key_dtor
+     161  __ratio_D2A
+     160  std::vector<long long, std::allocator<long long> >::vector(unsigned long long, long long const&, std::allocator<long long> const&) [clone .isra.0]
+     160  void std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_construct<true>(char const*, unsigned long long)
+     159  __lo0bits_D2A
+     159  __mingwthr_run_key_dtors
+     159  resize_wbuf
+     156  __dyn_tls_init
+     153  .text
+     153  _FindPESection
+     150  _unlock_file
+     149  all_on
+     144  __fpclassifyl
+     144  __mingw_vsscanf
+     144  __pformat_int_bufsiz
+     144  void AscendC::GatherMask<int>(AscendC::LocalTensor<int>, AscendC::LocalTensor<int> const&, AscendC::LocalTensor<unsigned int> const&, bool, unsigned int, AscendC::GatherMaskParams, unsigned long long&) [clone .isra.0]
+     143  __trailz_D2A
+     139  __Bfree_D2A
+     138  _lock_file
+     134  __pformat_puts
+     134  __pformat_wcputs
+     134  mbrtowc
+     132  __pformat_putc
+     131  __match_D2A
+     128  __fpclassify
+     128  __tcf_ZN12_GLOBAL__N_1L12g_v2202_dumpE
+     128  RadiusHalf2Float(unsigned short)
+     124  _ValidateImageBase
+     120  __do_global_ctors
+     120  optimize_alloc
+     119  mbrlen
+     115  __decrement_D2A
+     114  dtoa_lock_cleanup
+     113  _IsNonwritableInCurrentImage
+     112  __gcc_deregister_frame
+     112  __mingw_fprintf
+     112  void RadiusBuildDeintMask<2>(AscendC::LocalTensor<int> const&, unsigned int) [clone .isra.0]
+     112  CaseIn::~CaseIn()
+     112  std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > >::~vector()
+     112  isnanl
+     109  __nrv_alloc_D2A
+     109  __pformat_emit_numeric_value
+     106  __mingw_raise_matherr
+     101  __report_error
+      96  _initterm_e
+      96  void AscendC::DataCopy<float>(AscendC::LocalTensor<float>, AscendC::GlobalTensor<float> const&, unsigned int) [clone .isra.0]
+      96  isnan
+      95  wcrtomb
+      93  mantbits
+      85  resize_gcollect
+      82  __pformat_ecvt
+      82  __pformat_fcvt
+      82  __rv_alloc_D2A
+      80  __mingw_GetSectionCount
+      80  __mingw_GetSectionForAddress
+      80  __mingw_sscanf
+      80  void AscendC::DataCopy<AscendC::half>(AscendC::LocalTensor<AscendC::half>, AscendC::GlobalTensor<AscendC::half> const&, unsigned int) [clone .isra.0]
+      80  strnlen
+      80  wcsnlen
+      79  __freedtoa
+      79  get_va_nth
+      78  strtold
+      71  __dyn_tls_dtor
+      71  __write_memory
+      70  __i2b_D2A
+      68  __strcp_D2A
+      68  dtoa_unlock
+      64  __hi0bits_D2A
+      64  ___chkstk_ms
+      64  void AscendC::Add<float>(AscendC::LocalTensor<float>, AscendC::LocalTensor<float> const&, AscendC::LocalTensor<float> const&, unsigned int) [clone .isra.0]
+      64  void AscendC::Mul<float>(AscendC::LocalTensor<float>, AscendC::LocalTensor<float> const&, AscendC::LocalTensor<float> const&, unsigned int) [clone .isra.0]
+      64  void AscendC::Adds<float>(AscendC::LocalTensor<float>, AscendC::LocalTensor<float> const&, float, unsigned int) [clone .isra.0]
+      64  void AscendC::Adds<int>(AscendC::LocalTensor<int>, AscendC::LocalTensor<int> const&, int, unsigned int) [clone .isra.0]
+      64  std::vector<long long, std::allocator<long long> >::resize(unsigned long long)
+      63  __do_global_dtors
+      59  init_fpreg_ldouble
+      54  __mingw_setusermatherr
+      52  _GetPEImageBase
+      51  mingw_set_invalid_parameter_handler
+      48  __acrt_iob_func
+      41  __main
+      37  atexit
+      32  _configthreadlocale
+      30  AscendC::CompareScalar(AscendC::LocalTensor<unsigned char>, AscendC::LocalTensor<float> const&, float, AscendC::CMPMODE, unsigned int) [clone .isra.0] [clone .cold]
+      29  __tlregdtor
+      23  __mingw_invalidParameterHandler
+      22  .l_start
+      22  .l_startw
+      21  io_unhex(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) [clone .cold]
+      17  io_tok(_iobuf*) [clone .cold]
+      16  .weak.__deregister_frame_info.hmod_libgcc
+      16  .weak.__register_frame_info.hmod_libgcc
+      16  __p___initenv
+      16  __p__commode
+      16  __p__fmode
+      16  _GLOBAL__sub_I_main
+      16  _setargv
+      16  std::_Vector_base<unsigned char, std::allocator<unsigned char> >::~_Vector_base() [clone .isra.0]
+      16  std::_Vector_base<long long, std::allocator<long long> >::~_Vector_base() [clone .isra.0]
+      16  std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_dispose()
+      16  DeleteCriticalSection
+      16  fpreset
+      16  register_frame_ctor
+      15  mainCRTStartup
+      15  WinMainCRTStartup
+      13  std::vector<long long, std::allocator<long long> >::vector(unsigned long long, long long const&, std::allocator<long long> const&) [clone .isra.0] [clone .cold]
+      13  mingw_get_invalid_parameter_handler
+      10  .l_end
+      10  .l_endw
+       8  ___lc_codepage_func
+       8  ___mb_cur_max_func
+       8  __C_specific_handler
+       8  __emutls_get_address
+       8  __getmainargs
+       8  __gxx_personality_seh0
+       8  __iob_func
+       8  __set_app_type
+       8  __setusermatherr
+       8  _amsg_exit
+       8  _cexit
+       8  _crt_atexit
+       8  _errno
+       8  _initterm
+       8  _lock
+       8  _unlock
+       8  _Unwind_Resume
+       8  operator delete(void*, unsigned long long)
+       8  std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_create(unsigned long long&, unsigned long long)
+       8  std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_mutate(unsigned long long, unsigned long long, char const*, unsigned long long)
+       8  operator new(unsigned long long)
+       8  std::__throw_length_error(char const*)
+       8  abort
+       8  atoll
+       8  calloc
+       8  EnterCriticalSection
+       8  exit
+       8  fclose
+       8  fgetc
+       8  fopen
+       8  fprintf
+       8  fputc
+       8  free
+       8  FreeLibrary
+       8  getc
+       8  GetLastError
+       8  GetModuleHandleA
+       8  GetProcAddress
+       8  InitializeCriticalSection
+       8  IsDBCSLeadByteEx
+       8  isdigit
+       8  isspace
+       8  isxdigit
+       8  LeaveCriticalSection
+       8  LoadLibraryA
+       8  localeconv
+       8  malloc
+       8  memcmp
+       8  memcpy
+       8  memset
+       8  MultiByteToWideChar
+       8  realloc
+       8  SetUnhandledExceptionFilter
+       8  signal
+       8  Sleep
+       8  strerror
+       8  strlen
+       8  strncmp
+       8  strtol
+       8  strtoll
+       8  strtoul
+       8  strtoull
+       8  TlsGetValue
+       8  tolower
+       8  ungetc
+       8  vfprintf
+       8  VirtualProtect
+       8  VirtualQuery
+       8  wcslen
+       8  WideCharToMultiByte

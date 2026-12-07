@@ -1,0 +1,192 @@
+### v2221-s4pack-c4dma -> v2226-c3-break   hunks=14  +100/-7  bytes 338009 -> 344917 (+6908)
+
+--- hunk insert  基准 L3587..L3586  ->  新 L3587..L3591
+      3585| 
+      3586| // ===== [v2045 · 升级 1] `RadiusCsrUB` 参数化：DD==2（c4）与 v2043 **逐字节相同**，DD==3（c5）另开一版 =====
+      3587| template <int DD>
+      3588| struct RadiusCsrUB {
+  +       | // ===== [v2226] 三道刀的总闸（1=开；bisect / 回退用，改这一个数字即可逐刀开关）=====
+  +       | static constexpr int V2226_PACKV    = 1;   // 阶段 2 向量域算 (x,y) 打包字，阶段 4 少 2 次 UB 读
+  +       | static constexpr int V2226_CIDMOV   = 1;   // 阶段 2 格号缓存改整块 `Adds<int32_t>`
+  +       | static constexpr int V2226_HISTSCAN = 1;   // 阶段 3 四十行直方图前缀改 Hillis-Steele 扫描
+  +       | 
+
+--- hunk insert  基准 L3703..L3702  ->  新 L3708..L3728
+      3701| static_assert(RadiusCsrUB<3>::ubEnd <= 192512, "v2174 DD==3 csr UB end");
+      3702| 
+      3703| 
+      3704| // ============== [v2032] 格首排池：`Sort32` + 两级 `MrgSort`，把 3×3 邻域池按**原始 j 升序**一次排好 ==============
+  +       | 
+  +       | // ===== [v2226 · HISTSCAN] 40 核转置直方图的 40 行前缀：Hillis-Steele 原地扫描 =====
+  +       | //   旧：40 步**依赖链**（`Adds(pre[r],acc)` + `Add(acc,acc,row_r)`），每步付依赖链价 73 ⇒ ≈2.9 k/直方图。
+  +       | //   新：6 级（d=1,2,4,8,16,32）各一条**独立** `Add`：先把 `A[d·sLen,40·sLen)` 镜像进 `B`，
+  +       | //   再 `Add(A+d·sLen, B+d·sLen, B, (40-d)·sLen)` ⇒ `incl[r]=Σ_{0..r}`，写回 `row0=tot=incl[39]`、
+  +       | //   `row r=incl[r-1]`（与父包行语义**逐字节同构**）。计数是精确整数 ⇒ 结合律重排**逐位等价**。
+  +       | //   缓冲 `A=hblk[0,40sLen)`、`B=hblk[40sLen,80sLen)`（c3 档 sLen<=8 ⇒ 640 float）。
+  +       | template <int DD>
+  +       | __aicore__ inline void RadiusHistScan40(LocalTensor<float> hblk, int32_t sLen) {
+  +       |     if (sLen <= 0) { return; }
+  +       |     LocalTensor<float> A = hblk;                            // hblk[0, 40*sLen)    = 40 核的行
+  +       |     LocalTensor<float> B = hblk[(uint32_t)(40 * sLen)];     // hblk[40*sLen, 80*sLen) = 全量镜像
+  +       |     const uint32_t tot40 = (uint32_t)(40 * sLen);
+  +       |     for (int32_t d = 1; d < 40; d <<= 1) {
+  +       |         const uint32_t rest = (uint32_t)((40 - d) * sLen);
+  +       |         Adds(B, A, 0.0f, tot40);                            // 整块镜像（含 [0,d) 段，否则下一级读到陈旧值）
+  +       |         PipeBarrier<PIPE_V>();
+  +       |         Add(A[(uint32_t)(d * sLen)], B[(uint32_t)(d * sLen)], B, rest);
+  +       |         PipeBarrier<PIPE_V>();
+  +       |     }
+  +       | }
+
+--- hunk insert  基准 L4487..L4486  ->  新 L4513..L4529
+      4485|     const int32_t cidBase = useHalo ? ((gp + 7) & ~7) : 0;      // 阶段 3 坡道占 [0, cidBase)
+      4486|     const bool cidCache = (npt + nq <= (int64_t)((int32_t)RadiusCsrUB<DD>::pcap - cidBase));
+      4487|     LocalTensor<int32_t> cidTabI = u.row32[3 * RadiusCsrUB<DD>::pblk];
+      4488|     LocalTensor<uint32_t> cidTab = cidTabI.template ReinterpretCast<uint32_t>();
+  +       |     // ===== [v2226 · PACKV] f16s 档：(x,y) 的 fp16 打包字改在阶段 2 的向量域一次算好 =====
+  +       |     //   旧：阶段 4 每点 2 次 `u.raw` 标量读（7.4×2）+ 2 次位桩 + 移位或 ≈ 24.8 cycle/点（c3 档 410 点 = 10.2 k）。
+  +       |     //   新：一条 `Cast(half, float, CAST_RINT, 2*len)` 产出**交错**半精度面 ⇒ 4 B 视图第 t 个字
+  +       |     //   恰是 `F16Bits(x) | F16Bits(y)<<16`，与旧式**逐位同值**（RNE ↔ RNE）。落 `u.dd` 尾部：
+  +       |     //   该缓冲本阶段只有 `cidP`（`[cidBase, cidBase+npt+nq)`）在用，阶段 3 不碰，阶段 5 才覆写。
+  +       |     //   `pkBase` 取 8 字（32 B）对齐 —— 向量写按 32 B 落盘，非对齐基址会 507035。
+  +       |     const int64_t pkBase64 = ((int64_t)cidBase + npt + nq + 7) & ~(int64_t)7;
+  +       |     const int32_t pkBase = (int32_t)pkBase64;
+  +       |     const bool packP = (V2226_PACKV != 0) && f16s && (!useHalo)
+  +       |                     && (pkBase64 + (int64_t)((npt + 15) & ~(int64_t)7) <= (int64_t)RadiusCsrUB<DD>::pcap);
+  +       |     // [v2226 · CIDMOV] 点侧整块搬的对齐/容量门：基址 `cidBase + pb0` 是 8 字对齐（`cidBase` 8 对齐、
+  +       |     //   `pb0` 是 `pblk` 倍数），末字向上取 8 对齐后再留 8 字余量 ⇒ 32 B 落盘粒度最多多写 7 字，
+  +       |     //   全部落回本阶段自己的 `cidP` 区间，不越 `pcap`、不碰别的平面。
+  +       |     const bool cidVec = cidCache &&
+  +       |         ((int64_t)cidBase + ((npt + 7) & ~(int64_t)7) + 8 <= (int64_t)RadiusCsrUB<DD>::pcap);
+  +       |     LocalTensor<uint32_t> pkU = u.dd.template ReinterpretCast<uint32_t>();
+  +       |     LocalTensor<half> pkH = u.dd.template ReinterpretCast<half>();
+
+--- hunk insert  基准 L4522..L4521  ->  新 L4565..L4569
+      4520|         PipeBarrier<PIPE_V>();                      // DMA/Cast 写 raw -> V `Gather` 读
+      4521|         // [v2174] 格号整条算进向量域 ⇒ 下面每点只剩 1 次 UB 标量读（旧：3 读 + 2 乘 + 3 截断）
+      4522|         RadiusCsrCidInt<DD>(u, u.raw, cidTab, gmn, iv, gn, len, gx, gy);
+      4523|         PipeBarrier<PIPE_ALL>();                    // V 写 int32 格号平面 -> S 读（下面逐点标量累计）
+  +       |         const int32_t pb0 = (int32_t)(st - p0);
+  +       |         // [v2226 · PACKV] 打包字在向量域算（`raw` 此刻还没被 `RadiusCsrCidInt` 之后的任何东西动过）
+  +       |         if (packP) {
+  +       |             Cast(pkH[(uint32_t)(2 * pkBase + 2 * pb0)], u.raw, RoundMode::CAST_RINT, (uint32_t)(2 * len));
+  +       |         }
+
+--- hunk delete  基准 L4524..L4524  ->  新 L4572..L4571
+      4522|         RadiusCsrCidInt<DD>(u, u.raw, cidTab, gmn, iv, gn, len, gx, gy);
+      4523|         PipeBarrier<PIPE_ALL>();                    // V 写 int32 格号平面 -> S 读（下面逐点标量累计）
+  -   4524|         const int32_t pb0 = (int32_t)(st - p0);
+      4525|         for (int32_t t = 0; t < len; ++t) {
+      4526|             const int32_t cid = u.cidA.GetValue((uint32_t)t);
+
+--- hunk replace  基准 L4528..L4528  ->  新 L4575..L4585
+      4526|             const int32_t cid = u.cidA.GetValue((uint32_t)t);
+      4527|             u.cAcc.SetValue((uint32_t)cid, u.cAcc.GetValue((uint32_t)cid) + 1.0f);
+  -   4528|             if (cidCache) { cidP.SetValue((uint32_t)(cidBase + pb0 + t), cid); }
+      4529|         }
+      4530|     }
+  +       |         }
+  +       |         // [v2226 · CIDMOV] 格号缓存改整块向量搬：旧式每点 1 次 UB 标量存（7.4/点 ⇒ 410 点 = 3.0 k）纯浪费；
+  +       |         //   `u.cidA` 此时完好、长度 `len` 已知，`Adds<int32_t>` 是本仓真机跑过的形态。
+  +       |         //   `cidVec` 是对齐/容量门：基址 `cidBase + pb0` 是 8 字（32 B）对齐（`cidBase` 8 对齐、`pb0` 是 `pblk` 倍数），
+  +       |         //   再要求"末字向上取 8 对齐后仍留 8 字余量"⇒ 32 B 写粒度溢出最多 7 字，落回本阶段自己的 `u.dd`，不越界。
+  +       |         if ((V2226_CIDMOV != 0) && cidVec) {
+  +       |             Adds(cidP[(uint32_t)(cidBase + pb0)], u.cidA, (int32_t)0, (uint32_t)len);
+  +       |         } else if (cidCache) {
+  +       |             for (int32_t t2 = 0; t2 < len; ++t2) {
+  +       |                 cidP.SetValue((uint32_t)(cidBase + pb0 + t2), u.cidA.GetValue((uint32_t)t2));
+  +       |             }
+
+--- hunk replace  基准 L4547..L4547  ->  新 L4604..L4612
+      4545|             const int32_t cid = u.cidA.GetValue((uint32_t)t);
+      4546|             u.qAcc.SetValue((uint32_t)cid, u.qAcc.GetValue((uint32_t)cid) + 1.0f);
+  -   4547|             if (cidCache) { cidP.SetValue((uint32_t)(cidBase + (int32_t)npt + qb0 + t), cid); }
+      4548|         }
+      4549|     }
+  +       |         }
+  +       |         // [v2226 · CIDMOV] 同点侧：整块向量搬。**查询侧不搬**：基址 `cidBase + npt` 不是 32 B 对齐
+  +       |         //   （`npt` 是每核点数，任意值）⇒ 向量写基址非 32 B 对齐是 `ACL 507035` 的形态（AGENTS §4.1）。
+  +       |         //   查询侧每核只有十几~几十条，逐点存共 ≈200 cycle，不值得为它冒对齐风险。
+  +       |         if (cidCache) {
+  +       |             for (int32_t t2 = 0; t2 < len; ++t2) {
+  +       |                 cidP.SetValue((uint32_t)(cidBase + (int32_t)npt + qb0 + t2),
+  +       |                               u.cidA.GetValue((uint32_t)t2));
+  +       |             }
+
+--- hunk insert  基准 L4561..L4560  ->  新 L4626..L4630
+      4559|     //   sync#2b 后每核只读 2 行（tot 与本核 pre）共 2*C*4 B（较父包 40*C*4 B 降 20×）。
+      4560|     const bool shHist = (!useHalo) && (C >= 256) && ((C & 7) == 0);
+      4561|     if (shHist) {
+      4562|         const int32_t cg = C >> 3;                                // 8 格块数（32 B 对齐）
+  +       |     // [v2226 · HISTSCAN] 只给 c3 档（DD==2 ∧ FP16 ∧ !kW ∧ !halo）换扫描式前缀；
+  +       |     //   c4（DD==2 ∧ !FP16）/ c5（DD==3）走的 `shHist` 老路**一个字节不动**（`scanHist == false`）。
+  +       |     //   容量门：镜像段要 80·sLenMax 个 float，且 `sLenMax = ceil((C>>3)/40)*8`。
+  +       |     const int32_t sLenMax = (((C >> 3) + 39) / 40) * 8;
+  +       |     const bool scanHist = (V2226_HISTSCAN != 0) && shHist && (DD == 2) && FP16 && (!kW) && ((80 * sLenMax) <= (8 * 1024));
+
+--- hunk insert  基准 L4572..L4571  ->  新 L4642..L4650
+      4570|             DataCopyPad(u.hblk, gPH[(uint32_t)c0], {(uint16_t)40u, sB, gapB, 0u, 0u}, padF);
+      4571|             PipeBarrier<PIPE_ALL>();
+      4572|             Duplicate(u.cAcc, 0.0f, (uint32_t)sLen);              // running sum
+      4573|             PipeBarrier<PIPE_V>();
+  +       |             if (scanHist) {                                       // [v2226 · HISTSCAN]
+  +       |                 RadiusHistScan40<DD>(u.hblk, sLen);
+  +       |                 PipeBarrier<PIPE_ALL>();
+  +       |                 for (int32_t r = 0; r < 40; ++r) {
+  +       |                     const int32_t sr = (r == 0) ? 39 : (r - 1);   // row 0 = tot；row r = incl[r-1]
+  +       |                     DataCopyPad(gPH[(uint32_t)(r * C + c0)], u.hblk[(uint32_t)(sr * sLen)],
+  +       |                                 {1u, sB, 0u, 0u, 0u});
+  +       |                 }
+  +       |             } else {
+
+--- hunk insert  基准 L4590..L4589  ->  新 L4669..L4669
+      4588|                             {1u, sB, 0u, 0u, 0u});
+      4589|             }
+      4590|             PipeBarrier<PIPE_ALL>();
+      4591|             // --- 查询直方图分片：同结构 ---
+  +       |             }
+
+--- hunk insert  基准 L4594..L4593  ->  新 L4674..L4682
+      4592|             DataCopyPad(u.hblk, gQH[(uint32_t)c0], {(uint16_t)40u, sB, gapB, 0u, 0u}, padF);
+      4593|             PipeBarrier<PIPE_ALL>();
+      4594|             Duplicate(u.qAcc, 0.0f, (uint32_t)sLen);
+      4595|             PipeBarrier<PIPE_V>();
+  +       |             if (scanHist) {                                       // [v2226 · HISTSCAN]
+  +       |                 RadiusHistScan40<DD>(u.hblk, sLen);
+  +       |                 PipeBarrier<PIPE_ALL>();
+  +       |                 for (int32_t r = 0; r < 40; ++r) {
+  +       |                     const int32_t sr = (r == 0) ? 39 : (r - 1);
+  +       |                     DataCopyPad(gQH[(uint32_t)(r * C + c0)], u.hblk[(uint32_t)(sr * sLen)],
+  +       |                                 {1u, sB, 0u, 0u, 0u});
+  +       |                 }
+  +       |             } else {
+
+--- hunk insert  基准 L4609..L4608  ->  新 L4698..L4698
+      4607|                 DataCopyPad(gQH[(uint32_t)(r * C + c0)], u.hblk[(uint32_t)((40 + r) * sLen)],
+      4608|                             {1u, sB, 0u, 0u, 0u});
+      4609|             }
+      4610|         }
+  +       |             }
+
+--- hunk replace  基准 L4768..L4769  ->  新 L4858..L4860
+      4766|         const int32_t pb0 = (int32_t)(st - p0);
+      4767|         for (int32_t t = 0; t < len; ++t) {
+  -   4768|             const float vx = u.raw.GetValue((uint32_t)(t * DD + 0));
+  -   4769|             const float vy = u.raw.GetValue((uint32_t)(t * DD + 1));
+      4770|             const float vz = (DD == 3) ? u.raw.GetValue((uint32_t)(t * DD + 2)) : 0.0f;
+      4771|             const int32_t cid = cidCache
+  +       |             // [v2226 · PACKV] 打包档不再逐点读 `u.raw` 的两个 fp32 分量（省 14.8 cycle/点）
+  +       |             const float vx = packP ? 0.0f : u.raw.GetValue((uint32_t)(t * DD + 0));
+  +       |             const float vy = packP ? 0.0f : u.raw.GetValue((uint32_t)(t * DD + 1));
+
+--- hunk replace  基准 L4809..L4810  ->  新 L4900..L4903
+      4807|                 //   x 低 16 位 / y 高 16 位，与旧 `hSX`/`hSY` 两个 half 面**逐位同值**
+      4808|                 //   （同一个 `RadiusF32ToF16Bits`）⇒ 逐点 GM 标量存 3 次（x + y + j）降到 2 次（打包 + j）。
+  -   4809|                 pXY[(uint32_t)dst] = (uint32_t)RadiusF32ToF16Bits(vx) |
+  -   4810|                                      ((uint32_t)RadiusF32ToF16Bits(vy) << 16);
+      4811|             } else {
+      4812|                 pSX[(uint32_t)dst] = vx;
+  +       |                 // [v2226 · PACKV] 打包字直接读阶段 2 算好的 UB 面（1 次 UB 标量读，免去 2 读 + 2 转换）
+  +       |                 pXY[(uint32_t)dst] = packP
+  +       |                     ? pkU.GetValue((uint32_t)(pkBase + pb0 + t))
+  +       |                     : ((uint32_t)RadiusF32ToF16Bits(vx) | ((uint32_t)RadiusF32ToF16Bits(vy) << 16));

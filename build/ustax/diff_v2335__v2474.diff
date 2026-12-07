@@ -1,0 +1,36 @@
+--- v2335-us4-fma/op_kernel/radius.cpp
++++ v2474-t4tab/op_kernel/radius.cpp
+@@ -1383,15 +1383,25 @@
+             preNb = 0;
+         }
+ 
++        // ===== [v2474 · 本包唯一变量] 索引表建表 O(n) 标量 → O(log n) 向量倍增 ==
++        // 逐字同 `RadiusGridScan` L934–949（`v2019`），只把步长 `DD*4` 换成 `1`：
++        // 这张表的内容是 `ix[j] = j`（`st=1`），父包用 `int64` 同址视图一次写两个相邻 int32 表项，
++        // 共 `NB/2 = 1024` 次 UB 标量写/核；本包改成 8 次 seed + `ceil(log2(NB/8))` 次 `Adds<int32_t>`。
++        // 写出的字节与父包**逐位相同**（同一块 UB、同一组 int32 值，整数加法无舍入 ⇒ 无相对误差问题）。
+         {
+-            const uint32_t st = 1u;
+-            uint32_t e = 0;
+-            for (; e + 1u < (uint32_t)NB; e += 2u) {
+-                const uint64_t lo = (uint64_t)(e * st);
+-                const uint64_t hi = (uint64_t)((e + 1u) * st);
+-                ix64.SetValue(e >> 1, (int64_t)((hi << 32) | lo));
+-            }
+-            if (e < (uint32_t)NB) { ix.SetValue(e, e * st); }
++            LocalTensor<int32_t> ixt = ix.template ReinterpretCast<int32_t>();
++            const uint32_t ntab = (uint32_t)NB;
++            const uint32_t seed = (ntab < 8u) ? ntab : 8u;
++            for (uint32_t j = 0u; j < seed; ++j) {
++                ixt.SetValue(j, (int32_t)j);
++            }
++            PipeBarrier<PIPE_ALL>();
++            for (uint32_t sp = 8u; sp < ntab; sp <<= 1) {
++                const uint32_t cnt = ((ntab - sp) < sp) ? (ntab - sp) : sp;
++                const int32_t  c8  = (int32_t)((cnt + 7u) & ~7u);
++                Adds(ixt[sp], ixt, (int32_t)sp, c8);
++                PipeBarrier<PIPE_V>();
++            }
+         }
+         PipeBarrier<PIPE_ALL>();
+         RadiusBuildDeintMask<DD>(pmsk, nwtot);

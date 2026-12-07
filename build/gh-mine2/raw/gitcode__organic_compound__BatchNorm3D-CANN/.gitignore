@@ -1,0 +1,15 @@
+build/
+build_out/
+output/
+profiles/
+*.o
+*.so
+*.a
+*.run
+*.log
+*.tmp
+__pycache__/
+.pytest_cache/
+.DS_Store
+tests/ut/op_kernel/batch_norm3_d_data/*.bin
+tests/ut/op_kernel/batch_norm3_d_data/onboard_out/

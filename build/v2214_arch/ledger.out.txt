@@ -1,0 +1,111 @@
+==============================================================================
+PART A  c4 live parameters  [STATIC from radius.cpp v2202]
+==============================================================================
+  m              = 25600
+  blockDim       = 40
+  D              = 2
+  k              = 64
+  G              = 32
+  S              = 400
+  ccap           = 1280
+  pcap           = 4096
+  al             = 512
+  as             = 512
+  TbB            = 8
+  nb             = 8
+  w              = 4096
+  qn             = 25
+  nOwn           = 640
+  cellsPerCore   = 10
+  cellSlots      = 25
+  batches        = 40
+  pool 3x3 geometric mean P = 9*n/S = 450   (n=20000); al64 = 512
+  al64 over n in [16384,24576) : 448 .. 576  =>  nb = 7 .. 9
+  *** nb is NOT a free knob:  nb = pcap / as  (as = al)  ***
+  *** w  = nb*as  = 4096 = pcap  exactly     ***
+
+==============================================================================
+PART B  per-batch op table (al=512 as=512 nb=8 w=4096)
+==============================================================================
+  op                                  lanes   cnt    priceA    priceB     mixed
+  Adds  dim (per query)                 512    16    1462.9     528.5    1328.4
+  Mul   dim                            4096     2     440.9     324.1     424.1
+  Add   d=1                            4096     1     220.5     162.1     212.0
+  Adds  ignSame penalty                 512     8     731.5     264.3     664.2
+  Mul/Mins/Adds/Muls/Add penalty       4096     5    1102.3     810.3    1060.2
+  CompareScalar                        4096     1     220.5     162.1     212.0
+  Duplicate row32 (-1)                  512     1      91.4      33.0      83.0
+  Duplicate dd (-1)                    4096     1     220.5     162.1     212.0
+  GatherMask                            512     8     731.5     731.5     731.5
+  Cast row (nc8<=64)                     64     8     602.4     135.2     535.2
+  Cast row64                            512     1      91.4      33.0      83.0
+  pCN scalar GM store                     0     8     160.0     160.0     160.0
+  qif/nhv scalar read                     0    16     118.4     118.4     118.4
+  DataCopyPad o1 row(512B)                0     8     240.0     240.0     240.0
+  DataCopyPad qcb/qif                     0     4     120.0     120.0     120.0
+  PipeBarrier<PIPE_V>                     0    14      14.6      14.6      14.6
+  PipeBarrier<PIPE_ALL>                   0     2       2.1       2.1       2.1
+  --------------------------------------------------------------------------
+  per batch: 44 vector ops (+8 GatherMask = 52 V-queue ops), 24 scalar, 12 DMA, 16 barrier
+  lane work          = 58880 lanes = 920 cycle  (14.8% of mixed price)
+  issue wall (73/op) = 3796 cycle  (61.2% of mixed price)
+  mixed price / batch = 6201 cycle  (A 6571 / B 4001)
+
+==============================================================================
+PART C  per-core roll-up  [MODEL]
+==============================================================================
+  batches / core            = 40  (= 10 active cells x ceil(25/8))
+  batch loop                = 40 x 6201 = 248028 cycle
+  pool DMA (9x4 per cell)   = 10800 cycle
+  whole-pool sort (spOK)    = 54000 cycle
+  stage 5 total             = 312828 cycle = 174 us
+  cross-check: judge c4 = 421 us ; bucket table (w_c4c5_2x) says stage5 = 213 us
+  => model / measured = 0.82
+
+==============================================================================
+PART D  the per-query floor (ops that cannot be shared between queries)
+==============================================================================
+  Adds dim0/dim1           182.9 cycle   inherent: 1 broadcast per query per dim
+  GatherMask                91.4 cycle   inherent: compaction is per query
+  Cast row int64            75.3 cycle   inherent: 64-lane row
+  pCN GM store              20.0 cycle   inherent
+  o1 row DMA                30.0 cycle   inherent
+  qif/nhv read              14.8 cycle   inherent
+  --------------------------------------------------------------------------
+  floor / query = 414 cycle  =>  265216 cycle/core = 147 us
+  observed per-query tail (bucket (4), w_c4c5_2x) = 200 cq = 71 us
+  => this list is an UPPER bound: measured/model = 0.48, i.e. these ops
+     already overlap each other in practice. It is a floor only in the
+     sense that NOT ONE of them can be removed without breaking the contract.
+
+==============================================================================
+PART E  ceilings
+==============================================================================
+  E1 pure lane work of the whole stage-5 batch loop:
+     2355200 lanes/core = 36800 cycle = 20 us  (5% of the 421 us)
+  E2 stage-5 if EVERY op were priced at law B (no 73-cycle base):
+     224845 cycle = 125 us  => stage 5 shrinks 49 us => c4 = 372 us
+     i.e. even a PERFECT scheduler on the same op sequence only reaches ~372 us
+  E3 stage-5 if the pool shrinks 4x (C=1600, al=128) -- lanes only, op count SAME:
+     lane term 0.036*L falls by 75% of the 13.1M pool pairs = 4.9 us saved
+     => shrinking the pool is worth single-digit us: the loop is ISSUE
+        bound, not lane bound.  (c4_big_gain 6 says the same.)
+  E4 best legal stack (model), nothing above needs a new architecture:
+     v2167 ignSame single-lane mask  (built + gated, never fired)     -9 ..  -46 us
+     stage-6: qi Gather -> Brcb broadcast (P0 of v2210 audit)         -1 ..  -24 us
+     stage-6: cnt Gather (run-length decode) -> DELETE                +0 ..   +0 us
+     TOTAL -10 .. -70 us  =>  c4 411 .. 351 us
+
+==============================================================================
+PART F  c5 (DD=3, fp16) live parameters  [STATIC]
+==============================================================================
+  pcap = 2048 (DD==3, L3458) ; ccap = 1736 ; al64 = 1728 ; as = al
+  TbB = pcap/as = 2048/1728 = 1  => nb = 1, w = 1728
+  spOK = false (qsArm) => the whole-pool sort is NOT paid (L4907)
+  per query: 3 x Adds(1728) + 3 Mul + 2 Add + Compare + GatherMask(1728)
+             + 96-lane Sort32/MrgSort + nhx per-hit scalar slot fill
+  [MODEL] distance chain  = 1352 cycle/query
+  [MODEL] 96-lane sort    = 309 cycle/query
+  [MODEL] per-hit fill    ~ 40 x (18.2 + 7.4 + 2*7.4) = 1618 cycle/query
+  judge c5 = 196 us / 128 queries per core = 1531 cycle/query
+RESULT: LEDGER OK

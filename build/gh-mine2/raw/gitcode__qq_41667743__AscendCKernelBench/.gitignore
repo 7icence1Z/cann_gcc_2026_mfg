@@ -1,0 +1,38 @@
+# Python bytecode / packaging
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Evaluation outputs (generated kernels + result JSONs)
+output/
+
+# AscendC operator projects — regenerated at runtime by msopgen.
+# Only the hand-written CppExtension pybind template is tracked.
+/ascend_op_projects/*
+!/ascend_op_projects/CppExtension/
+
+# Parallel evaluator runtime artifacts (per-worker venvs + workspaces)
+.worker_envs/
+/ascend_op_projects_w*/
+
+# External AscendC Kernel Wiki (cloned separately)
+AscendC-Kernel-Wiki/
+
+# IDE / environment configs
+.vscode/
+.arts/
+
+# Claude Code agent logs
+.agents-log/
+
+# Per-machine wiki MCP wiring (URL = local server; install via README §wiki)
+.mcp.json
+.claude/skills/
+
+# CANN compile-pipeline debug dumps (atc / msopgen exception_info, host objs)
+extra-info/
+
+# OS
+.DS_Store

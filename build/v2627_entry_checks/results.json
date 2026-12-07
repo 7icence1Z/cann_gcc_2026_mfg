@@ -1,0 +1,60 @@
+{
+  "v2627-single-full": {
+    "cases": 1920,
+    "runs": 39936,
+    "pass": 39936,
+    "fail": 0,
+    "guard_fail": 0,
+    "coverage_fail": 0,
+    "cacheline_conflict_runs": 0,
+    "Init_calls": 688128,
+    "SetTiling_calls": 688128,
+    "Process_calls": 688128,
+    "GetBlockIdx_calls": 688128,
+    "GetBlockNum_calls": 688128,
+    "max_offset": 56,
+    "failure_topology": {},
+    "source_sha256": "15a567699c02dc6b3c0ad5e065f3fda27a8bffd0fb326c8ac1356bc1c85b182a",
+    "entry_functions_verbatim": true,
+    "compile_command": [
+      "C:\\mingw64\\bin\\g++.exe",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-w",
+      "D:\\cann_gcc_2026_mfg\\build\\v2627_entry_checks\\v2627-single-full.cpp",
+      "-o",
+      "D:\\cann_gcc_2026_mfg\\build\\v2627_entry_checks\\v2627-single-full.exe"
+    ]
+  },
+  "v2622-p0-dynd": {
+    "cases": 1920,
+    "runs": 39936,
+    "pass": 35472,
+    "fail": 4464,
+    "guard_fail": 0,
+    "coverage_fail": 0,
+    "cacheline_conflict_runs": 0,
+    "Init_calls": 688128,
+    "SetTiling_calls": 688128,
+    "Process_calls": 688128,
+    "GetBlockIdx_calls": 688128,
+    "GetBlockNum_calls": 688128,
+    "max_offset": 56,
+    "failure_topology": {
+      "multi": 4464
+    },
+    "source_sha256": "c08687f110cd69c4f384f5cdb23c1daff40669aee64faf050c990a5677dbfb40",
+    "entry_functions_verbatim": true,
+    "compile_command": [
+      "C:\\mingw64\\bin\\g++.exe",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-w",
+      "D:\\cann_gcc_2026_mfg\\build\\v2627_entry_checks\\v2622-p0-dynd.cpp",
+      "-o",
+      "D:\\cann_gcc_2026_mfg\\build\\v2627_entry_checks\\v2622-p0-dynd.exe"
+    ]
+  }
+}

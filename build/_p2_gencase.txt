@@ -1,0 +1,150 @@
+  846 def _equal_counts(n, b):
+  847     b = int(b)
+  848     if b < 1:
+  849         raise ValueError('bx/by must be >= 1')
+  850     if n < 0:
+  851         raise ValueError('n/m must be >= 0')
+  852     counts = np.full(b, n // b, dtype=np.int64)
+  853     counts[:n % b] += 1
+  854     return counts
+  855 
+  856 
+  857 def _force_empty(counts, empty):
+  858     """Spread `empty` empty batches deterministically over the batch list."""
+  859     counts = np.asarray(counts, dtype=np.int64).reshape(-1).copy()
+  860     e = int(empty or 0)
+  861     if e <= 0:
+  862         return counts
+  863     b = counts.size
+  864     if e > b:
+  865         raise ValueError(f'empty_x/empty_y = {e} exceeds the batch count {b}')
+  866     if int(counts.sum()) > 0 and e == b:
+  867         raise ValueError('cannot force every batch empty while the tensor is '
+  868                          'non-empty')
+  869     idx = np.unique(np.floor(np.arange(e, dtype=np.float64) * b / e)
+  870                     .astype(np.int64))
+  871     freed = int(counts[idx].sum())
+  872     counts[idx] = 0
+  873     if freed:
+  874         keep = np.flatnonzero(counts > 0)
+  875         if keep.size == 0:
+  876             raise ValueError('internal error: no non-empty batch left')
+  877         counts[keep[0]] += freed
+  878     return counts
+  879 
+  880 
+  881 def _bounds(counts):
+  882     counts = np.asarray(counts, dtype=np.int64).reshape(-1)
+  883     if counts.size < 1:
+  884         raise ValueError('need at least one batch')
+  885     if np.any(counts < 0):
+  886         raise ValueError('negative batch size')
+  887     return np.concatenate((np.zeros(1, dtype=np.int64),
+  888                            np.cumsum(counts, dtype=np.int64))).astype(np.int64)
+  889 
+  890 
+  891 def _points(rng, n, dim, lo, hi):
+  892     lo = np.float32(lo)
+  893     hi = np.float32(hi)
+  894     p = rng.random((int(n), int(dim)), dtype=np.float32)
+  895     p = p * (hi - lo) + lo
+  896     return np.ascontiguousarray(p, dtype=np.float32)
+  897 
+  898 
+  899 def _quantize_f16(a):
+  900     with np.errstate(over='ignore', invalid='ignore'):
+  901         return np.ascontiguousarray(a.astype(np.float16).astype(np.float32))
+  902 
+  903 
+  904 def gen_case(seed, n, m, d=2, bx=1, by=None, k=32, r=1.0, ignore_same=False,
+  905              dtype='f32', **kw):
+  906     """Deterministic case generator (same seed + same parameters => same bits).
+  907 
+  908     x is (n,d), y is (m,d); ptr_x/ptr_y are equal splits of the point counts
+  909     into bx/by batches (so bx > n produces empty batches).  dtype='f16'
+  910     quantises x/y to float16 and stores the widened values as float32.
+  911 
+  912     Optional keyword arguments:
+  913       empty_x / empty_y : int, how many batches to force empty (spread
+  914                           deterministically over the batch list)
+  915       counts_x / counts_y : explicit per-batch point counts (overrides the
+  916                           equal split and empty_x/empty_y)
+  917       x_lo/x_hi/y_lo/y_hi (or lo/hi) : coordinate range, default [0,1]
+  918       same_points : bool, use y = x and ptr_y = ptr_x (needs m == n, by == bx)
+  919     """
+  920     n, m, d, bx = int(n), int(m), int(d), int(bx)
+  921     by = bx if by is None else int(by)
+  922     k = int(k)
+  923     allowed = {'empty_x', 'empty_y', 'counts_x', 'counts_y', 'x_lo', 'x_hi',
+  924                'y_lo', 'y_hi', 'lo', 'hi', 'same_points'}
+  925     unknown = sorted(set(kw) - allowed)
+  926     if unknown:
+  927         raise TypeError(f'gen_case: unknown keyword argument(s) {unknown}')
+  928     dtype = str(dtype).lower()
+  929     if dtype not in DTYPES:
+  930         raise ValueError(f'dtype must be one of {DTYPES}, got {dtype!r}')
+  931     if d < 1:
+  932         raise ValueError('d must be >= 1')
+  933     if bx < 1 or by < 1:
+  934         raise ValueError('bx/by must be >= 1')
+  935     if k < 0:
+  936         raise ValueError('k must be >= 0')
+  937     same = bool(kw.get('same_points', False))
+  938     if same and (m != n or bx != by):
+  939         raise ValueError('same_points=True needs m == n and by == bx')
+  940     if same and ('counts_y' in kw or int(kw.get('empty_y', 0) or 0) > 0):
+  941         raise ValueError('same_points=True is incompatible with counts_y/empty_y '
+  942                          '(ptr_y always mirrors ptr_x)')
+  943     lo = kw.get('lo', 0.0)
+  944     hi = kw.get('hi', 1.0)
+  945     x_lo = kw.get('x_lo', lo)
+  946     x_hi = kw.get('x_hi', hi)
+  947     y_lo = kw.get('y_lo', lo)
+  948     y_hi = kw.get('y_hi', hi)
+  949 
+  950     if 'counts_x' in kw:
+  951         counts_x = np.asarray(kw['counts_x'], dtype=np.int64).reshape(-1)
+  952         if counts_x.size != bx:
+  953             raise ValueError(f'counts_x has {counts_x.size} entries, expected {bx}')
+  954     else:
+  955         counts_x = _force_empty(_equal_counts(n, bx), kw.get('empty_x', 0))
+  956     if int(counts_x.sum()) != n:
+  957         raise ValueError(f'sum(counts_x) = {int(counts_x.sum())} != n = {n}')
+  958 
+  959     if same:
+  960         counts_y = counts_x.copy()
+  961     elif 'counts_y' in kw:
+  962         counts_y = np.asarray(kw['counts_y'], dtype=np.int64).reshape(-1)
+  963         if counts_y.size != by:
+  964             raise ValueError(f'counts_y has {counts_y.size} entries, expected {by}')
+  965         if int(counts_y.sum()) != m:
+  966             raise ValueError(f'sum(counts_y) = {int(counts_y.sum())} != m = {m}')
+  967     else:
+  968         counts_y = _force_empty(_equal_counts(m, by), kw.get('empty_y', 0))
+  969 
+  970     rng = np.random.default_rng(int(seed))
+  971     x = _points(rng, n, d, x_lo, x_hi)
+  972     if same:
+  973         y = x.copy()
+  974     else:
+  975         y = _points(rng, m, d, y_lo, y_hi)
+  976     if dtype == 'f16':
+  977         x = _quantize_f16(x)
+  978         if not same:
+  979             y = _quantize_f16(y)
+  980 
+  981     return CASE(x=x, y=y, r=float(r), k=k, ptr_x=_bounds(counts_x),
+  982                 ptr_y=_bounds(counts_y), ignore_same=bool(ignore_same),
+  983                 dtype=dtype)
+  984 
+  985 
+  986 # --------------------------------------------------------------------------
+  987 # case / out file IO
+  988 # --------------------------------------------------------------------------
+  989 
+  990 def _write_text(path, lines):
+  991     text = '\n'.join(lines) + '\n'
+  992     with open(path, 'w', encoding='ascii', newline='\n') as f:
+  993         f.write(text)
+  994 
+  995 

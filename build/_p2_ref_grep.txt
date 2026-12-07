@@ -1,0 +1,247 @@
+   28     row1 = reference index (global j, or j - ptr_x[b] when the cell's
+   36 window : 'full'   -> [0, N)                      (ptr_x unused entirely)
+   37          'suffix' -> [ptr_x[b], N)               (b from ptr_y)
+   38          'closed' -> [ptr_x[b], ptr_x[b+1])
+   41          'local'  -> drop (j-ptr_x[b]) == (i-ptr_y[b])
+   46          'local'  -> row1 = j - ptr_x[b]
+   57 batch  : 'py'     -> which batch owns query i = last b with ptr_y[b] <= i
+   63                      Dedicated cell: 'suffix-equalbatch-globalj'.
+   67     * 'ptr_y_beyond_bx': what happens when ptr_y has more batches than ptr_x
+   69       'clamp_last' -> keep using the last x batch (ptr_x[Bx-1]).
+   77   3: <BX> <BY>                         (ptr_x/ptr_y length minus one)
+   78   4: <ptr_x[0]> ... <ptr_x[BX]>        BX+1 int64, space separated
+  130 CASE = namedtuple('CASE', 'x y r k ptr_x ptr_y ignore_same dtype')
+  141 # 'attrlocal' : 扩展 —— 门控的**批内局部**剔除（ignore_same 真才剔 (j-px[b])==(i-py[b])）
+  151 # [v316] 'full' = the queries whose y batch has no x partner (b >= bx) are
+  156 # 'py'    : query i belongs to the y batch b with ptr_y[b] <= i < ptr_y[b+1]
+  162 # 'px'    : query i belongs to the x batch b with ptr_x[b] <= i < ptr_x[b+1]
+  163 #           (searchsorted on ptr_x).  This is the LITERAL reading of the
+  164 #           statement's own parenthesis at L254 -- "same batch, i.e.
+  165 #           j = i - ptr_x[b]" -- which uses ptr_x, not ptr_y, to place the
+  166 #           query.  It only differs from 'py' when ptr_x != ptr_y.
+  169 # 'px' : the scan window opens at ptr_x[b_eff] (every pre-existing cell).
+  171 #        hypothesis "golden starts the scan at the query batch, not at the
+  172 #        reference batch".  Only the suffix window uses it (a closed window
+  174 #        NOTE: the batch-local exclusion origin and the batch-local row1
+  179 #        ptr_x[b_eff + 1] (and at n when b_eff + 1 == bx, which is the same
+  180 #        value because the statement pins ptr_x[Bx] = N at L267/L268).
+  181 #        Off-by-one hypothesis: the golden used the END of the query's batch
+  187 #        behind args_.seg = (bx > 1u), so a single-batch input never enters it;
+  188 #        with ptr_x = [0, N] both origins give the SAME scan order
+  189 #        0,1,...,N-1, but they differ as the batch-local exclusion origin.
+  220 #                * By >= 2  =>  every batch writes starting at slot 0, so batch b
+  221 #                  overwrites batch b-1's slots and the tail of the buffer is
+  240                     order='scan', beyond='empty', batch='py', start='px',
+  245 def _build_matrix():
+  260     # branch (b >= bx) now runs the single-batch full scan (xb = 0, xe = n)
+  266     # [v318] The no-partner queries (b >= bx) now **clamp to the last x batch**
+  282     # the batch label taken from the equal split b = (i*By)//M instead of
+  283     # ptr_y, batch-local ignore_same, row1 = global j, scan order.
+  284     cells.append(dict(name='suffix-equalbatch-globalj', window='suffix',
+  286                       beyond='empty', batch='equal', fill=FILL,
+  298     # v115's -- suffix window, batch-local ignore_same, row0 = i, row1 = global
+  300     # (clamped to n) instead of ptr_x[b].  The batch-local exclusion origin
+  305     # order opens at ptr_x[b_eff] and wraps around.  Not a member of the
+  307     # is a dedicated item like 'suffix-equalbatch-globalj'.
+  311                           beyond='empty', batch='py', start='px', fill=FILL))
+  313     # ptr_x[b_eff]) and the same row1 frame, but the K selected hits are
+  321                           beyond='empty', batch='py', start='px', fill=FILL,
+  333                           beyond='empty', batch='py', start='px', fill=FILL,
+  341     # the query is placed with ptr_x, not ptr_y.  Single variable against
+  343     # only the pointer used for the query -> batch map changes.
+  346                       beyond='empty', batch='py', start='py', fill=FILL,
+  349     # ptr_x[b_eff + 1] (== n for the last batch, i.e. plain ascending [0, n)).
+  351     # wrap pool, the same gated batch-local exclusion, the same row1 = global j,
+  353     # classic "used the end of the batch as the start of the scan" slip.
+  358                       beyond='empty', batch='py', start='pxnext', fill=FILL,
+  359                       note='wrap pool, scan opens at ptr_x[b+1] (one batch '
+  360                            'later) instead of ptr_x[b] -- v232 off-by-one'))
+  363     # global index.  Every wrap pool fired so far used the batch-local form
+  365     # ptr_x[b] == ptr_y[b]; on a shape with unequal batch pointers the two
+  377                       beyond='empty', batch='py', start='px', fill=FILL,
+  381                       beyond='empty', batch='py', start='px', fill=FILL,
+  385                       beyond='empty', batch='py', start='px', fill=FILL,
+  387     cells.append(dict(name='wrap-pxbatch-global-distidx', window='wrap',
+  389                       beyond='empty', batch='px', start='px', fill=FILL,
+  390                       note='ptr_x batch map + the K NEAREST, emitted ascending j'))
+  392         cells.append(dict(name=f'{_w}-pxbatch-global-{_o}', window=_w,
+  394                           beyond='empty', batch='px', start='px', fill=FILL,
+  395                           note='query batch mapped with ptr_x (L254 parenthesis)'))
+  398                       beyond='empty', batch='py', start='px', fill=FILL,
+  401     # i is mapped to an x batch.  Every pre-existing cell uses
+  407     # 'closed-attrlocal-global-scan' and 'wrap-attrlocal-global-scan' in the batch
+  410     # v218's 'attrlocal' basis is a deviation whenever ptr_x != ptr_y.
+  411     cells.append(dict(name='closed-equalbatch-globalj', window='closed',
+  413                       beyond='empty', batch='equal', start='px', fill=FILL))
+  414     cells.append(dict(name='wrap-equalbatch-global-scan', window='wrap',
+  416                       beyond='empty', batch='equal', start='px', fill=FILL))
+  426     # gated batch-local exclusion, the row1 frame and the slot layout are the
+  428     # v218 uses the batch-local ('attrlocal') exclusion, so this cell does too
+  433                       beyond='empty', batch='py', start='px', fill=FILL,
+  439     # gated batch-local exclusion / row1 frame / first-K all unchanged.
+  441     # bit-identical to v218 on every single-x-batch input -- constructively, and
+  442     # for any By.  By >= 2 is what actually moves: all batches then start writing
+  443     # at slot 0, so the last batch's local region overwrites the earlier ones and
+  447                       beyond='empty', batch='py', start='px', fill=FILL,
+  488 def stub_assignments(case=None):
+  496 def stub_lines(names):
+  506 def _die(msg):
+  511 def _norm_cell(cell):
+  530                          ('beyond', BEYONDS), ('batch', BATCHES),
+  542 def _check_ptr(p, length, name):
+  550 def _as_case_arrays(case):
+  564 def golden(case, cell):
+  578     px = np.ascontiguousarray(case.ptr_x, dtype=np.int64).reshape(-1)
+  583     # degenerate pointer arrays: interpret as a single batch [0, len)
+  588     _check_ptr(px, n, 'ptr_x')
+  617     # Which y batch owns query i?
+  618     #   'py'    : empty y batches own no query at all; this is the natural
+  622     if c['batch'] == 'equal':
+  624     elif c['batch'] == 'px':
+  639             # xbe = 0) => the whole array with origin ptr_x[0] = 0, i.e. b_eff = 0.
+  643         # [v200] scan start pointer: 'px' = ptr_x[b_eff] for every pre-existing
+  645         # 'pxnext' = [v232] ptr_x[b_eff + 1] (one batch later; n when
+  646         # b_eff + 1 == bx, since ptr_x[Bx] = n per L267/L268).  The
+  653             # ptr_x = [0, N] that is the same scan order as pxnext (= N) but a
+  657                 xf = int(px[b_eff + 1]) if (b_eff + 1) < bx else int(n)
+  661             xf = int(px[b_eff])
+  670             # single-batch case (ptr_x = [0, N]).
+  674             seq = np.concatenate((np.arange(s0, n, dtype=np.int64),
+  683                 j0, j1 = xf, int(px[b_eff + 1])
+  721         # [v234] 'local' slot base = batch-local query index (row0 still global i);
+  736 def _golden_bruteforce(case, cell):
+  747     px = np.ascontiguousarray(case.ptr_x, dtype=np.int64).reshape(-1)
+  769         if c['batch'] == 'equal':
+  771         elif c['batch'] == 'px':
+  788                 xf = int(px[b_eff + 1]) if (b_eff + 1) < bx else int(n)
+  792             xf = int(px[b_eff])
+  804                 j0, j1 = xf, int(px[b_eff + 1])
+  846 def _equal_counts(n, b):
+  857 def _force_empty(counts, empty):
+  858     """Spread `empty` empty batches deterministically over the batch list."""
+  865         raise ValueError(f'empty_x/empty_y = {e} exceeds the batch count {b}')
+  867         raise ValueError('cannot force every batch empty while the tensor is '
+  876             raise ValueError('internal error: no non-empty batch left')
+  881 def _bounds(counts):
+  884         raise ValueError('need at least one batch')
+  886         raise ValueError('negative batch size')
+  887     return np.concatenate((np.zeros(1, dtype=np.int64),
+  891 def _points(rng, n, dim, lo, hi):
+  899 def _quantize_f16(a):
+  904 def gen_case(seed, n, m, d=2, bx=1, by=None, k=32, r=1.0, ignore_same=False,
+  908     x is (n,d), y is (m,d); ptr_x/ptr_y are equal splits of the point counts
+  909     into bx/by batches (so bx > n produces empty batches).  dtype='f16'
+  913       empty_x / empty_y : int, how many batches to force empty (spread
+  914                           deterministically over the batch list)
+  915       counts_x / counts_y : explicit per-batch point counts (overrides the
+  918       same_points : bool, use y = x and ptr_y = ptr_x (needs m == n, by == bx)
+  942                          '(ptr_y always mirrors ptr_x)')
+  981     return CASE(x=x, y=y, r=float(r), k=k, ptr_x=_bounds(counts_x),
+  990 def _write_text(path, lines):
+  996 def _read_text(path):
+ 1001 def _itemsize(dtype):
+ 1005 def _encode_floats(arr, dtype):
+ 1023 def _decode_floats(hexstr, dtype, shape):
+ 1034 def _parse_ints(line, count, what):
+ 1041 def dump_case(case, path):
+ 1052     px = np.ascontiguousarray(case.ptr_x, dtype=np.int64).reshape(-1)
+ 1055         raise ValueError('ptr_x/ptr_y need at least 2 entries (bx/by >= 1)')
+ 1056     _check_ptr(px, n, 'ptr_x')
+ 1070 def load_case(path):
+ 1097     px = _parse_ints(lines[3], bx + 1, 'ptr_x')
+ 1099     _check_ptr(px, n, 'ptr_x')
+ 1103     return CASE(x=x, y=y, r=r, k=k, ptr_x=px, ptr_y=py,
+ 1107 def dump_out(arr, path):
+ 1119 def load_out(path):
+ 1137 def _cmd_gen_case(args):
+ 1146           f'BX={case.ptr_x.size - 1} BY={case.ptr_y.size - 1} '
+ 1151 def _cmd_golden(args):
+ 1162 def _cmd_matrix(args):
+ 1173 def _cmd_diff(args):
+ 1193 def main(argv=None):
+ 1252 def _selftest_check(fn):
+ 1257 def _a(cond, msg):
+ 1262 def _mk_case(x, y, r, k, ptr_x, ptr_y, ignore_same=False, dtype='f32'):
+ 1266                 ptr_x=np.asarray(ptr_x, dtype=np.int64).reshape(-1),
+ 1272 def check_statement_example():
+ 1289 def check_matrix_structure():
+ 1294     # dedicated non-grid cells ('wrap', 'suffix-equalbatch', ...) are allowed to
+ 1316 def check_contract_every_cell():
+ 1327             # do not apply (batches overlap and the tail is prefill-only).  The
+ 1354 def check_bruteforce_agreement():
+ 1369 def check_gen_case_determinism():
+ 1375     _a(a.ptr_x.tolist() == b.ptr_x.tolist(), 'ptr_x not deterministic')
+ 1380     _a(a.ptr_x.size == 3 and int(a.ptr_x[-1]) == 200, 'ptr_x shape/tail wrong')
+ 1382     _a(np.all(np.diff(a.ptr_x) >= 0) and np.all(np.diff(a.ptr_y) >= 0),
+ 1385     _a(int(np.sum(np.diff(e.ptr_x) == 0)) == 2, 'empty_x did not create 2 empties')
+ 1387     _a(int(e.ptr_x[-1]) == 30 and int(e.ptr_y[-1]) == 20, 'empty-batch tails wrong')
+ 1390     _a(s.ptr_x.tolist() == [0, 1, 6, 12], f'counts_x -> {s.ptr_x.tolist()}')
+ 1391     _a(s.ptr_y.tolist() == s.ptr_x.tolist(), 'same_points ptr_y != ptr_x')
+ 1402 def check_case_roundtrip():
+ 1419             _a(back.ptr_x.tolist() == case.ptr_x.tolist(), f'{dtype}: ptr_x changed')
+ 1423             _a(back.ptr_x.dtype == np.int64 and back.ptr_y.dtype == np.int64,
+ 1431 def check_f16_dump_guard():
+ 1444 def check_r_edges():
+ 1466 def check_zero_slots():
+ 1471               r=1.0, k=5, ptr_x=np.array([0, 1], np.int64),
+ 1484 def check_first_k_is_scan_order():
+ 1499 def check_windows():
+ 1515     # an empty x batch yields an empty window for the queries of that batch
+ 1520            [-1, -1, -1, -1, -1, -1]], 'empty x batch window wrong')
+ 1524 def check_excl_forms():
+ 1548     # global and local coincide when ptr_x == ptr_y
+ 1553         _a(np.array_equal(a, b), f'{window}: global != local when ptr_x == ptr_y')
+ 1570 def check_jframe():
+ 1579         b = min(max(b, 0), case.ptr_x.size - 2)
+ 1581         _a(np.array_equal(seg_g[filled] - case.ptr_x[b], seg_l[filled]),
+ 1582            f'jframe local != global - ptr_x[b] at i={i}')
+ 1587 def check_empty_batches():
+ 1588     # ptr_y = [0,2,2,5]: the empty y batch 1 owns no query; i=2 belongs to batch 2
+ 1596        f'i=2 must use y batch 2 -> x[7:10], got {out[2]}')
+ 1599     # leading empty y batch (ptr_y[0] == ptr_y[1] == 0): queries still map to
+ 1600     # the *second* y batch, never to the empty one
+ 1603     _a(o2 == [[3, 4, 5], [3, 4, 5]], f'leading empty y batch {o2}')
+ 1607 def check_by_gt_bx():
+ 1627 def check_equalbatch_cell():
+ 1628     """'suffix-equalbatch-globalj': b = i*By//M, ptr_y is only the local offset."""
+ 1629     name = 'suffix-equalbatch-globalj'
+ 1632     _a((c['batch'], c['window'], c['excl'], c['jframe'], c['order'],
+ 1636     # batch 0, while searchsorted(ptr_y, 1)-1 puts i=1 in batch 1.  That is the
+ 1637     # one query which tells the two batch rules apart.
+ 1643        f'equalbatch suffix window wrong: {got}')
+ 1646     # ignore_same is batch-local: for i=2 b=1 => xb=px[1]=2, yb=py[1]=1, so the
+ 1650     _a(gi[2] == [2, -1], f'equalbatch batch-local ignore_same wrong: {gi}')
+ 1663 def check_distidx_cell():
+ 1669         c['batch']) == ('suffix', 'attrlocal', 'global', 'distidx', 'empty',
+ 1690 def check_pystart_cell():
+ 1691     """'suffix-attrlocal-global-pystart': scan opens at ptr_y[b], not ptr_x[b].
+ 1702         c['batch'], c['start']) == ('suffix', 'attrlocal', 'global', 'scan',
+ 1705     # n=4 points, m=2 queries, ptr_x=[0,2,4] (Bx=2), ptr_y=[0,1,2] (By=2).
+ 1706     # query 1 is in batch 1 => the scan opens at px[1]=2 for v115 and at
+ 1714     _a(v115[1] == [2, 3], f'the v115 cell must open at px[1]=2: {v115}')
+ 1715     # a single y batch: px[0] == py[0] == 0, so the two cells are identical --
+ 1720        'with one y batch the pystart cell must not differ from v115')
+ 1721     # px == py on every batch: also identical (the local harness always runs
+ 1727        'identical ptr_x/ptr_y must give identical output')
+ 1728     # the batch-local exclusion origin follows the same pointer, so with
+ 1753 def _s6_plan():
+ 1767 def check_equalbatch_neq_pybatch():
+ 1768     """Anti-regression: 'suffix-equalbatch-globalj' must stay != the ptr_y cell.
+ 1770     The two cells differ ONLY in the batch rule, so they can only disagree on a
+ 1773     (case10: ptr_y=[0,2,4,6,7,8] => i=5 is batch 2 by ptr_y but batch 3 by the
+ 1775     equal, the S6 gate would silently stop testing the batch axis; this check
+ 1778     eq, pycell = 'suffix-equalbatch-globalj', 'suffix-attrlocal-global-scan'
+ 1798            f'{sorted(rows - label_diff)} whose two batch labels are equal -- '
+ 1799            'so the difference is NOT explained by the batch rule')
+ 1802        'suffix-equalbatch-globalj is now identical to '
+ 1803        'suffix-attrlocal-global-scan on the S6 corpus: the batch axis stopped '
+ 1804        'being observable, and a batch-framing regression could pass S6')
+ 1805     print(f'  (equalbatch vs pybatch: {total} 个元素在 S6 12 用例上不同)')
+ 1809 def check_k_gt_n():
+ 1823 def check_f16_quantization():
+ 1859 def check_int64_and_big_slots():
+ 1863     _a(case.ptr_x.dtype == np.int64 and case.ptr_y.dtype == np.int64,
+ 1879 def check_out_roundtrip():
+ 1892 def check_cli():
+ 1950 def check_stub_fields():
+ 1975 def run_selftest():

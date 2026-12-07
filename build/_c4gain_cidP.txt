@@ -1,0 +1,13 @@
+4220:     LocalTensor<int32_t> cidP = u.dd.template ReinterpretCast<int32_t>();
+4221:     const int32_t cidBase = useHalo ? ((gp + 7) & ~7) : 0;      // 阶段 3 坡道占 [0, cidBase)
+4222:     const bool cidCache = (npt + nq <= (int64_t)((int32_t)RadiusCsrUB<DD>::pcap - cidBase));
+4246:     RadiusProbeHook(cidCache ? 8 : 9, 1);                      // 探针：本核走 cache / 走 fail-open 重算
+4264:             if (cidCache) { cidP.SetValue((uint32_t)(cidBase + pb0 + t), cid); }
+4292:             if (cidCache) { cidP.SetValue((uint32_t)(cidBase + (int32_t)npt + qb0 + t), cid); }
+4303:     //   （不碰 u.dd / cidP），原地算出 40 核专属前缀和 + tot（写回 gPH/gQH，row 0 放 tot，row 1..39 放 pre），
+4506:         if (!cidCache) {                            // fail-open：格号装不下 ⇒ 与阶段 2 同一条向量算式重算
+4516:             const int32_t cid = cidCache
+4517:                 ? cidP.GetValue((uint32_t)(cidBase + pb0 + t))
+4570:         if (!cidCache) {                            // 同上：查询侧 fail-open
+4580:             const int32_t cid = cidCache
+4581:                 ? cidP.GetValue((uint32_t)(cidBase + (int32_t)npt + qb0 + t))

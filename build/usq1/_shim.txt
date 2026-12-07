@@ -1,0 +1,91 @@
+330: #ifdef SHIM_GMASK_MSB
+331:     return 31u - (i & 31u);
+332: #else
+333:     return i & 31u;
+334: #endif
+335: }
+336: 
+337: inline void CompareScalar(LocalTensor<uint8_t> dst, const LocalTensor<float> &src, float scalar,
+338:                           CMPMODE m, uint32_t calCount) {
+339:     ++g_n_vec; ++g_n_cmp;
+340:     uint32_t *w32 = reinterpret_cast<uint32_t *>(dst.p);
+341:     const uint32_t words = (calCount + 31u) / 32u;
+342:     for (uint32_t w = 0; w < words; ++w) { w32[w] = 0u; }
+343:     for (uint32_t i = 0; i < calCount; ++i) {
+344:         const float a = src.p[i];
+345:         bool r = false;
+346:         switch (m) {
+347:             case CMPMODE::LT: r = (a <  scalar); break;
+348:             case CMPMODE::LE: r = (a <= scalar); break;
+349:             case CMPMODE::GT: r = (a >  scalar); break;
+350:             case CMPMODE::GE: r = (a >= scalar); break;
+351:             case CMPMODE::EQ: r = (a == scalar); break;
+352:             case CMPMODE::NE: r = (a != scalar); break;
+353:             default:          r = false;         break;
+354:         }
+355:         if (r) { w32[i >> 5] |= (1u << ShimMaskBit(i)); }
+356:     }
+357: }
+358: 
+359: struct GatherMaskParams {
+360:     uint8_t  src1Pattern;
+361:     uint8_t  src0BlockStride;
+362:     uint16_t src0RepeatStride;
+363:     uint16_t src1RepeatStride;
+364: };
+365: 
+366: // ================= 第 146 炮换来的真机法则（桩必须按真机拒，不能按桩收） =================
+367: //  ① `CreateVecIndex` 的 `T` **由 firstValue 推出**（`kernel_operator_vec_createvecindex_impl.h:37`），
+368: //     传 `(uint32_t)0u` 就变成 `T = unsigned` ⇒ AICore 里
+369: //     `cast between floating and unsigned integer variable is not allowed in aicore function`
+370: //     + 顺带炸 `Adds` 的 `SupportType<unsigned int, half, float, short, int>()`。
+371: //  ② 本仓真机编过的形态只有一种（两处互证）：
+372: //       v344-seggm-grid L1370 `CreateVecIndex(ix, (int32_t)s, al)`（`ix` 是 `LocalTensor<int32_t>`）
+373: //       官方 265 行 L156 `CreateVecIndex(indexXTensor, ptrXLeft, numBatchPointsAlignedX)`
+374: //       v344 L1373 `GatherMask(ix, ix, mk.ReinterpretCast<uint32_t>(), true, (uint32_t)len, {1,1,0,0}, selv)`
+375: //  ③ `Gather` 的偏移表反而是 `uint32_t`（v344 L1053/L1340 真机编过）⇒ 两张表**不能共用**。
+376: //  ⇒ 桩从今天起：这两个接口只收 `int32_t` 张量。`SHIM_LOOSE_IDX` 只留给"故意复现第 146 炮"的对照列。
+377: template <typename A, typename B> struct ShimSameType { static const bool value = false; };
+378: template <typename A> struct ShimSameType<A, A> { static const bool value = true; };
+379: template <typename T> struct ShimIdxTensorOk {
+380:     static const bool value = ShimSameType<T, int32_t>::value;
+381: };
+382: 
+383: // 位压缩：按掩码把 src 的命中元素**按原序**压进 dst（就地安全：输出下标 ≤ 输入下标）
+384: template <typename T>
+385: inline void GatherMask(LocalTensor<T> dst, const LocalTensor<T> &src,
+386:                        const LocalTensor<uint32_t> &mask, bool srcMode, uint32_t calCount,
+387:                        GatherMaskParams, uint64_t &selectCnt) {
+388: #ifndef SHIM_LOOSE_IDX
+389:     static_assert(ShimIdxTensorOk<T>::value,
+390:                   "[146] GatherMask 的落点/索引张量必须是 int32_t（真机形态 v344:1373；"
+391:                   "uint32_t/unsigned 在 AICore 上禁止，见 AGENTS.md 第 146 炮纪律）");
+392: #endif
+393:     (void)srcMode; ++g_n_vec; ++g_n_gmsk;
+394:     const uint32_t *mw = reinterpret_cast<const uint32_t *>(mask.p);
+395:     uint32_t w = 0;
+396:     for (uint32_t i = 0; i < calCount; ++i) {
+397:         if ((mw[i >> 5] >> ShimMaskBit(i)) & 1u) { dst.p[w++] = src.p[i]; }
+398:     }
+399:     selectCnt = (uint64_t)w;
+400: }
+401: 
+402: template <typename T>
+403: inline void CreateVecIndex(LocalTensor<T> dst, T startValue, uint32_t calCount) {
+404: #ifndef SHIM_LOOSE_IDX
+405:     static_assert(ShimIdxTensorOk<T>::value,
+406:                   "[146] CreateVecIndex 的 T 由 firstValue 推出，必须 int32_t（v344:1370 / 官方 L156）。"
+407:                   "传 (uint32_t)0u 会变成 T = unsigned ⇒ AICore 禁 unsigned↔float 转换 + Adds 静态断言。");
+408: #endif
+409:     ++g_n_vec; ++g_n_cvi;
+410:     for (uint32_t i = 0; i < calCount; ++i) { dst.p[i] = (T)(startValue + (T)i); }
+411: }
+412: 
+413: // ===================== [v371/v372] 桩补充（原 shim 缺这一族声明） =====================
+414: // 为什么缺：`DataCopyExtParams` / `DataCopyPad` / `DataCopyPadExtParams` 在本仓 kernel 里
+415: //   只出现在 `#if NRC_GM_PLANE` 段中（那一支从来没被真机编过），所以桩里一直没声明它们；
+416: //   `ArithProgression` 则是 v371 首次引入。补齐后 v371/v372 的**向量段**才拿得到真正的 rc=0。
+417: struct DataCopyExtParams {
+418:     uint16_t blockCount;
+419:     uint32_t blockLen;
+420:     uint32_t srcStride;

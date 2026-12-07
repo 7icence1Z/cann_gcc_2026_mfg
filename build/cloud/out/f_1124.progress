@@ -1,0 +1,11 @@
+=== f start 03:47:54 ===
+installed v735-qcells-ncby-n
+install v742-probe-build rc=0 so=1
+install v743-probe-nostore rc=0 so=1
+  [pipe_dense r=2] v735-qcells-ncby-n       rc=0 verify=PASS mismatches=0/768000 TIMING n=40 kernel_us median=626.780
+  [pipe_dense r=2] v742-probe-build         rc=0 verify=FAIL mismatches=767549/768000 TIMING n=40 kernel_us median=92.120
+  [pipe_dense r=2] v743-probe-nostore       rc=0 verify=FAIL mismatches=767549/768000 TIMING n=40 kernel_us median=372.320
+  [pipe_sparse r=0.126] v735-qcells-ncby-n       rc=0 verify=PASS mismatches=0/768000 TIMING n=40 kernel_us median=374.540
+  [pipe_sparse r=0.126] v742-probe-build         rc=0 verify=FAIL mismatches=767988/768000 TIMING n=40 kernel_us median=97.300
+  [pipe_sparse r=0.126] v743-probe-nostore       rc=0 verify=FAIL mismatches=767988/768000 TIMING n=40 kernel_us median=165.300
+=== f done 03:48:11 ===

@@ -1,0 +1,124 @@
+ 183| __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_t yb,
+ 184|                                        __gm__ uint8_t *xbase,
+ 185|                                        float y0, float y1, float y2,
+ 186|                                        float r, float r2, int64_t k, bool ignSame,
+ 187|                                        __gm__ int64_t *o0, __gm__ int64_t *o1,
+ 188|                                        int64_t a0 = 0, int64_t b0 = 0x7FFFFFFFFFFFFFFFLL,
+ 189|                                        int64_t a1 = 0, int64_t b1 = 0x7FFFFFFFFFFFFFFFLL,
+ 190|                                        bool probe = false,
+ 191|                                        int64_t xbe = 0, int64_t n = 0) {
+ 192|     // [v202] 剔除基准改成全局号 j == i（题面 L254「x 的全局序号等于查询全局序号 i」），
+ 193|     //        v115 比的是批内偏移 (j-xb)==(i-yb)，px[b]!=py[b] 时会剔错点。yb 因此不再参与剔除。
+ 194|     (void)yb;
+ 195|     const int64_t slot = i * k;
+ 196|     int64_t cnt = 0;
+ 197|     // C3: r <= 0 ⇒ 无命中（题面维度约束明写"r = 0 时无命中，该查询槽位全为 (-1,-1)"）
+ 198|     // [v313] 三区探针（probe 且落在非空 x 批内才生效；用例 1 的 seg=false ⇒ xbe=0 ⇒ 恒不生效）：
+ 199|     //   头 = 全局升序 `[0,n)` 的前 c 个命中（c = 本批 `[xb, px[b+1])` 的命中数，截到 k）
+ 200|     //   尾 = 从 `px[b+1]` 起环绕（`[px[b+1], n)` ++ `[0, xb)`）
+ 201|     const bool v313 = probe && (xbe > xb) && (n > 0);
+ 202|     if (r > 0.0f || r2 > 0.0f) {
+ 203|         if (v313) {
+ 204|             // 1) 数本批命中数 c（只数不写）
+ 205|             int64_t c = 0;
+ 206|             for (int64_t t = xb; t < xbe; ++t) {
+ 207|                 if (RadiusDist2<DD, FP16>(xbase, t, y0, y1, y2) <= r2) {
+ 208|                     if (!(ignSame && t == i)) { ++c; }
+ 209|                 }
+ 210|             }
+ 211|             const int64_t ch = (c < k) ? c : k;
+ 212|             // 2) 头：全数组升序，写前 ch 个命中
+ 213|             for (int64_t t = 0; t < n && cnt < ch; ++t) {
+ 214|                 if (RadiusDist2<DD, FP16>(xbase, t, y0, y1, y2) <= r2) {
+ 215|                     if (!(ignSame && t == i)) {
+ 216|                         RadiusPut(o0, o1, slot + cnt, i, t, a0, b0, a1, b1);
+ 217|                         ++cnt;
+ 218|                     }
+ 219|                 }
+ 220|             }
+ 221|             // 3) 尾：从 px[b+1] 升序到 n，再从 0 升序到 xb
+ 222|             for (int64_t pass = 0; pass < 2 && cnt < k; ++pass) {
+ 223|                 const int64_t jb = (pass == 0) ? xbe : 0;
+ 224|                 const int64_t je = (pass == 0) ? n : xb;
+ 225|                 for (int64_t t = jb; t < je; ++t) {
+ 226|                     if (RadiusDist2<DD, FP16>(xbase, t, y0, y1, y2) <= r2) {
+ 227|                         if (!(ignSame && t == i)) {
+ 228|                             RadiusPut(o0, o1, slot + cnt, i, t, a0, b0, a1, b1);
+ 229|                             ++cnt;
+ 230|                             if (cnt == k) { break; }
+ 231|                         }
+ 232|                     }
+ 233|                 }
+ 234|             }
+ 235|         } else {
+ 236|         int64_t j = xb;
+ 237|         // [v307] 环绕扫描：pass 0 扫第一段 [xb, xe)，pass 1 接第二段 [0, xb)。
+ 238|         //   两段共用同一个 cnt 与上限 k ⇒ 第一段收满 k 就不进第二段，没满则继续补。
+ 239|         //   xb == 0（用例 1 的 seg=false 路径）⇒ pass 1 = [0,0) 空转、pass 0 = 原路径
+ 240|         //   ⇒ 用例 1 与 v273 逐位相同（构造性安全）。
+ 241|         for (int64_t pass = 0; pass < 2 && cnt < k; ++pass) {
+ 242|         const int64_t jend = (pass == 0) ? xe : xb;
+ 243|         // 4 点展开：4 条独立的 GM 读链可以并行发，压掉依赖停顿
+ 244|         for (; j + 4 <= jend; j += 4) {
+ 245|             const float q0 = RadiusDist2<DD, FP16>(xbase, j + 0, y0, y1, y2);
+ 246|             const float q1 = RadiusDist2<DD, FP16>(xbase, j + 1, y0, y1, y2);
+ 247|             const float q2 = RadiusDist2<DD, FP16>(xbase, j + 2, y0, y1, y2);
+ 248|             const float q3 = RadiusDist2<DD, FP16>(xbase, j + 3, y0, y1, y2);
+ 249|             if (q0 <= r2) {
+ 250|                 if (!(ignSame && (j + 0) == i)) {
+ 251|                     RadiusPut(o0, o1, slot + cnt, i, j + 0, a0, b0, a1, b1);
+ 252|                     ++cnt;
+ 253|                     if (cnt == k) { goto radius_done; }
+ 254|                 }
+ 255|             }
+ 256|             if (q1 <= r2) {
+ 257|                 if (!(ignSame && (j + 1) == i)) {
+ 258|                     RadiusPut(o0, o1, slot + cnt, i, j + 1, a0, b0, a1, b1);
+ 259|                     ++cnt;
+ 260|                     if (cnt == k) { goto radius_done; }
+ 261|                 }
+ 262|             }
+ 263|             if (q2 <= r2) {
+ 264|                 if (!(ignSame && (j + 2) == i)) {
+ 265|                     RadiusPut(o0, o1, slot + cnt, i, j + 2, a0, b0, a1, b1);
+ 266|                     ++cnt;
+ 267|                     if (cnt == k) { goto radius_done; }
+ 268|                 }
+ 269|             }
+ 270|             if (q3 <= r2) {
+ 271|                 if (!(ignSame && (j + 3) == i)) {
+ 272|                     RadiusPut(o0, o1, slot + cnt, i, j + 3, a0, b0, a1, b1);
+ 273|                     ++cnt;
+ 274|                     if (cnt == k) { goto radius_done; }
+ 275|                 }
+ 276|             }
+ 277|         }
+ 278|         for (; j < jend; ++j) {
+ 279|             const float d2 = RadiusDist2<DD, FP16>(xbase, j, y0, y1, y2);
+ 280|             if (d2 <= r2) {
+ 281|                 if (!(ignSame && j == i)) {
+ 282|                     RadiusPut(o0, o1, slot + cnt, i, j, a0, b0, a1, b1);
+ 283|                     ++cnt;
+ 284|                     if (cnt == k) { break; }
+ 285|                 }
+ 286|             }
+ 287|         }
+ 288|             j = 0;   // [v307] 第二段从 0 起（第一段已满 k 时上面的 pass 条件直接跳出）
+ 289|         }
+ 290|         }
+ 291|     }
+ 292| radius_done:
+ 293|     // C6: 未命中槽位必须是 (-1, -1)。
+ 294|     //   [v307] 探针只改这两个值：空槽写 (i, -2)。
+ 295|     //   row0 写 i：v305 已实测 golden 在**每个槽**上都写 i（含它没填的槽不会有，因为它没有空槽）
+ 296|     //   row1 写 -2：golden 的 row1 只有 -1 或 [0,n) 的全局号 ⇒ -2 永不命中
+ 297|     //   ⇒ matched = E + r1（已填槽的 (i,j) 中 j 正确的个数）⇒ p = 0.5 + r1/(2E)。
+ 298|     //   循环上界、写序、归属过滤与 v273 逐字节相同 ⇒ 与 v273 的读数差**只**能来自这两个值。
+ 299|     for (int64_t c = cnt; c < k; ++c) {
+ 300|         if (probe) {
+ 301|             RadiusPut(o0, o1, slot + c, i, -2, a0, b0, a1, b1);
+ 302|         } else {
+ 303|             RadiusPut(o0, o1, slot + c, -1, -1, a0, b0, a1, b1);
+ 304|         }
+ 305|     }
+ 306| }

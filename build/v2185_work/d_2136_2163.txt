@@ -1,0 +1,184 @@
+### adds=57 dels=45 hunks=7
+--- ops\radius\v2136-c2-thin-unlock\op_kernel\radius.cpp
++++ ops\radius\v2163-us4-clean\op_kernel\radius.cpp
+@@ -2485,8 +2485,23 @@
+         Adds(ixf[sp], ixf, (float)(int32_t)sp,    c8);   // AICore 禁 `(float)<unsigned>` ⇒ 必须过 int32_t 中转
+         PipeBarrier<PIPE_V>();
+     }
+ 
++    //   ===== [v2163 · 刀 3b] `mkp` 掩码表的整段初始化提前到 `MTE2_V` 之前 ⇒ 与在飞的 x/y DMA 重叠 =====
++    //   原来它落在「整批收紧之后」的关键路径上，白排干 V→S 与 S→V 各一次；提前后这四次排干藏在 DMA 影子里。
++    //   并且 `kk % 8 == 0 ⇒ kk8 == kk` ⇒ 走上方的早退快路、掩码表一次都不用 ⇒ 这一支整段跳过（c1/c7/c2 全免）。
++    const uint32_t prow  = (uint32_t)(kk8 >> 3);                 // 每行掩码字节数 = kk8/8
++    const uint8_t  lastb = (uint8_t)((1u << ((uint32_t)kk & 7u)) - 1u);
++    if ((kk & 7) != 0) {
++        Duplicate(mkpi, (int32_t)-1, 32u);
++        SetFlag<HardEvent::V_S>(0);        // [v2098] V(掩码初值) → S(逐行改写末字节)
++        WaitFlag<HardEvent::V_S>(0);
++        for (uint32_t r = 0; r < (uint32_t)nq; ++r) {
++            mkp.SetValue(r * prow + prow - 1u, lastb);
++        }
++        SetFlag<HardEvent::S_V>(0);        // [v2098] S(掩码) → V(`GatherMask` 读掩码)
++        WaitFlag<HardEvent::S_V>(0);
++    }
+     SetFlag<HardEvent::MTE2_V>(0);
+     WaitFlag<HardEvent::MTE2_V>(0);
+     if (FP16) {
+         Cast(raw, rawH, RoundMode::CAST_NONE, (int32_t)(al * (uint32_t)DD));
+@@ -2567,16 +2582,21 @@
+     //   标量支（本文件 L3262-3281）每查询 `while (py[b+1] <= i) ++b;`，b 单调不减 ⇒
+     //   本核的查询区间 `[qs0, qs1)` 连续，故只需**一次**二分定初值 + 每查询至多一次推进。
+     //   `px`/`py` 的读是 GM 标量读（≈73 cycle/次）；每查询只多读 1 次 `py[b+1]`。
+     int64_t scB = 0;
++    //   [v2163 · 刀 2c] `px/py` 是 GM 标量读（≈73 cycle/次）：按窗号 `scB` 缓存，同窗多个查询只读一次
++    int64_t scBc = -1;                    // 缓存键 = 窗号；-1 = 未缓存
++    int64_t xbc  = 0;                     // 缓存的 `px[scB]`
++    int64_t xbec = 0;                     // 缓存的 `px[scB + 1]`
+     if (segA) {
+         int64_t lo2 = 0;
+         int64_t hi2 = a.by - 1;
+         while (lo2 < hi2) {
+             const int64_t mid = (lo2 + hi2 + 1) >> 1;
+             if (a.py[mid] <= qs0) { lo2 = mid; } else { hi2 = mid - 1; }
+         }
+         scB = lo2;
++        scBc = -1;                        // [v2163 · 刀 2c] 窗号被重定位 ⇒ 缓存失效
+     }
+     int64_t qseg = nq;      // 本段的查询上界（相对 `qs0`）
+     for (int64_t qcur = 0; qcur < nq; qcur = qseg) {
+         qseg = nq;
+@@ -2646,19 +2666,21 @@
+         //   本包把 `rem` 条查询的同类 op 排成三段，段内落点互不相交（步长 `asw >= as >= al >= nvu`），
+         //   于是只剩「预填→GatherMask」「GatherMask→Adds」「Adds→下一轮预填」三道。
+         //   ⚠️ 与 v2068（T10 判题负结果）的区别：v2068 把预填长度取成 `tl`（lane ×rem 白做）；
+         //   本包每条查询仍只预填 `kk8` 格 —— **只合并屏障，不放大 lane**。
++        if (segA) {
++            //   [v2163 · 刀 2a] 整批一次预填（父包是每查询一次，共 `rem` 次）：
++            //   起址 `q0*kk8`、长度 `rem*kk8i` 都是 8 的倍数 ⇒ 32 B 写粒度结构性对齐（float 8 lane = 32 B）。
++            Duplicate(cS[(uint32_t)(q0 * kk8)], -1.0f, (uint32_t)(rem * kk8i));
++        }
+         for (int32_t t = 0; t < rem; ++t) {
+             if (!batchMask) {
+                 PipeBarrier<PIPE_V>();
+                 CompareScalar(mk8, d2[t * asw], a.r2, CMPMODE::LE, al);
+                 PipeBarrier<PIPE_V>();
+             }
+             if (!segA) {
+                 Duplicate(tmpf[t * asw], -1.0f, kk8i);   // 尾部空槽 -1（只 kk8 格，1 repeat/查询）
+-            } else {
+-                // [v2136] 三区序要重排，-1 的预填必须落在**发布行** `cS` 上（`tmpf` 在这一支不用）
+-                Duplicate(cS[(uint32_t)((q0 + (int64_t)t) * kk8)], -1.0f, kk8i);
+             }
+         }
+         if (!segA) {
+         PipeBarrier<PIPE_V>();                       // 预填 → GatherMask
+@@ -2673,9 +2695,11 @@
+         for (int32_t t = 0; t < rem; ++t) {
+             const uint32_t rowOff = (uint32_t)((q0 + (int64_t)t) * kk8);
+             Adds(cS[rowOff], tmpf[t * asw], 0.0f, kk8i);      // 发布前 kk8 个浮点点号（纯拷贝）
+         }
+-        PipeBarrier<PIPE_V>();                       // 读 tmpf ⇒ 下一轮 Duplicate 覆写它（WAR）
++        if (q0 + (int64_t)Tb < qseg) {
++            PipeBarrier<PIPE_V>();                   // [v2163 · 刀 4] 只有还有下一批时才要这道 WAR 屏障
++        }
+         } else {
+         //   ===== [v2136 · 唯一变量③] `segA`：golden「三区序」的向量-标量混合实现 =====
+         //   golden（`RadiusScanQuery` 的 probe 支，本文件 L213-241，v313 定案）逐槽规则：
+         //     c    = 本批窗 `[xb, xbe)` 内的命中数（不计 ignSame 的自命中）；
+@@ -2708,18 +2732,12 @@
+         WaitFlag<HardEvent::V_S>(0);                 // V(压实) → S(下面标量读表)
+         for (int32_t t = 0; t < rem; ++t) {
+             const int64_t qi = qs0 + q0 + (int64_t)t;
+             while ((scB + 1) < a.by && a.py[scB + 1] <= qi) { ++scB; }   // 与标量支 L3263 同式
+-            int64_t xb = 0;
+-            int64_t xbe = 0;
+-            if (scB < a.bx) {
+-                xb  = a.px[scB];
+-                xbe = a.px[scB + 1];
+-            } else {
+-                scB = a.bx - 1;                      // 与标量支 L3276 同式（host 已保证 bx >= 1）
+-                xb  = a.px[scB];
+-                xbe = a.px[scB + 1];
+-            }
++            if (scB >= a.bx) { scB = a.bx - 1; }   // 与标量支 L3276 同式（host 已保证 bx >= 1）
++            if (scB != scBc) { scBc = scB; xbc = a.px[scB]; xbec = a.px[scB + 1]; }
++            const int64_t xb  = xbc;
++            const int64_t xbe = xbec;
+             const uint32_t base = (uint32_t)(t * asw);
+             const uint32_t rowOff = (uint32_t)((q0 + (int64_t)t) * kk8);
+             const int64_t H = selCnt[t];
+             int64_t nA = 0;
+@@ -2741,29 +2759,32 @@
+                     if ((int64_t)d2.GetValue(base + (uint32_t)mid) < xbe) { lo2 = mid + 1; } else { hi2 = mid; }
+                 }
+                 nAC = lo2;
+             }
+-            int64_t nSl = 0;
+-            if (xbe > xb) {                          // 三区序（golden 的 probe 支）
+-                const int64_t cW = nAC - nA;         // c = 窗内命中数
+-                const int64_t ch = (cW < kk) ? cW : kk;
+-                for (int64_t s = 0; s < ch; ++s) {   // head = F[0, min(c,K))
+-                    cS.SetValue(rowOff + (uint32_t)nSl, d2.GetValue(base + (uint32_t)s));
+-                    ++nSl;
+-                }
+-            }
+-            // tail：窗内从第 nAC 个（= xbe 之后）起；空窗（`xbe <= xb`，v313 不成立）从第 nA 个（= xb）起环绕
+-            int64_t s = (xbe > xb) ? nAC : nA;
+-            while (s < H && nSl < kk) {
+-                cS.SetValue(rowOff + (uint32_t)nSl, d2.GetValue(base + (uint32_t)s));
+-                ++s;
+-                ++nSl;
+-            }
+-            s = 0;
+-            while (s < nA && nSl < kk) {             // tail 第二段 = [0, xb) 升序 = F[0, nA)
+-                cS.SetValue(rowOff + (uint32_t)nSl, d2.GetValue(base + (uint32_t)s));
+-                ++s;
+-                ++nSl;
++            const int64_t cW = (xbe > xb) ? (nAC - nA) : 0;   // 窗内命中数
++            const int64_t ch = (cW < kk) ? cW : kk;
++            const int64_t s0 = (xbe > xb) ? nAC : nA;
++            int64_t nb = (H > s0) ? (H - s0) : 0;
++            if (nb > kk - ch) { nb = kk - ch; }
++            int64_t nc = ((nA > 0) && (kk - ch - nb > 0)) ? nA : 0;
++            if (nc > kk - ch - nb) { nc = kk - ch - nb; }
++            //   [v2163 · 刀 2b] 32 B 结构性对齐门：三段（head / 第二段 / tail）的**起址与长度**都是 8 的倍数时，
++            //   一条 `Adds`（纯拷贝，float）逐段等价替换父包的逐槽 `SetValue`；否则整段退回父包标量链。
++            //   `alOK` 成立时每段的 32 B 落盘粒度与段边界逐个重合 ⇒ 零溢出，不需要任何兜底擦洗。
++            const bool alOK = ((ch & 7) == 0) && ((nb & 7) == 0) && ((nc & 7) == 0) &&
++                              ((s0 & 7) == 0) && ((rowOff & 7u) == 0u);
++            if (alOK) {
++                if (ch > 0) { Adds(cS[rowOff], d2[base], 0.0f, (int32_t)ch); }
++                if (nb > 0) { Adds(cS[rowOff + (uint32_t)ch], d2[base + (uint32_t)s0], 0.0f, (int32_t)nb); }
++                if (nc > 0) { Adds(cS[rowOff + (uint32_t)(ch + nb)], d2[base], 0.0f, (int32_t)nc); }
++            } else {
++                int64_t nSl = 0;
++                int64_t s = 0;
++                for (s = 0; s < ch; ++s) { cS.SetValue(rowOff + (uint32_t)nSl, d2.GetValue(base + (uint32_t)s)); ++nSl; }
++                s = s0;
++                while (s < H && nSl < kk) { cS.SetValue(rowOff + (uint32_t)nSl, d2.GetValue(base + (uint32_t)s)); ++s; ++nSl; }
++                s = 0;
++                while (s < nA && nSl < kk) { cS.SetValue(rowOff + (uint32_t)nSl, d2.GetValue(base + (uint32_t)s)); ++s; ++nSl; }
+             }
+         }
+         SetFlag<HardEvent::S_V>(0);
+         WaitFlag<HardEvent::S_V>(0);                 // S(标量写 cS) → V(下面魔数链读 cS)
+@@ -2821,18 +2842,9 @@
+     }
+     const uint32_t gtot  = (uint32_t)(nq * kk);
+     const uint32_t gdma  = (gtot >> 2) << 2;
+     const uint32_t gdma8 = (gdma + 7u) & ~7u;
+-    const uint32_t prow  = (uint32_t)(kk8 >> 3);                    // 每行掩码字节数 = kk8/8
+-    const uint8_t  lastb = (uint8_t)((1u << ((uint32_t)kk & 7u)) - 1u);
+-    Duplicate(mkpi, (int32_t)-1, 32u);
+-    SetFlag<HardEvent::V_S>(0);        // [v2098] V(掩码初值) → S(逐行改写末字节)
+-    WaitFlag<HardEvent::V_S>(0);
+-    for (uint32_t r = 0; r < (uint32_t)nq; ++r) {
+-        mkp.SetValue(r * prow + prow - 1u, lastb);
+-    }
+-    SetFlag<HardEvent::S_V>(0);        // [v2098] S(掩码) → V(`GatherMask` 读掩码)
+-    WaitFlag<HardEvent::S_V>(0);
++    //   ===== [v2163 · 刀 3b] `mkp`（含 `prow`/`lastb`）已整段上移到 `MTE2_V` 之前，此处不再重复 =====
+     //   ===== [v2098 · 头号改动] `k % 8 != 0` 的两条写回链**并发**：V 段一次、MTE3 段一次 =====
+     //   父包结构（串行）：`GM(o0i)`→`Cast(o0l)`→`V_MTE3`→`DMA(g0)`→**`MTE3_V` 干等**→`PIPE_ALL`
+     //                     →`GM(o1i)`→`Cast(o1l)`→`V_MTE3`→`DMA(g1)`→`MTE3_V`
+     //   ⇒ 第二条链的压实+加宽被压在第一笔 DMA **后面**，中间还白排干一次全流水。

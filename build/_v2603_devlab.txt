@@ -1,0 +1,10 @@
+﻿python :   File "<string>", line 6
+所在位置 行:1 字符: 185
++ ... d D:\cann_gcc_2026_mfg; $env:PYTHONIOENCODING='utf-8'; python -B -c "
++                                                            ~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (  File "<string>", line 6:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+    if l.startswith('def ') or 'sys.argv' in l or " ssh \
+                                                  ^
+SyntaxError: unterminated string literal (detected at line 6)

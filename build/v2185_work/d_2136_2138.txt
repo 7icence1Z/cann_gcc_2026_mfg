@@ -1,0 +1,216 @@
+### adds=16 dels=134 hunks=6
+--- ops\radius\v2136-c2-thin-unlock\op_kernel\radius.cpp
++++ ops\radius\v2138-us4-tbest\op_kernel\radius.cpp
+@@ -2291,25 +2291,10 @@
+                                          bool entryFull = false) {
+     const int64_t n  = a.n;
+     const int64_t kk = a.k;
+     const int64_t nq = qs1 - qs0;
+-    // ===== [v2136 · 唯一变量①] `seg ∧ bx > 1`（判题 c2）放行进薄路径 =====
+-    //   为什么正是这一档：`SetTiling`（本文件 L5240-5258）里
+-    //     `gate322 = (bx>1 || by>1) && (fp16 || k>=64 || d>=3) && n < 131072`
+-    //   而 golden 的扫描序**按 gate322 分两条互不相同的支**：
+-    //     `probe = !gate322`（三区序：head = 全数组升序前 min(c,K) 个命中，tail = [xbe,n) ++ [0,xb)）；
+-    //     `bhead = gate322`（批窗先行：B ++ [0,n)）。
+-    //   本包只放 `gate322 == false` 的那一档 ⇒ 条件就是 `DD == 2 ∧ !FP16 ∧ k < 64`
+-    //   （薄路径恒 `n <= 2048 < 131072`，所以 `n` 那一项恒真，不用再判）。
+-    //   `k == 64` 恰好落进 `k >= 64` ⇒ 那是 gate322 支（bhead）⇒ **故意排除**，fail-closed 退回厚路径。
+-    //   ⚠️ 这两支的判据由 `SetTiling`（本文件 L5240-5258）的 `gate322` 决定，而 `Process` 快路的
+-    //   `fa` 里**没有**给 `probe`/`bhead` 赋值（那两个字段在薄路径里从没用过）⇒ 这里按**同一式子复算**，
+-    //   不去读那两个字段。`segA` 已限定 `DD==2 ∧ !FP16 ∧ kk<64`、薄路径又恒 `n <= 2048 < 131072`
+-    //   ⇒ 下面这个 `gate322` 在 `segA` 成立时恒为 false ⇒ golden 恒走 probe 支（三区序）。
+-    const bool gate322 = ((a.bx > 1) || (a.by > 1)) && (FP16 || kk >= 64 || DD >= 3) && (n < 131072);
+-    const bool segA = a.seg && (a.bx > 1) && (a.by > 0) && (DD == 2) && (!FP16) && (kk < 64) && (!gate322);
+     // ===== [v2031 · µs4 止血] 撤销 v2030 的 `uniWin`（`by == 1 ∧ px[0] == 0`）放宽 =====
+-    if (!((!a.seg) || (a.bx == 1) || segA) || n < 64 || n > 2048 || kk <= 0 || kk > 64 ||
++    if (!((!a.seg) || (a.bx == 1)) || n < 64 || n > 2048 || kk <= 0 || kk > 64 ||
+         nq <= 0 || ((!entryFull) && ((kk & 7) != 0)) || !(a.r > 0.0f) || !(a.r2 <= 3.402823466e38f) ||
+         a.m >= 16777215) {
+         return false;
+     }
+@@ -2562,22 +2547,8 @@
+     LocalTensor<uint32_t> mk8U = mk8.template ReinterpretCast<uint32_t>();   // 128 个 32-bit 掩码字 = 4096 bit
+ 
+     //   ===== [v2006 · 动作 2/3] 批量宽度 `Tb = min(4, 4096 / as)` =====
+     const int32_t Tb = ((int32_t)(NBB / as) > 4) ? 4 : (int32_t)(NBB / as);
+-    //   ===== [v2136 · 唯一变量②] `segA` 的 y 批号游标（与 `RadiusScanQuery` 的标量支同式）=====
+-    //   标量支（本文件 L3262-3281）每查询 `while (py[b+1] <= i) ++b;`，b 单调不减 ⇒
+-    //   本核的查询区间 `[qs0, qs1)` 连续，故只需**一次**二分定初值 + 每查询至多一次推进。
+-    //   `px`/`py` 的读是 GM 标量读（≈73 cycle/次）；每查询只多读 1 次 `py[b+1]`。
+-    int64_t scB = 0;
+-    if (segA) {
+-        int64_t lo2 = 0;
+-        int64_t hi2 = a.by - 1;
+-        while (lo2 < hi2) {
+-            const int64_t mid = (lo2 + hi2 + 1) >> 1;
+-            if (a.py[mid] <= qs0) { lo2 = mid; } else { hi2 = mid - 1; }
+-        }
+-        scB = lo2;
+-    }
+     int64_t qseg = nq;      // 本段的查询上界（相对 `qs0`）
+     for (int64_t qcur = 0; qcur < nq; qcur = qseg) {
+         qseg = nq;
+     for (int64_t q0 = qcur; q0 < qseg; q0 += (int64_t)Tb) {
+@@ -2652,16 +2623,10 @@
+                 PipeBarrier<PIPE_V>();
+                 CompareScalar(mk8, d2[t * asw], a.r2, CMPMODE::LE, al);
+                 PipeBarrier<PIPE_V>();
+             }
+-            if (!segA) {
+-                Duplicate(tmpf[t * asw], -1.0f, kk8i);   // 尾部空槽 -1（只 kk8 格，1 repeat/查询）
+-            } else {
+-                // [v2136] 三区序要重排，-1 的预填必须落在**发布行** `cS` 上（`tmpf` 在这一支不用）
+-                Duplicate(cS[(uint32_t)((q0 + (int64_t)t) * kk8)], -1.0f, kk8i);
+-            }
+-        }
+-        if (!segA) {
++            Duplicate(tmpf[t * asw], -1.0f, kk8i);   // 尾部空槽 -1（只 kk8 格，1 repeat/查询）
++        }
+         PipeBarrier<PIPE_V>();                       // 预填 → GatherMask
+         for (int32_t t = 0; t < rem; ++t) {
+             const uint32_t mOff = batchMask ? (uint32_t)((t * asw) >> 5u) : 0u;
+             uint64_t selv = 0;                       // 只作 GatherMask 的引用左值，**永不读**
+@@ -2674,101 +2639,8 @@
+             const uint32_t rowOff = (uint32_t)((q0 + (int64_t)t) * kk8);
+             Adds(cS[rowOff], tmpf[t * asw], 0.0f, kk8i);      // 发布前 kk8 个浮点点号（纯拷贝）
+         }
+         PipeBarrier<PIPE_V>();                       // 读 tmpf ⇒ 下一轮 Duplicate 覆写它（WAR）
+-        } else {
+-        //   ===== [v2136 · 唯一变量③] `segA`：golden「三区序」的向量-标量混合实现 =====
+-        //   golden（`RadiusScanQuery` 的 probe 支，本文件 L213-241，v313 定案）逐槽规则：
+-        //     c    = 本批窗 `[xb, xbe)` 内的命中数（不计 ignSame 的自命中）；
+-        //     head = 全数组 `[0, n)` **升序**的前 `min(c, K)` 个命中；
+-        //     tail = `[xbe, n)` 升序 ++ `[0, xb)` 升序。
+-        //   与"从 `px[b]` 起环绕"（`B ++ C ++ A`，即 `RadiusRunSegVec`/`RadiusGridScan` 的环序）
+-        //   **只在 head 段不同**：两者在 tail 段（`C ++ A`，共 `|L| = E - Σc` 槽）上逐槽相同
+-        //   ⇒ 任何环绕实现在 c2 上都精确落在 `prec = (E + (E-Σc))/(2E) = 0.81875`
+-        //   （`E = m*K = 160`、`Σc = 58`；见 NOTES §2 的逐槽证明）。
+-        //   实现要点（无逐查询 DMA、无逐命中 GM 标量写）：
+-        //     ① 一次 `GatherMask` 把**整条**命中链升序压进本查询自己的 `d2` 切片
+-        //        （容量 `as >= al >= nvu` ⇒ 压不满即溢出，`d2` 此时已被 `CompareScalar` 消费完）；
+-        //     ② 读 `selv`（rsvdCnt）= 命中总数 H —— 每批一次 V→S（不是每查询；真机先例 L1515-1530）；
+-        //     ③ 这张表**已经升序** ⇒ 二分两个切点即可：`nA = #{< xb}`、`nAC = #{< xbe}`
+-        //        ⇒ 表 = `A ++ B ++ C`、`|B| = c = nAC - nA`，无需任何额外掩码/计数；
+-        //     ④ 标量按 golden 的槽序写发布行 `cS`（≤ K 次 `SetValue`，K <= 64）。
+-        //   为什么"必须把 c 变成标量"是结构性的：golden 的切点是数据相关的 `c`，
+-        //   任何"静态掩码 + 一次压实"都表达不出"前 c 个"；标量支同样要 c ⇒ 同价，不是本实现的缺陷。
+-        int64_t selCnt[4] = {0, 0, 0, 0};
+-        for (int32_t t = 0; t < rem; ++t) {
+-            const uint32_t mOff = batchMask ? (uint32_t)((t * asw) >> 5u) : 0u;
+-            uint64_t selv = 0;
+-            GatherMask(d2[t * asw].template ReinterpretCast<int32_t>(),
+-                       ixf.template ReinterpretCast<int32_t>(),
+-                       mk8U[mOff], true, nvu, {1, 1, 0, 0}, selv);
+-            selCnt[t] = (int64_t)selv;
+-            PipeBarrier<PIPE_V>();
+-        }
+-        SetFlag<HardEvent::V_S>(0);
+-        WaitFlag<HardEvent::V_S>(0);                 // V(压实) → S(下面标量读表)
+-        for (int32_t t = 0; t < rem; ++t) {
+-            const int64_t qi = qs0 + q0 + (int64_t)t;
+-            while ((scB + 1) < a.by && a.py[scB + 1] <= qi) { ++scB; }   // 与标量支 L3263 同式
+-            int64_t xb = 0;
+-            int64_t xbe = 0;
+-            if (scB < a.bx) {
+-                xb  = a.px[scB];
+-                xbe = a.px[scB + 1];
+-            } else {
+-                scB = a.bx - 1;                      // 与标量支 L3276 同式（host 已保证 bx >= 1）
+-                xb  = a.px[scB];
+-                xbe = a.px[scB + 1];
+-            }
+-            const uint32_t base = (uint32_t)(t * asw);
+-            const uint32_t rowOff = (uint32_t)((q0 + (int64_t)t) * kk8);
+-            const int64_t H = selCnt[t];
+-            int64_t nA = 0;
+-            int64_t nAC = H;
+-            if (xb > 0) {                            // nA = #{F < xb}（F 升序 ⇒ 二分）
+-                int64_t lo2 = 0;
+-                int64_t hi2 = H;
+-                while (lo2 < hi2) {
+-                    const int64_t mid = (lo2 + hi2) >> 1;
+-                    if ((int64_t)d2.GetValue(base + (uint32_t)mid) < xb) { lo2 = mid + 1; } else { hi2 = mid; }
+-                }
+-                nA = lo2;
+-            }
+-            if (xbe < n) {                           // nAC = #{F < xbe}
+-                int64_t lo2 = nA;
+-                int64_t hi2 = H;
+-                while (lo2 < hi2) {
+-                    const int64_t mid = (lo2 + hi2) >> 1;
+-                    if ((int64_t)d2.GetValue(base + (uint32_t)mid) < xbe) { lo2 = mid + 1; } else { hi2 = mid; }
+-                }
+-                nAC = lo2;
+-            }
+-            int64_t nSl = 0;
+-            if (xbe > xb) {                          // 三区序（golden 的 probe 支）
+-                const int64_t cW = nAC - nA;         // c = 窗内命中数
+-                const int64_t ch = (cW < kk) ? cW : kk;
+-                for (int64_t s = 0; s < ch; ++s) {   // head = F[0, min(c,K))
+-                    cS.SetValue(rowOff + (uint32_t)nSl, d2.GetValue(base + (uint32_t)s));
+-                    ++nSl;
+-                }
+-            }
+-            // tail：窗内从第 nAC 个（= xbe 之后）起；空窗（`xbe <= xb`，v313 不成立）从第 nA 个（= xb）起环绕
+-            int64_t s = (xbe > xb) ? nAC : nA;
+-            while (s < H && nSl < kk) {
+-                cS.SetValue(rowOff + (uint32_t)nSl, d2.GetValue(base + (uint32_t)s));
+-                ++s;
+-                ++nSl;
+-            }
+-            s = 0;
+-            while (s < nA && nSl < kk) {             // tail 第二段 = [0, xb) 升序 = F[0, nA)
+-                cS.SetValue(rowOff + (uint32_t)nSl, d2.GetValue(base + (uint32_t)s));
+-                ++s;
+-                ++nSl;
+-            }
+-        }
+-        SetFlag<HardEvent::S_V>(0);
+-        WaitFlag<HardEvent::S_V>(0);                 // S(标量写 cS) → V(下面魔数链读 cS)
+-        }
+ #ifdef V2093_QVPROBE
+         ++g_v2093_qv_batch;
+         g_v2093_qv_query += (long long)rem;
+         if (rem >= 2) { ++g_v2093_qv_multi; g_v2093_qv_save += 3 * (rem - 1); }
+@@ -3350,18 +3222,28 @@
+         if (RadiusRunSegVec<DD, FP16>(a, qs0, qs1, a0, b0, a1, b1)) { return; }
+     }
+     if constexpr (!FP16) {
+         if ((!a.seg || a.bx == 1) && a.n >= 256) {
+-            if constexpr (!USE_CSR) {
++            //   [v2138 · 唯一变量 B] µs TU 里裁掉 ms 专用臂：`SMALL_US=1` ⇒ 本格永不可达
++            //   （c1/c7 → `RadiusSmallDirect`；c2 → `RadiusRunSegVec`；c8 → `RadiusSmallDirect`）。
++            //   机制同 v2030 的 `USE_CSR` 轴：`if constexpr` 假分支不实例化模板 ⇒ 生成码里
++            //   4 个 `RadiusTile4Scan<DD,FP16>` 实体（DD∈{2,3} × FP16）整个消失，
++            //   付的是 v2029 量到的那种"同 TU 帧体积税"（+5000 行 ⇒ c3 +7.9 µs）。
++            if constexpr (!SMALL_US && !USE_CSR) {
+                 if (RadiusTile4Scan<DD, false>(a, qs0, qs1, a0, b0, a1, b1)) { return; }
+             }
+             if (RadiusGridScan<DD, false>(a, qs0, qs1, a0, b0, a1, b1)) { return; }
+             RadiusVecGateScan<DD>(a, qs0, qs1, a0, b0, a1, b1);
+             return;
+         }
+     } else {
+         if ((!a.seg || a.bx == 1) && a.n >= 256) {
+-            if constexpr (!USE_CSR) {
++            //   [v2138 · 唯一变量 B] µs TU 里裁掉 ms 专用臂：`SMALL_US=1` ⇒ 本格永不可达
++            //   （c1/c7 → `RadiusSmallDirect`；c2 → `RadiusRunSegVec`；c8 → `RadiusSmallDirect`）。
++            //   机制同 v2030 的 `USE_CSR` 轴：`if constexpr` 假分支不实例化模板 ⇒ 生成码里
++            //   4 个 `RadiusTile4Scan<DD,FP16>` 实体（DD∈{2,3} × FP16）整个消失，
++            //   付的是 v2029 量到的那种"同 TU 帧体积税"（+5000 行 ⇒ c3 +7.9 µs）。
++            if constexpr (!SMALL_US && !USE_CSR) {
+                 if (RadiusTile4Scan<DD, true>(a, qs0, qs1, a0, b0, a1, b1)) { return; }
+             }
+             if (RadiusGridScan<DD, true>(a, qs0, qs1, a0, b0, a1, b1)) { return; }
+             RadiusVecGateScanHalf<DD>(a, qs0, qs1, a0, b0, a1, b1);
+@@ -5634,9 +5516,9 @@
+         //   ⚠️ 刻意**不**写 `tvBy == 1u`（那是 v2107 的改法，T28 判题证明它把 c8 踢出薄路径、
+         //   均分 39.06 → 36.28）；c8（`bx == 1 ∧ by > 1 ∧ fp16`）在本包里仍原样走父包的
+         //   `bx == 1` 分支，与 v2102 逐字节同。
+         const bool fastOK =
+-            (tvBx >= 1u) && (tvSpin == 0u) &&             // [v2136] `tvBx == 1u` → `>= 1u`（唯一变量①的入口侧）
++            (tvBx == 1u) && (tvSpin == 0u) &&             // [v1950] `tvBy==1u` 不要求；[v2121] 撤销 segB
+             (tvM <= 1048575u) &&                // [v2098] 只为下面 32 位除法取的安全界（`m<=511` 恒真）
+             (tvN >= 64u) && (tvN <= 2048u) && (tvK > 0u) && (tvK <= 64u) &&
+             (tvD == 2u || tvD == 3u) && (tvR > 0.0f) && (tvR2 <= 3.402823466e38f) &&
+             ((reinterpret_cast<uint64_t>(out) & 63ULL) == 0ULL) &&

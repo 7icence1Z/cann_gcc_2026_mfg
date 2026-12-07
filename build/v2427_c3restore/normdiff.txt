@@ -1,0 +1,55 @@
+==== insert A[1161:1161] -> B[1161:1169]
+  + inline void MulAddDst(LocalTensor<float> dst, const LocalTensor<float> &s0,
+  + const LocalTensor<float> &s1, uint32_t count)
+  + {
+  + for (uint32_t k = 0; k < count; ++k) {
+  + const float v = s0.GetValue(k) * s1.GetValue(k);
+  + dst.SetValue(k, dst.GetValue(k) + v);
+  + }
+  + }
+==== insert A[2110:2110] -> B[2118:2143]
+  + #ifdef RADIUS_HAVE_VEC
+  + template <int DD>
+  + __aicore__ inline bool RadiusRunSegVecF32(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+  + int64_t a0, int64_t b0, int64_t a1, int64_t b1) {
+  + const int64_t msk = (DD == 3) ? 7 : 3;
+  + int64_t lo = 0, hi = a.by - 1;
+  + while (lo < hi) {
+  + const int64_t mid = (lo + hi + 1) >> 1;
+  + if (a.py[mid] <= qs0) { lo = mid; } else { hi = mid - 1; }
+  + }
+  + for (int64_t b = lo; b < a.by && a.py[b] < qs1; ++b) {
+  + int64_t qlo = (a.py[b] > qs0) ? a.py[b] : qs0;
+  + int64_t qhi = (b + 1 < a.by) ? a.py[b + 1] : qs1;
+  + if (qhi > qs1) { qhi = qs1; }
+  + if (qlo >= qhi) { continue; }
+  + const int64_t xb = (b < a.bx) ? b : (a.bx - 1);
+  + const int64_t rb = a.px[xb];
+  + RadiusCoreArgs ax = a;
+  + ax.n0   = rb & ~msk;
+  + ax.head = rb - ax.n0;
+  + if (!RadiusGridScan<DD, false>(ax, qlo, qhi, a0, b0, a1, b1)) { return false; }
+  + }
+  + return true;
+  + }
+  + #endif
+==== insert A[2378:2378] -> B[2411:2412]
+  + for (int32_t t = 0; t < rem; ++t) { Adds(tt[t * asw], c1, -yy1[t], al); }
+==== delete A[2380:2381] -> B[2414:2414]
+  - for (int32_t t = 0; t < rem; ++t) { Adds(tt[t * asw], c1, -yy1[t], al); }
+==== replace A[2382:2385] -> B[2415:2416]
+  - Mul(tt, tt, tt, (uint32_t)tl);
+  - PipeBarrier<PIPE_V>();
+  - Add(d2, d2, tt, (uint32_t)tl);
+  + MulAddDst(d2, tt, tt, (uint32_t)tl);
+==== replace A[2389:2392] -> B[2420:2421]
+  - Mul(tt, tt, tt, (uint32_t)tl);
+  - PipeBarrier<PIPE_V>();
+  - Add(d2, d2, tt, (uint32_t)tl);
+  + MulAddDst(d2, tt, tt, (uint32_t)tl);
+==== replace A[3145:3146] -> B[3174:3175]
+  - if constexpr (!USE_CSR && !SMALL_US) {
+  + if constexpr (!USE_CSR) {
+==== replace A[3154:3155] -> B[3183:3184]
+  - if constexpr (!USE_CSR && !SMALL_US) {
+  + if constexpr (!USE_CSR) {

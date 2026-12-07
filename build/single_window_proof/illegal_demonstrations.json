@@ -1,0 +1,494 @@
+[
+  {
+    "input": {
+      "name": "illegal_prefix_endpoint",
+      "n": 2,
+      "m": 1,
+      "d": 2,
+      "k": 1,
+      "half": false,
+      "ign": false,
+      "valid": false,
+      "r": 0.0625,
+      "r_f32_bits": 1031798784,
+      "px": [
+        1,
+        2
+      ],
+      "py": [
+        0,
+        1
+      ],
+      "x": [
+        [
+          0.125,
+          0.125
+        ],
+        [
+          0.375,
+          0.375
+        ]
+      ],
+      "y": [
+        [
+          0.125,
+          0.125
+        ]
+      ],
+      "x_bytes_hex": "0000003e0000003e0000c03e0000c03e",
+      "y_bytes_hex": "0000003e0000003e"
+    },
+    "bn": 1,
+    "offset": 0,
+    "contract_status": "Deliberately violates current single-batch ptr_x=[0,N] contract; local construction only",
+    "v2625": [
+      [
+        -1
+      ],
+      [
+        -1
+      ]
+    ],
+    "v2627": [
+      [
+        0
+      ],
+      [
+        0
+      ]
+    ],
+    "different": true
+  },
+  {
+    "input": {
+      "name": "illegal_tail_endpoint",
+      "n": 2,
+      "m": 1,
+      "d": 2,
+      "k": 1,
+      "half": false,
+      "ign": false,
+      "valid": false,
+      "r": 0.0625,
+      "r_f32_bits": 1031798784,
+      "px": [
+        0,
+        1
+      ],
+      "py": [
+        0,
+        1
+      ],
+      "x": [
+        [
+          0.125,
+          0.125
+        ],
+        [
+          0.375,
+          0.375
+        ]
+      ],
+      "y": [
+        [
+          0.375,
+          0.375
+        ]
+      ],
+      "x_bytes_hex": "0000003e0000003e0000c03e0000c03e",
+      "y_bytes_hex": "0000c03e0000c03e"
+    },
+    "bn": 1,
+    "offset": 0,
+    "contract_status": "Deliberately violates current single-batch ptr_x=[0,N] contract; local construction only",
+    "v2625": [
+      [
+        -1
+      ],
+      [
+        -1
+      ]
+    ],
+    "v2627": [
+      [
+        0
+      ],
+      [
+        1
+      ]
+    ],
+    "different": true
+  },
+  {
+    "input": {
+      "name": "illegal_prefix_endpoint",
+      "n": 2,
+      "m": 1,
+      "d": 3,
+      "k": 1,
+      "half": false,
+      "ign": false,
+      "valid": false,
+      "r": 0.0625,
+      "r_f32_bits": 1031798784,
+      "px": [
+        1,
+        2
+      ],
+      "py": [
+        0,
+        1
+      ],
+      "x": [
+        [
+          0.125,
+          0.125,
+          0.125
+        ],
+        [
+          0.375,
+          0.375,
+          0.375
+        ]
+      ],
+      "y": [
+        [
+          0.125,
+          0.125,
+          0.125
+        ]
+      ],
+      "x_bytes_hex": "0000003e0000003e0000003e0000c03e0000c03e0000c03e",
+      "y_bytes_hex": "0000003e0000003e0000003e"
+    },
+    "bn": 1,
+    "offset": 0,
+    "contract_status": "Deliberately violates current single-batch ptr_x=[0,N] contract; local construction only",
+    "v2625": [
+      [
+        -1
+      ],
+      [
+        -1
+      ]
+    ],
+    "v2627": [
+      [
+        0
+      ],
+      [
+        0
+      ]
+    ],
+    "different": true
+  },
+  {
+    "input": {
+      "name": "illegal_tail_endpoint",
+      "n": 2,
+      "m": 1,
+      "d": 3,
+      "k": 1,
+      "half": false,
+      "ign": false,
+      "valid": false,
+      "r": 0.0625,
+      "r_f32_bits": 1031798784,
+      "px": [
+        0,
+        1
+      ],
+      "py": [
+        0,
+        1
+      ],
+      "x": [
+        [
+          0.125,
+          0.125,
+          0.125
+        ],
+        [
+          0.375,
+          0.375,
+          0.375
+        ]
+      ],
+      "y": [
+        [
+          0.375,
+          0.375,
+          0.375
+        ]
+      ],
+      "x_bytes_hex": "0000003e0000003e0000003e0000c03e0000c03e0000c03e",
+      "y_bytes_hex": "0000c03e0000c03e0000c03e"
+    },
+    "bn": 1,
+    "offset": 0,
+    "contract_status": "Deliberately violates current single-batch ptr_x=[0,N] contract; local construction only",
+    "v2625": [
+      [
+        -1
+      ],
+      [
+        -1
+      ]
+    ],
+    "v2627": [
+      [
+        0
+      ],
+      [
+        1
+      ]
+    ],
+    "different": true
+  },
+  {
+    "input": {
+      "name": "illegal_prefix_endpoint",
+      "n": 2,
+      "m": 1,
+      "d": 2,
+      "k": 1,
+      "half": true,
+      "ign": false,
+      "valid": false,
+      "r": 0.0625,
+      "r_f32_bits": 1031798784,
+      "px": [
+        1,
+        2
+      ],
+      "py": [
+        0,
+        1
+      ],
+      "x": [
+        [
+          0.125,
+          0.125
+        ],
+        [
+          0.375,
+          0.375
+        ]
+      ],
+      "y": [
+        [
+          0.125,
+          0.125
+        ]
+      ],
+      "x_bytes_hex": "0030003000360036",
+      "y_bytes_hex": "00300030"
+    },
+    "bn": 1,
+    "offset": 0,
+    "contract_status": "Deliberately violates current single-batch ptr_x=[0,N] contract; local construction only",
+    "v2625": [
+      [
+        -1
+      ],
+      [
+        -1
+      ]
+    ],
+    "v2627": [
+      [
+        0
+      ],
+      [
+        0
+      ]
+    ],
+    "different": true
+  },
+  {
+    "input": {
+      "name": "illegal_tail_endpoint",
+      "n": 2,
+      "m": 1,
+      "d": 2,
+      "k": 1,
+      "half": true,
+      "ign": false,
+      "valid": false,
+      "r": 0.0625,
+      "r_f32_bits": 1031798784,
+      "px": [
+        0,
+        1
+      ],
+      "py": [
+        0,
+        1
+      ],
+      "x": [
+        [
+          0.125,
+          0.125
+        ],
+        [
+          0.375,
+          0.375
+        ]
+      ],
+      "y": [
+        [
+          0.375,
+          0.375
+        ]
+      ],
+      "x_bytes_hex": "0030003000360036",
+      "y_bytes_hex": "00360036"
+    },
+    "bn": 1,
+    "offset": 0,
+    "contract_status": "Deliberately violates current single-batch ptr_x=[0,N] contract; local construction only",
+    "v2625": [
+      [
+        -1
+      ],
+      [
+        -1
+      ]
+    ],
+    "v2627": [
+      [
+        0
+      ],
+      [
+        1
+      ]
+    ],
+    "different": true
+  },
+  {
+    "input": {
+      "name": "illegal_prefix_endpoint",
+      "n": 2,
+      "m": 1,
+      "d": 3,
+      "k": 1,
+      "half": true,
+      "ign": false,
+      "valid": false,
+      "r": 0.0625,
+      "r_f32_bits": 1031798784,
+      "px": [
+        1,
+        2
+      ],
+      "py": [
+        0,
+        1
+      ],
+      "x": [
+        [
+          0.125,
+          0.125,
+          0.125
+        ],
+        [
+          0.375,
+          0.375,
+          0.375
+        ]
+      ],
+      "y": [
+        [
+          0.125,
+          0.125,
+          0.125
+        ]
+      ],
+      "x_bytes_hex": "003000300030003600360036",
+      "y_bytes_hex": "003000300030"
+    },
+    "bn": 1,
+    "offset": 0,
+    "contract_status": "Deliberately violates current single-batch ptr_x=[0,N] contract; local construction only",
+    "v2625": [
+      [
+        -1
+      ],
+      [
+        -1
+      ]
+    ],
+    "v2627": [
+      [
+        0
+      ],
+      [
+        0
+      ]
+    ],
+    "different": true
+  },
+  {
+    "input": {
+      "name": "illegal_tail_endpoint",
+      "n": 2,
+      "m": 1,
+      "d": 3,
+      "k": 1,
+      "half": true,
+      "ign": false,
+      "valid": false,
+      "r": 0.0625,
+      "r_f32_bits": 1031798784,
+      "px": [
+        0,
+        1
+      ],
+      "py": [
+        0,
+        1
+      ],
+      "x": [
+        [
+          0.125,
+          0.125,
+          0.125
+        ],
+        [
+          0.375,
+          0.375,
+          0.375
+        ]
+      ],
+      "y": [
+        [
+          0.375,
+          0.375,
+          0.375
+        ]
+      ],
+      "x_bytes_hex": "003000300030003600360036",
+      "y_bytes_hex": "003600360036"
+    },
+    "bn": 1,
+    "offset": 0,
+    "contract_status": "Deliberately violates current single-batch ptr_x=[0,N] contract; local construction only",
+    "v2625": [
+      [
+        -1
+      ],
+      [
+        -1
+      ]
+    ],
+    "v2627": [
+      [
+        0
+      ],
+      [
+        1
+      ]
+    ],
+    "different": true
+  }
+]

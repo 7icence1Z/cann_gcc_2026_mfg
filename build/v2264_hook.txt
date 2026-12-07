@@ -1,0 +1,14 @@
+#ifdef RADIUS_C3_STREAM_LOCAL_ENTRY
+    // ⚠️⚠️ 本机测试钩子 —— **平台编译永不定义这个宏**（`op_host`/`tiling_key` 都不含它）。
+    //   原因：冻结的本机驱动 `build/research/2dtile/drv.cpp` 第 91 行**直接**调 `RadiusRunRange`，
+    //   从不经 `KernelRadius::Process`，而本臂唯一的平台入口在 `Process` 的 CSR 块里
+    //   ⇒ 没有这个钩子，本机对拍**一次都跑不到本臂**（旧路自比旧路，读数为零）。
+    //   这里用同一个 `RadiusC3Stream`、同一道门。**不要求 `qs0/qs1` 是整段**：本臂按「空间」分查询
+    //   （每核负责自己那一格里的全部查询），本来就不看 `q0/q1`；本机驱动的 40 核仍会合起来写满 m 行。
+    //   ⇒ 平台侧：入口位置、判决、写端全部与原状一致，本宏不参与任何判题编译。
+    if constexpr (DD == 2 && FP16 && !SMALL_US) {
+        if (a0 == 0 && a1 == 0) {
+            if (RadiusC3Stream<2, true>(a)) { return; }
+        }
+    }
+#endif

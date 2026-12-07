@@ -1,0 +1,79 @@
+
+=== P0  identity + insert-only diff + red lines ===
+  op_host/radius.cpp               22801 B  IDENTICAL md5=3a9117f4cbec
+  PASS  non-variable file untouched: op_host/radius.cpp
+  op_kernel/radius.cpp            316823 B  CHANGED   md5=e2a1d63d57b0
+  PASS  kernel really changed
+  op_kernel/radius_tiling.h         1562 B  IDENTICAL md5=1036a1500402
+  PASS  non-variable file untouched: op_kernel/radius_tiling.h
+  op_kernel/tiling_key_radius.h     3430 B  IDENTICAL md5=afada4ae46bf
+  PASS  non-variable file untouched: op_kernel/tiling_key_radius.h
+  PASS  total < 390000 B  |  344616 B (336.5 KB)
+  PASS  kernel CRLF==0 / bareCR==0  |  CRLF=0 CR=0
+  PASS  braces balanced  |  1301/1301
+  PASS  diff is INSERT-ONLY (0 lines deleted/modified)  |  hunks=2  -0/+33 lines, +2811 B
+  PASS  forbidden API count unchanged: PRINTF  |  0/0
+  PASS  forbidden API count unchanged: getenv  |  0/0
+  PASS  forbidden API count unchanged: Select(  |  0/0
+  PASS  forbidden API count unchanged: Muls<int32_t>  |  0/0
+  PASS  forbidden API count unchanged: Duplicate<int64_t>  |  0/0
+  PASS  forbidden API count unchanged: And<uint8_t>  |  0/0
+  PASS  forbidden API count unchanged: And<int32_t>  |  0/0
+  PASS  forbidden API count unchanged: Add<int32_t>  |  0/0
+  PASS  CAST_FLOOR unchanged  |  1/1
+  PASS  noinline == 5  |  5
+  PASS  SyncAll count unchanged  |  8/8
+  PASS  unsigned->float cast unchanged  |  0/0
+  PASS  scalar mask write present once (2 = code + comment)  |  2
+  PASS  equivalence gate r2 < 1e29 present
+  PASS  old chain kept verbatim as fallback  |  2
+
+=== P1  algebra: the deleted 6-op chain == "dB += 1e30 iff ppj == qi" ===
+  PASS  chain reduces exactly to [p==q ? +1e30 : 0]  |  exhaustive over 311 x 311 (p,q) pairs
+
+  extracted new branch: 49 lines, old branch: 17 lines
+  PASS  extraction: new = whole block (both arms), old = fallback arm only
+
+=== P2  real g++ compile + execute of the extracted branch text ===
+  PASS  g++ compiles the patched branch text  |  g++ -O2
+  cases=15840  failed=0  scalar writes=29225  c4shape(al=512,nb=8)=144  altshape(al=640,nb=5)=396
+RESULT: P2 PASS
+  PASS  mask bit-identical new-vs-old over the full grid
+  PASS  grid size > 500 cases  |  cases=15840  failed=0
+  PASS  c4 anchor shape (al=512,nb=8,real>=460) covered  |  c4shape(al=512,nb=8)=144
+
+=== P3  negative control: every mutated branch must break P2 ===
+  PASS  mutant caught: inverted compare  |  failed=9920
+  PASS  mutant caught: search stops one lane short of the tail  |  failed=8205
+  PASS  mutant caught: poisons lane 0 instead of the searched lane  |  failed=9195
+  PASS  mutant caught: poison value too small to exclude  |  failed=11465
+
+=== P4  sync order audit on the extracted text ===
+  PASS  V_S pair precedes the first scalar UB write  |  idx 876<960<1109
+  PASS  S_V pair follows the last scalar UB write  |  idx 1109<1224<1312
+  PASS  exactly one V_S pair
+  PASS  exactly one S_V pair
+  PASS  exactly one scalar write site  |  1
+  PASS  idx == -1 guard present (no write when qi not in pool)
+  PASS  search bounded by the valid prefix [0, real)
+  PASS  binary search issued before the V_S wait (hidden under the vector chain)
+  PASS  no new PIPE_ALL introduced
+
+=== P5  UB budget: no new tensor, layout unchanged ===
+  PASS  no new LocalTensor declaration  |  287/287
+  PASS  no new Duplicate  |  81/81
+  PASS  UB map literal unchanged: 188928  |  2/2
+  PASS  UB map literal unchanged: 181792  |  0/0
+  PASS  UB map literal unchanged: static_assert  |  45/45
+  PASS  UB map literal unchanged: oPX  |  6/6
+  PASS  UB map literal unchanged: oDD  |  3/3
+  PASS  UB map literal unchanged: oTM  |  3/3
+  PASS  UB map literal unchanged: oMK  |  20/20
+  PASS  UB map literal unchanged: oRW  |  3/3
+  PASS  UB map literal unchanged: oR3  |  5/5
+  PASS  UB map literal unchanged: oHV  |  4/4
+  PASS  UB map literal unchanged: oHT  |  6/6
+  PASS  DD2 peak literal still present
+
+==============================================================
+RESULT: PASS  (v2167-c4-ignlane)

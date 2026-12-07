@@ -1,0 +1,1176 @@
+--- v2025-us4-ultra
++++ v2023-csr-turbo
+@@ -2841,11 +2841,7 @@
+ template <int DD, bool FP16>
+ __aicore__ inline bool RadiusSmallDirect(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+                                          int64_t a0, int64_t b0, int64_t a1, int64_t b1,
+-                                         bool entryFull = false, bool segRot = false) {
+-    //   [v2022 · 唯一变量] 末参 `segRot`（默认 false ⇒ `RadiusRunRange` 的通用调用点**一个字节都不变**，
+-    //   仍然对 `bx > 1` fail-closed）。只有入口 `radius()` 的快路在 `bx > 1` 时显式传 true
+-    //   —— 那一支的窗口端点由我们自己按 `qa` 对齐算出来（`q0*kk`/`q1*kk` 恒为 64 B 的整数倍），
+-    //   于是 `k % 8 != 0` 的 c2 形状也能安全落盘（与 c8 已判题兑现的那条落盘路逐字同一条）。
++                                         bool entryFull = false) {
+     //   [v1990 · 唯一变量] 新增末参 `entryFull`（默认 false ⇒ `RadiusRunRange` 的通用调用点
+     //   行为一个字节都不变，仍然对 `k % 8 != 0` fail-closed）。
+     //   只有入口 `radius()` 的快路显式传 `true`：它的窗口端点由我们自己按 `qa` 对齐算出来
+@@ -2854,19 +2850,6 @@
+     const int64_t n  = a.n;
+     const int64_t kk = a.k;
+     const int64_t nq = qs1 - qs0;
+-    //   ===== [v2022 · 唯一变量] `multiB`：`ptr_x` 多批（`bx > 1`）的**单趟旋转解交错**臂 =====
+-    //   为什么 `bx > 1` 以前进不来：父包守卫第一项 `(!a.seg) || (a.bx == 1)` 把一切多批挡在门外
+-    //   （`a.seg = (bx>1)||(by>1)`）⇒ c2 只能走 `RadiusRunSegVec` → `RadiusGridScan` 的
+-    //   **逐查询 V→S** 链（每查询一次 `Process()` 式的 `selv` 回读）。本支把"起点 `rb`"这件事
+-    //   从**查询级**降到**批级**：每批 2 条 `Gather` 把点集按环序解交错一次，之后与单批分支
+-    //   **逐条同路**（距离链 / 整批 `CompareScalar` / 单条 `GatherMask` 压实 / 整批魔数链 /
+-    //   `Cast(int64)` / 整核 2 条 `DataCopyPad`）⇒ 0 次 V→S。
+-    //   语义（与出厂 `RadiusScanQuery` L225-280 的两段逐字同构，不是"闭区间窗口"）：
+-    //     y 批 `b` 的点扫描序 = `[rb, n) ++ [0, rb)`，`rb = px[min(b, bx-1)]`（越界查询钳末批）。
+-    //     环序解交错就是 `c0[t] = x[(t + rb) mod n]` ⇒ 第 0 lane 恰好是 `rb`，顺序与标量链逐位相同。
+-    //   ⚠️ 只接 `DD == 2 ∧ !FP16`（c2 的 dtype）：`DD == 3` / fp16 的 rotation 需要 3 张表 +
+-    //     `st = 12/8` 的字节步长，本支没有对应真机先例 ⇒ 一律 fail-closed 回落父包 arm。
+-    const bool multiB = segRot && (DD == 2) && (!FP16);
+     //   [v1963 · 唯一变量] 父包的**形状闸** `((kk & 7) != 0)` 在这里删掉 ⇒ `k % 8 != 0` 也能进本函数。
+     //   配套（不是第二个变量，是没有它就等于零改动）：父包的容量闸 `nq > 16` 只对 `kk == 64` 成立，
+     //   `kk8 = ceil(kk/8)*8 < 64` 时需要按槽数卡 ⇒ 见下面的 `kk8 == kk` 分支；行宽 `kk → kk8`
+@@ -2877,7 +2860,7 @@
+     //   1 µs 级 ⇒ 唯一可行的动作就是让 `k%8!=0` 也进零 V→S 的单 `GatherMask` 快路。
+     //   逐字节保护：`k%8==0` 走**父包原样**的「1 条 bulk `Cast` + 2 条 bulk `DataCopyPad`」，
+     //   且 `k%8==0 ∧ 非快路` 仍按父包 decline（见 §5 的 `fastW` 与「旧形态零改动闸」）。
+-    if (!((!a.seg) || (a.bx == 1) || multiB) || n < 64 || n > 2048 || kk <= 0 || kk > 64 ||
++    if (!((!a.seg) || (a.bx == 1)) || n < 64 || n > 2048 || kk <= 0 || kk > 64 ||
+         nq <= 0 || ((!entryFull) && ((kk & 7) != 0)) || !(a.r > 0.0f) || !(a.r2 <= 3.402823466e38f) ||
+         //   [v1982 · M1] `(kk & 7) != 0` 这道闸**保留**（父包语义）：`k % 8 != 0` 走 `Process()` 慢路的
+         //   错位窗口，需要逐查询裁剪写（v1965 的 `RadiusSmallEmitRow`）—— 那条路本包**不移植**，
+@@ -2886,17 +2869,7 @@
+         //   `qi + 1 <= a.m`，而 fp32 只对 **< 2^24** 的整数逐位精确 ⇒ 要求 `a.m < 2^24`（16777216）。
+         //   本 `if` 是**拒绝式**合取（任一成立就 decline）⇒ 这里是 `a.m >= 16777215`（把恰好 2^24 也排除）。
+         //   判题仪器上 `a.m` 远小于此 ⇒ 零代价的 fail-closed 闸，只为把"整数不精确"这条彻底关死。
+-        a.m >= 16777215 ||
+-        //   [v2022 · 多批支的额外 fail-closed 闸]（任一成立就 decline ⇒ 逐字节回落父包 arm）
+-        //     ① `1 < bx <= 64`：批数上界只是"每批 2 条 `Gather`"的成本上界，不是语义要求；
+-        //     ② `by >= 1`：`py` 至少一个元素（否则批号无解）；
+-        //     ③ `nq*DD*4 <= 1536`：**父包 v2022 的容量闸，本包已不再是运行期必需**
+-        //        （[v2025] `rawY`/`rawYu` 搬到了独占的 `oYDC`，不再与 `ixT` 抢 `oRAWH` 前 1536 B），
+-        //        但它仍是"y-DMA 的落点装得下"的**保守**形态，且 `nq*DD <= YN=384` 已蕴含它
+-        //        （384*4 = 1536）⇒ 逐字节保留，**行为零变化**（只多一条永不成立的拒绝项，
+-        //        与本包唯一变量无关；删它会额外动一次 decline 集合，违反"只改一件事"）。
+-        (multiB && (a.bx < 2 || a.bx > 64 || a.by < 1 ||
+-                    (nq * (int64_t)(DD * 4)) > 1536))) {
++        a.m >= 16777215) {
+         return false;
+     }
+     const int64_t sLo = qs0 * kk;
+@@ -2985,42 +2958,16 @@
+     //   峰值 `uEnd = 148096 B = 144.6 KB <= 188 KB`（静态断言在下面一行），与 `RadiusUbDirect` 同量级。
+     constexpr uint32_t oMKP  = oO1 + 8192u;                // 128 B (1024 bit)
+     constexpr uint32_t oPK32 = oMKP + 128u;                // 4 KB (1024 int32)
+-    //   ===== [v2022 · 唯一变量] 多批旋转臂的三块表（**只在 `multiB` 支被读写**）=====
+-    //   两块 float/int32 表各 8 KB = 2048 槽（`n <= 2048` 是入口闸），一块指针对齐无要求：
+-    //     `oIXF`：每批**旋转后**的浮点恒等表 `ixF[t] = (t + rb) mod n`（`GatherMask` 压实用）；
+-    //     `oIXB`：一次性建好的**升序**字节偏移表 `ixB[t] = t*(DD*4)`（旋转表的基表）；
+-    //     `ixT` ：每批旋转后的**字节偏移**表，`Gather` 的解交错源表 —— 落在 `oRAWH + 1536`
+-    //            （`FP16` 才用 `rawH`，而本支恒 `!FP16`；[v2025] 起 `rawY` 已搬到独占的 `oYDC`，
+-    //             所以 `rawH` 前 1536 B 现在是**纯富余**。本包**故意不把它挪回 +0**：挪动会改变
+-    //             `ixT` 的 UB 地址（进而可能改变 bank 行为），与本包唯一变量无关 ⇒ 不动）。
+-    //   为什么必须新开 UB 而不是复用：`oIX`(=pmsk→`cS`/`qv`) 与 `oIXI`(=升序 `ixf`) 在第 5 步
+-    //   **都还活着**（`ixf` 要给 `rb==0` 的批读，`cS/qv` 是压实落点）⇒ 借用会互相踩（真机=507035）。
+-    //   峰值 `uEnd = 164480 B = 160.6 KB <= 188 KB`（48 KB 余量），只在本支生效的静态布局。
+-    constexpr uint32_t oIXF  = oPK32 + 4096u;              // 8 KB (2048 float)
+-    constexpr uint32_t oIXB  = oIXF + 8192u;               // 8 KB (2048 int32)
+-    constexpr uint32_t oIXT  = oRAWH + 1536u;              // 8 KB (2048 int32)，借 `rawH` 的尾巴
+-    //   ===== [v2025 · 唯一变量] y 批量 DMA 的**独占**落点（1536 B = `YN*4`）=====
+-    //   父包（v2006 动作 B）把 `rawY`/`rawYu` 借在 `oRAW`/`oRAWH`（= **x 的缓冲**）的前 1536/768 B 上，
+-    //   于是那条 DMA 必须等向量侧读完 `raw`/`rawH` 才能发（`V_MTE2`），发完又立刻 `MTE2_V` 等它
+-    //   ⇒ **整条 GM 读延迟原地暴露**（见第 4 步上方 [v2025] 注释的逐项账）。
+-    //   给它 1536 B 独占字节后，"落点冲突"这个约束**消失** ⇒ 可以在 x 的 DMA 之后**紧接着**发射，
+-    //   两条 DMA 并行在飞，完成由第 3 步那次 `MTE2_V`（flag 0，`SetFlag` 在两条之后 ⇒ 覆盖两条）统一等。
+-    //   代价：`uEnd` 164480 → **166016 B**（160.6 → 162.1 KB），188 KB 预算仍留 **26.5 KB**。
+-    constexpr uint32_t oYDC  = oIXB + 8192u;               // [v2025] 1536 B (YN * 4)
+-    constexpr uint32_t uEnd  = oYDC + 1536u;               // [v2025] 166016 B = 162.1 KB
++    constexpr uint32_t uEnd  = oPK32 + 4096u;              // [v1998] 148096 B = 144.6 KB
+     static_assert(uEnd <= 188u * 1024u, "RadiusSmallDirect UB overflow");
+-    static_assert(oIXT + 8192u <= oO0I, "v2022: ixT 必须完全落在 oRAWH 槽内 (12 KB)");
+     //   [v1998] 批处理容量自检：`Tb = min(4, 4096/as)` ⇒ 一批 `Tb*as <= 4096` 个 float / 4096 bit。
+     static_assert(NBB * 4u == 16384u, "v1998: oD2/oTT 各 16 KB = 4096 float");
+     static_assert((NBB >> 5u) * 4u == 512u, "v1998: oMK 512 B = 4096 bit 掩码");
+     static_assert(NBB <= NB * 2u, "v1998: 批缓冲不得越过 4096");
+-    //   ===== [v2006 · 动作 B / v2025 改写] y 批量 DMA 的 UB 槽 =====
+-    //   v2006（父包）**零新增字节**：两块借在本点已死的缓冲里 ——
+-    //     FP32 ⇒ `rawY`  = `oRAW`  前 `YN*4 = 1536 B`（`raw` 在 3 条 `Gather` / 2 条 `GatherMask` 之后已死）；
+-    //     FP16 ⇒ `rawYu` = `oRAWH` 前 `YN*2 =  768 B`（`rawH` 在 `Cast` 之后已死）。
+-    //   ⚠️ **[v2025] 这种"借 x 的落点"正是父包 y-DMA 延迟无处可藏的根因**（借 ⇒ 必须先等 V 读完 x
+-    //     ⇒ 只能排到解交错之后 ⇒ 发完立刻等 ⇒ 全程暴露）。本包改为独占 `oYDC`（+1536 B，见上面的
+-    //     `oYDC` 声明），这两行只作为"父包为什么那样写"的历史记录保留。
++    //   ===== [v2006 · 动作 B] y 批量 DMA 的 UB 槽 =====
++    //   **零新增字节**：两块都落在本点已死的缓冲里 ——
++    //     FP32 ⇒ `rawY`  = `oRAW`  前 `YN*4 = 1536 B`（`raw` 在 3 条 `Gather` / 2 条 `GatherMask` 之后已死，24 KB 槽）；
++    //     FP16 ⇒ `rawYu` = `oRAWH` 前 `YN*2 =  768 B`（`rawH` 在 `Cast` 之后已死，12 KB 槽）。
+     //   `YN = 384` 的来源（不是拍的）：本函数最多 `nq` 条查询，`nq` 由下面两道容量闸夹住
+     //     · `kk8 == kk` 支：`nq <= 16`，`D <= 3` ⇒ `nq*D <= 48`；
+     //     · `kk8 != kk` 支：`nq*kk8 <= tot8 <= 1024` 且 `kk8 >= 8` ⇒ `nq <= 128`；
+@@ -3033,9 +2980,6 @@
+     constexpr uint32_t YN = 384u;
+     static_assert(YN * 4u <= 24576u, "v2006: rawY 越过 oRAW 的 24 KB");
+     static_assert(YN * 2u <= 12288u, "v2006: rawYu 越过 oRAWH 的 12 KB");
+-    //   [v2025] 独占落点的容量闸（`oYDC` 恒等 1536 B；fp32 要 `YN*4`，fp16 要 `YN*2`）。
+-    static_assert(YN * 4u <= 1536u, "v2025: oYDC 装不下 YN 个 fp32");
+-    static_assert(YN * 2u <= 1536u, "v2025: oYDC 装不下 YN 个 fp16");
+ 
+     LocalTensor<uint8_t>  mk8  (TPosition::VECCALC, oMK,   512u);
+     LocalTensor<float>    c0   (TPosition::VECCALC, oC0,   NB);
+@@ -3060,32 +3004,20 @@
+     LocalTensor<int32_t>  mkpi (TPosition::VECCALC, oMKP,  32u);
+     LocalTensor<uint32_t> mkpu (TPosition::VECCALC, oMKP,  32u);
+     LocalTensor<int32_t>  pk32 (TPosition::VECCALC, oPK32, 1024u);
+-    //   [v2025 · 唯一变量] `rawY`/`rawYu` 从"借 x 的缓冲"改为**独占 `oYDC`**（1536 B）：
+-    //     父包：`rawY` = `multiB ? oRAWH : oRAW`、`rawYu` = `oRAWH` 前 768 B ⇒ 两条都与 x 的落点重叠
+-    //       ⇒ y 的 DMA 必须排在"向量侧读完 raw/rawH"之后，延迟无处可藏。
+-    //     本包：两块都落 `oYDC`（`multiB` 与否同址 —— 该支恒 `!FP16`，且 `raw`/`rawH` 都不在这里）
+-    //       ⇒ 与 x 的 DMA **同一条 MTE2 队列上背靠背发射**，完成由第 3 步统一的 `MTE2_V`(flag 0) 等。
+-    //   ⚠️ `rawYu` 必须是 `uint16_t` 视图而**不是** `half`：`DataCopyPadExtParams<half>` 的
++    //   [v2006 · 动作 B] y 批量 DMA 的落点（复用上面两个**已死**缓冲，一个字节都不新增）：
++    //   ⚠️ FP16 的落点必须是 `uint16_t` 视图而**不是** `half`：`DataCopyPadExtParams<half>` 的
+     //     `T paddingValue = (T)0` 在本地桩的 `half`（无构造函数 POD）上编不过，而
+     //     `LocalTensor<uint16_t>::GetValue` 是本仓真机包用过上万次的形态
+     //     （逐字先例：`ops/radius/v1975-all8-breakthrough` L2343/L2368-2373、血统 `v1400-qyplane` L1023）。
+     //     取值走 `RadiusHalf2Float(uint16_t)` —— 与出厂标量链**同一个**转换入口 ⇒ `y0/y1/y2` 逐位相同。
+-    LocalTensor<float>    rawY (TPosition::VECCALC, oYDC,  YN);
+-    LocalTensor<uint16_t> rawYu(TPosition::VECCALC, oYDC,  YN);
++    LocalTensor<float>    rawY (TPosition::VECCALC, oRAW,  YN);
++    LocalTensor<uint16_t> rawYu(TPosition::VECCALC, oRAWH, YN);
+     //   [v2006 · 动作 4] `DD == 2` 的解交错常量掩码：两张各 128 字（= 512 B，覆盖 4096 lane ≥ `n*2`）。
+     //   落在 `oIX`（`ixs` 字节偏移表）—— `DD == 2` 改走 `GatherMask` 后那张表**不再被任何人读**
+     //   （`ix` 只被 `Gather` 读，而 `Gather` 在 `DD == 2` 支已整块删掉；建表段仍然照旧跑，**不删**，
+     //   理由见 §3 注释：删它会把"改原语"和"删表"混成一个变量）。
+     //   生命周期：第 3 步造掩码 → 第 3 步用完；`cS`/`qv` 在循环里才写同一块 UB ⇒ 与它们**不交叠**。
+     LocalTensor<int32_t>  pmsk (TPosition::VECCALC, oIX,   256u);
+-    //   ===== [v2022 · 唯一变量] 多批旋转臂的三块表（`multiB == false` 时一个字节都不读）=====
+-    //     `ixB`：升序字节偏移表 `t*(DD*4)`，只在 `multiB` 的 prep 段建**一次**（与 `ixf` 同一套倍长 `Adds`）；
+-    //     `ixT`：每批旋转后的字节偏移表（`Gather` 的解交错源，`st` 步长）；
+-    //     `ixF`：每批旋转后的浮点恒等表（`GatherMask` 压实用，替换 `ixf`）。
+-    //   `rb == 0`（恒为第 0 批）时三块都不建，直接用 `ixB`/`ixf` 的原序 ⇒ 唯一一条零代价批。
+-    LocalTensor<int32_t>  ixB  (TPosition::VECCALC, oIXB,  NB);
+-    LocalTensor<int32_t>  ixT  (TPosition::VECCALC, oIXT,  NB);
+-    LocalTensor<float>    ixF  (TPosition::VECCALC, oIXF,  NB);
+ 
+     const uint32_t nvu = (uint32_t)n;
+     const uint32_t al  = (nvu + 63u) & ~63u;
+@@ -3117,54 +3049,6 @@
+         DataCopy(raw, gx, nf8);
+     }
+ 
+-    //   ===== [v2025 · 唯一变量] y 的 GM→UB 批量 DMA **提前到点数据 DMA 之后立刻发射** =====
+-    //   父包（v2006 动作 B）把这条 DMA 放在**解交错之后**，且落点借 `oRAW`/`oRAWH`（= x 的缓冲）
+-    //   ⇒ 必须先 `SetFlag/WaitFlag<V_MTE2>` 等向量侧把 `raw`/`rawH` 读完，才能发；
+-    //     发完又立刻 `SetFlag/WaitFlag<MTE2_V>` ⇒ **整条 GM 读延迟原地暴露**，什么也没盖住。
+-    //   本包给它独立落点 `oYDC`（1536 B，1536 → `uEnd` 166016 B ≪ 188 KB）⇒ "落点冲突"消失：
+-    //     ① x 的 DMA 之后**紧接着**在同一条 MTE2 队列上发射 y 的 DMA（两条并行在飞）；
+-    //     ② 第 3 步那次 `MTE2_V`(flag 0) 的 `SetFlag` 排在**两条 DMA 之后** ⇒ 它的完成条件
+-    //        本来就是"两条都到" ⇒ 一次等两笔，y 的延迟被下面"标量种子 + 倍长建表 + 解交错"
+-    //        这整段（`n=448` 时 ≈ 6 轮 `Adds`+屏障 + 3 条 `Gather`，≥ 1.3 k cycle）完全盖住。
+-    //   [账] 省掉的是父包暴露的 y-DMA 全程延迟 `D_y`。它是 48~1536 B 的小 DMA ⇒ 与判题机
+-    //     GM 标量读 73 cycle 同一量级取 **400~700 cycle**（`FACTS.md` §0.5 第 5 条的同一套价）
+-    //     ⇒ **−0.22 ~ −0.39 µs**（1.8 GHz）。零新增 DMA、零新增 lane 算术、零新增 op。
+-    //   [为什么不是已闭方向] §0.5 闭的是"用 DMA 换逐命中取出""per-query GM DMA of hits"（`v378`）
+-    //     和"`DataCopyPad` 基址非 32 B 对齐"——本包**动作只是把已有的一条 DMA 移位**，
+-    //     长度/基址/落点尺寸全不变，唯一变的是"它落在哪块 UB"与"何时发射"。
+-    //   [等价性] 搬过去的字节逐位相同：同一条 `DataCopyPad`、同一组 `DataCopyExtParams`、
+-    //     `ySrc = qs0*DD`、`blockLen = nq*D*esz`（精确字节数）⇒ `yy0/yy1/yy2` 与父包逐位同。
+-    //   [fail-closed] 三道闸与父包逐字相同（`yby > 0 ∧ ynd <= YN`，否则整块退回逐查询
+-    //     `RadiusLoadPoint`）；不满足时本步**一条指令都不发**。
+-    const uint32_t ynd = (uint32_t)(nq * (int64_t)DD);
+-    const uint32_t yby = ynd * (uint32_t)(FP16 ? 2 : 4);      // 精确字节数
+-    const int64_t  ySrc = qs0 * (int64_t)DD;                  // GM 元素偏移（不是字节）
+-    const bool yUb = (yby > 0u) && (ynd <= YN);
+-    if (yUb) {
+-        DataCopyExtParams ycp;
+-        ycp.blockCount = (uint16_t)1u;
+-        ycp.blockLen   = yby;
+-        ycp.srcStride  = 0u;
+-        ycp.dstStride  = 0u;
+-        ycp.rsv        = 0u;
+-        if (FP16) {
+-            GlobalTensor<uint16_t> gyu;
+-            gyu.SetGlobalBuffer(reinterpret_cast<__gm__ uint16_t *>(a.y) + ySrc);
+-            DataCopyPadExtParams<uint16_t> padY;
+-            padY.isPad = false; padY.leftPadding = 0u; padY.rightPadding = 0u; padY.paddingValue = 0u;
+-            DataCopyPad(rawYu, gyu, ycp, padY);
+-        } else {
+-            GlobalTensor<float> gyf;
+-            gyf.SetGlobalBuffer(reinterpret_cast<__gm__ float *>(a.y) + ySrc);
+-            DataCopyPadExtParams<float> padY;
+-            padY.isPad = false; padY.leftPadding = 0u; padY.rightPadding = 0u; padY.paddingValue = 0.0f;
+-            DataCopyPad(rawY, gyf, ycp, padY);
+-        }
+-        //   ⚠️ 这里**故意不插** `SetFlag<MTE2_V>`：第 3 步的 `SetFlag<HardEvent::MTE2_V>(0)`
+-        //   （L 略）本身排在两条 DMA 之后，语义就是"等这两条 MTE2 全部完成"。
+-        //   在这里再插一对 flag 会把延迟重新暴露一次（= 什么都没省）⇒ 只发不等。
+-    }
+-
+     // 2. 向量倍增建 ix (字节步长 DD*4) 与 ixf (步长 1.0f 的浮点恒等表)，同时预填 o0i 为 -1
+     //    [v1952] `ixi`(int32) → `ixf`(float)：**零 int→float Cast**，绝对不碰 `v369/v371` 那条雷区
+     //    （AGENTS §0.5 第 1 条：int32 向量 `Muls` / int↔float 向量 `Cast` 各是各的坑）。
+@@ -3174,7 +3058,6 @@
+     const int32_t st = (int32_t)(DD * 4);
+     for (int32_t j = 0; j < 8; ++j) {
+         if constexpr (DD != 2) { ixs.SetValue((uint32_t)j, j * st); }
+-        if (multiB) { ixB.SetValue((uint32_t)j, j * st); }   // [v2022] 旋转表的**基表**（本支恒 !FP16 ∧ DD==2）
+         ixf.SetValue((uint32_t)j, (float)j);
+     }
+     PipeBarrier<PIPE_ALL>();
+@@ -3182,7 +3065,6 @@
+         const uint32_t cnt = (nvu - sp < sp) ? (nvu - sp) : sp;
+         const int32_t  c8  = (int32_t)((cnt + 7u) & ~7u);
+         if constexpr (DD != 2) { Adds(ixs[sp], ixs, (int32_t)sp * st, c8); }
+-        if (multiB) { Adds(ixB[sp], ixB, (int32_t)sp * st, c8); }
+         Adds(ixf[sp], ixf, (float)(int32_t)sp,    c8);   // AICore 禁 `(float)<unsigned>` ⇒ 必须过 int32_t 中转
+         PipeBarrier<PIPE_V>();
+     }
+@@ -3205,7 +3087,6 @@
+     //     `GatherMask` 会按 32 B 粒度把垃圾铺到 `[nvu, nvu8)` ⇒ **投毒必须挪到 `GatherMask` 之后**，
+     //     且 `[nvu, nvu8)` 那 ≤7 个 lane 必须用标量 `SetValue` 补（否则 `CompareScalar` 在那几 lane 上
+     //     比到非毒值 ⇒ 假命中）。这段是 `v1996` 逐字搬来的（它已在真机 8/8 跑过）。
+-    if (!multiB) {   // [v2022] 多批支的解交错要**按批**做（起点 `rb` 每批不同）⇒ 挪进第 4 步的批循环里
+     if constexpr (DD == 2) {
+         const uint32_t nwtot = 128u;                     // 128 字 = 4096 lane >= n*DD <= 2048*2
+         Duplicate(pmsk, (int32_t)0x55555555, (int32_t)nwtot);          // p=0：偶 lane
+@@ -3247,16 +3128,52 @@
+         if (DD == 3) { Gather(c2, raw, ix, 8u, nvu); }
+         PipeBarrier<PIPE_V>();
+     }
+-    }   // end `if (!multiB)`
+-
+-    //   ===== [v2025 · 唯一变量] 父包（v2006 动作 B）的 y 批量 DMA **整块搬到了第 1 步** =====
+-    //   搬走的四件：`SetFlag/WaitFlag<V_MTE2>`（等向量侧读完 `raw`/`rawH` —— 独占落点后不再需要）、
+-    //   `DataCopyPad`（已提前发射）、`SetFlag/WaitFlag<MTE2_V>`（由第 3 步那次统一等）、
+-    //   以及它前后各一道屏障里的第一道。**只保留下面这一道 `PIPE_ALL`，位置与父包逐字相同**：
+-    //     `HardEvent` 枚举里没有 `MTE2_S`（本地桩没有，用了过不了门禁），而下面循环要**标量**
+-    //     `GetValue` 读 `rawY`/`rawYu` ⇒ 保留父包那条"含 S 的兜底屏障"，保证标量侧一定看到落盘。
+-    //   它此时的实际代价 ≈ 1 道屏障（≈1.04 cycle，`FACTS.md` §24 律 1）—— DMA 早已完成。
+-    if (yUb) { PipeBarrier<PIPE_ALL>(); }
++
++    //   ===== [v2006 · 动作 B] y 一次 DMA 进 UB（把 `nq*D` 次 ~73 cycle 的 GM 标量读换成 ~7.4 cycle 的 UB 读）=====
++    //   机制：本核要的 `y` 是 GM 上一段**连续**区间 `[qs0*D, (qs1)*D)`，`nq*D <= 256` 个元素
++    //     ⇒ 1 条 `DataCopyPad`（GM→UB，基址无需对齐 —— 这正是 `Pad` 与 `DataCopy` 的分界，见 `RadiusUbDirect` C3）
++    //     就能全部装进 UB，之后逐查询取 `(yy0,yy1,yy2)` 变成 3 次 UB 标量读。
++    //   价差（AGENTS §0.7 第 5 条真值）：GM 标量读 **73 cyc** / UB 标量读 **7.4 cyc**；
++    //     c1/c7 `nq*D = 4*3 = 12` 次 ⇒ 省 `12*65.6 ≈ 787 cyc ≈ 0.44 µs`（PLAN.md §1.2 P4 的口径是 876 cyc）。
++    //   三条 fail-safe（任一不满足就**整块退回**父包的逐查询 `RadiusLoadPoint`，行为与父包逐字节同）：
++    //     ① `nq*D <= YN`（容量；由上面 `YN = 384 > 256 >= nq*D` 恒成立，留成运行期守卫只为 fail-closed）；
++    //     ② `nq*D > 0`（入口闸已保证 `nq >= 1`）；
++    //     ③ GM 上界**不需要**特殊处理：`blockLen` 按**精确**字节数 `nq*D*esz` 下发（不做 8 元素上取整）
++    //        ⇒ 读的正是本核独占的 `[qs0*D, qs1*D)`，而 `q1 <= a.m` ⇒ 恒在 `y` 的 `m*D` 个元素之内。
++    //   `blockLen` 是**变量**（`ynd*(FP16?2:4)` 字节，**不必是 32 B 倍数** —— 这正是 `DataCopyPad` 与
++    //     `DataCopy` 的分界；GM 基址 `a.y + qs0*D*esz` 也无需 32 B 对齐，见 `RadiusUbDirect` 的 C3 注释）。
++    //     形态逐字照 `v1975-all8-breakthrough` L2363–2380（血统 `v1400-qyplane`）：
++    //     `DataCopyExtParams` 用命名变量写 `blockCount/blockLen/srcStride/dstStride/rsv`。
++    const uint32_t ynd = (uint32_t)(nq * (int64_t)DD);
++    const uint32_t yby = ynd * (uint32_t)(FP16 ? 2 : 4);      // 精确字节数
++    const int64_t  ySrc = qs0 * (int64_t)DD;                  // GM 元素偏移（不是字节）
++    const bool yUb = (yby > 0u) && (ynd <= YN);
++    if (yUb) {
++        SetFlag<HardEvent::V_MTE2>(0);                    // V(刚读完 raw/rawH) → MTE2(即将覆写 oRAW/oRAWH)
++        WaitFlag<HardEvent::V_MTE2>(0);
++        DataCopyExtParams ycp;
++        ycp.blockCount = (uint16_t)1u;
++        ycp.blockLen   = yby;
++        ycp.srcStride  = 0u;
++        ycp.dstStride  = 0u;
++        ycp.rsv        = 0u;
++        if (FP16) {
++            GlobalTensor<uint16_t> gyu;
++            gyu.SetGlobalBuffer(reinterpret_cast<__gm__ uint16_t *>(a.y) + ySrc);
++            DataCopyPadExtParams<uint16_t> padY;
++            padY.isPad = false; padY.leftPadding = 0u; padY.rightPadding = 0u; padY.paddingValue = 0u;
++            DataCopyPad(rawYu, gyu, ycp, padY);
++        } else {
++            GlobalTensor<float> gyf;
++            gyf.SetGlobalBuffer(reinterpret_cast<__gm__ float *>(a.y) + ySrc);
++            DataCopyPadExtParams<float> padY;
++            padY.isPad = false; padY.leftPadding = 0u; padY.rightPadding = 0u; padY.paddingValue = 0.0f;
++            DataCopyPad(rawY, gyf, ycp, padY);
++        }
++        SetFlag<HardEvent::MTE2_V>(0);                    // MTE2 → V（桩/本仓标准形态；`MTE2_S` 不在
++        WaitFlag<HardEvent::MTE2_V>(0);                   //   本地 `HardEvent` 枚举里，用了过不了门禁）
++        PipeBarrier<PIPE_ALL>();                          // 兜底：PIPE_ALL 含 S ⇒ 下面 `GetValue` 一定看到落盘
++    }
+ 
+     // 4. 正序逐查询：**唯一一次** GatherMask 压实 + 32-lane 浮点魔数链造两份输出
+     //    —— 零 V→S、零溢写、零 `qq` 递推
+@@ -3350,95 +3267,8 @@
+     //     `ignSame` **不再是前提**：父包因为它要逐查询 S→V→S 而关掉整批；本包把 `rem` 个毒化 lane
+     //        在整批距离算完、`CompareScalar` 之前**一次性**写完（2 道屏障/批，而不是 2 道/查询），
+     //        掩码语义与逐查询毒化**逐位相同**（毒的是 `d2[t*as + qi]`，同一 lane、同一毒值）。
+-    //   ===== [v2022] 段循环（`multiB` 时一个 x 批一段；否则整段一圈，行为与父包逐字节同）=====
+-    //   为什么按"段"而非"查询"切：批级动作只有三件（找批号/建旋转表/环序解交错），
+-    //   把它们摊到每批而不是每查询，是这一支唯一的结构性收益来源（0 次 V→S）。
+-    int64_t qseg = nq;      // 本段的查询上界（相对 `qs0`）
+-    int64_t rbCur = 0;      // 本段的旋转起点（`rb == 0` ⇒ 升序 = 父包形态）
+-    for (int64_t qcur = 0; qcur < nq; qcur = qseg) {
+-        qseg = nq;
+-        rbCur = 0;
+-        if (multiB) {
+-            //   (a) 全局查询号 `qg` 落在哪个 y 批：二分最大 `b` 使 `py[b] <= qg`（`by` 可能到 1e6）
+-            const int64_t qg = qs0 + qcur;
+-            int64_t b = 0;
+-            {
+-                int64_t lo2 = 0, hi2 = a.by - 1;
+-                while (lo2 < hi2) {
+-                    const int64_t mid = (lo2 + hi2 + 1) >> 1;
+-                    if (a.py[mid] <= qg) { lo2 = mid; } else { hi2 = mid - 1; }
+-                }
+-                b = lo2;
+-            }
+-            //   (b) 本段上界 = 该 y 批的末号（末批取 `a.m`），再裁到本核窗口 `[qs0, qs1)`
+-            int64_t qgEnd = (b + 1 < a.by) ? a.py[b + 1] : a.m;
+-            if (qgEnd > qs1) { qgEnd = qs1; }
+-            qseg = qgEnd - qs0;
+-            if (qseg <= qcur) { qseg = nq; }   // 防呆：ptr 自相矛盾时退回整段（只可能变慢，不会写错序）
+-            //   (c) 旋转起点 `rb = px[min(b, bx-1)]`（越界查询钳末批：`RadiusRunSegVec` L3520 逐字同式）
+-            const int64_t xb = (b < a.bx) ? b : (a.bx - 1);
+-            int64_t rb = a.px[xb];
+-            if (rb < 0) { rb = 0; }
+-            if (rb > n) { rb = n; }
+-            rbCur = rb;
+-            //   (d) 环序解交错 `c0[t] = x[(t+rb) mod n]`（`c1` 同）⇒ 第 0 lane 恰好是点 `rb`，
+-            //       之后整条链（距离/掩码/压实/写回）与单批支**逐条同路**，不需要任何额外排序。
+-            //   `ixT` 是**整张表**（`n` 个 lane 全有效）：前段 `[0,n-rb)` 加 `+rb`、后段
+-            //   `[n-rb, n)` 加 `rb-n`（= 环序回绕到 0..rb-1）⇒ 两条 `Adds` 就够，不需要二次 Gather。
+-            //   ⚠️ `Adds(dst,src,s,cnt)` 的两个实参**各自从自己的 0 lane 起算**（官方语义，
+-            //      `src` 不会跟着 `dst` 的子视图平移）⇒ 第二条必须传 `ixB[L8]` / `ixf[L8]`，
+-            //      写成 `ixB` 会变成"每个 lane 都加 ixB[0]+dnst"（本地桩放过、真机全错）。
+-            const uint32_t nvr = (uint32_t)(n - rb);       // 环序前段长（`rb == n` ⇒ 0）
+-            if (rb == 0) {
+-                Gather(c0, raw, ixB.ReinterpretCast<uint32_t>(), 0u, nvu);
+-                Gather(c1, raw, ixB.ReinterpretCast<uint32_t>(), 4u, nvu);
+-            } else {
+-                //   `[0,L8)` 加 `+rb`；`[L8,al)` 加 `rb-n`。`L8 = floor8(n-rb)` ⇒ 负数只落在
+-                //   `[L8, n-rb)` 那 ≤7 个 lane（下面标量补正）。`L8`、`al-L8` 都是 8 的倍数
+-                //   ⇒ 两条 `Adds` 的 dst 偏移与长度都是 32 B 整数倍（真机 32 B 写粒度）。
+-                const uint32_t L8   = (nvr >> 3) << 3;
+-                const int32_t  rbst = (int32_t)(rb * (int64_t)st);
+-                const int32_t  dnst = (int32_t)((rb - n) * (int64_t)st);
+-                if (L8 > 0u) {
+-                    Adds(ixT, ixB, rbst, L8);
+-                    Adds(ixF, ixf, (float)(int32_t)rb, L8);
+-                }
+-                PipeBarrier<PIPE_V>();
+-                Adds(ixT[L8], ixB[L8], dnst, al - L8);
+-                Adds(ixF[L8], ixf[L8], (float)(int32_t)(rb - n), al - L8);
+-                PipeBarrier<PIPE_V>();
+-                if (L8 < nvr) {
+-                    PipeBarrier<PIPE_ALL>();
+-                    for (uint32_t e = L8; e < nvr; ++e) {
+-                        ixT.SetValue(e, (int32_t)e * st + rbst);
+-                        ixF.SetValue(e, (float)(int32_t)(e + (uint32_t)rb));
+-                    }
+-                    PipeBarrier<PIPE_ALL>();   // S(标量补正) → V(下面 Gather 读表)
+-                }
+-                Gather(c0, raw, ixT.ReinterpretCast<uint32_t>(), 0u, nvu);
+-                Gather(c1, raw, ixT.ReinterpretCast<uint32_t>(), 4u, nvu);
+-            }
+-            //   (e) 毒尾：`Gather` 只写 `[0, nvu)` ⇒ `[pfu, al)` 必须重铺毒值（否则上一批的
+-            //       旧点值会留在那里 ⇒ `CompareScalar` 在毒尾上比出**假命中**，first-K 直接错）。
+-            //       `pfu = ceil8(n)`：`Duplicate` 的 dst 必须 32 B 对齐，所以 `[n, pfu)`
+-            //       那 ≤7 个 lane 只能标量补（与父包 `DD==2` 支的 `nvu8` 手法同形）。
+-            const uint32_t pfu = (nvu + 7u) & ~7u;
+-            if (nvu < pfu) {
+-                PipeBarrier<PIPE_ALL>();       // V(Gather) → S(标量投毒)
+-                for (uint32_t e = nvu; e < pfu; ++e) {
+-                    c0.SetValue(e, GRID_FAR);
+-                    c1.SetValue(e, GRID_FAR);
+-                }
+-                PipeBarrier<PIPE_ALL>();       // S → V
+-            }
+-            if (pfu < al) {
+-                Duplicate(c0[pfu], GRID_FAR, al - pfu);
+-                Duplicate(c1[pfu], GRID_FAR, al - pfu);
+-                PipeBarrier<PIPE_V>();
+-            }
+-        }
+-    for (int64_t q0 = qcur; q0 < qseg; q0 += (int64_t)Tb) {
+-        const int32_t rem = (int32_t)(((qseg - q0) < (int64_t)Tb) ? (qseg - q0) : (int64_t)Tb);
++    for (int64_t q0 = 0; q0 < nq; q0 += (int64_t)Tb) {
++        const int32_t rem = (int32_t)(((nq - q0) < (int64_t)Tb) ? (nq - q0) : (int64_t)Tb);
+         const int32_t tl  = rem * (int32_t)as;       // 一批的 lane 数 = 掩码 bit 数 <= 4096
+         const int32_t asw = (int32_t)as;             // 段步长（与 `as` 同值，只为写法短）
+         // ---- 距离：读 rem 条查询的 (yy0,yy1,yy2)；`Adds` 仍是每查询 1 条（标量不同），
+@@ -3496,11 +3326,7 @@
+             for (int32_t t = 0; t < rem; ++t) {
+                 const int64_t qi = qs0 + q0 + (int64_t)t;
+                 if (qi >= 0 && qi < n) {
+-                    //   [v2022] 环序之后"全局第 `qi` 个点"落在 lane `(qi - rb) mod n`
+-                    //   （`rbCur == 0` 时 `pp == qi`，与父包逐位同）
+-                    int64_t pp = qi - rbCur;
+-                    if (pp < 0) { pp += n; }
+-                    d2.SetValue((uint32_t)(t * asw + (int32_t)pp), GRID_FAR);
++                    d2.SetValue((uint32_t)(t * asw + (int32_t)qi), GRID_FAR);
+                 }
+             }
+             PipeBarrier<PIPE_ALL>();                 // S(毒化) → V(下面 CompareScalar)
+@@ -3529,15 +3355,8 @@
+             //      `t>=1` 全空行；修法 = 让读位移跟着写位移走（不是让写位移跟着读）。
+             const uint32_t mOff = batchMask ? (uint32_t)((t * asw) >> 5u) : 0u;
+             uint64_t selv = 0;                       // 只作 GatherMask 的引用左值，**永不读**
+-            //   [v2022] 点号表的来源：环序批必须用**旋转后**的浮点恒等表 `ixF`（第 t lane 是点
+-            //   `(t+rb) mod n`），升序批/单批支仍用父包的 `ixf` ⇒ 两条路逐位等价。
+-            if (multiB && rbCur != 0) {
+-                GatherMask(tmpf.ReinterpretCast<int32_t>(), ixF.ReinterpretCast<int32_t>(),
+-                           mk8U[mOff], true, nvu, {1, 1, 0, 0}, selv);
+-            } else {
+-                GatherMask(tmpf.ReinterpretCast<int32_t>(), ixf.ReinterpretCast<int32_t>(),
+-                           mk8U[mOff], true, nvu, {1, 1, 0, 0}, selv);
+-            }
++            GatherMask(tmpf.ReinterpretCast<int32_t>(), ixf.ReinterpretCast<int32_t>(),
++                       mk8U[mOff], true, nvu, {1, 1, 0, 0}, selv);
+             PipeBarrier<PIPE_V>();
+             //   [v1963] 行偏移 `(q0+t)*kk8`（8 槽步长 ⇒ `rowOff*4` 是 32 B 倍数）；`kk8 > kk` 时
+             //   行尾多出的 `[kk, kk8)` 槽只是向量落盘的**填充**，逐查询裁剪写永不把它们送到 GM。
+@@ -3546,7 +3365,6 @@
+             PipeBarrier<PIPE_V>();                   // 读 tmpf ⇒ 下一轮 Duplicate 覆写它（WAR）
+         }
+     }
+-    }   // end `for (qcur …)` 段循环（`multiB == false` 时恒只跑一圈，`qseg == nq`）
+ 
+     //   ===== [v1998] 整批浮点魔数链（原"每查询 5 条串行 op + 5 道屏障"）=====
+     //   父包 `nq x 5 = 35` 条（nq=7）+ `nq x 5` 道 `PIPE_V`；本包：
+@@ -4425,8 +4243,664 @@
+     }
+ }
+ 
++// ============ [v2023] `RadiusGlobalCSR` 四条标量/屏障大洞向量化（唯一机制变量）============
++//   血统：`v2020-csr-fast` 整目录复制。v2020 真机 c4 `449.559` / c5 `202.451` µs 为全仓最佳；
++//   本包只把臂内四条**纯标量/纯屏障**开销换成向量 + DMA（详见 `NOTES.md`，此处只留索引）：
++//     ① 阶段 5 写 `out1`：kk 次标量 GM 存 ⇒ `Duplicate(int32)` + int32 插入 + `Cast(int64←int32)`
++//        + **1 次** `DataCopyPad(kk*8 B)`；`nhx == 0` 自动落成"整行 -1 一次写出"。
++//     ② 阶段 6 写 `out0`：`nq*kk` 次标量 GM 存 ⇒ 每查询 1~2 次 `Duplicate` + 1 次 DMA。
++//     ③ 阶段 5 铺池：逐格 4×`Duplicate` + 2 道 `PIPE_ALL` ⇒ 整段一次投毒（9 格 36+18 → 4+2）。
++//     ④ 阶段 3 直方图：40 行逐行 DMA ⇒ **一次读 8 行**（80+160 → 10+10，两种直方图各 5+5）。
++//   输出与 v2020 **逐字节相同**；新增门只有 `o1` 的 64 B 对齐与 `n <= 2^24`；`SyncAll` 仍 7 道。
++//
++//   以下为 v2020 原文（血统记录）：`v2019-c2logn-us4clean` 为底，合入 `v2013-global-csr` 的
++//   40 核 `SyncAll` 全局 CSR 臂并升级阶段 5，与 v2013 的差别全部落在阶段 5 / 池容量：
++//     ① 删除 `poolBad` 全局门 ⇒ 拥挤格不再整包回退；
++//     ② 池**只按格主序铺一次**（不做全池 j 序归并、不做 4 次 `Gather` 重排，省 64 KB ⇒
++//        `pcap` 2048→4096）；每查询向量算 d2 → `CompareScalar` → `GatherMask` 抽真实命中的 j，
++//        再对它们做「升序插入 + 满 K 后末位剪枝」取前 K；
++//     ③ 单格 `sumPts > pcap` 时只把**该格**的查询降级为标量全扫（罕见、有界、非整包回退）。
++//   `a.m` 上限 40000 → 131072（容量由 `o + 32 <= 8*m*k` 精确守卫）。
++#ifdef RADIUS_HAVE_VEC
++struct RadiusCsrNoSync { __aicore__ inline void operator()() const {} };
++
++struct RadiusCsrUB {
++    static constexpr int ccap = 1280;    // 格数上限（2D C=1024 / 3D C=1000）+ 余量
++    static constexpr int pcap = 4096;    // 候选池 lane 上限（无 ox/oy/oz/oj 后翻倍）
++    static constexpr int qblk = 128;     // P5 每次处理的查询块
++    static constexpr int pblk = 512;     // 点块扫描块大小
++    LocalTensor<int32_t>  cOff {TPosition::VECCALC, 0, ccap};        // 格全局起点（紧排）
++    LocalTensor<int32_t>  cMy  {TPosition::VECCALC, 5120, ccap};     // 本核在格内起点
++    LocalTensor<int32_t>  cTot {TPosition::VECCALC, 10240, ccap};    // 格内点数
++    LocalTensor<int32_t>  qOff {TPosition::VECCALC, 15360, ccap};    // 查询格全局起点
++    LocalTensor<int32_t>  qMy  {TPosition::VECCALC, 20480, ccap};
++    LocalTensor<int32_t>  qTot {TPosition::VECCALC, 25600, ccap};
++    LocalTensor<float>    cAcc {TPosition::VECCALC, 30720, ccap};    // 点直方图累加 / 写指针
++    LocalTensor<float>    qAcc {TPosition::VECCALC, 35840, ccap};    // 查询直方图 / 写指针
++    LocalTensor<float>    hrow {TPosition::VECCALC, 40960, ccap};    // 本核之前各核计数前缀
++    LocalTensor<float>    ppx  {TPosition::VECCALC, 46080, pcap};    // 池（格主序）
++    LocalTensor<float>    ppy  {TPosition::VECCALC, 62464, pcap};
++    LocalTensor<float>    ppz  {TPosition::VECCALC, 78848, pcap};
++    LocalTensor<float>    ppj  {TPosition::VECCALC, 95232, pcap};
++    LocalTensor<float>    dd   {TPosition::VECCALC, 111616, pcap};   // d^2 累加
++    LocalTensor<float>    tmp  {TPosition::VECCALC, 128000, pcap};   // 距离中转 / top-K 选择缓冲
++    LocalTensor<uint8_t>  msk  {TPosition::VECCALC, 144384, pcap / 8};
++    LocalTensor<int32_t>  hits {TPosition::VECCALC, 144896, pcap};   // 命中 j（格主序）
++    LocalTensor<float>    qcb  {TPosition::VECCALC, 161280, 3 * qblk};
++    LocalTensor<float>    qif  {TPosition::VECCALC, 162816, qblk};   // 查询全局号
++    LocalTensor<float>    raw  {TPosition::VECCALC, 163328, 3 * pblk};
++    LocalTensor<half>     halves{TPosition::VECCALC, 169472, 3 * pblk};
++    // ===== [v2023] 整行写回缓冲（本包唯二新增 UB 之一）=====
++    //   `row32` = int32 整行（插入排序落点 + `Duplicate` + `Cast` 的源）。kk <= 2048 ⇒ 8192 B，
++    //   落在 `halves` 之后的**空闲尾** `[172544, 180736)` ⇒ UB 峰值仍是 v2020 的 188 KB 口径。
++    //   `row64` 不另开槽：用 `u.hits.ReinterpretCast<int64_t>()`（2048 lane int64 = kk 上限）。
++    LocalTensor<int32_t>  row32{TPosition::VECCALC, 172544, 2048};
++    //   `hblk` = 阶段 3 一次读 8 行直方图的中转（8*C floats = 32 KB），
++    //   **完全铺在 `ppx`+`ppy` 的地址上**（阶段 5 才用池）⇒ 总 UB 零增长。
++    LocalTensor<float>    hblk {TPosition::VECCALC, 46080, 8 * 1024};
++    // [v2023] `row64` = `u.hits` 的 int64 视图（2048 lane，正好 kk 上限）⇒ 不新开 UB 槽。
++    //   `Duplicate<int64_t>` 真机不支持 ⇒ 整行加宽写只能走 `Duplicate(int32)+Cast`（`v809` 8/8 已证）。
++    __aicore__ inline LocalTensor<int64_t> row64() const { return hits.ReinterpretCast<int64_t>(); }
++};
++static_assert(169472 + 3 * 512 * 2 <= 192512, "v2020 csr UB end");
++static_assert(172544 + 2048 * 4 <= 192512, "v2023 int32 row buffer in the free UB tail");
++static_assert(46080 + 8 * 1024 * 4 <= 78848, "v2023 8-row hist staging aliases ppx+ppy only");
++
++// 把 [st, st+len) 的 len 个点（DD 维交错）载入 raw：整 32 B 段走 DataCopy，零头走标量 GM 读。
++template <int DD, bool FP16>
++__aicore__ inline void RadiusCsrLoadPts(LocalTensor<float> raw, LocalTensor<half> halves,
++                                        __gm__ uint8_t *base, int64_t st, int32_t len) {
++    const int32_t unit = FP16 ? 16 : 8;
++    int32_t bulk = len & ~(unit - 1);
++    if (bulk > 0) {
++        if (FP16) {
++            GlobalTensor<half> gm;
++            gm.SetGlobalBuffer(reinterpret_cast<__gm__ half *>(base));
++            DataCopy(halves, gm[(uint32_t)(st * DD)], (uint32_t)(bulk * DD));
++            SetFlag<HardEvent::MTE2_V>(0); WaitFlag<HardEvent::MTE2_V>(0);
++            Cast(raw, halves, RoundMode::CAST_NONE, bulk * DD);
++            PipeBarrier<PIPE_V>();
++        } else {
++            GlobalTensor<float> gm;
++            gm.SetGlobalBuffer(reinterpret_cast<__gm__ float *>(base));
++            DataCopy(raw, gm[(uint32_t)(st * DD)], (uint32_t)(bulk * DD));
++            SetFlag<HardEvent::MTE2_V>(0); WaitFlag<HardEvent::MTE2_V>(0);
++        }
++    }
++    for (int32_t t = bulk; t < len; ++t) {
++        float p0 = 0.0f, p1 = 0.0f, p2 = 0.0f;
++        RadiusLoadPoint<DD, FP16>(base, st + t, p0, p1, p2);
++        raw.SetValue((uint32_t)(t * DD + 0), p0);
++        raw.SetValue((uint32_t)(t * DD + 1), p1);
++        if (DD == 3) { raw.SetValue((uint32_t)(t * DD + 2), p2); }
++    }
++    if (bulk != len) { PipeBarrier<PIPE_ALL>(); }
++}
++
++// 格号：`cid = ix + iy*gx + iz*gx*gy`，每维截断到 [0, gn)（越界点并进边格，不影响精确复核）。
++__aicore__ inline int32_t RadiusCsrCid(const float *mn, const float *iv, const int32_t *gn,
++                                       int DD, float x, float y, float z) {
++    int32_t ix = (int32_t)((x - mn[0]) * iv[0]);
++    int32_t iy = (int32_t)((y - mn[1]) * iv[1]);
++    int32_t iz = (DD == 3) ? (int32_t)((z - mn[2]) * iv[2]) : 0;
++    ix = ix < 0 ? 0 : (ix >= gn[0] ? gn[0] - 1 : ix);
++    iy = iy < 0 ? 0 : (iy >= gn[1] ? gn[1] - 1 : iy);
++    iz = iz < 0 ? 0 : (iz >= gn[2] ? gn[2] - 1 : iz);
++    return ix + iy * gn[0] + iz * gn[0] * gn[1];
++}
++
++template <int DD, bool FP16, class SyncFn>
++__aicore__ inline bool RadiusGlobalCSR(const RadiusCoreArgs &a, SyncFn syncAll) {
++    // ---- 阶段 0：入场门（只用 tiling 标量 ⇒ 40 核同值）----
++    if (a.seg || a.bn != 40) { return false; }
++    if (a.bid < 0 || a.bid >= 40) { return false; }
++    if (a.n < 4096 || a.m < 1024 || a.m > 131072) { return false; }   // [v2020] 40000 → 131072
++    // [v2023] `pSJ` 把点号 j 存成 float（`(float)(int32_t)j`）⇒ j 必须 <= 2^24-1 才逐位精确。
++    //   n 是 tiling 标量 ⇒ 40 核同值，回退一致（不需要额外屏障）。超出则交给通用臂，不影响 8/8。
++    if (a.n > 16777216) { return false; }
++    if (a.k < 32 || (a.k & 7) != 0 || a.k > 2048) { return false; }
++    if (!(a.r > 0.0f) || !(a.r2 <= 3.402823466e38f)) { return false; }
++    if (((uint64_t)a.o0 & 63u) != 0ull) { return false; }
++    // [v2023] 整行写回改成 `DataCopyPad` 一次写 `kk*8` 字节 ⇒ `o1` 也必须 64 B 对齐
++    //   （与 o0 同一个基址约束口径；o1 = o0 + m*k*8，k 是 8 的倍数 ⇒ 正常情况下自动满足）。
++    if (((uint64_t)a.o1 & 63u) != 0ull) { return false; }
++    const int64_t m = a.m, n = a.n, kk = a.k;
++    // [v2023] `kk8` = 整行 lane 数（`a.k` 已由入场门保证是 8 的倍数）⇒
++    //   `Duplicate`/`Cast`/`DataCopyPad` 的 32 B 对齐全部天然满足（`kk8*8` B 是 64 B 的倍数）。
++    const int32_t kk8 = (int32_t)kk;
++    const int64_t q0 = m * a.bid / 40, q1 = m * (a.bid + 1) / 40;
++    const int64_t p0 = n * a.bid / 40, p1 = n * (a.bid + 1) / 40;
++    const int64_t npt = p1 - p0, nq = q1 - q0;
++    if (npt <= 0 || nq <= 0) { return false; }
++    if (nq > (int64_t)RadiusCsrUB::pcap) { return false; }
++    constexpr int G = (DD == 2) ? 32 : 10;    // 3D 用 G=10/C=1000（G=12/C=1728 前缀和更贵，见 NOTES）
++    constexpr int C = (DD == 2) ? 1024 : 1000;
++    static_assert(C <= RadiusCsrUB::ccap, "v2013 csr cell count fits");
++
++    // ---- scratch 预算（全部落在 out0 = [0, 8*M*K)，out1 一次不碰）----
++    const uint64_t histB = 40ull * (uint64_t)C * 4ull;
++    const uint64_t cEq = (4ull * (uint64_t)(C + 1) + 31ull) & ~31ull;
++    const uint64_t pStep = (4ull * (uint64_t)n + 31ull) & ~31ull;
++    const uint64_t qStep = (4ull * (uint64_t)m + 31ull) & ~31ull;
++    uint64_t o = 40ull * 8ull * 4ull;            // 40 行 bbox 缓冲
++    const uint64_t phOff = o; o += histB;
++    const uint64_t qhOff = o; o += histB;
++    const uint64_t sxOff = o; o += pStep;
++    const uint64_t syOff = o; o += pStep;
++    const uint64_t szOff = o; if (DD == 3) { o += pStep; }
++    const uint64_t sjOff = o; o += pStep;
++    const uint64_t qxOff = o; o += qStep;
++    const uint64_t qyOff = o; o += qStep;
++    const uint64_t qzOff = o; if (DD == 3) { o += qStep; }
++    const uint64_t qjOff = o; o += qStep;
++    const uint64_t cnOff = o; o += qStep;
++    if (o + 32ull > (uint64_t)m * (uint64_t)kk * 8ull) { return false; }
++    (void)cEq;
++
++    RadiusCsrUB u;
++    const float INF = 3.402823466e38f;
++    const float POISON = 1.0e30f;
++    __gm__ uint8_t *b0 = reinterpret_cast<__gm__ uint8_t *>(a.o0);
++    __gm__ float *pSX = reinterpret_cast<__gm__ float *>(b0 + sxOff);
++    __gm__ float *pSY = reinterpret_cast<__gm__ float *>(b0 + syOff);
++    __gm__ float *pSZ = reinterpret_cast<__gm__ float *>(b0 + szOff);
++    __gm__ float *pSJ = reinterpret_cast<__gm__ float *>(b0 + sjOff);
++    __gm__ float *pQX = reinterpret_cast<__gm__ float *>(b0 + qxOff);
++    __gm__ float *pQY = reinterpret_cast<__gm__ float *>(b0 + qyOff);
++    __gm__ float *pQZ = reinterpret_cast<__gm__ float *>(b0 + qzOff);
++    __gm__ float *pQJ = reinterpret_cast<__gm__ float *>(b0 + qjOff);
++    __gm__ float *pCN = reinterpret_cast<__gm__ float *>(b0 + cnOff);
++    GlobalTensor<float> gBB, gPH, gQH, gSX, gSY, gSZ, gSJ, gQX, gQY, gQZ, gQJ, gCN;
++    gBB.SetGlobalBuffer(reinterpret_cast<__gm__ float *>(b0));
++    gPH.SetGlobalBuffer(reinterpret_cast<__gm__ float *>(b0 + phOff));
++    gQH.SetGlobalBuffer(reinterpret_cast<__gm__ float *>(b0 + qhOff));
++    gSX.SetGlobalBuffer(pSX); gSY.SetGlobalBuffer(pSY); gSZ.SetGlobalBuffer(pSZ); gSJ.SetGlobalBuffer(pSJ);
++    gQX.SetGlobalBuffer(pQX); gQY.SetGlobalBuffer(pQY); gQZ.SetGlobalBuffer(pQZ); gQJ.SetGlobalBuffer(pQJ);
++    gCN.SetGlobalBuffer(pCN);
++    // [v2023] 整行 int64 落盘的两个 GM 视图（`o0` = 查询号 qi 行，`o1` = 命中点号 j 行）。
++    GlobalTensor<int64_t> gO0, gO1;
++    gO0.SetGlobalBuffer(a.o0);
++    gO1.SetGlobalBuffer(a.o1);
++    DataCopyPadExtParams<float> padF = {false, 0, 0, 0.0f};
++
++    // ================= 阶段 1：本核点集 bbox → bbox[bid] → sync#1 =================
++    float mnx = INF, mny = INF, mnz = INF, mxx = -INF, mxy = -INF, mxz = -INF;
++    for (int64_t st = p0; st < p1; st += (int64_t)RadiusCsrUB::pblk) {
++        const int64_t rem = p1 - st;
++        const int32_t len = (int32_t)(rem < (int64_t)RadiusCsrUB::pblk ? rem : (int64_t)RadiusCsrUB::pblk);
++        RadiusCsrLoadPts<DD, FP16>(u.raw, u.halves, a.x, st, len);
++        for (int32_t t = 0; t < len; ++t) {
++            const float vx = u.raw.GetValue((uint32_t)(t * DD + 0));
++            const float vy = u.raw.GetValue((uint32_t)(t * DD + 1));
++            if (vx < mnx) { mnx = vx; }
++            if (vx > mxx) { mxx = vx; }
++            if (vy < mny) { mny = vy; }
++            if (vy > mxy) { mxy = vy; }
++            if (DD == 3) {
++                const float vz = u.raw.GetValue((uint32_t)(t * DD + 2));
++                if (vz < mnz) { mnz = vz; }
++                if (vz > mxz) { mxz = vz; }
++            }
++        }
++    }
++    u.raw.SetValue(0u, mnx); u.raw.SetValue(1u, mxx);
++    u.raw.SetValue(2u, mny); u.raw.SetValue(3u, mxy);
++    u.raw.SetValue(4u, mnz); u.raw.SetValue(5u, mxz);
++    u.raw.SetValue(6u, 0.0f); u.raw.SetValue(7u, 0.0f);
++    PipeBarrier<PIPE_ALL>();
++    DataCopyPad(gBB[(uint32_t)(a.bid * 8)], u.raw, {1u, 32u, 0u, 0u, 0u});
++    PipeBarrier<PIPE_ALL>();
++    syncAll();                                   // #1
++
++    // ---- 读 40 行 bbox（DataCopyPad，MTE 读 ⇒ 屏障后可见）→ 40 核同值的 gmn/gmx ----
++    DataCopyPad(u.hrow, gBB, {1u, (uint32_t)(40u * 32u), 0u, 0u, 0u}, padF);
++    PipeBarrier<PIPE_ALL>();
++    float gmn[3]; float gmx[3];
++    gmn[0] = INF; gmn[1] = INF; gmn[2] = INF;
++    gmx[0] = -INF; gmx[1] = -INF; gmx[2] = -INF;
++    for (int32_t r = 0; r < 40; ++r) {
++        for (int32_t d = 0; d < DD; ++d) {
++            const float lo = u.hrow.GetValue((uint32_t)(r * 8 + 2 * d));
++            const float hi = u.hrow.GetValue((uint32_t)(r * 8 + 2 * d + 1));
++            if (lo > hi) { continue; }               // 空核的哨兵行
++            if (lo < gmn[d]) { gmn[d] = lo; }
++            if (hi > gmx[d]) { gmx[d] = hi; }
++        }
++    }
++    if (DD == 2) { gmn[2] = 0.0f; gmx[2] = 0.0f; }   // D=2 的第 3 维不参与网格
++
++    // ---- 网格：cellSize_d = max(r, span_d/G)，gn_d = ceil(span_d/cellSize_d) ≤ G ----
++    float cs[3]; float iv[3]; int32_t gn[3];
++    bool bad = false;
++    for (int32_t d = 0; d < DD; ++d) {
++        const float span = gmx[d] - gmn[d];
++        float c = span / (float)G;
++        if (!(c > a.r)) { c = a.r; }
++        cs[d] = c;
++        iv[d] = 1.0f / c;
++        const float g = span * iv[d];
++        int32_t gg = (int32_t)g;
++        if ((float)gg < g) { ++gg; }
++        if (gg > G) { gg = G; }
++        if (gg < 1) { gg = 1; }
++        gn[d] = gg;
++        if (!(span > 0.0f) || gg <= 2) { bad = true; }
++    }
++    if (DD == 2) { gn[2] = 1; cs[2] = 1.0f; iv[2] = 1.0f; }   // 只在 D=2 时占位，D=3 保留真网格
++    // 封口 #1b（无条件）：`bad` 只读 sync#1 之后**无人写过**的 gBB ⇒ 40 核同值。
++    // 但回退分支会立刻去写 out0 的查询行，而 out0 行区与碎片刷写区重叠 ⇒ 与仍在读 gBB 的慢核撞车
++    // ⇒ 必须先全员到齐，再允许任何人 `return false`。
++    PipeBarrier<PIPE_ALL>();
++    syncAll();                                    // #1b
++    if (bad) { return false; }                    // 退化网格：40 核一致回退
++    const int32_t gx = gn[0], gy = gn[1], gz = gn[2];
++    const int32_t gxy = gx * gy;
++
++    // ================= 阶段 2：点直方图 + 查询直方图 → sync#2 =================
++    Duplicate(u.cAcc, 0.0f, (uint32_t)C);
++    for (int64_t st = p0; st < p1; st += (int64_t)RadiusCsrUB::pblk) {
++        const int64_t rem = p1 - st;
++        const int32_t len = (int32_t)(rem < (int64_t)RadiusCsrUB::pblk ? rem : (int64_t)RadiusCsrUB::pblk);
++        RadiusCsrLoadPts<DD, FP16>(u.raw, u.halves, a.x, st, len);
++        for (int32_t t = 0; t < len; ++t) {
++            const float vx = u.raw.GetValue((uint32_t)(t * DD + 0));
++            const float vy = u.raw.GetValue((uint32_t)(t * DD + 1));
++            const float vz = (DD == 3) ? u.raw.GetValue((uint32_t)(t * DD + 2)) : 0.0f;
++            const int32_t cid = RadiusCsrCid(gmn, iv, gn, DD, vx, vy, vz);
++            u.cAcc.SetValue((uint32_t)cid, u.cAcc.GetValue((uint32_t)cid) + 1.0f);
++        }
++    }
++    PipeBarrier<PIPE_ALL>();
++    DataCopyPad(gPH[(uint32_t)(a.bid * C)], u.cAcc, {1u, (uint32_t)(C * 4), 0u, 0u, 0u});
++    Duplicate(u.qAcc, 0.0f, (uint32_t)C);
++    for (int64_t st = q0; st < q1; st += (int64_t)RadiusCsrUB::pblk) {
++        const int64_t rem = q1 - st;
++        const int32_t len = (int32_t)(rem < (int64_t)RadiusCsrUB::pblk ? rem : (int64_t)RadiusCsrUB::pblk);
++        RadiusCsrLoadPts<DD, FP16>(u.raw, u.halves, a.y, st, len);
++        for (int32_t t = 0; t < len; ++t) {
++            const float vx = u.raw.GetValue((uint32_t)(t * DD + 0));
++            const float vy = u.raw.GetValue((uint32_t)(t * DD + 1));
++            const float vz = (DD == 3) ? u.raw.GetValue((uint32_t)(t * DD + 2)) : 0.0f;
++            const int32_t cid = RadiusCsrCid(gmn, iv, gn, DD, vx, vy, vz);
++            u.qAcc.SetValue((uint32_t)cid, u.qAcc.GetValue((uint32_t)cid) + 1.0f);
++        }
++    }
++    PipeBarrier<PIPE_ALL>();
++    DataCopyPad(gQH[(uint32_t)(a.bid * C)], u.qAcc, {1u, (uint32_t)(C * 4), 0u, 0u, 0u});
++    PipeBarrier<PIPE_ALL>();
++    syncAll();                                   // #2
++
++    // ================= 阶段 3：读 40 行直方图 → 全局格表 + 本核偏移（40 核同值） =================
++    //   [v2023] 一次读 **8 行**（`8*C*4` B 连续 DMA → `u.hblk`）⇒ 40 行从 40 次 `DataCopyPad`
++    //   + 80 道 `PIPE_ALL` 压到 **5 次 DMA + 5 道 `PIPE_ALL`**（两种直方图合计 80→10 / 160→10）。
++    //   逐行 `Add` 语义与 v2020 逐字相同 ⇒ `cOff/cMy/cTot` 与 v2020 逐位一致。
++    Duplicate(u.cAcc, 0.0f, (uint32_t)C);
++    Duplicate(u.hrow, 0.0f, (uint32_t)C);
++    PipeBarrier<PIPE_V>();
++    for (int32_t b2 = 0; b2 < 40; b2 += 8) {
++        DataCopyPad(u.hblk, gPH[(uint32_t)(b2 * C)], {1u, (uint32_t)(8 * C * 4), 0u, 0u, 0u}, padF);
++        PipeBarrier<PIPE_ALL>();
++        for (int32_t r = 0; r < 8; ++r) {
++            Add(u.cAcc, u.cAcc, u.hblk[(uint32_t)(r * C)], (uint32_t)C);
++            if (b2 + r < (int32_t)a.bid) { Add(u.hrow, u.hrow, u.hblk[(uint32_t)(r * C)], (uint32_t)C); }
++            PipeBarrier<PIPE_V>();
++        }
++    }
++    PipeBarrier<PIPE_ALL>();      // V 写 → S 读（下面逐格标量表）
++    int32_t run = 0; int32_t mxTot = 0;
++    for (int32_t c = 0; c < C; ++c) {
++        const int32_t tot = (int32_t)(u.cAcc.GetValue((uint32_t)c) + 0.5f);
++        const int32_t pre = (int32_t)(u.hrow.GetValue((uint32_t)c) + 0.5f);
++        u.cOff.SetValue((uint32_t)c, run);
++        u.cMy.SetValue((uint32_t)c, run + pre);
++        u.cTot.SetValue((uint32_t)c, tot);
++        if (tot > mxTot) { mxTot = tot; }
++        run += tot;
++    }
++    u.cOff.SetValue((uint32_t)C, run);
++    Duplicate(u.qAcc, 0.0f, (uint32_t)C);
++    Duplicate(u.hrow, 0.0f, (uint32_t)C);
++    PipeBarrier<PIPE_V>();
++    for (int32_t b2 = 0; b2 < 40; b2 += 8) {
++        DataCopyPad(u.hblk, gQH[(uint32_t)(b2 * C)], {1u, (uint32_t)(8 * C * 4), 0u, 0u, 0u}, padF);
++        PipeBarrier<PIPE_ALL>();
++        for (int32_t r = 0; r < 8; ++r) {
++            Add(u.qAcc, u.qAcc, u.hblk[(uint32_t)(r * C)], (uint32_t)C);
++            if (b2 + r < (int32_t)a.bid) { Add(u.hrow, u.hrow, u.hblk[(uint32_t)(r * C)], (uint32_t)C); }
++            PipeBarrier<PIPE_V>();
++        }
++    }
++    PipeBarrier<PIPE_ALL>();      // V 写 → S 读（下面逐格标量表）
++    run = 0;
++    for (int32_t c = 0; c < C; ++c) {
++        const int32_t tot = (int32_t)(u.qAcc.GetValue((uint32_t)c) + 0.5f);
++        const int32_t pre = (int32_t)(u.hrow.GetValue((uint32_t)c) + 0.5f);
++        u.qOff.SetValue((uint32_t)c, run);
++        u.qMy.SetValue((uint32_t)c, run + pre);
++        u.qTot.SetValue((uint32_t)c, tot);
++        run += tot;
++    }
++    u.qOff.SetValue((uint32_t)C, run);
++
++    // ---- 池容量门（**只读 sync#2 之后无人写过的全局直方图** ⇒ 40 核同值）+ 封口 #2b（无条件）----
++    //   本核回退后会立刻写 out0 的查询行 ⇒ 若此时还有慢核在读直方图，它算出的 mxTot 就被抹掉
++    //   ⇒ 判据逐核不同 ⇒ 一半回退一半继续 ⇒ 屏障死锁。故先全员读完，再判、再一起退。
++    const int32_t neig = (DD == 2) ? 9 : 27;
++    // ---- [v2020] 全局 `poolBad` 门已删除：拥挤格改在阶段 5 内**逐格**精确兜底（绝不整包回退）----
++    //   屏障 #2b 保留：40 核一律 7 次 SyncAll、全部无条件执行（死锁契约与 v2013 逐字相同）。
++    (void)neig; (void)mxTot;
++    PipeBarrier<PIPE_ALL>();
++    syncAll();                                    // #2b
++
++    // ================= 阶段 4：点重排 + 查询重排 → sync#3 =================
++    //   ⚠️ 跨核写用**标量 GM 存**（`DataCopyPad` 的 32 B 落盘粒度会让每 (格,核) 块多出 ≤7 lane，
++    //      c4 会把候选池放大 5~6 倍、3D 直接爆 out0）⇒ 读侧仍全部走 `DataCopyPad`。见 NOTES 风险 R1。
++    Duplicate(u.cAcc, 0.0f, (uint32_t)C);
++    for (int64_t st = p0; st < p1; st += (int64_t)RadiusCsrUB::pblk) {
++        const int64_t rem = p1 - st;
++        const int32_t len = (int32_t)(rem < (int64_t)RadiusCsrUB::pblk ? rem : (int64_t)RadiusCsrUB::pblk);
++        RadiusCsrLoadPts<DD, FP16>(u.raw, u.halves, a.x, st, len);
++        for (int32_t t = 0; t < len; ++t) {
++            const float vx = u.raw.GetValue((uint32_t)(t * DD + 0));
++            const float vy = u.raw.GetValue((uint32_t)(t * DD + 1));
++            const float vz = (DD == 3) ? u.raw.GetValue((uint32_t)(t * DD + 2)) : 0.0f;
++            const int32_t cid = RadiusCsrCid(gmn, iv, gn, DD, vx, vy, vz);
++            const int32_t slot = (int32_t)u.cAcc.GetValue((uint32_t)cid);
++            u.cAcc.SetValue((uint32_t)cid, (float)(slot + 1));
++            const int32_t dst = u.cMy.GetValue((uint32_t)cid) + slot;
++            pSX[(uint32_t)dst] = vx;
++            pSY[(uint32_t)dst] = vy;
++            if (DD == 3) { pSZ[(uint32_t)dst] = vz; }
++            pSJ[(uint32_t)dst] = (float)(int32_t)(st + t);
++        }
++    }
++    Duplicate(u.qAcc, 0.0f, (uint32_t)C);
++    for (int64_t st = q0; st < q1; st += (int64_t)RadiusCsrUB::pblk) {
++        const int64_t rem = q1 - st;
++        const int32_t len = (int32_t)(rem < (int64_t)RadiusCsrUB::pblk ? rem : (int64_t)RadiusCsrUB::pblk);
++        RadiusCsrLoadPts<DD, FP16>(u.raw, u.halves, a.y, st, len);
++        for (int32_t t = 0; t < len; ++t) {
++            const float vx = u.raw.GetValue((uint32_t)(t * DD + 0));
++            const float vy = u.raw.GetValue((uint32_t)(t * DD + 1));
++            const float vz = (DD == 3) ? u.raw.GetValue((uint32_t)(t * DD + 2)) : 0.0f;
++            const int32_t cid = RadiusCsrCid(gmn, iv, gn, DD, vx, vy, vz);
++            const int32_t slot = (int32_t)u.qAcc.GetValue((uint32_t)cid);
++            u.qAcc.SetValue((uint32_t)cid, (float)(slot + 1));
++            const int32_t dst = u.qMy.GetValue((uint32_t)cid) + slot;
++            pQX[(uint32_t)dst] = vx;
++            pQY[(uint32_t)dst] = vy;
++            if (DD == 3) { pQZ[(uint32_t)dst] = vz; }
++            pQJ[(uint32_t)dst] = (float)(int32_t)(st + t);
++        }
++    }
++    PipeBarrier<PIPE_ALL>();
++    syncAll();                                   // #3
++
++    // ================= 阶段 5：按格处理（本核拥有 C/40 个格）→ 出 out1 行 + cnt → sync#4 =================
++    //   [v2020 · 唯一机制变量] 不再做全池 j 序归并 + 4 次 `Gather` 重排：
++    //     · 池按格主序（每格内点本身已是 j 升序，见阶段 4 的写序）铺进 ppx/ppy/ppz/ppj；
++    //     · 每查询在整池上向量算 d2 → `CompareScalar` → `GatherMask` 抽出**真实命中**的 j（nh 个）；
++    //     · 对这 nh 个 j 做「升序插入 + 满 K 后与末位比较剪枝」取前 K 个 ⇒ 输出恒为 j 升序，
++    //       与"全局扫描序 first-K"逐字节一致（含 nh > K 的稠密格、含跨格命中）。
++    //     · 单格 sumPts > pcap（极罕见）⇒ 只把该格查询降级为标量全扫，**不整包回退**。
++    const int32_t cB = C * (int32_t)a.bid / 40, cE = C * (int32_t)(a.bid + 1) / 40;
++    int32_t sCell[27]; int32_t sCnt[27];
++    for (int32_t c = cB; c < cE; ++c) {
++        const int32_t qn = u.qOff.GetValue((uint32_t)(c + 1)) - u.qOff.GetValue((uint32_t)c);
++        if (qn <= 0) { continue; }
++        const int32_t cx = c % gx, cy = (c / gx) % gy, cz = (DD == 3) ? (c / gxy) : 0;
++        int32_t nsl = 0, used = 0, real = 0;
++        for (int32_t dz = -1; dz <= 1; ++dz) {
++            if (DD == 2 && dz != 0) { continue; }
++            const int32_t z0 = cz + dz;
++            if (z0 < 0 || z0 >= gz) { continue; }
++            for (int32_t dy = -1; dy <= 1; ++dy) {
++                const int32_t y0 = cy + dy;
++                if (y0 < 0 || y0 >= gy) { continue; }
++                for (int32_t dx = -1; dx <= 1; ++dx) {
++                    const int32_t x0 = cx + dx;
++                    if (x0 < 0 || x0 >= gx) { continue; }
++                    const int32_t cc = x0 + y0 * gx + z0 * gxy;
++                    const int32_t ccnt = u.cTot.GetValue((uint32_t)cc);
++                    if (ccnt <= 0) { continue; }
++                    sCell[nsl] = cc;
++                    sCnt[nsl] = ccnt;
++                    ++nsl;
++                    used += (ccnt + 7) & ~7;
++                    real += ccnt;
++                }
++            }
++        }
++        const int32_t al64 = (used + 63) & ~63;   // CompareScalar/GatherMask 的 count 必须 64 对齐
++        if (real > 0 && al64 <= (int32_t)RadiusCsrUB::pcap) {
++            const uint32_t al = (uint32_t)al64;
++            // ---- [v2023] 池铺一次：**整段 `[0, al)` 先一次性投毒**，循环里只发 `DataCopyPad` ----
++            //   v2020 是逐格「4×`Duplicate` + `PIPE_ALL` + 4×DMA + `PIPE_ALL`」，9 邻格 ⇒ 36 + 18；
++            //   现在 4 次 `Duplicate` + 2 道。语义逐位不变：每 span 的 `[ccnt, span)` 尾投毒与
++            //   整池末段 `[used, al)` 补毒都被这次全域投毒覆盖（DMA 只写 `[wr, wr+ccnt)`，互不重叠）。
++            Duplicate(u.ppx, POISON, al);
++            Duplicate(u.ppy, POISON, al);
++            Duplicate(u.ppz, POISON, al);
++            Duplicate(u.ppj, -1.0f, al);
++            PipeBarrier<PIPE_ALL>();          // V 投毒 → MTE2 覆写同一段 UB
++            int32_t wr = 0;
++            for (int32_t s = 0; s < nsl; ++s) {
++                const int32_t ccnt = sCnt[s];
++                const int32_t cstart = u.cOff.GetValue((uint32_t)sCell[s]);
++                DataCopyPad(u.ppx[wr], gSX[(uint32_t)cstart], {1u, (uint32_t)(ccnt * 4), 0u, 0u, 0u}, padF);
++                DataCopyPad(u.ppy[wr], gSY[(uint32_t)cstart], {1u, (uint32_t)(ccnt * 4), 0u, 0u, 0u}, padF);
++                if (DD == 3) {
++                    DataCopyPad(u.ppz[wr], gSZ[(uint32_t)cstart], {1u, (uint32_t)(ccnt * 4), 0u, 0u, 0u}, padF);
++                }
++                DataCopyPad(u.ppj[wr], gSJ[(uint32_t)cstart], {1u, (uint32_t)(ccnt * 4), 0u, 0u, 0u}, padF);
++                wr += (ccnt + 7) & ~7;
++            }
++            PipeBarrier<PIPE_ALL>();          // 全部 MTE2 落地 → V 可以读池
++            for (int32_t qp = 0; qp < qn; qp += RadiusCsrUB::qblk) {
++                const int32_t qm = (qn - qp) < RadiusCsrUB::qblk ? (qn - qp) : RadiusCsrUB::qblk;
++                const int32_t qbase = u.qOff.GetValue((uint32_t)c) + qp;
++                DataCopyPad(u.qcb[0], gQX[(uint32_t)qbase], {1u, (uint32_t)(qm * 4), 0u, 0u, 0u}, padF);
++                DataCopyPad(u.qcb[RadiusCsrUB::qblk], gQY[(uint32_t)qbase], {1u, (uint32_t)(qm * 4), 0u, 0u, 0u}, padF);
++                if (DD == 3) {
++                    DataCopyPad(u.qcb[2 * RadiusCsrUB::qblk], gQZ[(uint32_t)qbase], {1u, (uint32_t)(qm * 4), 0u, 0u, 0u}, padF);
++                }
++                DataCopyPad(u.qif, gQJ[(uint32_t)qbase], {1u, (uint32_t)(qm * 4), 0u, 0u, 0u}, padF);
++                PipeBarrier<PIPE_ALL>();
++                for (int32_t q = 0; q < qm; ++q) {
++                    const float qx = u.qcb.GetValue((uint32_t)q);
++                    const float qy = u.qcb.GetValue((uint32_t)(RadiusCsrUB::qblk + q));
++                    const float qz = (DD == 3) ? u.qcb.GetValue((uint32_t)(2 * RadiusCsrUB::qblk + q)) : 0.0f;
++                    const int64_t qi = (int64_t)(int32_t)u.qif.GetValue((uint32_t)q);
++                    const int64_t slot = qi * kk;
++                    Adds(u.dd, u.ppx, -qx, al);
++                    Mul(u.dd, u.dd, u.dd, al);
++                    Adds(u.tmp, u.ppy, -qy, al);
++                    Mul(u.tmp, u.tmp, u.tmp, al);
++                    Add(u.dd, u.dd, u.tmp, al);
++                    if (DD == 3) {
++                        Adds(u.tmp, u.ppz, -qz, al);
++                        Mul(u.tmp, u.tmp, u.tmp, al);
++                        Add(u.dd, u.dd, u.tmp, al);
++                    }
++                    PipeBarrier<PIPE_V>();
++                    CompareScalar(u.msk, u.dd, a.r2, CMPMODE::LE, al);
++                    PipeBarrier<PIPE_V>();
++                    uint64_t nh = 0;
++                    GatherMask(u.hits, u.ppj.ReinterpretCast<int32_t>(),
++                               u.msk.ReinterpretCast<uint32_t>(), true, al, {1, 1, 0, 0}, nh);
++                    PipeBarrier<PIPE_ALL>();
++                    // ===== [v2023] 整行写回 `o1`：`Duplicate`(int32) + 标量插入 + `Cast` + 1 次 DMA =====
++                    //   v2020 是「`cnt` 次 + `kk-cnt` 次标量 GM 存」（kk=64 ⇒ 每查询 64 次）；现在 4 个 op。
++                    //   插入排序全在 int32 槽（`u.row32`）里做，不经 float 中转 ⇒ 零精度风险。
++                    //   `nhx == 0` 自动走快路：`row32` 已投毒成整行 -1、`cnt` 保持 0 ⇒ 直接 `Cast`+DMA。
++                    Duplicate(u.row32, (int32_t)-1, (uint32_t)kk8);
++                    PipeBarrier<PIPE_ALL>();      // V 写 → S 读写同一 tensor
++                    const int32_t nhx = (int32_t)nh;
++                    int32_t cnt = 0;
++                    for (int32_t t = 0; t < nhx; ++t) {
++                        const int32_t jj = (int32_t)RadiusBitsToFloat((uint32_t)u.hits.GetValue((uint32_t)t));
++                        if (a.ignSame && (int64_t)jj == qi) { continue; }
++                        if (cnt >= (int32_t)kk) {
++                            // 已满 K：只与当前末位比较（j 序近似随机 ⇒ 绝大多数命中止步于此）
++                            if (jj >= u.row32.GetValue((uint32_t)((int32_t)kk - 1))) { continue; }
++                            int32_t p = (int32_t)kk - 1;
++                            while (p > 0 && u.row32.GetValue((uint32_t)(p - 1)) > jj) {
++                                u.row32.SetValue((uint32_t)p, u.row32.GetValue((uint32_t)(p - 1)));
++                                --p;
++                            }
++                            u.row32.SetValue((uint32_t)p, jj);
++                        } else {
++                            int32_t p = cnt;
++                            while (p > 0 && u.row32.GetValue((uint32_t)(p - 1)) > jj) {
++                                u.row32.SetValue((uint32_t)p, u.row32.GetValue((uint32_t)(p - 1)));
++                                --p;
++                            }
++                            u.row32.SetValue((uint32_t)p, jj);
++                            ++cnt;
++                        }
++                    }
++                    PipeBarrier<PIPE_ALL>();      // S 写 row32 → V 读
++                    Cast(u.row64(), u.row32, RoundMode::CAST_NONE, kk8);
++                    PipeBarrier<PIPE_V>();
++                    //   `Cast`(V) → `DataCopyPad`(MTE3) 是**跨队列**，`PIPE_V` 管不到搬运起点 ⇒
++                    //   必须显式事件对（v1975 · C5 真机实锤，本包逐字复用）。
++                    SetFlag<HardEvent::V_MTE3>(0);
++                    WaitFlag<HardEvent::V_MTE3>(0);
++                    DataCopyPad(gO1[(uint32_t)slot], u.row64(), {1u, (uint32_t)(kk8 * 8), 0u, 0u, 0u});
++                    pCN[(uint32_t)qi] = (float)(int32_t)cnt;
++                    //   `row64` 是 `u.hits` 的 int64 视图 ⇒ MTE3 读完后下一查询的 `GatherMask`
++                    //   才能覆写 `hits`（v1982 · 修 2/4 的同一条 WAR 竞态）。
++                    SetFlag<HardEvent::MTE3_V>(0);
++                    WaitFlag<HardEvent::MTE3_V>(0);
++                }
++                PipeBarrier<PIPE_ALL>();
++            }
++        } else if (real > 0) {
++            // ---- 超挤格（精确 sumPts > pcap）：只降级**本格**查询为标量全扫（j 升序，first-K 严格）----
++            for (int32_t qp = 0; qp < qn; qp += RadiusCsrUB::qblk) {
++                const int32_t qm = (qn - qp) < RadiusCsrUB::qblk ? (qn - qp) : RadiusCsrUB::qblk;
++                const int32_t qbase = u.qOff.GetValue((uint32_t)c) + qp;
++                DataCopyPad(u.qcb[0], gQX[(uint32_t)qbase], {1u, (uint32_t)(qm * 4), 0u, 0u, 0u}, padF);
++                DataCopyPad(u.qcb[RadiusCsrUB::qblk], gQY[(uint32_t)qbase], {1u, (uint32_t)(qm * 4), 0u, 0u, 0u}, padF);
++                if (DD == 3) {
++                    DataCopyPad(u.qcb[2 * RadiusCsrUB::qblk], gQZ[(uint32_t)qbase], {1u, (uint32_t)(qm * 4), 0u, 0u, 0u}, padF);
++                }
++                DataCopyPad(u.qif, gQJ[(uint32_t)qbase], {1u, (uint32_t)(qm * 4), 0u, 0u, 0u}, padF);
++                PipeBarrier<PIPE_ALL>();
++                for (int32_t q = 0; q < qm; ++q) {
++                    const float qx = u.qcb.GetValue((uint32_t)q);
++                    const float qy = u.qcb.GetValue((uint32_t)(RadiusCsrUB::qblk + q));
++                    const float qz = (DD == 3) ? u.qcb.GetValue((uint32_t)(2 * RadiusCsrUB::qblk + q)) : 0.0f;
++                    const int64_t qi = (int64_t)(int32_t)u.qif.GetValue((uint32_t)q);
++                    const int64_t slot = qi * kk;
++                    // [v2023] 同一条整行写回：命中 j 先落到 int32 行缓冲，最后 `Cast`+**1 次** DMA 落盘
++                    //   （v2020 这里是 `cnt` 次标量 GM 存 + `kk-cnt` 次标量 `-1` 存）。
++                    Duplicate(u.row32, (int32_t)-1, (uint32_t)kk8);
++                    PipeBarrier<PIPE_ALL>();      // V 投毒 → S 写
++                    int32_t cnt = 0;
++                    for (int64_t j = 0; j < n && cnt < (int32_t)kk; ++j) {
++                        if (a.ignSame && j == qi) { continue; }
++                        float v0 = 0.0f, v1 = 0.0f, v2 = 0.0f;
++                        RadiusLoadPoint<DD, FP16>(a.x, j, v0, v1, v2);
++                        const float dx = v0 - qx, dy = v1 - qy;
++                        float d2 = dx * dx + dy * dy;
++                        if (DD == 3) { const float dz = v2 - qz; d2 += dz * dz; }
++                        if (d2 <= a.r2) { u.row32.SetValue((uint32_t)cnt, (int32_t)j); ++cnt; }
++                    }
++                    PipeBarrier<PIPE_ALL>();      // S 写 row32 → V 读
++                    Cast(u.row64(), u.row32, RoundMode::CAST_NONE, kk8);
++                    PipeBarrier<PIPE_V>();
++                    SetFlag<HardEvent::V_MTE3>(0);
++                    WaitFlag<HardEvent::V_MTE3>(0);
++                    DataCopyPad(gO1[(uint32_t)slot], u.row64(), {1u, (uint32_t)(kk8 * 8), 0u, 0u, 0u});
++                    pCN[(uint32_t)qi] = (float)(int32_t)cnt;
++                    SetFlag<HardEvent::MTE3_V>(0);
++                    WaitFlag<HardEvent::MTE3_V>(0);
++                }
++                PipeBarrier<PIPE_ALL>();
++            }
++        } else {
++            // 邻域全空：整格查询空槽
++            for (int32_t qp = 0; qp < qn; qp += RadiusCsrUB::qblk) {
++                const int32_t qm = (qn - qp) < RadiusCsrUB::qblk ? (qn - qp) : RadiusCsrUB::qblk;
++                const int32_t qbase = u.qOff.GetValue((uint32_t)c) + qp;
++                DataCopyPad(u.qif, gQJ[(uint32_t)qbase], {1u, (uint32_t)(qm * 4), 0u, 0u, 0u}, padF);
++                PipeBarrier<PIPE_ALL>();
++                for (int32_t q = 0; q < qm; ++q) {
++                    const int64_t qi = (int64_t)(int32_t)u.qif.GetValue((uint32_t)q);
++                    const int64_t slot = qi * kk;
++                    // [v2023] 整行 -1：`Duplicate` + `Cast` + **1 次** DMA
++                    //   （v2020 是 `kk` 次标量 GM 存；`kk=64` ⇒ 每查询 64 次 → 1 次）。
++                    Duplicate(u.row32, (int32_t)-1, (uint32_t)kk8);
++                    PipeBarrier<PIPE_V>();
++                    Cast(u.row64(), u.row32, RoundMode::CAST_NONE, kk8);
++                    PipeBarrier<PIPE_V>();
++                    SetFlag<HardEvent::V_MTE3>(0);
++                    WaitFlag<HardEvent::V_MTE3>(0);
++                    DataCopyPad(gO1[(uint32_t)slot], u.row64(), {1u, (uint32_t)(kk8 * 8), 0u, 0u, 0u});
++                    SetFlag<HardEvent::MTE3_V>(0);
++                    WaitFlag<HardEvent::MTE3_V>(0);
++                    pCN[(uint32_t)qi] = 0.0f;
++                }
++                PipeBarrier<PIPE_ALL>();
++            }
++        }
++    }
++    PipeBarrier<PIPE_ALL>();
++    syncAll();                                   // #4
++
++    // ================= 阶段 6：读本核行区间的 cnt → sync#5 → 写 out0 行 =================
++    DataCopyPad(u.dd, gCN[(uint32_t)q0], {1u, (uint32_t)(nq * 4), 0u, 0u, 0u}, padF);
++    PipeBarrier<PIPE_ALL>();
++    syncAll();                                   // #5（先把 cnt 读进 UB，避免与本阶段的 out0 覆写相撞）
++    // ===== [v2023] 整行写回 `o0`：`Duplicate`(int32) ×2 + `Cast` + 1 次 DMA =====
++    //   v2020 每查询 `kk` 次标量 GM 写（c4 每核 ≈500 查询 × 64 = 32 000 次）；现在 3~4 个 op。
++    //   向量写按 32 B 落盘 ⇒ `Duplicate` 长度必须 8 的倍数：全命中（`cnt >= kk`）一次 `Duplicate`；
++    //   否则整行 `-1` + `Duplicate(qi, cntA)`（`cntA=(cnt+7)&~7`）+ 把 `[cnt, cntA)` 至多 7 个标量补回 -1。
++    for (int32_t t = 0; t < (int32_t)nq; ++t) {
++        const int32_t cnt = (int32_t)(u.dd.GetValue((uint32_t)t) + 0.5f);
++        const int64_t qi = q0 + t;
++        const int64_t slot = qi * kk;
++        if (cnt >= kk8) {
++            Duplicate(u.row32, (int32_t)qi, (uint32_t)kk8);
++        } else {
++            Duplicate(u.row32, (int32_t)-1, (uint32_t)kk8);
++            PipeBarrier<PIPE_V>();
++            if (cnt > 0) {
++                const int32_t cntA = (cnt + 7) & ~7;
++                Duplicate(u.row32, (int32_t)qi, (uint32_t)cntA);
++                PipeBarrier<PIPE_ALL>();      // V 写 → S 补
++                for (int32_t s = cnt; s < cntA; ++s) { u.row32.SetValue((uint32_t)s, (int32_t)-1); }
++            }
++        }
++        PipeBarrier<PIPE_ALL>();              // V/S 写 row32 → V 读（Cast 源）
++        Cast(u.row64(), u.row32, RoundMode::CAST_NONE, kk8);
++        PipeBarrier<PIPE_V>();
++        SetFlag<HardEvent::V_MTE3>(0);
++        WaitFlag<HardEvent::V_MTE3>(0);
++        DataCopyPad(gO0[(uint32_t)slot], u.row64(), {1u, (uint32_t)(kk8 * 8), 0u, 0u, 0u});
++        SetFlag<HardEvent::MTE3_V>(0);        // 下一轮 `Duplicate(row32)`/`Cast(row64)` 前必须等 MTE3 读完
++        WaitFlag<HardEvent::MTE3_V>(0);
++    }
++    PipeBarrier<PIPE_ALL>();
++    return true;
++}
++
++// 显式实例化锚：让 4 个 DD/FP16 组合的函数体**一定**被编译（本地门禁只编 CORE 段，
++// 而 `Process()` 不在其中 ⇒ 没有这 4 行，函数体在本地一次都不会被语法检查）。
++// 语法列用的屏障是空操作，历史上不会被真机执行（`Process()` 只传 `DevSyncAll`）。
++template bool RadiusGlobalCSR<2, false, RadiusCsrNoSync>(const RadiusCoreArgs &, RadiusCsrNoSync);
++template bool RadiusGlobalCSR<2, true,  RadiusCsrNoSync>(const RadiusCoreArgs &, RadiusCsrNoSync);
++template bool RadiusGlobalCSR<3, false, RadiusCsrNoSync>(const RadiusCoreArgs &, RadiusCsrNoSync);
++template bool RadiusGlobalCSR<3, true,  RadiusCsrNoSync>(const RadiusCoreArgs &, RadiusCsrNoSync);
++#endif  // RADIUS_HAVE_VEC
+ // ======== [CORE-END] ========
+ }  // namespace
++
++// ---- [v2020] 屏障薄壳：40 核全局 CSR 臂的真实 `SyncAll` 只在这里出现（CORE 段内零出现）----
++struct DevSyncAll {
++    __aicore__ inline void operator()() const { AscendC::SyncAll(); }
++};
+ 
+ template <class DT_X, bool SMALL_US = false>
+ class KernelRadius {
+@@ -4540,6 +5014,22 @@
+     s1.q0 = 0; s1.q1 = 0; s1.a0 = 0; s1.b0 = 0; s1.a1 = 0; s1.b1 = 0;
+ 
+     if (off == 0 && (kk & 7) == 0) {
++        // ---- [v2020 · 唯一机制变量] 40 核全局 CSR 流式邻域臂：D=2 / D=3 各一条，不吃就原路返回 ----
++        //   门全部在 CORE 段内（`RadiusGlobalCSR` 开头的标量检查），判据只读 40 核同值量
++        //   ⇒ 要么全进、要么全退；本版**没有** `poolBad` 全局门（拥挤格逐格兜底）。
++        if (td_.d == 2u) {
++            if (td_.isFp16 != 0u) {
++                if (RadiusGlobalCSR<2, true>(args_, DevSyncAll{})) { return; }
++            } else {
++                if (RadiusGlobalCSR<2, false>(args_, DevSyncAll{})) { return; }
++            }
++        } else if (td_.d == 3u) {
++            if (td_.isFp16 != 0u) {
++                if (RadiusGlobalCSR<3, true>(args_, DevSyncAll{})) { return; }
++            } else {
++                if (RadiusGlobalCSR<3, false>(args_, DevSyncAll{})) { return; }
++            }
++        }
+         // ---- 快路：旧分法本来就让每条缓存行只有一个写核 ----
+         //   row0 切点 8*q*k、row1 切点 8E+8*q*k，k%8==0 时都是 64 的倍数
+         //   ⇒ 查询区间与写范围逐位沿用 v202，连写守卫都不开
+@@ -4757,15 +5247,8 @@
+                          : (((fk & 3LL) == 0LL) ? 2LL
+                          : (((fk & 1LL) == 0LL) ? 4LL : 8LL));
+         const int64_t kpad0 = (fk + 7LL) & ~7LL;     // = `RadiusSmallDirect` 里的 `kk8`（槽数）
+-        //   ===== [v2022 · 唯一变量] `bx > 1`（c2）也进入口快路 =====
+-        //   只对 **fp32 ∧ D==2** 打开（c2 的形状）；`multiB` 支把"起点 `rb`"降到**批级**，写回
+-        //   仍走与 c8 逐字同一条落盘路（整核 `Cast(int64)` + 32 B 倍数 `DataCopyPad`），
+-        //   窗口端点由 `qa` 对齐自己算出来 ⇒ 跨核无缝、无重叠。
+-        //   ⚠️ 判据里**只许出现与 `bid` 无关的量**（`bx/by/n/k/m`）⇒ 全体核一起进或一起退；
+-        //     `bx <= 64` 是成本上界（每批 2 条 `Gather`），`by >= 1` 是 `py` 可读的前提。
+-        const bool segB = (sizeof(DT_X) == 4u) && (tvD == 2u) && (tvBx > 1u) && (tvBx <= 64u) && (tvBy >= 1u);
+         const bool fastOK =
+-            ((tvBx == 1u) || segB) && (tvSpin == 0u) &&   // [v1950] 门口放宽：tvBy==1u 已拿掉（c8 的 by>1 也进）
++            (tvBx == 1u) && (tvSpin == 0u) &&   // [v1950] 门口放宽：tvBy==1u 已拿掉（c8 的 by>1 也进）
+             (tvN >= 64u) && (tvN <= 2048u) && (tvK > 0u) && (tvK <= 64u) &&
+             (tvD == 2u || tvD == 3u) && (tvR > 0.0f) && (tvR2 <= 3.402823466e38f) &&
+             ((reinterpret_cast<uint64_t>(out) & 63ULL) == 0ULL) &&
+@@ -4811,15 +5294,13 @@
+                     RadiusCoreArgs fa;
+                     fa.m = fm;
+                     fa.k = fk;
+-                    // [v1950] 不再硬写 1：RadiusSmallDirect 自己的守卫允许 `(!a.seg || a.bx == 1)` 或
+-                    //   [v2022] `multiB`（`bx > 1` ∧ fp32 ∧ D==2）；
++                    // [v1950] 不再硬写 1：RadiusSmallDirect 自己的守卫允许 `(!a.seg || a.bx == 1)`，
+                     //   `bx == 1` 时 px 恒 [0, n]（题面 L267/L268 钉死端点）⇒ px 从不被快路读；
+                     //   `by > 1` 只通过 seg 影响那条守卫（bx==1 已放行）⇒ 与单批语义逐槽等价。
+                     fa.by = (int64_t)tvBy;
+                     fa.bx = (int64_t)tvBx;
+                     fa.seg = (tvBx > 1u || tvBy > 1u);   // 同 SetTiling L2431 的逐字同式
+-                    //   （by>1 且 bx==1 时快路仍只扫 [0,n) 单升序；[v2022] bx>1 ∧ fp32 ∧ D==2 时
+-                    //    由 `segB` 打开 `multiB` 支：按 `px[min(b,bx-1)]` 环序扫全 n 点）
++                    //   （by>1 时快路仍只扫 [0,n) 单升序；bx>1 被 A-1 的门口拒掉 ⇒ 不会进）
+                     fa.n = fn;
+                     fa.q0 = q0;
+                     fa.q1 = q1;
+@@ -4836,11 +5317,11 @@
+                     //   seg 已在上方按 (bx>1||by>1) 显式置位（[v1950]）。
+                     bool hit = false;
+                     if constexpr (sizeof(DT_X) == 2u) {
+-                        hit = (tvD == 3u) ? RadiusSmallDirect<3, true>(fa, q0, q1, 0, ze, 0, ze, true, segB)
+-                                          : RadiusSmallDirect<2, true>(fa, q0, q1, 0, ze, 0, ze, true, segB);
++                        hit = (tvD == 3u) ? RadiusSmallDirect<3, true>(fa, q0, q1, 0, ze, 0, ze, true)
++                                          : RadiusSmallDirect<2, true>(fa, q0, q1, 0, ze, 0, ze, true);
+                     } else {
+-                        hit = (tvD == 3u) ? RadiusSmallDirect<3, false>(fa, q0, q1, 0, ze, 0, ze, true, segB)
+-                                          : RadiusSmallDirect<2, false>(fa, q0, q1, 0, ze, 0, ze, true, segB);
++                        hit = (tvD == 3u) ? RadiusSmallDirect<3, false>(fa, q0, q1, 0, ze, 0, ze, true)
++                                          : RadiusSmallDirect<2, false>(fa, q0, q1, 0, ze, 0, ze, true);
+                     }
+                     if (hit) {
+                         return;   // 快路兑现：0 次 KernelRadius 构造 / 0 次 SetTiling 48 B 拷贝 / 0 次接缝计算

@@ -1,0 +1,21 @@
+3516:     LocalTensor<float>    hblk {TPosition::VECCALC, oPX, 8 * 1024};
+3532: static_assert(4 * 1728 * 4 <= 8 * 1024 * 4, "v2112 DD==3 4-row hist staging must fit the hblk alias window");
+3534:               "v2112 DD==3 hblk aliases ppx..ppj only");
+4302:     //   每核只负责分片 [c0, c1)（8 格对齐，sLen <= 64），用 1 次 2D 跨步 DataCopyPad 读 40 行分片进 u.hblk
+4315:             DataCopyPad(u.hblk, gPH[(uint32_t)c0], {(uint16_t)40u, sB, gapB, 0u, 0u}, padF);
+4319:             // 保存每核 pre 到 u.hblk[40*sLen + r*sLen]（40*64*2 = 5120 <= 8192 floats，不碰 u.dd）
+4321:                 LocalTensor<float> dstPre = u.hblk[(uint32_t)((40 + r) * sLen)];
+4322:                 LocalTensor<float> srcRow = u.hblk[(uint32_t)(r * sLen)];
+4329:             Adds(u.hblk[(uint32_t)(40 * sLen)], u.cAcc, 0.0f, (uint32_t)sLen);
+4332:                 DataCopyPad(gPH[(uint32_t)(r * C + c0)], u.hblk[(uint32_t)((40 + r) * sLen)],
+4337:             DataCopyPad(u.hblk, gQH[(uint32_t)c0], {(uint16_t)40u, sB, gapB, 0u, 0u}, padF);
+4342:                 LocalTensor<float> dstPre = u.hblk[(uint32_t)((40 + r) * sLen)];
+4343:                 LocalTensor<float> srcRow = u.hblk[(uint32_t)(r * sLen)];
+4349:             Adds(u.hblk[(uint32_t)(40 * sLen)], u.qAcc, 0.0f, (uint32_t)sLen);
+4352:                 DataCopyPad(gQH[(uint32_t)(r * C + c0)], u.hblk[(uint32_t)((40 + r) * sLen)],
+4385:                 DataCopyPad(u.hblk, gPH[(uint32_t)(r0 * C)], {1u, (uint32_t)(hRow * C * 4), 0u, 0u, 0u}, padF);
+4388:                     Add(u.cAcc, u.cAcc, u.hblk[(uint32_t)(r * C)], (uint32_t)C);
+4389:                     if (r0 + r < (int32_t)a.bid) { Add(u.hrow, u.hrow, u.hblk[(uint32_t)(r * C)], (uint32_t)C); }
+4468:                 DataCopyPad(u.hblk, gQH[(uint32_t)(s0 * C)], {1u, (uint32_t)(hRow * C * 4), 0u, 0u, 0u}, padF);
+4471:                     Add(u.qAcc, u.qAcc, u.hblk[(uint32_t)(r * C)], (uint32_t)C);
+4472:                     if (s0 + r < (int32_t)a.bid) { Add(u.hrow, u.hrow, u.hblk[(uint32_t)(r * C)], (uint32_t)C); }

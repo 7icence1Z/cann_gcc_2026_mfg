@@ -1,0 +1,56 @@
+=== replace  base[2308:2309]  v2281[2308:2310]  (-1 +2)
+-     const bool segA = a.seg && (a.bx > 1) && (a.by > 0) && (DD == 2) && (!FP16) && (kk < 64) && (!gate322);
++     const bool segA = false;   // [v2281 <- v2266~v2280 主线] v2136 夺路由致 c2 +0.45 us（T88/T89 双发确认）⇒ 关掉，c2 退回 RadiusRunSegVec
++     (void)gate322;             // gate322 原本只被 segA 消费；segA 恒 false 后保留一次引用，防 -Wunused
+=== replace  base[5286:5288]  v2281[5287:5291]  (-2 +4)
+-                     if (qsArm) {
+-                         Duplicate(u.hits.template ReinterpretCast<float>(), -1.0f, 96u);
++                     if (spCal) {
++                         // [v2281] 96 -> 256，条件 qsArm -> spCal：256 自检通过就够（见脚本头注释）
++                         //   （[nhx, 256) 全是 -1 ⇒ Muls 后是 +1.0f 幽灵键，降序排在真实命中之前）。
++                         Duplicate(u.hits.template ReinterpretCast<float>(), -1.0f, 256u);
+=== insert  base[5347:5347]  v2281[5350:5394]  (-0 +44)
++                         if ((nc8 > cnt) && (nhx > (int32_t)kk)) {
++                             SetFlag<HardEvent::V_S>(0);
++                             WaitFlag<HardEvent::V_S>(0);
++                             for (int32_t t = cnt; t < nc8; ++t) { rw.SetValue((uint32_t)t, (int32_t)-1); }
++                         }
++                     } else if (spCal && (!a.ignSame) && (nhx > 96) && (nhx <= 256) &&
++                                ((nhx + 31) / 32) * 32 - nhx + (((nhx < (int32_t)kk) ? nhx : (int32_t)kk) + 7) / 8 * 8 <= 256) {
++                         //   ===== [v2281 · QS256] 世界 B 破局：逐查询 **256-lane** 硬件排序 =====
++                         //   [背景] 平台实测 DD==2 的 1024 腿不过 ⇒ spNmax = 256 ⇒ c3（al64 = 576 = 3 run x 3 格 x 64）
++                         //     永过不了 `al64 <= spNmax` ⇒ 整池排序/批量臂结构性关闭（T90 判别：c3 66.949 与 61.458 差在
++                         //     这条臂，不在 postS）。`RadiusSortCalib` 报 256 ⇒ **256 是本平台已验证的排序容量**。
++                         //   [旧路] `nhx <= 96` 走 96-lane 向量排序；`nhx > 96` 落到下面 L5360 的**标量插入排序**
++                         //     （逐命中 `hits.GetValue` + 最多 kk 次移位，每次 UB 标量 7.4 cycle）⇒ c3 那 62% 查询的主税。
++                         //   [本分支] 同一个 96-lane 结构放大到 256：Sort32(8 组) + 3 次 MrgSort（= 本文件 RadiusSort256），
++                         //     键 = -j（真实 ≤ 0）< 幽灵 +1.0f < 毒值 ⇒ 降序后 [g0q, g0q+nhx) = j 升序前 nhx 个。
++                         //   [选址] qsArm 臂里 `u.dd` / `u.spA` / `u.spB` 全部空闲（postS 只属于 spOK 臂）：
++                         //     键 = u.dd[0,256)、payload = u.dd int32 视图 [256,512)、排序输出 = u.spA[0,512)（RadiusSort256 内定）。
++ #ifdef RADIUS_PROBE
++                         RadiusProbeHook(8, nhx);          // 探针：逐查询 256-lane 排序真执行（v=nhx）
++ #endif
++                         const int32_t pad32 = ((nhx + 31) / 32) * 32;
++                         cnt = (nhx < (int32_t)kk) ? nhx : (int32_t)kk;
++                         const int32_t nc8 = (cnt + 7) / 8 * 8;
++                         const int32_t g0q = pad32 - nhx;               // 幽灵数 = Gather 基址右移的对数
++                         LocalTensor<float> qkf = u.dd;                 // 键（-j），窗口 [0,256)
++                         LocalTensor<int32_t> qpl = u.dd.template ReinterpretCast<int32_t>()[256];
++                         Muls(qkf, u.hits.template ReinterpretCast<float>(), -1.0f, (uint32_t)pad32);
++                         PipeBarrier<PIPE_V>();
++                         if (pad32 < 256) {
++                             Duplicate(qkf[pad32], -1.0e30f, (uint32_t)(256 - pad32));
++                         }
++                         Cast(qpl, u.hits.template ReinterpretCast<float>(), RoundMode::CAST_NONE, (uint32_t)pad32);
++                         PipeBarrier<PIPE_V>();
++                         if (pad32 < 256) {
++                             Duplicate(qpl[pad32], (int32_t)-1, (uint32_t)(256 - pad32));
++                         }
++                         PipeBarrier<PIPE_V>();
++                         RadiusSort256<DD>(u, qkf, qpl.template ReinterpretCast<uint32_t>());
++                         PipeBarrier<PIPE_V>();
++                         Gather(rw, u.spA.template ReinterpretCast<int32_t>(),
++                                u.off8.template ReinterpretCast<uint32_t>(),
++                                spPbase + (uint32_t)(8 * g0q), (uint32_t)nc8);
++                         //   [cnt, nc8) 的 -1 与 96-lane 分支同口径三情形：① nhx<=kk 读到毒值槽 -1；
++                         //   ② nhx>kk 且 !kW 无填充槽；③ 仅 kW 且 kk8>kk 才需标量补（判题 c3 是 !kW）。

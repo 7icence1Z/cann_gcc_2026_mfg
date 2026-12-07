@@ -1,0 +1,15 @@
+--- v2625-batch-contract/op_kernel/radius.cpp
++++ v2627-single-full/op_kernel/radius.cpp
+@@ -281,7 +281,11 @@
+         }
+         const int64_t yb = (a.by > 0) ? a.py[b] : 0;
+         int64_t xb = 0, xe = 0, xbe = 0;
+-        if (b < a.bx) {
++        if (a.bx == 1 && a.by == 1) {
++            xb = 0;
++            xe = a.n;
++            xbe = xe;
++        } else if (b < a.bx) {
+             xb = a.px[b];
+             xe = a.px[b + 1];
+             xbe = xe;

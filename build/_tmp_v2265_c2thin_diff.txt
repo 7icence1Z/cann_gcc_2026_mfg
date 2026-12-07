@@ -1,0 +1,8 @@
+v2265-c5-postS-ign b20 -> PASS OK
+    
+v2265-c5-postS-ign b40 -> FAIL DIFF
+    15 tok / q235..444  q235[s0] got(235,184) gold(235,639); q237[s0] got(237,88) gold(237,1009); q242[s0] got(242,20) gold(242,682)
+v2266-c2-revert b20 -> PASS OK
+    
+v2266-c2-revert b40 -> PASS OK
+    

@@ -1,0 +1,10 @@
+=== m start 03:38:44 VN=v735-qcells-ncby-n ===
+ORACLE_X dt=fp32 m=6000 K=64 n=20000 D=2 r=2 hits=384000/384000 avg=64.0/query full_q=6000 fill_ratio=1.000
+  [pipe_dense D=2 K=64 n=20000 m=6000 r=2 fp32] rc=0 verify=PASS mismatches=0/768000 TIMING n=40 kernel_us median=629.020
+ORACLE_X dt=fp32 m=6000 K=64 n=20000 D=2 r=0.126 hits=58702/384000 avg=9.8/query full_q=0 fill_ratio=0.153
+  [pipe_sparse D=2 K=64 n=20000 m=6000 r=0.126 fp32] rc=0 verify=PASS mismatches=0/768000 TIMING n=40 kernel_us median=378.680
+ORACLE_X dt=fp16 m=5100 K=64 n=61440 D=3 r=0.1 hits=1267/326400 avg=0.2/query full_q=0 fill_ratio=0.004
+  [c5_sparse D=3 K=64 n=61440 m=5100 r=0.1 fp16] rc=0 verify=PASS mismatches=0/652800 TIMING n=40 kernel_us median=399.280
+ORACLE_X dt=fp16 m=5100 K=64 n=61440 D=3 r=0.5 hits=154743/326400 avg=30.3/query full_q=0 fill_ratio=0.474
+  [c5_dense D=3 K=64 n=61440 m=5100 r=0.5 fp16] rc=0 verify=PASS mismatches=0/652800 TIMING n=40 kernel_us median=576.980
+=== m done 03:39:19 ===

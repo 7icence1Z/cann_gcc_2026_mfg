@@ -1,0 +1,245 @@
+{
+ "spec": "github:sunkafei/ascend-operator-challenge-final",
+ "ref": "main",
+ "files": 63,
+ "kept": 57,
+ "bytes": 249745,
+ "items": [
+  {
+   "path": ".gitignore",
+   "bytes": 206,
+   "cached": true
+  },
+  {
+   "path": ".vscode/settings.json",
+   "bytes": 1130,
+   "cached": true
+  },
+  {
+   "path": "Case/common/pytorch_npu_helper.hpp",
+   "bytes": 23063,
+   "cached": true
+  },
+  {
+   "path": "Case/extension/custom_op.cpp",
+   "bytes": 1208,
+   "cached": true
+  },
+  {
+   "path": "Case/fusion_result.json",
+   "bytes": 4,
+   "cached": true
+  },
+  {
+   "path": "Case/get_time.py",
+   "bytes": 749,
+   "cached": true
+  },
+  {
+   "path": "Case/run.sh",
+   "bytes": 934,
+   "cached": true
+  },
+  {
+   "path": "Case/setup.py",
+   "bytes": 761,
+   "cached": true
+  },
+  {
+   "path": "Case/test_op.py",
+   "bytes": 2598
+  },
+  {
+   "path": "Gcd.json",
+   "bytes": 955
+  },
+  {
+   "path": "Gcd/build.sh",
+   "bytes": 2612
+  },
+  {
+   "path": "Gcd/cmake/config.cmake",
+   "bytes": 1332
+  },
+  {
+   "path": "Gcd/cmake/func.cmake",
+   "bytes": 9508
+  },
+  {
+   "path": "Gcd/cmake/intf.cmake",
+   "bytes": 1033
+  },
+  {
+   "path": "Gcd/cmake/makeself.cmake",
+   "bytes": 1378
+  },
+  {
+   "path": "Gcd/cmake/util/__init__.py",
+   "bytes": 150
+  },
+  {
+   "path": "Gcd/cmake/util/ascendc_bin_param_build.py",
+   "bytes": 20991
+  },
+  {
+   "path": "Gcd/cmake/util/ascendc_gen_options.py",
+   "bytes": 3265
+  },
+  {
+   "path": "Gcd/cmake/util/ascendc_impl_build.py",
+   "bytes": 27696
+  },
+  {
+   "path": "Gcd/cmake/util/ascendc_ops_config.py",
+   "bytes": 9995
+  },
+  {
+   "path": "Gcd/cmake/util/ascendc_replay_build.py",
+   "bytes": 2647
+  },
+  {
+   "path": "Gcd/cmake/util/batch_replay_impl.temp",
+   "bytes": 3772
+  },
+  {
+   "path": "Gcd/cmake/util/code_channel_infer.py",
+   "bytes": 1539
+  },
+  {
+   "path": "Gcd/cmake/util/const_var.py",
+   "bytes": 1450
+  },
+  {
+   "path": "Gcd/cmake/util/gen_impl_and_mrege_json.sh",
+   "bytes": 625
+  },
+  {
+   "path": "Gcd/cmake/util/gen_ops_filter.sh",
+   "bytes": 1444
+  },
+  {
+   "path": "Gcd/cmake/util/gen_version_info.sh",
+   "bytes": 344
+  },
+  {
+   "path": "Gcd/cmake/util/insert_op_info.py",
+   "bytes": 1062
+  },
+  {
+   "path": "Gcd/cmake/util/insert_simplified_keys.py",
+   "bytes": 6421
+  },
+  {
+   "path": "Gcd/cmake/util/kernel_entry.py",
+   "bytes": 3832
+  },
+  {
+   "path": "Gcd/cmake/util/kernel_impl.temp",
+   "bytes": 230
+  },
+  {
+   "path": "Gcd/cmake/util/makeself/make-release.sh",
+   "bytes": 340
+  },
+  {
+   "path": "Gcd/cmake/util/makeself/makeself.sh",
+   "bytes": 24965
+  },
+  {
+   "path": "Gcd/cmake/util/makeself/makeself-header.sh",
+   "bytes": 17958
+  },
+  {
+   "path": "Gcd/cmake/util/makeself/README.md",
+   "bytes": 21900
+  },
+  {
+   "path": "Gcd/cmake/util/makeself/run-tests.sh",
+   "bytes": 184
+  },
+  {
+   "path": "Gcd/cmake/util/merge_aicpu_info_json.sh",
+   "bytes": 1111
+  },
+  {
+   "path": "Gcd/cmake/util/opdesc_parser.py",
+   "bytes": 14182
+  },
+  {
+   "path": "Gcd/cmake/util/parse_ini_to_json.py",
+   "bytes": 12849
+  },
+  {
+   "path": "Gcd/cmake/util/preset_parse.py",
+   "bytes": 826
+  },
+  {
+   "path": "Gcd/cmake/util/replay_codegen.py",
+   "bytes": 4422
+  },
+  {
+   "path": "Gcd/cmake/util/replay_impl.temp",
+   "bytes": 4087
+  },
+  {
+   "path": "Gcd/cmake/util/tiling_data_def_build.py",
+   "bytes": 4084
+  },
+  {
+   "path": "Gcd/CMakeLists.txt",
+   "bytes": 3120
+  },
+  {
+   "path": "Gcd/CMakePresets.json",
+   "bytes": 2027
+  },
+  {
+   "path": "Gcd/framework/CMakeLists.txt",
+   "bytes": 385
+  },
+  {
+   "path": "Gcd/framework/tf_plugin/CMakeLists.txt",
+   "bytes": 579
+  },
+  {
+   "path": "Gcd/framework/tf_plugin/tensorflow_gcd_plugin.cc",
+   "bytes": 850
+  },
+  {
+   "path": "Gcd/op_host/CMakeLists.txt",
+   "bytes": 3306
+  },
+  {
+   "path": "Gcd/op_host/gcd.cpp",
+   "bytes": 4003
+  },
+  {
+   "path": "Gcd/op_host/gcd_tiling.h",
+   "bytes": 434
+  },
+  {
+   "path": "Gcd/op_kernel/CMakeLists.txt",
+   "bytes": 2690
+  },
+  {
+   "path": "Gcd/op_kernel/gcd.cpp",
+   "bytes": 5897
+  },
+  {
+   "path": "Gcd/scripts/install.sh",
+   "bytes": 9563
+  },
+  {
+   "path": "Gcd/scripts/upgrade.sh",
+   "bytes": 4006
+  },
+  {
+   "path": "init_pybind.sh",
+   "bytes": 679
+  },
+  {
+   "path": "zip_op.sh",
+   "bytes": 419
+  }
+ ]
+}

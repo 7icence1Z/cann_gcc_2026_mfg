@@ -1,0 +1,145 @@
+{
+ "spec": "github:KuaaMU/ascend-operator-tackling",
+ "ref": "main",
+ "files": 35,
+ "kept": 34,
+ "bytes": 71327,
+ "items": [
+  {
+   "path": ".gitignore",
+   "bytes": 23
+  },
+  {
+   "path": "README.md",
+   "bytes": 435
+  },
+  {
+   "path": "skills/ascend-operator-tackling/agents/openai.yaml",
+   "bytes": 440
+  },
+  {
+   "path": "skills/ascend-operator-tackling/assets/evidence-manifest.md",
+   "bytes": 581
+  },
+  {
+   "path": "skills/ascend-operator-tackling/assets/mission/AGENT.md",
+   "bytes": 2204
+  },
+  {
+   "path": "skills/ascend-operator-tackling/assets/mission/CANDIDATES.md",
+   "bytes": 312
+  },
+  {
+   "path": "skills/ascend-operator-tackling/assets/mission/HANDOFF.md",
+   "bytes": 635
+  },
+  {
+   "path": "skills/ascend-operator-tackling/assets/mission/HARDSET.md",
+   "bytes": 525
+  },
+  {
+   "path": "skills/ascend-operator-tackling/assets/mission/INDEX.md",
+   "bytes": 1302
+  },
+  {
+   "path": "skills/ascend-operator-tackling/assets/mission/LESSONS.md",
+   "bytes": 596
+  },
+  {
+   "path": "skills/ascend-operator-tackling/assets/mission/METRICS.md",
+   "bytes": 450
+  },
+  {
+   "path": "skills/ascend-operator-tackling/assets/mission/PLAN.md",
+   "bytes": 1105
+  },
+  {
+   "path": "skills/ascend-operator-tackling/assets/mission/REVIEW.md",
+   "bytes": 1045
+  },
+  {
+   "path": "skills/ascend-operator-tackling/assets/mission/STATE.md",
+   "bytes": 1240
+  },
+  {
+   "path": "skills/ascend-operator-tackling/assets/mission/TRUTH.md",
+   "bytes": 599
+  },
+  {
+   "path": "skills/ascend-operator-tackling/CHANGES.md",
+   "bytes": 8107
+  },
+  {
+   "path": "skills/ascend-operator-tackling/references/decision-priority.md",
+   "bytes": 1723
+  },
+  {
+   "path": "skills/ascend-operator-tackling/references/efficiency.md",
+   "bytes": 1642
+  },
+  {
+   "path": "skills/ascend-operator-tackling/references/evidence.md",
+   "bytes": 1966
+  },
+  {
+   "path": "skills/ascend-operator-tackling/references/examples.md",
+   "bytes": 2177
+  },
+  {
+   "path": "skills/ascend-operator-tackling/references/failure-patterns.md",
+   "bytes": 2557
+  },
+  {
+   "path": "skills/ascend-operator-tackling/references/file-hygiene.md",
+   "bytes": 2424
+  },
+  {
+   "path": "skills/ascend-operator-tackling/references/gates.md",
+   "bytes": 2822
+  },
+  {
+   "path": "skills/ascend-operator-tackling/references/hard-set.md",
+   "bytes": 1755
+  },
+  {
+   "path": "skills/ascend-operator-tackling/references/loop.md",
+   "bytes": 4324
+  },
+  {
+   "path": "skills/ascend-operator-tackling/references/multi-agent.md",
+   "bytes": 2765
+  },
+  {
+   "path": "skills/ascend-operator-tackling/references/profiles/ascend-cann.md",
+   "bytes": 4198
+  },
+  {
+   "path": "skills/ascend-operator-tackling/references/profiles/ascend-cann.tools.json",
+   "bytes": 442
+  },
+  {
+   "path": "skills/ascend-operator-tackling/references/state-files.md",
+   "bytes": 2914
+  },
+  {
+   "path": "skills/ascend-operator-tackling/scripts/discover_environment.py",
+   "bytes": 2960
+  },
+  {
+   "path": "skills/ascend-operator-tackling/scripts/init_mission.py",
+   "bytes": 3404
+  },
+  {
+   "path": "skills/ascend-operator-tackling/scripts/mission_lint.py",
+   "bytes": 4516
+  },
+  {
+   "path": "skills/ascend-operator-tackling/scripts/new_candidate.py",
+   "bytes": 2333
+  },
+  {
+   "path": "skills/ascend-operator-tackling/SKILL.md",
+   "bytes": 6806
+  }
+ ]
+}

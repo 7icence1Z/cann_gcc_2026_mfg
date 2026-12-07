@@ -1,0 +1,350 @@
+v2006-us4-fast: L2310  正文 356 行  md5 ae108845b9
+v2136-c2-thin-unlock: L2289  正文 478 行  md5 58b234127a
+净：删 72 行 / 增 194 行；公共 284/356 = 79.8%
+
+### 块 1  replace  A[6:7] -> B[6:9]
+   - A22   if (!((!a.seg) || (a.bx == 1)) || n < 64 || n > 2048 || kk <= 0 || kk > 64 ||
+   + B20   const bool gate322 = ((a.bx > 1) || (a.by > 1)) && (FP16 || kk >= 64 || DD >= 3) && (n < 131072);
+   + B21   const bool segA = a.seg && (a.bx > 1) && (a.by > 0) && (DD == 2) && (!FP16) && (kk < 64) && (!gate322);
+   + B23   if (!((!a.seg) || (a.bx == 1) || segA) || n < 64 || n > 2048 || kk <= 0 || kk > 64 ||
+
+### 块 2  replace  A[32:34] -> B[34:36]
+   - A80   ((((uint64_t)(uintptr_t)p0) & 63u) != 0u ||
+   - A81   ((((uint64_t)(uintptr_t)p1) & 63u) != 0u))) {
+   + B60   ((((uint64_t)(uintptr_t)p0) & 31u) != 0u ||
+   + B61   ((((uint64_t)(uintptr_t)p1) & 31u) != 0u))) {
+
+### 块 3  replace  A[54:55] -> B[56:60]
+   - A120  constexpr uint32_t uEnd  = oPK32 + 4096u;              // [v1998] 148096 B = 144.6 KB
+   + B84   constexpr uint32_t oIXF  = oPK32 + 4096u;
+   + B85   constexpr uint32_t oIXB  = oIXF + 8192u;
+   + B87   constexpr uint32_t oYDC  = oIXB + 8192u;               // [v2025] 1536 B (YN * 4)
+   + B88   constexpr uint32_t uEnd  = oYDC + 1536u;               // [v2025] 166016 B = 162.1 KB
+
+### 块 4  insert  A[62:62] -> B[67:69]
+   + B97   static_assert(YN * 4u <= 1536u, "v2025: oYDC 装不下 YN 个 fp32");
+   + B98   static_assert(YN * 2u <= 1536u, "v2025: oYDC 装不下 YN 个 fp16");
+
+### 块 5  replace  A[81:83] -> B[88:92]
+   - A172  LocalTensor<float>    rawY (TPosition::VECCALC, oRAW,  YN);
+   - A173  LocalTensor<uint16_t> rawYu(TPosition::VECCALC, oRAWH, YN);
+   + B119  LocalTensor<float>    rawY (TPosition::VECCALC, oYDC,  YN);
+   + B120  LocalTensor<uint16_t> rawYu(TPosition::VECCALC, oYDC,  YN);
+   + B121  LocalTensor<half>     rawYh(TPosition::VECCALC, oYDC,  YN);  //   [v2054] `oYDC` 的 half 视图（`Cast` 源）
+   + B122  LocalTensor<float>    rawYf(TPosition::VECCALC, oRAWH, YN);  //   [v2054] y 的 fp32 落点（`Cast(raw,rawH)` 后 `oRAWH` 已死）
+
+### 块 6  insert  A[99:99] -> B[108:133]
+   + B144  const uint32_t ynd = (uint32_t)(nq * (int64_t)DD);
+   + B145  const uint32_t yby = ynd * (uint32_t)(FP16 ? 2 : 4);      // 精确字节数
+   + B146  const int64_t  ySrc = qs0 * (int64_t)DD;                  // GM 元素偏移（不是字节）
+   + B147  const bool yUb = (yby > 0u) && (ynd <= YN);
+   + B148  if (yUb) {
+   + B149  DataCopyExtParams ycp;
+   + B150  ycp.blockCount = (uint16_t)1u;
+   + B151  ycp.blockLen   = yby;
+   + B152  ycp.srcStride  = 0u;
+   + B153  ycp.dstStride  = 0u;
+   + B154  ycp.rsv        = 0u;
+   + B155  if (FP16) {
+   + B156  GlobalTensor<uint16_t> gyu;
+   + B157  gyu.SetGlobalBuffer(reinterpret_cast<__gm__ uint16_t *>(a.y) + ySrc);
+   + B158  DataCopyPadExtParams<uint16_t> padY;
+   + B159  padY.isPad = false; padY.leftPadding = 0u; padY.rightPadding = 0u; padY.paddingValue = 0u;
+   + B160  DataCopyPad(rawYu, gyu, ycp, padY);
+   + B161  } else {
+   + B162  GlobalTensor<float> gyf;
+   + B163  gyf.SetGlobalBuffer(reinterpret_cast<__gm__ float *>(a.y) + ySrc);
+   + B164  DataCopyPadExtParams<float> padY;
+   + B165  padY.isPad = false; padY.leftPadding = 0u; padY.rightPadding = 0u; padY.paddingValue = 0.0f;
+   + B166  DataCopyPad(rawY, gyf, ycp, padY);
+   + B167  }
+   + B168  }
+
+### 块 7  replace  A[101:102] -> B[135:136]
+   - A218  ixs.SetValue((uint32_t)j, j * st);
+   + B172  if constexpr (DD != 2) { ixs.SetValue((uint32_t)j, j * st); }
+
+### 块 8  replace  A[104:106] -> B[138:145]
+   - A221  PipeBarrier<PIPE_ALL>();
+   - A222  Duplicate(o0i, (int32_t)-1, tot8i);
+   + B179  if constexpr (DD == 2) {
+   + B180  const uint32_t nwtot = 128u;                 // 与下方同名常量逐字一致
+   + B181  Duplicate(pmsk, (int32_t)0x55555555, (int32_t)nwtot);          // p=0：偶 lane
+   + B182  Duplicate(pmsk[nwtot], (int32_t)0xAAAAAAAA, (int32_t)nwtot);   // p=1：奇 lane
+   + B183  }
+   + B191  SetFlag<HardEvent::S_V>(0);
+   + B192  WaitFlag<HardEvent::S_V>(0);
+
+### 块 9  replace  A[109:110] -> B[148:149]
+   - A226  Adds(ixs[sp], ixs, (int32_t)sp * st,      c8);
+   + B196  if constexpr (DD != 2) { Adds(ixs[sp], ixs, (int32_t)sp * st, c8); }
+
+### 块 10  insert  A[119:119] -> B[158:162]
+   + B208  if (FP16 && yUb) {
+   + B209  Cast(rawYf, rawYh, RoundMode::CAST_NONE, (int32_t)ynd);
+   + B210  PipeBarrier<PIPE_V>();
+   + B211  }
+
+### 块 11  delete  A[121:124] -> B[164:164]
+   - A251  Duplicate(pmsk, (int32_t)0x55555555, (int32_t)nwtot);          // p=0：偶 lane
+   - A252  Duplicate(pmsk[nwtot], (int32_t)0xAAAAAAAA, (int32_t)nwtot);   // p=1：奇 lane
+   - A253  PipeBarrier<PIPE_ALL>();                         // V(掩码写) → GatherMask 读掩码（真机先例同形）
+
+### 块 12  replace  A[125:126] -> B[165:166]
+   - A255  LocalTensor<int32_t> rawI = raw.ReinterpretCast<int32_t>();
+   + B217  LocalTensor<int32_t> rawI = raw.template ReinterpretCast<int32_t>();
+
+### 块 13  replace  A[127:128] -> B[167:168]
+   - A257  GatherMask(c0.ReinterpretCast<int32_t>(), rawI, pmsk.ReinterpretCast<uint32_t>(),
+   + B219  GatherMask(c0.template ReinterpretCast<int32_t>(), rawI, pmsk.template ReinterpretCast<uint32_t>(),
+
+### 块 14  replace  A[130:131] -> B[170:171]
+   - A260  GatherMask(c1.ReinterpretCast<int32_t>(), rawI, pmsk[nwtot].ReinterpretCast<uint32_t>(),
+   + B222  GatherMask(c1.template ReinterpretCast<int32_t>(), rawI, pmsk[nwtot].template ReinterpretCast<uint32_t>(),
+
+### 块 15  delete  A[160:164] -> B[200:200]
+   - A306  const uint32_t ynd = (uint32_t)(nq * (int64_t)DD);
+   - A307  const uint32_t yby = ynd * (uint32_t)(FP16 ? 2 : 4);      // 精确字节数
+   - A308  const int64_t  ySrc = qs0 * (int64_t)DD;                  // GM 元素偏移（不是字节）
+   - A309  const bool yUb = (yby > 0u) && (ynd <= YN);
+
+### 块 16  delete  A[165:173] -> B[201:201]
+   - A311  SetFlag<HardEvent::V_MTE2>(0);                    // V(刚读完 raw/rawH) → MTE2(即将覆写 oRAW/oRAWH)
+   - A312  WaitFlag<HardEvent::V_MTE2>(0);
+   - A313  DataCopyExtParams ycp;
+   - A314  ycp.blockCount = (uint16_t)1u;
+   - A315  ycp.blockLen   = yby;
+   - A316  ycp.srcStride  = 0u;
+   - A317  ycp.dstStride  = 0u;
+   - A318  ycp.rsv        = 0u;
+
+### 块 17  replace  A[174:179] -> B[202:204]
+   - A320  GlobalTensor<uint16_t> gyu;
+   - A321  gyu.SetGlobalBuffer(reinterpret_cast<__gm__ uint16_t *>(a.y) + ySrc);
+   - A322  DataCopyPadExtParams<uint16_t> padY;
+   - A323  padY.isPad = false; padY.leftPadding = 0u; padY.rightPadding = 0u; padY.paddingValue = 0u;
+   - A324  DataCopyPad(rawYu, gyu, ycp, padY);
+   + B261  SetFlag<HardEvent::V_S>(0);
+   + B262  WaitFlag<HardEvent::V_S>(0);
+
+### 块 18  replace  A[180:185] -> B[205:207]
+   - A326  GlobalTensor<float> gyf;
+   - A327  gyf.SetGlobalBuffer(reinterpret_cast<__gm__ float *>(a.y) + ySrc);
+   - A328  DataCopyPadExtParams<float> padY;
+   - A329  padY.isPad = false; padY.leftPadding = 0u; padY.rightPadding = 0u; padY.paddingValue = 0.0f;
+   - A330  DataCopyPad(rawY, gyf, ycp, padY);
+   + B264  SetFlag<HardEvent::MTE2_S>(0);
+   + B265  WaitFlag<HardEvent::MTE2_S>(0);
+
+### 块 19  delete  A[186:189] -> B[208:208]
+   - A332  SetFlag<HardEvent::MTE2_V>(0);                    // MTE2 → V（桩/本仓标准形态；`MTE2_S` 不在
+   - A333  WaitFlag<HardEvent::MTE2_V>(0);                   //   本地 `HardEvent` 枚举里，用了过不了门禁）
+   - A334  PipeBarrier<PIPE_ALL>();                          // 兜底：PIPE_ALL 含 S ⇒ 下面 `GetValue` 一定看到落盘
+
+### 块 20  replace  A[195:196] -> B[214:215]
+   - A412  LocalTensor<uint32_t> mk8U = mk8.ReinterpretCast<uint32_t>();   // 128 个 32-bit 掩码字 = 4096 bit
+   + B274  LocalTensor<uint32_t> mk8U = mk8.template ReinterpretCast<uint32_t>();   // 128 个 32-bit 掩码字 = 4096 bit
+
+### 块 21  replace  A[197:199] -> B[216:231]
+   - A429  for (int64_t q0 = 0; q0 < nq; q0 += (int64_t)Tb) {
+   - A430  const int32_t rem = (int32_t)(((nq - q0) < (int64_t)Tb) ? (nq - q0) : (int64_t)Tb);
+   + B282  int64_t scB = 0;
+   + B283  if (segA) {
+   + B284  int64_t lo2 = 0;
+   + B285  int64_t hi2 = a.by - 1;
+   + B286  while (lo2 < hi2) {
+   + B287  const int64_t mid = (lo2 + hi2 + 1) >> 1;
+   + B288  if (a.py[mid] <= qs0) { lo2 = mid; } else { hi2 = mid - 1; }
+   + B289  }
+   + B290  scB = lo2;
+   + B291  }
+   + B292  int64_t qseg = nq;      // 本段的查询上界（相对 `qs0`）
+   + B293  for (int64_t qcur = 0; qcur < nq; qcur = qseg) {
+   + B294  qseg = nq;
+   + B295  for (int64_t q0 = qcur; q0 < qseg; q0 += (int64_t)Tb) {
+   + B296  const int32_t rem = (int32_t)(((qseg - q0) < (int64_t)Tb) ? (qseg - q0) : (int64_t)Tb);
+
+### 块 22  replace  A[206:209] -> B[238:241]
+   - A449  yy0[t] = RadiusHalf2Float(rawYu.GetValue(yb));
+   - A450  yy1[t] = RadiusHalf2Float(rawYu.GetValue(yb + 1u));
+   - A451  yy2[t] = (DD == 3) ? RadiusHalf2Float(rawYu.GetValue(yb + 2u)) : 0.0f;
+   + B304  yy0[t] = rawYf.GetValue(yb);
+   + B305  yy1[t] = rawYf.GetValue(yb + 1u);
+   + B306  yy2[t] = (DD == 3) ? rawYf.GetValue(yb + 2u) : 0.0f;
+
+### 块 23  replace  A[237:238] -> B[269:271]
+   - A484  PipeBarrier<PIPE_ALL>();                 // V(整批 d2 写完) → S
+   + B338  SetFlag<HardEvent::V_S>(0);
+   + B339  WaitFlag<HardEvent::V_S>(0);
+
+### 块 24  replace  A[241:242] -> B[274:276]
+   - A488  d2.SetValue((uint32_t)(t * asw + (int32_t)qi), GRID_FAR);
+   + B343  const int64_t pp = qi;
+   + B344  d2.SetValue((uint32_t)(t * asw + (int32_t)pp), GRID_FAR);
+
+### 块 25  replace  A[244:245] -> B[278:280]
+   - A491  PipeBarrier<PIPE_ALL>();                 // S(毒化) → V(下面 CompareScalar)
+   + B347  SetFlag<HardEvent::S_V>(0);
+   + B348  WaitFlag<HardEvent::S_V>(0);             // S(毒化) → V(下面 CompareScalar)
+
+### 块 26  replace  A[258:260] -> B[293:302]
+   - A507  Duplicate(tmpf, -1.0f, kk8i);            // 尾部空槽的 -1 来源（只 kk8 格，1 repeat）
+   - A508  PipeBarrier<PIPE_V>();
+   + B368  if (!segA) {
+   + B369  Duplicate(tmpf[t * asw], -1.0f, kk8i);   // 尾部空槽 -1（只 kk8 格，1 repeat/查询）
+   + B370  } else {
+   + B372  Duplicate(cS[(uint32_t)((q0 + (int64_t)t) * kk8)], -1.0f, kk8i);
+   + B373  }
+   + B374  }
+   + B375  if (!segA) {
+   + B376  PipeBarrier<PIPE_V>();                       // 预填 → GatherMask
+   + B377  for (int32_t t = 0; t < rem; ++t) {
+
+### 块 27  replace  A[262:263] -> B[304:306]
+   - A517  GatherMask(tmpf.ReinterpretCast<int32_t>(), ixf.ReinterpretCast<int32_t>(),
+   + B380  GatherMask(tmpf[t * asw].template ReinterpretCast<int32_t>(),
+   + B381  ixf.template ReinterpretCast<int32_t>(),
+
+### 块 28  insert  A[264:264] -> B[307:323]
+   + B383  }
+   + B384  PipeBarrier<PIPE_V>();                       // GatherMask → Adds
+   + B385  for (int32_t t = 0; t < rem; ++t) {
+   + B386  const uint32_t rowOff = (uint32_t)((q0 + (int64_t)t) * kk8);
+   + B387  Adds(cS[rowOff], tmpf[t * asw], 0.0f, kk8i);      // 发布前 kk8 个浮点点号（纯拷贝）
+   + B388  }
+   + B389  PipeBarrier<PIPE_V>();                       // 读 tmpf ⇒ 下一轮 Duplicate 覆写它（WAR）
+   + B390  } else {
+   + B409  int64_t selCnt[4] = {0, 0, 0, 0};
+   + B410  for (int32_t t = 0; t < rem; ++t) {
+   + B411  const uint32_t mOff = batchMask ? (uint32_t)((t * asw) >> 5u) : 0u;
+   + B412  uint64_t selv = 0;
+   + B413  GatherMask(d2[t * asw].template ReinterpretCast<int32_t>(),
+   + B414  ixf.template ReinterpretCast<int32_t>(),
+   + B415  mk8U[mOff], true, nvu, {1, 1, 0, 0}, selv);
+   + B416  selCnt[t] = (int64_t)selv;
+
+### 块 29  insert  A[265:265] -> B[324:341]
+   + B418  }
+   + B419  SetFlag<HardEvent::V_S>(0);
+   + B420  WaitFlag<HardEvent::V_S>(0);                 // V(压实) → S(下面标量读表)
+   + B421  for (int32_t t = 0; t < rem; ++t) {
+   + B422  const int64_t qi = qs0 + q0 + (int64_t)t;
+   + B423  while ((scB + 1) < a.by && a.py[scB + 1] <= qi) { ++scB; }   // 与标量支 L3263 同式
+   + B424  int64_t xb = 0;
+   + B425  int64_t xbe = 0;
+   + B426  if (scB < a.bx) {
+   + B427  xb  = a.px[scB];
+   + B428  xbe = a.px[scB + 1];
+   + B429  } else {
+   + B430  scB = a.bx - 1;                      // 与标量支 L3276 同式（host 已保证 bx >= 1）
+   + B431  xb  = a.px[scB];
+   + B432  xbe = a.px[scB + 1];
+   + B433  }
+   + B434  const uint32_t base = (uint32_t)(t * asw);
+
+### 块 30  replace  A[266:268] -> B[342:370]
+   - A523  Adds(cS[rowOff], tmpf, 0.0f, kk8i);      // 发布前 kk8 个浮点点号进行栈（纯拷贝）
+   - A524  PipeBarrier<PIPE_V>();                   // 读 tmpf ⇒ 下一轮 Duplicate 覆写它（WAR）
+   + B436  const int64_t H = selCnt[t];
+   + B437  int64_t nA = 0;
+   + B438  int64_t nAC = H;
+   + B439  if (xb > 0) {                            // nA = #{F < xb}（F 升序 ⇒ 二分）
+   + B440  int64_t lo2 = 0;
+   + B441  int64_t hi2 = H;
+   + B442  while (lo2 < hi2) {
+   + B443  const int64_t mid = (lo2 + hi2) >> 1;
+   + B444  if ((int64_t)d2.GetValue(base + (uint32_t)mid) < xb) { lo2 = mid + 1; } else { hi2 = mid; }
+   + B445  }
+   + B446  nA = lo2;
+   + B447  }
+   + B448  if (xbe < n) {                           // nAC = #{F < xbe}
+   + B449  int64_t lo2 = nA;
+   + B450  int64_t hi2 = H;
+   + B451  while (lo2 < hi2) {
+   + B452  const int64_t mid = (lo2 + hi2) >> 1;
+   + B453  if ((int64_t)d2.GetValue(base + (uint32_t)mid) < xbe) { lo2 = mid + 1; } else { hi2 = mid; }
+   + B454  }
+   + B455  nAC = lo2;
+   + B456  }
+   + B457  int64_t nSl = 0;
+   + B458  if (xbe > xb) {                          // 三区序（golden 的 probe 支）
+   + B459  const int64_t cW = nAC - nA;         // c = 窗内命中数
+   + B460  const int64_t ch = (cW < kk) ? cW : kk;
+   + B461  for (int64_t s = 0; s < ch; ++s) {   // head = F[0, min(c,K))
+   + B462  cS.SetValue(rowOff + (uint32_t)nSl, d2.GetValue(base + (uint32_t)s));
+   + B463  ++nSl;
+
+### 块 31  insert  A[270:270] -> B[372:395]
+   + B467  int64_t s = (xbe > xb) ? nAC : nA;
+   + B468  while (s < H && nSl < kk) {
+   + B469  cS.SetValue(rowOff + (uint32_t)nSl, d2.GetValue(base + (uint32_t)s));
+   + B470  ++s;
+   + B471  ++nSl;
+   + B472  }
+   + B473  s = 0;
+   + B474  while (s < nA && nSl < kk) {             // tail 第二段 = [0, xb) 升序 = F[0, nA)
+   + B475  cS.SetValue(rowOff + (uint32_t)nSl, d2.GetValue(base + (uint32_t)s));
+   + B476  ++s;
+   + B477  ++nSl;
+   + B478  }
+   + B479  }
+   + B480  SetFlag<HardEvent::S_V>(0);
+   + B481  WaitFlag<HardEvent::S_V>(0);                 // S(标量写 cS) → V(下面魔数链读 cS)
+   + B482  }
+   + B483  #ifdef V2093_QVPROBE
+   + B484  ++g_v2093_qv_batch;
+   + B485  g_v2093_qv_query += (long long)rem;
+   + B486  if (rem >= 2) { ++g_v2093_qv_multi; g_v2093_qv_save += 3 * (rem - 1); }
+   + B487  #endif
+   + B488  }
+   + B489  }   // end `for (qcur …)`（恒只跑一圈：`qseg == nq`）
+
+### 块 32  delete  A[285:286] -> B[410:410]
+   - A554  PipeBarrier<PIPE_ALL>();
+
+### 块 33  replace  A[289:290] -> B[413:415]
+   - A564  PipeBarrier<PIPE_ALL>();
+   + B518  SetFlag<HardEvent::V_MTE3>(0);
+   + B519  WaitFlag<HardEvent::V_MTE3>(0);
+
+### 块 34  replace  A[310:311] -> B[435:437]
+   - A598  PipeBarrier<PIPE_ALL>();
+   + B540  SetFlag<HardEvent::V_S>(0);        // [v2098] V(掩码初值) → S(逐行改写末字节)
+   + B541  WaitFlag<HardEvent::V_S>(0);
+
+### 块 35  replace  A[314:315] -> B[440:442]
+   - A602  PipeBarrier<PIPE_ALL>();   // 标量掩码写(S) → `GatherMask`(V) 读掩码：必须排干
+   + B545  SetFlag<HardEvent::S_V>(0);        // [v2098] S(掩码) → V(`GatherMask` 读掩码)
+   + B546  WaitFlag<HardEvent::S_V>(0);
+
+### 块 36  insert  A[321:321] -> B[448:449]
+   + B573  LocalTensor<int32_t> pk32b(TPosition::VECCALC, oO1I + 8192u, 1024u);
+
+### 块 37  replace  A[322:323] -> B[450:453]
+   - A610  GatherMask(pk32, o0i, mkpu, true, (uint32_t)tot8, {1, 1, 0, 0}, sv0);
+   + B575  uint64_t sv1 = 0;
+   + B576  GatherMask(pk32,  o0i, mkpu, true, (uint32_t)tot8, {1, 1, 0, 0}, sv0);
+   + B577  GatherMask(pk32b, o1i, mkpu, true, (uint32_t)tot8, {1, 1, 0, 0}, sv1);
+
+### 块 38  replace  A[324:325] -> B[454:456]
+   - A612  Cast(o0l, pk32, RoundMode::CAST_NONE, (int32_t)gdma8);
+   + B579  Cast(o0l, pk32,  RoundMode::CAST_NONE, (int32_t)gdma8);
+   + B580  Cast(o1l, pk32b, RoundMode::CAST_NONE, (int32_t)gdma8);
+
+### 块 39  delete  A[329:339] -> B[460:460]
+   - A620  SetFlag<HardEvent::MTE3_V>(0);
+   - A621  WaitFlag<HardEvent::MTE3_V>(0);
+   - A622  PipeBarrier<PIPE_ALL>();
+   - A623  uint64_t sv1 = 0;
+   - A624  GatherMask(pk32, o1i, mkpu, true, (uint32_t)tot8, {1, 1, 0, 0}, sv1);
+   - A625  PipeBarrier<PIPE_V>();
+   - A626  Cast(o1l, pk32, RoundMode::CAST_NONE, (int32_t)gdma8);
+   - A627  PipeBarrier<PIPE_V>();
+   - A628  SetFlag<HardEvent::V_MTE3>(0);
+   - A629  WaitFlag<HardEvent::V_MTE3>(0);
+
+### 块 40  replace  A[344:345] -> B[465:467]
+   - A639  PipeBarrier<PIPE_ALL>();
+   + B593  SetFlag<HardEvent::V_S>(0);
+   + B594  WaitFlag<HardEvent::V_S>(0);
+

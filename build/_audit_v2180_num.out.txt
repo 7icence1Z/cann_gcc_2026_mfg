@@ -1,0 +1,51 @@
+=== leftover hardcoded UB offsets (old layout) in v2180 ===
+-- 5120 --
+   L3495  // [v2180] DD==2 的四个别名偏移改由 `ccap` **推导**（v2136 及以前是写死的 5120 / 20480 / 30720 / 180736，
+   L4409  // 保存每核 pre 到 u.hblk[40*sLen + r*sLen]（40*64*2 = 5120 <= 8192 floats，不碰 u.dd）
+-- 20480 --
+   L3495  // [v2180] DD==2 的四个别名偏移改由 `ccap` **推导**（v2136 及以前是写死的 5120 / 20480 / 30720 / 180736，
+-- 30720 --
+   L3495  // [v2180] DD==2 的四个别名偏移改由 `ccap` **推导**（v2136 及以前是写死的 5120 / 20480 / 30720 / 180736，
+-- 180736 --
+   L3495  // [v2180] DD==2 的四个别名偏移改由 `ccap` **推导**（v2136 及以前是写死的 5120 / 20480 / 30720 / 180736，
+-- 46080 --
+   L3461  //   分层（那样省下的 224 B 抵不上复杂度）。表区因此从 46080 涨到 9*1608*4 = 57888（+11808 B），
+-- 62496 --
+   L3456  //   （1736 = 8*217，`9*ccap*4 = 62496` 仍是 32 B 的整数倍）。
+-- 98848 --
+   L3534  static_assert(RadiusCsrUB<2>::oPJ == 98848, "v2180 DD==2 ppj offset (ppz 收窄到 2048 lane)");
+
+=== every "Duplicate(" whose count is C-derived, with target tensor ===
+  L513   Duplicate(c0, VEC_FAR, (uint32_t)VEC_CH);
+  L514   Duplicate(c1, VEC_FAR, (uint32_t)VEC_CH);
+  L515   if (DD == 3) { Duplicate(c2, VEC_FAR, (uint32_t)VEC_CH); }
+  L653   Duplicate(c0, VEC_FAR, (uint32_t)VEC_CH);
+  L654   Duplicate(c1, VEC_FAR, (uint32_t)VEC_CH);
+  L655   if (DD == 3) { Duplicate(c2, VEC_FAR, (uint32_t)VEC_CH); }
+  L1058  Duplicate(c0[nvu8], GRID_FAR, (uint32_t)(al - nvu8));
+  L1059  Duplicate(c1[nvu8], GRID_FAR, (uint32_t)(al - nvu8));
+  L1461  Duplicate(c0[nvu8], GRID_FAR, (uint32_t)(al - nvu8));
+  L1462  Duplicate(c1[nvu8], GRID_FAR, (uint32_t)(al - nvu8));
+  L2521  Duplicate(c0[nvu8], GRID_FAR, (uint32_t)(al - nvu8));
+  L2522  Duplicate(c1[nvu8], GRID_FAR, (uint32_t)(al - nvu8));
+  L3052  Duplicate(mkp.template ReinterpretCast<int32_t>(), (int32_t)-1, 32u);
+  L3209  Duplicate(tmp1, (int32_t)-1, (uint32_t)kpad);   // [v1975 · C4] 长度按 8 槽收边
+  L3248  Duplicate(tmp1, (int32_t)-1, (uint32_t)kpad);   // [v1975 · C4] 长度按 8 槽收边
+  L4340  Duplicate(u.cAcc, 0.0f, (uint32_t)C);
+  L4359  Duplicate(u.qAcc, 0.0f, (uint32_t)C);
+  L4450  Duplicate(u.hrow, 0.0f, (uint32_t)C);
+  L4459  Duplicate(u.hrow, 0.0f, (uint32_t)C);
+  L4466  Duplicate(u.cAcc, 0.0f, (uint32_t)C);
+  L4467  Duplicate(u.hrow, 0.0f, (uint32_t)C);
+  L4499  Duplicate(u.ppx, 0.0f, gpA);
+  L4552  Duplicate(u.qAcc, 0.0f, (uint32_t)C);
+  L4553  Duplicate(u.hrow, 0.0f, (uint32_t)C);
+  L4579  Duplicate(u.spB, 0.0f, (uint32_t)((gp + 7) & ~7));
+  L4587  Duplicate(u.cAcc, 0.0f, (uint32_t)C);
+  L4654  else { Duplicate(u.qAcc, 0.0f, (uint32_t)C); }
+  L4799  Duplicate(u.ppx, POISON, al);
+  L4800  Duplicate(u.ppy, POISON, al);
+  L4801  Duplicate(u.ppz, POISON, al);
+  L4802  Duplicate(u.ppj, -1.0f, al);
+  L5002  Duplicate(u.hits.template ReinterpretCast<float>(), -1.0f, 96u);
+  L5403  SetFlag<HardEvent::MTE3_V>(0);        // 下一批 `Duplicate(row32)`/`Cast(row64)` 前必须等 MTE3 读完

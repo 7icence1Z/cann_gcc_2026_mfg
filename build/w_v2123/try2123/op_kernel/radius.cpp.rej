@@ -1,0 +1,42 @@
+diff a/build/w_v2123/try2123/op_kernel/radius.cpp b/build/w_v2123/try2123/op_kernel/radius.cpp	(rejected hunks)
+@@ -2265,8 +2265,18 @@
+     return true;
+ }
+ #endif  // RADIUS_HAVE_VEC
+ 
++#ifdef V2111_PROBE
++// ===== [v2111 · 插桩] 只在 `-DV2111_PROBE` 下编进门禁 TU（提交构建无此宏 ⇒ 0 字节）=====
++//   AGENTS §9 ⑳：门禁全跑 `bn=1`，凡是"按批 / 按核"才成立的新分支，全绿只等于"旧路自比旧路"
++//   ⇒ 必须报**真实执行计数**，否则无从判断 `multiB` 支到底跑没跑。
++static long long g_v2111_mb_enter = 0;   // 真正进 `multiB` 段的调用数（应为被放行的核数）
++static long long g_v2111_mb_seg   = 0;   // 段循环总次数（每次 = 一个 x 批段）
++static long long g_v2111_mb_rot   = 0;   // 其中 `rb != 0`（真做旋转）的段数
++static long long g_v2111_mb_q     = 0;   // 各段覆盖的查询数之和（应 == `sum(nq)`）
++#endif
++
+ #ifdef V2093_QVPROBE
+ // ===== [v2093 · q-vs 插桩] 只在 `-DV2093_QVPROBE` 下编进门禁 TU（提交构建无此宏 ⇒ 0 字节）=====
+ static long long g_v2093_qv_batch = 0;   // 压实段发射轮数（每轮 `rem` 条查询）
+ static long long g_v2093_qv_multi = 0;   // 其中 `rem >= 2` 的轮数 = 真批处理轮数
+@@ -5021,10 +5188,20 @@
+                          : (((fk & 3LL) == 0LL) ? 2LL
+                          : (((fk & 1LL) == 0LL) ? 4LL : 8LL));
+         const int64_t kpad0 = (fk + 7LL) & ~7LL;     // = `RadiusSmallDirect` 里的 `kk8`（槽数）
+         //   ===== [v2031 · µs4 止血] 撤销 v2030 的 `uniWin` 入口放宽 =====
++        //   ===== [v2111 · 唯一变量] c2（`bx > 1` ∧ fp32 ∧ D=2）放行进薄路径：`segRot = segB` =====
++        //   父包只放 `bx == 1`，于是**全部 `bx > 1` 都被打回** `RadiusRunRange` 的
++        //   `RadiusRunSegVecF32`（逐批回 `RadiusGridScan`，每条查询一次 V→S）。
++        //   `data/statements.md` L253/L271/L310 对多批的要求（批内按 x 扫描序升序扫描、批内按
++        //   扫描序截断、禁止跨批配对）已经由 `RadiusSmallDirect` 的 `multiB` 支按**批**实现
++        //   （见该函数的注释）⇒ 这里只放行入口。
++        //   ⚠️ 刻意**不**写 `tvBy == 1u`（那是 v2107 的改法，T28 判题证明它把 c8 踢出薄路径、
++        //   均分 39.06 → 36.28）；c8（`bx == 1 ∧ by > 1 ∧ fp16`）在本包里仍原样走父包的
++        //   `bx == 1` 分支，与 v2102 逐字节同。
++        const bool segB = (tvBx > 1u) && (tvD == 2u) && (tvFp16 == 0u) && (tvBy >= 1u);
+         const bool fastOK =
+-            (tvBx == 1u) && (tvSpin == 0u) &&   // [v1950] `tvBy==1u` 不要求；[v2031] 严格 `bx == 1`
++            ((tvBx == 1u) || segB) && (tvSpin == 0u) &&   // [v1950] `tvBy==1u` 不要求；[v2111] 多批走 `segB`
+             (tvM <= 1048575u) &&                // [v2098] 只为下面 32 位除法取的安全界（`m<=511` 恒真）
+             (tvN >= 64u) && (tvN <= 2048u) && (tvK > 0u) && (tvK <= 64u) &&
+             (tvD == 2u || tvD == 3u) && (tvR > 0.0f) && (tvR2 <= 3.402823466e38f) &&
+             ((reinterpret_cast<uint64_t>(out) & 63ULL) == 0ULL) &&

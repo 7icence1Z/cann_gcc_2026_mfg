@@ -1,0 +1,28 @@
+40 | OUTD = os.path.join(HERE, '_out')
+46 | ab.CASE = os.path.join(OUTD, '_case_%d.txt' % os.getpid())
+72 | def apply_mutant(name):
+207 | def build_exe(pkg, tag=''):
+220 |         '#ifndef FPGATE_LAND', '#define FPGATE_LAND 8', '#endif',
+232 |     tu = os.path.join(OUTD, '_tu_%s%s.cpp' % (pkg, tag))
+233 |     exe = os.path.join(OUTD, '_%s%s.exe' % (pkg, tag))
+246 | def parse_all(err):
+266 | def build_unit_exe(tag=''):
+279 |     tu = os.path.join(OUTD, '_tu_unit%s.cpp' % tag)
+280 |     exe = os.path.join(OUTD, '_unit%s.exe' % tag)
+293 | def _fl(bits):
+298 | def _sorted_desc(pairs):
+303 | def check_unit(txt):
+309 |     def take(n):
+314 |     def pairs(tag):
+321 |     def vals(tag):
+347 |     def cmp(tag, got, exp):
+369 |     def merge(roads, valid):
+399 | def run_unit():
+422 | def cell_name(c):
+431 | def cmp_gold(raw, case):
+507 | def main(argv):
+519 |     os.makedirs(OUTD, exist_ok=True)
+531 |     exe, cdt = build_exe(pkg, ('_mut_' + mut) if mut else '')
+554 |             out = os.path.join(OUTD, '%s_%s.txt' % (pkg, tag))
+600 |         for f in os.listdir(OUTD):
+602 |                 os.remove(os.path.join(OUTD, f))

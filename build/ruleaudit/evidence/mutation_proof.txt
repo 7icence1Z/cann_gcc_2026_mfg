@@ -1,0 +1,20 @@
+baseline kernel md5 = e39bace169823f9a09a3918fc3637869 361165 B
+[未变异副本] GREEN  ct-r0-same-ign0-f32    b1   PASS  OK | ct-r0-same-ign0-f32    b40  PASS  OK | FAIL=0 / 2
+[变异 A0] 仍 GREEN ✗ 未被抓  ct-r0-same-ign0-f32    b1   PASS  OK | ct-r0-same-ign0-f32    b40  PASS  OK | FAIL=0 / 2
+[变异 A1] 仍 GREEN ✗ 未被抓  ct-r0-same-ign0-f32    b1   PASS  OK | ct-r0-same-ign0-f32    b40  PASS  OK | FAIL=0 / 2
+[变异 A2] RED ✓ 被抓  ct-r0-same-ign0-f32    b1   FAIL  DIFF  2054 tok / q0..1024  q0[s0] got(0,0) gold(-1,-1); q1[s0] got(1,1) gold(-1,-1); q2[s0] got(2,2) gold(-1,-1) | ct-r0-same-ign0-f32    b40  FAIL  DIFF  2054 tok / q0..1024  q0[s0] got(0,0) gold(-1,-1); q1[s0] got(1,1) gold(-1,-1); q2[s0] got(2,2) gold(-1,-1) | FAIL=2 / 2
+[变异 B] 仍 GREEN ✗ 未被抓  ct-r0-same-ign0-f32    b1   PASS  OK | ct-r0-same-ign0-f32    b40  PASS  OK | FAIL=0 / 2
+[复原后] GREEN ✓  ct-r0-same-ign0-f32    b1   PASS  OK | ct-r0-same-ign0-f32    b40  PASS  OK | FAIL=0 / 2
+抓到变异的守门点 = ['A2']
+基线文件未触碰： True
+已删除临时副本 v2565-legalspec： True
+
+[交叉验证] 同一变异 A1（L592 RadiusVecGateScanHalf）换 fp16 用例 ct-r0-same-ign1-f16：
+baseline kernel md5 = e39bace169823f9a09a3918fc3637869 361165 B
+[未变异副本] GREEN  ct-r0-same-ign1-f16    b1   PASS  OK | FAIL=0 / 1
+[变异 A1] 仍 GREEN ✗ 未被抓  ct-r0-same-ign1-f16    b1   PASS  OK | FAIL=0 / 1
+[复原后] GREEN ✓  ct-r0-same-ign1-f16    b1   PASS  OK | FAIL=0 / 1
+抓到变异的守门点 = 无（本机零覆盖）
+基线文件未触碰： True
+已删除临时副本 v2565-legalspec： True
+⇒ 该用例同样不进 RadiusVecGateScanHalf ⇒ L592 对本机 5 条用例全部零覆盖。

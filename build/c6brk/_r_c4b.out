@@ -1,0 +1,7 @@
+VARIANT=v2136
+LIB aclnnRadius from /workspace/run_9502/bin/driver3
+shape m=1024 K=64 n=8192 D=2 r=1 reps=3 dtype=fp32 ign=0
+ws_bytes=0 nb_x=1 nb_y=1
+RUN rc=507035 verify=SKIP mismatches=-1/0
+MSG: EZ9999: Internal error!
+EZ9999[PID: 70648] 2026-12-01-16:02:10.588.455 (EZ9999):  An error occurs on the device(chipId:7, dieId:0), the serial number is 314, the error is fftsplus aivector error, core id is 0, error code = 0x4000000000000000, dump info: pc start: 0x12c041475f8c, current: 0x12c04148442c, vec error info: 0x10000000f0, mte error info: 0x1f0600004a, ifu error info: 0x1000000000000, cc

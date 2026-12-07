@@ -1,0 +1,51 @@
+================================================================================================================
+[v2202_suite] v2412-c6scalrep —— g++ 整文件编译 + 朴素全量扫 golden 逐字节对拍
+  shim :build/v2202_suite/shim_sort.h
+  golden: tools/radius_ref.py  单批(bx=by=1) 用 closed-attr-global-scan（= 朴素全量扫，题面契约）；
+           多批按 `build/v2187_verify.py::cell_of` 由**判题读数反解**出的同一套规则取格：
+           bx>1 ⇒ wrap-attr-global-scan（全量池、扫描序从 ptr_x[b] 起绕回）；
+           by>bx ⇒ wrap-...+beyondclamp（b>=Bx 的查询钳到末个 x 批）。
+================================================================================================================
+编译: OK  9.27 s  (_v2412-c6scalrep.exe)
+单元自检: PASS  (0.38 s 编译 + 0.14 s 运行)
+csr-c4-d2k64-f32         b1  PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0    173 ms
+csr-c4-d2k64-f32         b40 PASS  closed sort32=237   mrg=1013  calib=40   spOK=117  poolG=117  csr=40    65 ms
+csr-c4-n24k              b40 PASS  closed sort32=478   mrg=1672  calib=40   spOK=358  poolG=358  csr=40    94 ms
+csr-c4-m1600             b40 PASS  closed sort32=460   mrg=916   calib=38   spOK=346  poolG=346  csr=40    75 ms
+csr-c5-d3k64-f32         b40 PASS  closed sort32=232   mrg=1073  calib=29   spOK=87   poolG=87   csr=40    64 ms
+csr-c5-d3k64-f16         b40 PASS  closed sort32=212   mrg=1024  calib=28   spOK=72   poolG=72   csr=40    63 ms
+csr-c5-d3k64-ign         b40 PASS  closed sort32=230   mrg=1131  calib=31   spOK=75   poolG=75   csr=40    68 ms
+csr-c3-d2k64-f16         b40 PASS  closed sort32=348   mrg=2099  calib=40   spOK=228  poolG=228  csr=40    60 ms
+csr-k32-d2-f32           b40 PASS  closed sort32=266   mrg=968   calib=40   spOK=146  poolG=146  csr=40    57 ms
+csr-k16-d2-f16           b40 PASS  closed sort32=369   mrg=1530  calib=40   spOK=249  poolG=249  csr=40    55 ms
+csr-c6-k12-n8k           b40 PASS  closed sort32=838   mrg=1294  calib=38   spOK=724  poolG=724  csr=40    74 ms
+csr-c6-k10-n6k           b40 PASS  closed sort32=644   mrg=1130  calib=40   spOK=524  poolG=524  csr=40    66 ms
+rej-d3-m512              b40 PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     81 ms
+rej-kw-m512              b40 PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     69 ms
+c1-d3k8-f32              b1  PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     46 ms
+c1-d3k8-f32              b40 PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     46 ms
+c3-d2k64-f16             b1  PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     34 ms
+c4-d2k64-f32             b1  PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     54 ms
+c5-d3k64-f16             b1  PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     47 ms
+c6-d2k8-f32              b1  PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     33 ms
+c7-d3k8-f16              b1  PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     28 ms
+c7-d3k8-f16              b40 PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     29 ms
+k5-d2k5-f32              b1  PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     29 ms
+ign-same-d2k16           b1  PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     51 ms
+dense-d3k64-f16-fullk    b1  PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     39 ms
+dense-d2k8-f32-fullk     b1  PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     35 ms
+nohit-d2k8-f32           b1  PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     32 ms
+r0-d2k8-f32              b1  PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     31 ms
+bigpool-d2k64-f32        b1  PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     61 ms
+c8-d2k8-f16-by2          b1  PASS  wrap+ sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     31 ms
+c2-d2k8-f32-bx2by2       b1  PASS  wrap sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     36 ms
+c2-d2k8-f32-bx2by2       b20 PASS  wrap sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     36 ms
+k64-d3-f32-seg           b1  PASS  wrap sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     42 ms
+c8-ign-d2k8-f16-by2      b1  PASS  wrap+ sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0     41 ms
+----------------------------------------------------------------------------------------------------------------
+用例 34/34 PASS
+排序链覆盖: Sort32>0 的用例 11 个；MrgSort>0 的用例 11 个；RadiusSortPoolG>0 的用例 11 个
+最强一发: csr-c3-d2k64-f16         Sort32 348 次 / 185920 proposal；MrgSort 2099 次 / 505920 proposal
+单元自检(Sort32/MrgSort 语义, 绕过 kernel): PASS  编译 0.38 s + 运行 0.14 s
+总编译 9.66 s + 总运行 1.99 s
+RESULT: PASS

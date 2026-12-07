@@ -1,0 +1,11 @@
+build\c3c5_gap\DESIGN.md:44: **#2 = S5 定长尾三连删（值 +0.15~0.20，形态已在 v2148 8/8 Pass，纯搭乘）**。
+build\c3c5_gap\DESIGN.md:215: | 己 | cid 三面合一（向量截断→浮点加权） | **精确**（`v2155` §3.2 `trunc_mismatch=0`，17 286 lane），值 **2 次 UB 读/点 = 240 cq/查询 = −17 µs（−8.8 %）**；但精确写法四条原语**全断**：`Muls<int32>`(v365 RE) / `Cast(float←int32)`(v371 RE) / `A
+build\c3c5_gap\DESIGN.md:300: - **改什么**（`v2152-c4c5-turbo` 已写好、`v2148` 形态已 8/8 Pass，**从未进过 v2136**）：
+build\c4_250us\DESIGN.md:39: 2. **最大的单条 item 是未发的 `v2167-c4-ignlane`**（`ignSame` 罚链重构），它自己的预登记上限只有 **−46 µs = −11 %**，
+build\c4_250us\DESIGN.md:50: | `t(c4)` | **419.368 µs** | `[REAL]` `ops/radius/v2161-c4-vecfold/NOTES.md` L3 同夜 A/B 父包读数 |
+build\c4_250us\DESIGN.md:114: 2. **走的是 `spOK` 批量 QBT 臂**（L4869-4895）：一批 `nb=8/16` 条查询的 `GatherMask` **一次发完**、**一次 `PipeBarrier<PIPE_ALL>` 做 V→S**、再逐查询 `Cast`+GM 标量存 `cnt`。这已被 `v2161` 反证：它在**这段代码内部**折了广播，c4 从 419.368 → 421.297 `[RE
+build\c4_250us\DESIGN.md:232: 2. **`GatherMask` 的真实价不是 73**：`OPLAW` 的 `512·g + residual = 528` 两读在 c4 上从未分辨过（`v2167/NOTES.md` L163 把这条列为"副产品判据"）。
+build\c4_250us\DESIGN.md:246: |C1|**折叠 `ignSame` 罚链**（L4848-4864 的 nb 条 `Adds` + 5 条 w-op）|③ = 142 cycle/查询 = **−50 µs（−12 %）**|**已有归属，未发，上限也只有 −11 %**|`ops/radius/v2167-c4-ignlane/NOTES.md` L125-126 自报 −9 ~ −46 µs；预登记主判据 `c4 ≤ 38
+build\c4_250us\DESIGN.md:247: |C2|**折叠两条广播减**（① = 146 cycle/查询 = **−52 µs**）；做法 = 整核建一次"每 lane 查询坐标"表（`Gather`±置换 + 1 条 `Brcb`）|−52 µs|**已判题实测 = 0**：`v2161-c4-vecfold` 在**同一段代码**里折了广播，c4 **419.368 → 421.297（+0.46 %）**，8/8 Pass、精度 
+build\devlab9502_out\c5_forensics.md:25: ⇒ `c4c5-breakthrough-v2155` 猜的「m 无关的 173 µs = S2+S4 散列」**方向完全正确**，只是把 S4 记成了"标量"——
+build\devlab9502_out\c5_forensics.md:205: ⇒ `c4c5-breakthrough-v2155` 的"m 无关固定成本 173 µs"**不成立**（它默认两次同臂）。

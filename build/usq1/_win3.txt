@@ -1,0 +1,40 @@
+3481:                 *p0 = (int64_t)rowI.GetValue((uint32_t)(r * kpad + t));
+3482:                 *p1 = (int64_t)rowJ.GetValue((uint32_t)(r * kpad + t));
+3483:             }
+3484:         }
+3485:         PipeBarrier<PIPE_ALL>();
+3486:     }
+3487:     return true;
+3488:     }
+3489: }
+3490: #endif  // RADIUS_HAVE_VEC
+3491: 
+3492: template <int DD, bool FP16, bool SMALL_US = false, bool USE_CSR = false>
+3493: __aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+3494:                                       int64_t a0, int64_t b0, int64_t a1, int64_t b1) {
+3495: #ifdef RADIUS_HAVE_VEC
+3496:     if constexpr (SMALL_US) {
+3497:         if (RadiusSmallDirect<DD, FP16>(a, qs0, qs1, a0, b0, a1, b1)) { return; }
+3498:     }
+3499:     if constexpr (!SMALL_US) {
+3500:         bool armWorth = ((float)a.n * (0.156f - 6.0f / 128.0f) - 1400.0f
+3501:                          - (float)a.n * 128.0f / (float)a.m) > 0.0f;
+3502:         if (a.bx == 1 && a.by == 1 && armWorth &&
+3503:             RadiusQueryCells<DD, FP16>(a, qs0, qs1, a0, b0, a1, b1)) { return; }
+3504:     }
+3505:     // ===== [v1982 · M3] c6 专用臂：全点 UB 驻留 + 命名 `bid/bn` 全局等分 =====
+3506:     if constexpr (!SMALL_US && (!USE_CSR || (!FP16 && DD == 2))) {
+3507:         if (RadiusUbDirect<DD, FP16>(a, qs0, qs1, a0, b0, a1, b1)) { return; }
+3508:     }
+3509:     if (a.seg && a.bx > 1 && a.by > 0 && a.n >= 256) {
+3510:         if (RadiusRunSegVec<DD, FP16>(a, qs0, qs1, a0, b0, a1, b1)) { return; }
+3511:     }
+3512:     if constexpr (!FP16) {
+3513:         if ((!a.seg || a.bx == 1) && a.n >= 256) {
+3514:             if constexpr (!USE_CSR) {
+3515:                 if (RadiusTile4Scan<DD, false>(a, qs0, qs1, a0, b0, a1, b1)) { return; }
+3516:             }
+3517:             if (RadiusGridScan<DD, false>(a, qs0, qs1, a0, b0, a1, b1)) { return; }
+3518:             RadiusVecGateScan<DD>(a, qs0, qs1, a0, b0, a1, b1);
+3519:             return;
+3520:         }

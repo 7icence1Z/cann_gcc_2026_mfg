@@ -1,0 +1,465 @@
+template <bool FP16, typename SyncFn>
+__aicore__ __attribute__((noinline)) bool RadiusFlatIdx2(const RadiusCoreArgs &a, SyncFn syncAll) {
+    const int32_t bnI = (int32_t)a.bn, bidI = (int32_t)a.bid, kk = (int32_t)a.k;
+    if (bnI != 40 || bidI < 0 || bidI >= 40) { return false; }
+    if (kk <= 0 || (kk & 7) != 0 || kk > 64) { return false; }
+    if (!(a.r > 0.0f)) { return false; }
+    if (a.seg || a.bx > 1 || a.by > 1) { return false; }
+    const int64_t n = a.n, m = a.m;
+    if (n < 4096 || n > 131072 || m < 512) { return false; }   // [v2316] n 门 65536->131072(8格全 N<131072)、m 上界放开
+    // [v2302] 原有 `a.ignSame && m != n -> return false` 已删(T100 c4: m!=n,臂从未进);ignSame 改按 id 剔
+    if ((reinterpret_cast<uint64_t>(a.x) & 3u) != 0) { return false; }
+    if ((reinterpret_cast<uint64_t>(a.y) & 3u) != 0) { return false; }
+    const int32_t kk8 = kk;                      // 门已保证 (kk & 7) == 0
+    const int32_t PP = 1024;                     // 子格池宽**上限**：poolJ/poolX/poolY 实有 1024 槽
+    const int32_t NB = 2;                        // [基线] 一次并行查询数（NB*PP = 2048，UB 零增长）
+    int32_t rampLast = -1;                       // 上次铺坡道用的 `pw`（跨子格复用；`pw` 可能为 0 故用 -1 作初值）
+    int32_t rampBase = PP;                       // 母坡道完好长度;pw 变大时倍增补回(第一版漏此自毁,32/34)
+    const int32_t PBLK = 512;
+    const int32_t QCAP = 1024;                   // qLx/qLy 宽；装满先冲 P5，m 再无上界
+    const int32_t RCAP = 4096;                   // resX/resY/resJ 实有 4096 槽
+    const int32_t PCK = 2048;                    // 池谓词分块宽（tA/tB 只有 2048）
+    const float PSN = 3.4e38f;   // 必须 > 3e38：谓词上界开着口（3e38）时哨兵仍要被排除
+    bool over = false;   // 逐核溢出标记：只置位，末尾 40 核投票，绝不单独 return false
+    RadiusCsrUB<2> u;
+    GlobalTensor<int64_t> gO0, gO1;
+    gO0.SetGlobalBuffer(a.o0); gO1.SetGlobalBuffer(a.o1);
+    LocalTensor<int32_t> r8x  {TPosition::VECCALC, 0,      PBLK};
+    LocalTensor<int32_t> r8y  {TPosition::VECCALC, PBLK * 4, PBLK};
+    LocalTensor<int32_t> idx0 {TPosition::VECCALC, PBLK * 8, PBLK};
+    LocalTensor<int32_t> rampP{TPosition::VECCALC, PBLK * 12, NB * PP};
+    LocalTensor<int32_t> rampQ{TPosition::VECCALC, PBLK * 12 + NB * PP * 4, NB * PP};
+    LocalTensor<int32_t> poolJ{TPosition::VECCALC, 30720, 1024};
+    LocalTensor<float>   selY {TPosition::VECCALC, 34816, QCAP};
+    LocalTensor<float>   qLx  {TPosition::VECCALC, 22528, QCAP};
+    LocalTensor<float>   qLy  {TPosition::VECCALC, 26624, QCAP};
+    LocalTensor<float>   resX {TPosition::VECCALC, 46080, RCAP};
+    LocalTensor<float>   resY {TPosition::VECCALC, 62464, RCAP};
+    LocalTensor<int32_t> resJ {TPosition::VECCALC, 78848, RCAP};
+    LocalTensor<float>   ddx  {TPosition::VECCALC, 95232, NB * PP};
+    LocalTensor<float>   ddy  {TPosition::VECCALC, 103424, NB * PP};
+    LocalTensor<float>   tA   {TPosition::VECCALC, 111616, 2048};   // 实有 2048：分块用 PCK
+    LocalTensor<float>   tB   {TPosition::VECCALC, 119808, 2048};
+    LocalTensor<float>   tC   {TPosition::VECCALC, 128000, NB * PP};
+    LocalTensor<int32_t> rowI {TPosition::VECCALC, 149504, 1024};
+    LocalTensor<int32_t> gathJ{TPosition::VECCALC, 136704, 1024};  // 随 PP=1024 挪进空穴
+    LocalTensor<uint8_t> mkA  {TPosition::VECCALC, 136192, 128};
+    LocalTensor<uint8_t> mkB  {TPosition::VECCALC, 136320, 128};
+    LocalTensor<uint8_t> mkC  {TPosition::VECCALC, 136448, 128};
+    LocalTensor<uint8_t> mkD  {TPosition::VECCALC, 136576, 128};
+    LocalTensor<int32_t> rqi  {TPosition::VECCALC, 156672, 8};   // [v2302] nbMax 最大 8
+    LocalTensor<int32_t> selI {TPosition::VECCALC, 172544, QCAP};
+    LocalTensor<int32_t> qiL  {TPosition::VECCALC, 176640, QCAP};
+    LocalTensor<float>   poolX{TPosition::VECCALC, 180736, 1024};
+    LocalTensor<float>   poolY{TPosition::VECCALC, 184832, 1024};
+    LocalTensor<float>   selX {TPosition::VECCALC, 163328, QCAP};
+    const GatherMaskParams gp = {1, 1, 0, 0};
+#define RADIUS_RGM(d, s, c, v) GatherMask((d).ReinterpretCast<int32_t>(), (s).ReinterpretCast<int32_t>(), u.msk.ReinterpretCast<uint32_t>(), true, (uint32_t)(c), gp, (v))
+
+    float mnx = 3.4e38f, mny = 3.4e38f, mxx = -3.4e38f, mxy = -3.4e38f;
+    for (int32_t b8 = 0; b8 < 8; ++b8) {
+        int64_t st = ((n * (int64_t)b8) / 8LL) & ~(int64_t)15;
+        if (st + 16 > n) { st = (n >= 16) ? (n - 16) : 0; }
+        RadiusCsrLoadPts<2, FP16>(u.raw, u.halves, a.x, st, 16);
+        for (int32_t t = 0; t < 16; ++t) {
+            const float vx = u.raw.GetValue((uint32_t)(t * 2));
+            const float vy = u.raw.GetValue((uint32_t)(t * 2 + 1));
+            if (vx < mnx) { mnx = vx; }
+            if (vx > mxx) { mxx = vx; }
+            if (vy < mny) { mny = vy; }
+            if (vy > mxy) { mxy = vy; }
+        }
+    }
+    const float spx = mxx - mnx, spy = mxy - mny;
+    if (!(spx > 1.0e-30f) || !(spy > 1.0e-30f)) { return false; }
+    const float cw = ((spx * 0.125f) > a.r) ? (spx * 0.125f) : a.r;
+    const float rh = ((spy * 0.2f) > a.r) ? (spy * 0.2f) : a.r;
+    const int32_t col = bidI & 7, rw = bidI >> 3;
+    const float X0 = mnx + cw * (float)col, X1 = X0 + cw;
+    const float Y0 = mny + rh * (float)rw, Y1 = Y0 + rh;
+    const float qx0 = (col == 0) ? -3.0e38f : X0;
+    const float qx1 = (col == 7) ? 3.0e38f : X1;
+    const float qy0 = (rw == 0) ? -3.0e38f : Y0;
+    const float qy1 = (rw == 4) ? 3.0e38f : Y1;
+    const float px0 = (col == 0) ? -3.0e38f : (X0 - a.r);
+    const float px1 = (col == 7) ? 3.0e38f : (X1 + a.r);
+    const float py0 = (rw == 0) ? -3.0e38f : (Y0 - a.r);
+    const float py1 = (rw == 4) ? 3.0e38f : (Y1 + a.r);
+    const float sw = cw * 0.125f, sh = rh * 0.2f;
+
+    for (int32_t t = 0; t < PP; ++t) {           // PP=1024 > PBLK=512：rampP 要铺满一整块
+        rampP.SetValue((uint32_t)t, t * 4);
+        if (t < PBLK) {
+            r8x.SetValue((uint32_t)t, t * 8);
+            r8y.SetValue((uint32_t)t, t * 8 + 4);
+            idx0.SetValue((uint32_t)t, t);
+        }
+    }
+    PipeBarrier<PIPE_ALL>();
+    for (int32_t q = 1; q < NB; ++q) { Adds(rampP[q * PP], rampP, (int32_t)0, PP); }
+    for (int32_t q = 0; q < NB; ++q) { Duplicate(rampQ[q * PP], (int32_t)(4 * q), PP); }
+    PipeBarrier<PIPE_ALL>();
+    rampLast = PP;
+
+    // [v2311/v2316] 截断即切细重跑：pass0 = 整格（与父包同一路径），之后 2x2 -> 4x4
+    for (int32_t pass = 0; pass < 3; ++pass) {
+    const int32_t nSX = 1 << pass, nSY = 1 << pass;
+    bool anyTr = false;
+    for (int32_t syi = 0; syi < nSY; ++syi) {
+    const int32_t scyBeg = (5 * syi) / nSY, scyEnd = (5 * (syi + 1)) / nSY;
+    for (int32_t sxi = 0; sxi < nSX; ++sxi) {
+    const int32_t scxBeg = (8 * sxi) / nSX, scxEnd = (8 * (sxi + 1)) / nSX;
+    const bool xLoO = (col == 0) && (scxBeg == 0), xHiO = (col == 7) && (scxEnd == 8);
+    const bool yLoO = (rw == 0) && (scyBeg == 0), yHiO = (rw == 4) && (scyEnd == 5);
+    const float qx0s = xLoO ? -3.0e38f : (X0 + sw * (float)scxBeg);
+    const float qx1s = xHiO ? 3.0e38f : (X0 + sw * (float)scxEnd);
+    const float qy0s = yLoO ? -3.0e38f : (Y0 + sh * (float)scyBeg);
+    const float qy1s = yHiO ? 3.0e38f : (Y0 + sh * (float)scyEnd);
+    const float px0s = xLoO ? -3.0e38f : (qx0s - a.r);
+    const float px1s = xHiO ? 3.0e38f : (qx1s + a.r);
+    const float py0s = yLoO ? -3.0e38f : (qy0s - a.r);
+    const float py1s = yHiO ? 3.0e38f : (qy1s + a.r);
+    int32_t nRes = 0;
+    bool resTrunc = false;
+    for (int64_t st = 0; st < n; st += PBLK) {
+        int32_t cnt = (int32_t)((n - st < (int64_t)PBLK) ? (n - st) : (int64_t)PBLK);
+        RadiusCsrLoadPts<2, FP16>(u.raw, u.halves, a.x, st, cnt);
+        PipeBarrier<PIPE_V>();
+        Gather(ddx, u.raw, r8x.ReinterpretCast<uint32_t>(), 0, (uint32_t)cnt);
+        Gather(ddy, u.raw, r8y.ReinterpretCast<uint32_t>(), 0, (uint32_t)cnt);
+        PipeBarrier<PIPE_V>();
+        Adds(tA, ddx, -px0s, cnt);            // x-lo
+        PipeBarrier<PIPE_V>();
+        Mins(tA, tA, 0.0f, cnt);
+        Adds(tB, ddx, -px1s, cnt);            // x-hi
+        PipeBarrier<PIPE_V>();
+        Maxs(tB, tB, 0.0f, cnt);
+        PipeBarrier<PIPE_V>();
+        Add(tA, tA, tB, cnt);
+        PipeBarrier<PIPE_V>();
+        Adds(tB, ddy, -py0s, cnt);            // y-lo
+        PipeBarrier<PIPE_V>();
+        Mins(tB, tB, 0.0f, cnt);
+        PipeBarrier<PIPE_V>();
+        Add(tA, tA, tB, cnt);
+        PipeBarrier<PIPE_V>();
+        Adds(tB, ddy, -py1s, cnt);            // y-hi
+        PipeBarrier<PIPE_V>();
+        Maxs(tB, tB, 0.0f, cnt);
+        PipeBarrier<PIPE_V>();
+        Add(tA, tA, tB, cnt);
+        PipeBarrier<PIPE_V>();
+        CompareScalar(u.msk, tA, 0.0f, CMPMODE::EQ, (uint32_t)cnt);
+        PipeBarrier<PIPE_V>();
+        uint64_t nhv = 0;
+        RADIUS_RGM(tC, ddx, cnt, nhv);
+        const int32_t got = (int32_t)nhv;
+        if (nRes + got + 8 > RCAP) { resTrunc = true; break; }
+        RADIUS_RGM(tA, ddy, cnt, nhv);
+        Adds(tB.ReinterpretCast<int32_t>(), idx0, (int32_t)st, cnt);
+        PipeBarrier<PIPE_V>();
+        RADIUS_RGM(resJ[(uint32_t)nRes], tB.ReinterpretCast<int32_t>(), cnt, nhv);
+        PipeBarrier<PIPE_V>();
+        if (got > 0) {
+            const int32_t got8 = (got + 7) & ~7;
+            Adds(resX[(uint32_t)nRes], tC, 0.0f, got8);
+            Adds(resY[(uint32_t)nRes], tA, 0.0f, got8);
+        }
+        PipeBarrier<PIPE_ALL>();
+        const int32_t nEnd = (nRes + got + 7) & ~7;
+        for (int32_t t = nRes + got; t < nEnd; ++t) {
+            resX.SetValue((uint32_t)t, PSN);
+            resY.SetValue((uint32_t)t, PSN);
+            resJ.SetValue((uint32_t)t, (int32_t)-1);
+        }
+        nRes = nEnd;
+        PipeBarrier<PIPE_V>();
+    }
+
+    int32_t nqc = 0;
+    int64_t stq = 0;
+    for (;;) {
+        while (stq < m) {
+            const int32_t cnt = (int32_t)((m - stq < (int64_t)PBLK) ? (m - stq) : (int64_t)PBLK);
+            RadiusCsrLoadPts<2, FP16>(u.raw, u.halves, a.y, stq, cnt);
+            PipeBarrier<PIPE_V>();
+            Gather(ddx, u.raw, r8x.ReinterpretCast<uint32_t>(), 0, (uint32_t)cnt);
+            Gather(ddy, u.raw, r8y.ReinterpretCast<uint32_t>(), 0, (uint32_t)cnt);
+            PipeBarrier<PIPE_V>();
+            Adds(tA, ddx, -qx0s, cnt);            // x >= lo
+            Adds(tB, ddx, -qx1s, cnt);            // x <  hi
+            PipeBarrier<PIPE_V>();
+            CompareScalar(mkA, tA, 0.0f, CMPMODE::GE, (uint32_t)cnt);
+            CompareScalar(mkB, tB, 0.0f, CMPMODE::LT, (uint32_t)cnt);
+            PipeBarrier<PIPE_V>();
+            Adds(tA, ddy, -qy0s, cnt);
+            Adds(tB, ddy, -qy1s, cnt);
+            PipeBarrier<PIPE_V>();
+            CompareScalar(mkC, tA, 0.0f, CMPMODE::GE, (uint32_t)cnt);
+            CompareScalar(mkD, tB, 0.0f, CMPMODE::LT, (uint32_t)cnt);
+            PipeBarrier<PIPE_ALL>();
+            RadiusFlatAnd4(u.msk, mkA, mkB, mkC, mkD, cnt);
+            PipeBarrier<PIPE_ALL>();
+            uint64_t nhv = 0;
+            RADIUS_RGM(tC, ddx, cnt, nhv);
+            const int32_t got = (int32_t)nhv;
+            if (got + 8 > QCAP) { over = true; break; }     // 不可达（got<=cnt<=512）
+            if (nqc + got + 8 > QCAP) { break; }
+            RADIUS_RGM(tA, ddy, cnt, nhv);
+            Adds(tB.ReinterpretCast<int32_t>(), idx0, (int32_t)stq, cnt);
+            PipeBarrier<PIPE_V>();
+            RADIUS_RGM(qiL[(uint32_t)nqc], tB.ReinterpretCast<int32_t>(), cnt, nhv);
+            PipeBarrier<PIPE_V>();
+            if (got > 0) {
+                const int32_t got8 = (got + 7) & ~7;
+                Adds(qLx[(uint32_t)nqc], tC, 0.0f, got8);
+                Adds(qLy[(uint32_t)nqc], tA, 0.0f, got8);
+            }
+            PipeBarrier<PIPE_ALL>();
+            const int32_t qEnd = (nqc + got + 7) & ~7;
+            for (int32_t t = nqc + got; t < qEnd; ++t) {
+                qLx.SetValue((uint32_t)t, PSN);
+                qLy.SetValue((uint32_t)t, PSN);
+                qiL.SetValue((uint32_t)t, (int32_t)-1);
+            }
+            nqc = qEnd;
+            stq += PBLK;
+            PipeBarrier<PIPE_V>();
+        }
+        if (over) { break; }
+        if (nqc > 0) {
+
+    for (int32_t scy = scyBeg; scy < scyEnd; ++scy) {
+    for (int32_t scx = scxBeg; scx < scxEnd; ++scx) {
+        const float cx0 = (scx == 0) ? -3.0e38f : (X0 + sw * (float)scx);
+        const float cx1 = (scx == 7) ? 3.0e38f : (X0 + sw * (float)(scx + 1));
+        const float cy0 = (scy == 0) ? -3.0e38f : (Y0 + sh * (float)scy);
+        const float cy1 = (scy == 4) ? 3.0e38f : (Y0 + sh * (float)(scy + 1));
+        const float u0 = cx0 - a.r, u1 = cx1 + a.r, v0 = cy0 - a.r, v1 = cy1 + a.r;
+        const float bx0 = (u0 > px0) ? u0 : px0, bx1 = (u1 < px1) ? u1 : px1;
+        const float by0 = (v0 > py0) ? v0 : py0, by1 = (v1 < py1) ? v1 : py1;
+        int32_t nPool = 0;
+        bool poolTrunc = false;
+        for (int32_t o = 0; o < nRes; o += PCK) {
+            const int32_t cn = ((nRes - o) < PCK) ? (nRes - o) : PCK;
+            Adds(tA, resX[(uint32_t)o], -bx0, cn);    // 池盒双闭：r 邻域必须超集，开区间会漏点
+            PipeBarrier<PIPE_V>();
+            Mins(tA, tA, 0.0f, cn);
+            Adds(tB, resX[(uint32_t)o], -bx1, cn);
+            PipeBarrier<PIPE_V>();
+            Maxs(tB, tB, 0.0f, cn);
+            PipeBarrier<PIPE_V>();
+            Add(tA, tA, tB, cn);
+            PipeBarrier<PIPE_V>();
+            Adds(tB, resY[(uint32_t)o], -by0, cn);
+            PipeBarrier<PIPE_V>();
+            Mins(tB, tB, 0.0f, cn);
+            PipeBarrier<PIPE_V>();
+            Add(tA, tA, tB, cn);
+            PipeBarrier<PIPE_V>();
+            Adds(tB, resY[(uint32_t)o], -by1, cn);
+            PipeBarrier<PIPE_V>();
+            Maxs(tB, tB, 0.0f, cn);
+            PipeBarrier<PIPE_V>();
+            Add(tA, tA, tB, cn);
+            PipeBarrier<PIPE_V>();
+            CompareScalar(u.msk, tA, 0.0f, CMPMODE::EQ, (uint32_t)cn);
+            PipeBarrier<PIPE_ALL>();
+            uint64_t gv = 0;
+            RADIUS_RGM(tA, resX[(uint32_t)o], cn, gv);  // 谓词已结束，tA 空出来当中转
+            const int32_t gc = (int32_t)gv;
+            const int32_t gc8 = (gc + 7) & ~7;
+            if (gc > 0) {
+                if (nPool + gc8 > PP) { poolTrunc = true; break; }
+                PipeBarrier<PIPE_V>();
+                Adds(poolX[(uint32_t)nPool], tA, 0.0f, gc8);
+                RADIUS_RGM(tB, resY[(uint32_t)o], cn, gv);
+                PipeBarrier<PIPE_V>();
+                Adds(poolY[(uint32_t)nPool], tB, 0.0f, gc8);
+                RADIUS_RGM(tB, resJ[(uint32_t)o], cn, gv);
+                PipeBarrier<PIPE_V>();
+                Adds(poolJ[(uint32_t)nPool], tB.ReinterpretCast<int32_t>(), (int32_t)0, gc8);
+                PipeBarrier<PIPE_ALL>();
+                // [v2302] 补位写本块末值而非 -1 => poolJ[0,nPool) 非减,P5 的 lower_bound 才成立
+                const int32_t lastJ = (gc > 0) ? poolJ.GetValue((uint32_t)(nPool + gc - 1)) : (int32_t)-1;
+                for (int32_t t = nPool + gc; t < nPool + gc8; ++t) {
+                    poolX.SetValue((uint32_t)t, PSN);
+                    poolY.SetValue((uint32_t)t, -PSN);
+                    poolJ.SetValue((uint32_t)t, lastJ);
+                }
+                nPool += gc8;
+            }
+            PipeBarrier<PIPE_V>();
+        }
+        const bool trunc = resTrunc || poolTrunc;
+        if (trunc) { anyTr = true; }
+        PipeBarrier<PIPE_ALL>();
+        const int32_t np8 = (nPool + 7) & ~7;
+        for (int32_t t = nPool; t < np8; ++t) {
+            poolX.SetValue((uint32_t)t, PSN);
+            poolY.SetValue((uint32_t)t, -PSN);
+            poolJ.SetValue((uint32_t)t, (int32_t)-1);
+        }
+        PipeBarrier<PIPE_ALL>();
+        if (np8 < PP) {
+            Duplicate(poolX[(uint32_t)np8], PSN, PP - np8);
+            Duplicate(poolY[(uint32_t)np8], -PSN, PP - np8);
+            Duplicate(poolJ[(uint32_t)np8], (int32_t)-1, PP - np8);
+        }
+        PipeBarrier<PIPE_V>();
+        int32_t pw = (np8 + 63) & ~63;
+        if (pw < 64) { pw = 64; }
+        if (pw > PP) { pw = PP; }                       // np8 <= PP 已由 poolTrunc 守住
+        int32_t nbMax = 2048 / pw;                      // tot = nbMax*pw <= 2048（ddx/ddy/tC 槽数）
+        if (nbMax > 8) { nbMax = 8; }
+        if (nbMax > (512 / kk8)) { nbMax = 512 / kk8; } // rowI 只有 1024 int32：2*nb*kk8 <= 1024
+        if (nbMax < 1) { nbMax = 1; }
+        if (pw > rampBase) {
+            int32_t m2 = rampBase;
+            while (m2 < PP) {
+                const int32_t k2 = ((PP - m2) < m2) ? (PP - m2) : m2;
+                Adds(rampP[(uint32_t)m2], rampP, (int32_t)(m2 * 4), (uint32_t)k2);
+                m2 += k2;
+            }
+            rampBase = PP;
+        }
+        if (rampLast != pw) {
+            for (int32_t q = nbMax - 1; q >= 1; --q) {
+                Adds(rampP[(uint32_t)(q * pw)], rampP, (int32_t)0, (uint32_t)pw);
+            }
+            for (int32_t q = 0; q < nbMax; ++q) {
+                Duplicate(rampQ[(uint32_t)(q * pw)], (int32_t)(4 * q), (uint32_t)pw);
+            }
+            rampLast = pw;
+            rampBase = pw;                       // 块 q>=1 已覆写 `[pw, nbMax*pw)`
+        }
+        PipeBarrier<PIPE_V>();
+        Adds(tA, qLx, -cx0, nqc);
+        Adds(tB, qLx, -cx1, nqc);
+        PipeBarrier<PIPE_V>();
+        CompareScalar(mkA, tA, 0.0f, CMPMODE::GE, (uint32_t)nqc);
+        CompareScalar(mkB, tB, 0.0f, CMPMODE::LT, (uint32_t)nqc);
+        PipeBarrier<PIPE_V>();
+        Adds(tA, qLy, -cy0, nqc);
+        Adds(tB, qLy, -cy1, nqc);
+        PipeBarrier<PIPE_V>();
+        CompareScalar(mkC, tA, 0.0f, CMPMODE::GE, (uint32_t)nqc);
+        CompareScalar(mkD, tB, 0.0f, CMPMODE::LT, (uint32_t)nqc);
+        PipeBarrier<PIPE_ALL>();
+        RadiusFlatAnd4(u.msk, mkA, mkB, mkC, mkD, nqc);
+        PipeBarrier<PIPE_ALL>();
+        uint64_t nqv = 0;
+        RADIUS_RGM(selX, qLx, nqc, nqv);
+        const int32_t nqS = (int32_t)nqv;
+        if (nqS == 0) { continue; }
+        if (nqS > QCAP) { over = true; continue; }
+        RADIUS_RGM(selY, qLy, nqc, nqv);
+        RADIUS_RGM(selI, qiL, nqc, nqv);
+        PipeBarrier<PIPE_ALL>();
+        for (int32_t b = 0; b < nqS; b += nbMax) {
+            const int32_t nb = ((nqS - b) < nbMax) ? (nqS - b) : nbMax;
+            const int32_t tot = nb * pw;
+            Gather(ddx, poolX, rampP.ReinterpretCast<uint32_t>(), 0, (uint32_t)tot);
+            Gather(ddy, selX[(uint32_t)b], rampQ.ReinterpretCast<uint32_t>(), 0, (uint32_t)tot);
+            PipeBarrier<PIPE_V>();
+            Sub(ddx, ddx, ddy, tot);
+            PipeBarrier<PIPE_V>();
+            Mul(ddx, ddx, ddx, tot);
+            Gather(ddy, poolY, rampP.ReinterpretCast<uint32_t>(), 0, (uint32_t)tot);
+            Gather(tC, selY[(uint32_t)b], rampQ.ReinterpretCast<uint32_t>(), 0, (uint32_t)tot);
+            PipeBarrier<PIPE_V>();
+            Sub(ddy, ddy, tC, tot);
+            PipeBarrier<PIPE_V>();
+            Mul(ddy, ddy, ddy, tot);
+            PipeBarrier<PIPE_V>();
+            Add(ddx, ddx, ddy, tot);
+            Duplicate(rowI, (int32_t)-1, 2 * nb * kk8);
+            PipeBarrier<PIPE_V>();
+            for (int32_t q = 0; q < nb; ++q) {
+                const int32_t qi = selI.GetValue((uint32_t)(b + q));
+                if (qi < 0 || qi >= (int32_t)m) { over = true; continue; }   // tripwire
+                rqi.SetValue((uint32_t)q, qi);
+                if (a.ignSame) {
+                    int32_t lo = 0, hi = nPool;
+                    while (lo < hi) {                                  // std::lower_bound
+                        const int32_t mid = (lo + hi) >> 1;
+                        if (poolJ.GetValue((uint32_t)mid) < qi) { lo = mid + 1; } else { hi = mid; }
+                    }
+                    if (lo < nPool && lo < pw && poolJ.GetValue((uint32_t)lo) == qi) {
+                        ddx.SetValue((uint32_t)(q * pw + lo), 3.4e38f);
+                    }
+                    PipeBarrier<PIPE_ALL>();                           // 标量写 → 下面的向量比较
+                }
+                CompareScalar(u.msk, ddx[q * pw], a.r2, CMPMODE::LE, (uint32_t)pw);
+                PipeBarrier<PIPE_V>();
+                Duplicate(gathJ, (int32_t)-1, (uint32_t)pw);
+                PipeBarrier<PIPE_V>();
+                uint64_t nhv = 0;
+                RADIUS_RGM(gathJ, poolJ, pw, nhv);
+                int32_t nh = (int32_t)nhv;
+                if (trunc && nh < kk) { over = true; }   // [v2293] 截断后命中够 kk 才等于 first-K
+                if (nh > kk8) { nh = kk8; }
+                const int32_t nh8 = (nh + 7) & ~7;
+                const uint32_t jOf = (uint32_t)(nb * kk8 + q * kk8);
+                PipeBarrier<PIPE_V>();
+                Adds(rowI[jOf], gathJ, (int32_t)0, kk8);
+                PipeBarrier<PIPE_V>();
+                if (nh > 0) {
+                    Duplicate(rowI[(uint32_t)(q * kk8)], qi, nh8);
+                    PipeBarrier<PIPE_ALL>();
+                    for (int32_t t = nh; t < nh8; ++t) {
+                        rowI.SetValue((uint32_t)(q * kk8 + t), (int32_t)-1);
+                    }
+                }
+                PipeBarrier<PIPE_ALL>();
+            }
+            PipeBarrier<PIPE_V>();
+            Cast(u.hits.ReinterpretCast<int64_t>(), rowI, RoundMode::CAST_NONE, 2 * nb * kk8);
+            PipeBarrier<PIPE_ALL>();
+            for (int32_t q = 0; q < nb; ++q) {
+                const int32_t qidx = rqi.GetValue((uint32_t)q);
+                if (qidx < 0 || qidx >= (int32_t)m) { continue; }
+                const int32_t irow = qidx * kk;
+                DataCopyPad(gO0[(uint32_t)irow], u.hits.ReinterpretCast<int64_t>()[(uint32_t)(q * kk8)],
+                            {1u, (uint32_t)(kk8 * 8), 0u, 0u, 0u});
+                DataCopyPad(gO1[(uint32_t)irow],
+                            u.hits.ReinterpretCast<int64_t>()[(uint32_t)(nb * kk8 + q * kk8)],
+                            {1u, (uint32_t)(kk8 * 8), 0u, 0u, 0u});
+            }
+            PipeBarrier<PIPE_ALL>();
+        }
+    }
+    }
+            nqc = 0;
+        }
+        if (stq >= m) { break; }
+    }
+    }
+    }
+    if (!anyTr) { break; }
+    if (pass < 2) { over = false; }
+    }
+#undef RADIUS_RGM
+    LocalTensor<int64_t> sv = u.row32.ReinterpretCast<int64_t>();   // 256 槽：原值 [0,160) + 旗子块 [160,164)
+    syncAll();
+    DataCopy(sv, gO0, 160);
+    PipeBarrier<PIPE_ALL>();
+    syncAll();
+    sv.SetValue((uint32_t)160, over ? (int64_t)1 : (int64_t)0);
+    for (int32_t t = 1; t < 4; ++t) { sv.SetValue((uint32_t)(160 + t), (int64_t)0); }
+    PipeBarrier<PIPE_ALL>();
+    DataCopy(gO0[(uint32_t)(bidI * 4)], sv[160], 4);
+    PipeBarrier<PIPE_ALL>();
+    syncAll();
+    int32_t all = 0;
+    LocalTensor<int64_t> flg = tA.ReinterpretCast<int64_t>();
+    DataCopy(flg, gO0, 160);
+    PipeBarrier<PIPE_ALL>();
+    for (int32_t t = 0; t < 40; ++t) { if (flg.GetValue((uint32_t)(t * 4)) != 0) { all = 1; } }
+    syncAll();
+    if (bidI == 0) { DataCopy(gO0, sv, 160); }
+    PipeBarrier<PIPE_ALL>();
+    syncAll();
+    if (all) { return false; }
+    return true;
+}

@@ -1,0 +1,272 @@
+--- v2263
++++ v2265
+@@ -2391,14 +2391,8 @@
+     LocalTensor<float>    c2   (TPosition::VECCALC, oC2,   NB);
+     LocalTensor<float>    d2   (TPosition::VECCALC, oD2,   NBB);
+     LocalTensor<float>    tt   (TPosition::VECCALC, oTT,   NBB);
+-    //   ===== [v2263 · 唯一变量] `ix`(uint32 字节偏移表) 与 `ixs`(int32 倍长源) 删除 =====
+-    //   D=3 的解交错从 `Gather`（基址 0 B / 4 B / 8 B）改成三条三周期掩码 `GatherMask`：
+-    //   掩码 p 只留交错流里 lane ≡ p (mod 3) 的位 ⇒ `GatherMask` 压实后就**按扫描序**抽出第 p 个分量，
+-    //   与 `Gather` 的 `raw[3k + p]` 逐点相同，但不再需要偏移表（也不再需要它的倍长造表）。
+-    //   落点复用原 `ix`/`ixs` 的 `oIX` 窗口（NB 字 = 8 KB / 16 KB，**零新增 UB**）：
+-    //   三条一槽，槽距 MWUS 字（8 的倍数 ⇒ 32 B 对齐），最多 3 * MWUS <= 9 RetainNB/32 字，恒装得下。
+-    constexpr uint32_t MWUS = ((((uint32_t)NB * 3u + 31u) >> 5) + 7u) & ~7u;   // 槽距（字）
+-    LocalTensor<int32_t>  mk3  (TPosition::VECCALC, oIX,   NB);
++    LocalTensor<uint32_t> ix   (TPosition::VECCALC, oIX,   NB);
++    LocalTensor<int32_t>  ixs  (TPosition::VECCALC, oIX,   NB);
+     LocalTensor<float>    ixf  (TPosition::VECCALC, oIXI,  NB);
+     LocalTensor<float>    raw  (TPosition::VECCALC, oRAW,  NB * 3u);
+     LocalTensor<half>     rawH (TPosition::VECCALC, oRAWH, NB * 3u);
+@@ -2461,26 +2455,10 @@
+         }
+     }
+ 
++    const int32_t st = (int32_t)(DD * 4);
+     for (int32_t j = 0; j < 8; ++j) {
++        if constexpr (DD != 2) { ixs.SetValue((uint32_t)j, j * st); }
+         ixf.SetValue((uint32_t)j, (float)j);
+-    }
+-    //   [v2263] 三条三周期掩码的 **3 字种子**（周期 = 3 字 = 96 lane，其余由下方倍长 `Adds` 铺开）：
+-    //     lane L = 32w + b 置位 ⇔ (L - p) % 3 == 0。因 32 % 3 == 2，相位 p 的第 w 个字 = W[(w + p) % 3]，
+-    //     W0 = 0x49249249 / W1 = 0x92492492 / W2 = 0x24924924。位序 LSB-first 由判题实证 `v653-bitscan` 钉死。
+-    //   ⚠️ 种子不能更短、也不必更长：倍长是"把 [0,k) 平移到 [k,2k)"，只有 k % 3 == 0 时相位才对，
+-    //     而 3 本身就是 3 的倍数 ⇒ **3 字就是最小自洽种子**。本段与 `RadiusBuildDeintMask<3>`
+-    //     （L768-791，`v2015` 厚路径，判题 8/8 Pass）是同一构造，只把槽距换成 `MWUS`。
+-    //     （第一版我曾用 8 字种子 ⇒ 8 % 3 == 2 ⇒ 从第 8 字起相位整错 ⇒ `c7-d3k8-f16` 红，本地门禁抓到；
+-    //      随后用 24 字修好，但那是 8 与 3 的最小公倍数式的保守解，比本解贵 63 次 `SetValue` ≈ 0.25 µs。）
+-    if constexpr (DD == 3) {
+-        for (uint32_t j = 0; j < 3u; ++j) {
+-            for (uint32_t p = 0; p < 3u; ++p) {
+-                const uint32_t q = (j + p) % 3u;
+-                mk3.SetValue(p * MWUS + j,
+-                             (q == 0u) ? (int32_t)0x49249249
+-                                       : ((q == 1u) ? (int32_t)0x92492492 : (int32_t)0x24924924));
+-            }
+-        }
+     }
+     // ===== [v2093 · L2c] `DD == 2` 的两条掩码常量提前到点 DMA 等待之前发射 =====
+     //   下面这道 `PIPE_ALL` 同时承担 S→V(`ixf`) 与 V(掩码写)→`GatherMask`(读掩码) 两道序，
+@@ -2503,27 +2481,9 @@
+     for (uint32_t sp = 8u; sp < nvu; sp <<= 1) {
+         const uint32_t cnt = (nvu - sp < sp) ? (nvu - sp) : sp;
+         const int32_t  c8  = (int32_t)((cnt + 7u) & ~7u);
++        if constexpr (DD != 2) { Adds(ixs[sp], ixs, (int32_t)sp * st, c8); }
+         Adds(ixf[sp], ixf, (float)(int32_t)sp,    c8);   // AICore 禁 `(float)<unsigned>` ⇒ 必须过 int32_t 中转
+         PipeBarrier<PIPE_V>();
+-    }
+-    //   [v2263] 三条掩码倍长铺开：3 字 → `mwu` 字，`nb = min(mwu - k, k)` 逐段翻倍。
+-    //   循环形状**逐字照抄** `RadiusBuildDeintMask<3>`（L784-790，`v2015` 厚路径，判题 8/8 Pass）：
+-    //   每个 k 都是 3 的倍数（3→6→12→24→48→…）⇒ 相位自洽。`Adds<int32_t>` 亦经判题证实
+-    //   （`v719-tabdouble`：`Adds(ixi[L], ixi[0], L*st, m8)` 8/8 Pass）。
+-    //   ⚠️ `nb` 不是 8 的倍数：向量写按 32 B 落盘、多写的尾部落在本槽 `[mwu, MWUS)` 死区（槽距 192 字、
+-    //     32 B 对齐）⇒ 不会被下一条掩码读到。`v2015` 在厚路径上同样多写（那里落在相邻掩码头上，由下一张
+-    //     的种子覆写）⇒ 这个"尾部溢出量"在真机上是已知行为，不是新风险。
+-    if constexpr (DD == 3) {
+-        const uint32_t mwu = (nvu * 3u + 31u) >> 5;      // 每条掩码的字数（<= MWUS）
+-        uint32_t k = 3u;
+-        while (k < mwu) {
+-            const uint32_t nb = ((mwu - k) < k) ? (mwu - k) : k;
+-            Adds(mk3[k],             mk3,              (int32_t)0, (int32_t)nb);
+-            Adds(mk3[MWUS + k],      mk3[MWUS],        (int32_t)0, (int32_t)nb);
+-            Adds(mk3[MWUS * 2u + k], mk3[MWUS * 2u],   (int32_t)0, (int32_t)nb);
+-            PipeBarrier<PIPE_V>();
+-            k += nb;
+-        }
+     }
+ 
+     SetFlag<HardEvent::MTE2_V>(0);
+@@ -2564,44 +2524,17 @@
+             PipeBarrier<PIPE_V>();
+         }
+     } else {
+-        //   ===== [v2263 · 唯一变量] 原 `Gather` x3（`ix` 字节偏移表 + `srcBaseAddr` 0/4/8）
+-        //     -> 三周期掩码 `GatherMask` x3（压实 = 步长 3 抽取，按扫描序保序）=====
+-        //   `GatherMask` 的形参表**没有** `srcBaseAddr`（这正是父包 D=3 当初用 `Gather` 的原因），
+-        //   下面这 7 个实参逐字抄本文件里真机跑过的 D=2 三处（L2507/L2510 附近）：
+-        //     7 个实参依次 = int32 dst / int32 src / uint32 掩码 / true / calCount / {1,1,0,0} / rsv
+         const uint32_t pf  = (nvu / 64u) * 64u;
+         const uint32_t pfl = al - pf;
+         if (pfl > 0u) {
+             Duplicate(c0[pf], GRID_FAR, pfl);
+             Duplicate(c1[pf], GRID_FAR, pfl);
+-            Duplicate(c2[pf], GRID_FAR, pfl);
+-            PipeBarrier<PIPE_V>();
+-        }
+-        const uint32_t nacnt = nvu * (uint32_t)DD;       // 交错流 lane 数 = 3n（<= 3 * NB）
+-        //   尾字清零：`nacnt` 不是 32 的倍数时，三条掩码最后一个字里 [lb, 32) 的位必须为 0。
+-        //   否则若硬件按 256 B 块处理掩码，会把流外的 lane 也压进来（`rsvdCnt > nvu` ⇒ 越界写）。
+-        //   `nvu` 为偶数时这条不触发（如 c8 的 n=2048），但 c7 的 n=1025 会 → 必须清。
+-        const uint32_t mwu = (nacnt + 31u) >> 5;
+-        const uint32_t lb  = nacnt & 31u;
+-        if (lb != 0u) {
+-            const int32_t keep = (int32_t)((1u << lb) - 1u);
+-            PipeBarrier<PIPE_ALL>();                     // V(倍长铺掩码) -> S(改尾字)
+-            for (uint32_t p = 0; p < 3u; ++p) {
+-                const int32_t wv = mk3.GetValue(p * MWUS + mwu - 1u) & keep;
+-                mk3.SetValue(p * MWUS + mwu - 1u, wv);
+-            }
+-            PipeBarrier<PIPE_ALL>();                     // S(改尾字) -> V(GatherMask 读掩码)
+-        }
+-        LocalTensor<int32_t> rawI = raw.template ReinterpretCast<int32_t>();
+-        uint64_t rsv = 0;
+-        GatherMask(c0.template ReinterpretCast<int32_t>(), rawI, mk3.template ReinterpretCast<uint32_t>(),
+-                   true, nacnt, {1, 1, 0, 0}, rsv);
+-        PipeBarrier<PIPE_V>();
+-        GatherMask(c1.template ReinterpretCast<int32_t>(), rawI,
+-                   mk3[MWUS].template ReinterpretCast<uint32_t>(), true, nacnt, {1, 1, 0, 0}, rsv);
+-        PipeBarrier<PIPE_V>();
+-        GatherMask(c2.template ReinterpretCast<int32_t>(), rawI,
+-                   mk3[MWUS * 2u].template ReinterpretCast<uint32_t>(), true, nacnt, {1, 1, 0, 0}, rsv);
++            if (DD == 3) { Duplicate(c2[pf], GRID_FAR, pfl); }
++            PipeBarrier<PIPE_V>();
++        }
++        Gather(c0, raw, ix, 0u, nvu);
++        Gather(c1, raw, ix, 4u, nvu);
++        if (DD == 3) { Gather(c2, raw, ix, 8u, nvu); }
+         PipeBarrier<PIPE_V>();
+     }
+ 
+@@ -3659,6 +3592,10 @@
+     //   （1736 = 8*217，`9*ccap*4 = 62496` 仍是 32 B 的整数倍）。
+     static constexpr int ccap = (DD == 2) ? 1280 : 1736;    // 格数上限（2D C=1024 / 3D C=1728 ⇒ 表容 1736）
+     static constexpr int pcap = (DD == 2) ? 4096 : 2048;    // 候选池 lane 上限（也是对比批的 lane 预算）
++    // [v2252] `wcap` = `dd`/`tmp`/`msk` 的宽度（= `w = nb*as`），与池宽 `pcap` 解耦。
++    //   D=2 保持 = pcap（4 096）⇒ 布局零变化；D=3 抬到 2 560 ⇒ `nb: 2048/811 = 2 -> 2560/811 = 3`，
++    //   c5 的 `qn = 3` 从 **2 轮** 变 **1 轮**（`CompareScalar/格 = 1.66` 是两轮的签名）。
++    static constexpr int wcap = (DD == 2) ? pcap : 2560;
+     // [v2112] 排池自检可达的最大排序长度：`D=3` 2048 -> 1728（= 3D 格数上界，`RadiusSortCalib` 的
+     //   第三腿本来就是 `nn = 1728`）；`spA/spB` 各需 `2*nmax` 个 float ⇒ 与下面的 `spcap` 联立。
+     static constexpr int nmax = (DD == 2) ? 1024 : 1728;    // [v2045] 排池自检可达的最大排序长度
+@@ -3671,8 +3608,8 @@
+     static constexpr int oPZ = oPY + pcap * 4;
+     static constexpr int oPJ = oPZ + pcap * 4;
+     static constexpr int oDD = oPJ + pcap * 4;
+-    static constexpr int oTM = oDD + pcap * 4;
+-    static constexpr int oMK = oTM + pcap * 4;
++    static constexpr int oTM = oDD + wcap * 4;   // [v2252] `tmp` 宽 = wcap
++    static constexpr int oMK = oTM + wcap * 4;   // [v2252] `msk` 紧随 `tmp`
+     static constexpr int oHT = oMK + mskB;
+     static constexpr int oQC = oHT + pcap * 4;
+     static constexpr int oQI = oQC + 3 * qblk * 4;
+@@ -3693,8 +3630,8 @@
+     //     ⇒ 本包的 `DD==2` 零 UB 增量（`ubEnd` 仍 188 928）。
+     //   `DD==3`：`ppz` 是真平面（z 格坐标平面）⇒ 只能追加在旧 `ubEnd`（181 280）之后：
+     //     +10 240 B ⇒ 191 520 B <= 192 512 B（仍在本文件 `188*1024` 自律线内）。
+-    static constexpr int cidIOff  = (DD == 2) ? oPZ : (oSB + spcap * 4);
+-    static constexpr int ubEnd    = (DD == 2) ? 188928 : (cidIOff + 5 * pblk * 4);
++    static constexpr int cidIOff  = (DD == 2) ? oPZ : oSA;   // [v2252] S2/S4 专用 5 平面别名到 S5 的 spA
++    static constexpr int ubEnd    = (DD == 2) ? 188928 : (oSB + spcap * 4);   // [v2252] 峰值 = spB 尾
+     // ===== [v2221 · S4PACK] `half2` 打包面的解交错坡道（`Gather` 的索引是**字节**偏移）=====
+     //   `rE[i] = 8i` 配 `base = 0 B` 取 x、配 `base = 4 B` 取 y —— 本文件既有写法
+     //   （L518/L659/L1742 的「第 1 分量（基址 4 B）」）⇒ **只需要一条坡道**。
+@@ -3763,8 +3700,16 @@
+               "v2174 DD==2 cid int planes must alias the dead ppz window");
+ static_assert(RadiusCsrUB<2>::cidIOff + 5 * RadiusCsrUB<2>::pblk * 4 <= RadiusCsrUB<2>::oPJ,
+               "v2174 DD==2 cid int planes must stay inside [oPZ, oPJ)");
+-static_assert(RadiusCsrUB<3>::cidIOff >= RadiusCsrUB<3>::oSB + RadiusCsrUB<3>::spcap * 4,
+-              "v2174 DD==3 cid int planes start past the v2112 UB end");
++// [v2252] 旧断言（cid 平面必须在 `oSB+spcap*4` 之后）已被别名废止：cid 平面现落在 `spA` 内，
++//   依据是**生命周期不相交**（cid 平面只由 S2/S4 的格号前缀链写入并消费；`spA` 只由 S5 的
++//   `RadiusSortGP` / `RadiusSortPoolG` / `RadiusSortCalib` 使用，且都发生在 S4 之后）。
++static_assert(RadiusCsrUB<3>::cidIOff == RadiusCsrUB<3>::oSA,
++              "[v2252] DD==3 cid int planes must alias spA");
++static_assert(RadiusCsrUB<3>::cidIOff + 5 * RadiusCsrUB<3>::pblk * 4
++              <= RadiusCsrUB<3>::oSA + RadiusCsrUB<3>::spcap * 4,
++              "[v2252] DD==3 cid int planes must fit inside the spA window (10240 <= 13824)");
++static_assert(RadiusCsrUB<3>::oSB >= RadiusCsrUB<3>::oSA + RadiusCsrUB<3>::spcap * 4,
++              "[v2252] DD==3 spB must stay clear of spA");
+ static_assert(RadiusCsrUB<3>::ubEnd <= 192512, "v2174 DD==3 csr UB end");
+ 
+ 
+@@ -5145,7 +5090,20 @@
+             }
+             }
+             PipeBarrier<PIPE_ALL>();          // 全部 MTE2 落地 → V 可以读池
+-            if (spOK && (!useHalo)) { RadiusSortPoolG<DD>(u, spPbase, al, u.sramp, u.off8); }   // [v2045] 任意长度整池排好
++            //   ===== [v2249 · POSTSORT-INS] `qn <= 8` 的格**不排整池** =====
++            //   `probe10` 实测：c5（`qn = 3`）`al = 811` 的池只产出 `nh <= 8`（44.7% 的查询 `nh == 0`）；
++            //   c4（`qn = 24`）`nh in [9,32]`。整池排序（c5 16 527 MrgSort）只为决定这几个数的顺序。
++            //   池不排序时坐标面与 `j` 面都保持池序、逐点对齐 ⇒ 距离/掩码不受影响，
++            //   只需在压实之后对每条查询的 `nh` 个 `j` 做后排序。`qn > 8`（c4）逐查询后排序不划算，保持原路。
++            // [v2265] 与 `ignSame` 解耦（6-op 向量屏蔽链不依赖顺序，见 NOTES.md §1）
++            const bool postS = spOK && (!useHalo) && (((DD) == 3) ? (qn <= 16) : (qn <= 8));
++        //   ===== [v2249 · D1 加固] `ignSame` 整族不进后排序 =====
++        //   `ignSame` 的删除腿（L5156 的二分）依赖 `u.ppj` 升序，而本包跳过了 `RadiusSortPoolG`。
++        //   虽然 L5156 已加 `!postS` 门走向量链（语义正确），但**本地门禁对那条腿是瞎的**
++        //   （`bugrepro` 拆门后 3/3 仍 PASS ⇒ fixture 从不构造 `qi` 落在自己格的巧合）⇒
++        //   无法用本地绿灯证明正确性。`ignSame` 是判题 8 格可能命中的形态，WA 代价远大于
++        //   c5 那 26%，故**直接让 `ignSame` 输入整体不吃后排序**，把这个风险从"依赖阅读"降为"结构不存在"。
++            if (spOK && (!useHalo) && (!postS)) { RadiusSortPoolG<DD>(u, spPbase, al, u.sramp, u.off8); }   // [v2045] 任意长度整池排好
+             for (int32_t qp = 0; qp < qn; qp += RadiusCsrUB<DD>::qblk) {
+                 const int32_t qm = (qn - qp) < RadiusCsrUB<DD>::qblk ? (qn - qp) : RadiusCsrUB<DD>::qblk;
+                 const int32_t qbase = qLo + qp;
+@@ -5167,9 +5125,9 @@
+                 const int32_t as = ((DD == 2) && FP16 && (al > 0u))
+                                    ? (int32_t)((al + 255u) & ~255u)          // [v2188] c3 档：ceil256(al)
+                                    : ((al > 0u) ? (int32_t)al : 256);        // [v2177] 其余格：as = al
+-                const int32_t laneB = (int32_t)RadiusCsrUB<DD>::pcap;
++                const int32_t laneB = (int32_t)RadiusCsrUB<DD>::wcap;   // [v2252] 批宽按 wcap 而非池宽
+                 int32_t TbB = laneB / (as > 0 ? as : 256);
+-                if (TbB > 16) { TbB = 16; }              // [v2091 · QBT] 4 → 16：`as=256` 时刚好填满 pcap=4096
++                if (TbB > 32) { TbB = 32; }              // [v2252] c5 wcap=2560/as=811 = 3
+                 if (TbB < 1) { TbB = 1; }
+                 int32_t rowBo = (int32_t)(((int32_t)RadiusCsrUB<DD>::pcap / 2) / kk8);
+                 if (rowBo < 1) { rowBo = 1; }
+@@ -5214,8 +5172,13 @@
+                         //   `r2 >= 1e29` ⇒ **回退旧链**（判题 r <= 2 ⇒ 结构上到不了；旧链保留 ⇒ 语义零风险）。
+                         //   `pLane[16]` 上界由 v2202 自己的闸门给出：`TbB = pcap/as; if (TbB > 16) TbB = 16;`
+                         //   ⇒ `1 <= nb <= 16` 恒成立（as = al 属于 [64,704]、pcap = 4096/2048；as=64 时预钳值 64 被压回 16）。
+-                        if (a.r2 < 1.0e29f) {
+-                            int32_t pLane[16];
++                        //   ===== [v2249 · POSTSORT 修复] `postS` 时 `u.ppj` **不是升序** ⇒ 禁用二分 =====
++                        //   本二分依赖 L5148-5151 的"`RadiusSortPoolG` 之后 `u.ppj[0,real)` 严格升序"前提；
++                        //   而 `postS` 恰恰跳过了该排序 ⇒ 二分会在乱序数组上给出错解、漏删 `j == qi`
++                        //   ⇒ `ignore_same_index` 失效 ⇒ 直接 WA。加 `!postS` 门后走下面 L5177 的 6-op
++                        //   向量屏蔽链（该链逐 lane 算 `(ppj - qi)^2`，**不依赖任何顺序**，语义更强）。
++                        if ((!postS) && (a.r2 < 1.0e29f)) {
++                            int32_t pLane[32];
+                             for (int32_t ts = 0; ts < nb; ++ts) {
+                                 const int32_t qi2 = (int32_t)u.qif.GetValue((uint32_t)(q + ts));
+                                 const float qf = (float)qi2;
+@@ -5264,7 +5227,7 @@
+                         Duplicate(u.dd, -1.0f, (uint32_t)w);
+                         PipeBarrier<PIPE_V>();
+                         LocalTensor<int32_t> ddI = u.dd.template ReinterpretCast<int32_t>();
+-                        uint64_t nhv[16];
++                        uint64_t nhv[32];
+                         for (int32_t tq = 0; tq < nb; ++tq) {
+                             GatherMask(ddI[(uint32_t)(tq * as)], u.ppj.template ReinterpretCast<int32_t>(),
+                                        u.msk.template ReinterpretCast<uint32_t>()[(uint32_t)((tq * as) / 32)],
+@@ -5272,6 +5235,32 @@
+                             if (tq + 1 < nb) { PipeBarrier<PIPE_V>(); }
+                         }
+                         PipeBarrier<PIPE_ALL>();          // 整个批 **一次** V→S：`nhv[]` 全部可见
++                        if (postS) {
++                            //   ===== [v2249 · POSTSORT-INS] 只排这 `nh` 个命中（纯标量，零新 API）=====
++                            //   `nh <= 1` 天然有序；`2..16` 插入排序；`>16` 希尔排序（步长 3h+1）。
++                            //   `u.dd[tq*as + i]` 是整数 `j` 的 float 值（`j < 2^24` ⇒ 比较逐位等价于整数）。
++                            for (int32_t tq = 0; tq < nb; ++tq) {
++                                const int32_t hn = (int32_t)nhv[tq];
++                                if (hn <= 1) { continue; }
++                                LocalTensor<float> hv = u.dd[(uint32_t)(tq * as)];
++                                int32_t hstep = 1;
++                                while (hstep < hn / 3) { hstep = 3 * hstep + 1; }
++                                for (; hstep >= 1; hstep /= 3) {
++                                    for (int32_t ii = hstep; ii < hn; ++ii) {
++                                        const float v = hv.GetValue((uint32_t)ii);
++                                        int32_t jj = ii - hstep;
++                                        while (jj >= 0 && hv.GetValue((uint32_t)jj) > v) {
++                                            hv.SetValue((uint32_t)(jj + hstep),
++                                                        hv.GetValue((uint32_t)jj));
++                                            jj -= hstep;
++                                        }
++                                        hv.SetValue((uint32_t)(jj + hstep), v);
++                                    }
++                                }
++                            }
++                            SetFlag<HardEvent::S_V>(0);   // 标量写完 `u.dd` → 下游 `Cast` 读：整批一次
++                            WaitFlag<HardEvent::S_V>(0);
++                        }
+                         for (int32_t tq = 0; tq < nb; ++tq) {
+                             const int64_t qi = (int64_t)(int32_t)u.qif.GetValue((uint32_t)(q + tq));
+                             LocalTensor<int32_t> rw = u.row32[(uint32_t)(tq * kk8)];

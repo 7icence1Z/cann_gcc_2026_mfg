@@ -1,0 +1,79 @@
+### @@ -2404,17 +2404,5 @@ __aicore__ inline bool RadiusSmallDirect(const RadiusCoreArgs &a, int64_t qs0, i
+### @@ -2427,9 +2415,10 @@ __aicore__ inline bool RadiusSmallDirect(const RadiusCoreArgs &a, int64_t qs0, i
++    LocalTensor<uint8_t>  mk8  (TPosition::VECCALC, oMK,   512u);
++    LocalTensor<float>    d2   (TPosition::VECCALC, oD2,   NBB);
++    LocalTensor<float>    tt   (TPosition::VECCALC, oTT,   NBB);
+### @@ -2600,37 +2589,8 @@ __aicore__ inline bool RadiusSmallDirect(const RadiusCoreArgs &a, int64_t qs0, i
++    LocalTensor<uint32_t> mk8U = mk8.template ReinterpretCast<uint32_t>();   // 128 个 32-bit 掩码字 = 4096 bit
++
++    const int32_t Tb = ((int32_t)(NBB / as) > 4) ? 4 : (int32_t)(NBB / as);
+### @@ -2652,5 +2612,5 @@ __aicore__ inline bool RadiusSmallDirect(const RadiusCoreArgs &a, int64_t qs0, i
++        const int32_t tl  = rem * (int32_t)as;       // 一批的 lane 数 = 掩码 bit 数 <= 4096
+### @@ -2673,26 +2633,24 @@ __aicore__ inline bool RadiusSmallDirect(const RadiusCoreArgs &a, int64_t qs0, i
++        //   ===== [v2335-us4-fma · 唯一变量] 平方距离链：`Mul + Add`（两次舍入）→ `MulAddDst`（单次舍入）=====
++        //   改前：D=3 = `3 Adds(Sub) + 3 Mul + 2 Add` = 8 条向量 op；D=2 = `2 Adds + 2 Mul + 1 Add` = 5 条。
++        //   改后：D=3 = `3 Adds + 1 Mul + 2 MulAddDst` = 6 条（−25%）；D=2 = `2 Adds + 1 Mul + 1 MulAddDst` = 4 条。
++        //   语义：`MulAddDst(dst, s0, s1, n)` 逐字同 `dst = dst + s0*s1`（真机先例
++        //   `refs/others/code/op_kernel/pinv_stable.h` L409 的 count 重载）。
++        //   ⚠️ 唯一代价：末位舍入由"先乘（舍）再加（舍）"变成"乘加单次舍入" ⇒ 只可能通过边界翻转改结果，
++        //      判据见本包 NOTES.md §5（预登记：`precision_ratio` 任一格 < 1 即判死）。
++        //   两条 `Adds` 先一起发（分别写 `d2`/`tt`，互不依赖），原先是"`Adds(d2)` → 屏障 → `Mul(d2)` →
++        //   `Adds(tt)` → 屏障"，现在合并成一段 ⇒ 顺带省掉 1 道 `PipeBarrier<PIPE_V>`（屏障数 6→4 / 3→2）。
++        Mul(d2, d2, d2, (uint32_t)tl);
++        MulAddDst(d2, tt, tt, (uint32_t)tl);          // d2 = dx*dx + dy*dy（融合，单次舍入）
++            MulAddDst(d2, tt, tt, (uint32_t)tl);      // d2 += dz*dz（融合，单次舍入）
+### @@ -2713,24 +2671,7 @@ __aicore__ inline bool RadiusSmallDirect(const RadiusCoreArgs &a, int64_t qs0, i
++            CompareScalar(mk8, d2, a.r2, CMPMODE::LE, (uint32_t)tl);
+### @@ -2741,36 +2682,13 @@ __aicore__ inline bool RadiusSmallDirect(const RadiusCoreArgs &a, int64_t qs0, i
++        for (int32_t t = 0; t < rem; ++t) {
++            if (!batchMask) {
++            if (!segA) {
++                Duplicate(tmpf[t * asw], -1.0f, kk8i);   // 尾部空槽 -1（只 kk8 格，1 repeat/查询）
++            } else {
+### @@ -2782,16 +2700,9 @@ __aicore__ inline bool RadiusSmallDirect(const RadiusCoreArgs &a, int64_t qs0, i
++            GatherMask(tmpf[t * asw].template ReinterpretCast<int32_t>(),
++                       ixf.template ReinterpretCast<int32_t>(),
++                       mk8U[mOff], true, nvu, {1, 1, 0, 0}, selv);
++        PipeBarrier<PIPE_V>();                       // GatherMask → Adds
+### @@ -2799,5 +2710,4 @@ __aicore__ inline bool RadiusSmallDirect(const RadiusCoreArgs &a, int64_t qs0, i
+### @@ -2902,21 +2812,6 @@ __aicore__ inline bool RadiusSmallDirect(const RadiusCoreArgs &a, int64_t qs0, i
++    for (int64_t q = 0; q < nq; ++q) {
++        Duplicate(qv[(uint32_t)(q * kk8)], (float)(int32_t)(qs0 + q + 1), (uint32_t)kk8i);
+### @@ -5030,6 +4925,4 @@ __aicore__ __attribute__((noinline)) bool RadiusGlobalCSR(const RadiusCoreArgs &
+### @@ -5094,11 +4987,4 @@ __aicore__ __attribute__((noinline)) bool RadiusGlobalCSR(const RadiusCoreArgs &
+### @@ -5122,11 +5008,4 @@ __aicore__ __attribute__((noinline)) bool RadiusGlobalCSR(const RadiusCoreArgs &
+### @@ -5134,5 +5013,4 @@ __aicore__ __attribute__((noinline)) bool RadiusGlobalCSR(const RadiusCoreArgs &
+### @@ -5222,5 +5100,4 @@ __aicore__ __attribute__((noinline)) bool RadiusGlobalCSR(const RadiusCoreArgs &
+### @@ -5235,16 +5112,5 @@ __aicore__ __attribute__((noinline)) bool RadiusGlobalCSR(const RadiusCoreArgs &
+### @@ -5258,75 +5124,4 @@ __aicore__ __attribute__((noinline)) bool RadiusGlobalCSR(const RadiusCoreArgs &
+### @@ -6136,71 +5931,34 @@ __global__ __aicore__ void radius(GM_ADDR x, GM_ADDR y, GM_ADDR ptr_x, GM_ADDR p
++        LocalTensor<uint32_t> tilUb(TPosition::VECCALC, 0u, 16u);
++        GlobalTensor<uint32_t> tilGm;
++        tilGm.SetGlobalBuffer(reinterpret_cast<__gm__ uint32_t *>(tiling), 16u);
++        DataCopyExtParams cpTil;
++        cpTil.blockCount = (uint16_t)1u;
++        cpTil.blockLen   = (uint32_t)sizeof(RadiusTilingData);   // 字节数（GDUT L208 口径），不是元素数
++        cpTil.srcStride  = 0u;
++        cpTil.dstStride  = 0u;
++        cpTil.rsv        = 0u;
++        DataCopyPadExtParams<uint32_t> padTil;
++        padTil.isPad = false; padTil.leftPadding = 0u; padTil.rightPadding = 0u; padTil.paddingValue = 0u;
++        DataCopyPad(tilUb, tilGm, cpTil, padTil);
++        SetFlag<HardEvent::MTE2_S>(0);
++        WaitFlag<HardEvent::MTE2_S>(0);
++        tvN    = tilUb.GetValue(0u);
++        tvM    = tilUb.GetValue(1u);
++        tvD    = tilUb.GetValue(2u);
++        tvK    = tilUb.GetValue(3u);
++        tvBx   = tilUb.GetValue(4u);
++        tvBy   = tilUb.GetValue(5u);
++        tvFp16 = tilUb.GetValue(6u);
++        tvIgn  = tilUb.GetValue(7u);
++        union { uint32_t u; float f; } cvR2;
++        cvR2.u = tilUb.GetValue(8u);
++        tvR2   = cvR2.f;
++        union { uint32_t u; float f; } cvR;
++        cvR.u  = tilUb.GetValue(9u);
++        tvR    = cvR.f;
++        tvSpin = tilUb.GetValue(10u);
++        tvQblk = tilUb.GetValue(11u);

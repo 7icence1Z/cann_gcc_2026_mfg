@@ -1,0 +1,439 @@
+--- v2202-c5-cidfold/op_kernel/radius.cpp
++++ v2323-v2202-best/op_kernel/radius.cpp
+@@ -2306,7 +2306,13 @@
+     //   不去读那两个字段。`segA` 已限定 `DD==2 ∧ !FP16 ∧ kk<64`、薄路径又恒 `n <= 2048 < 131072`
+     //   ⇒ 下面这个 `gate322` 在 `segA` 成立时恒为 false ⇒ golden 恒走 probe 支（三区序）。
+     const bool gate322 = ((a.bx > 1) || (a.by > 1)) && (FP16 || kk >= 64 || DD >= 3) && (n < 131072);
+-    const bool segA = a.seg && (a.bx > 1) && (a.by > 0) && (DD == 2) && (!FP16) && (kk < 64) && (!gate322);
++    // ===== [v2323 · 唯一变量] `segA` 关闭：退回 `RadiusRunSegVec` =====
++    // 依据（判题读数，非模型）：`v2266-c2-revert` 与 `v2320-c3stream-sega` 两次实测
++    //   `segA=false` 时 c2 = 7.07 / 6.60 µs；而 `segA=true` 的 21 发 c2 读数全部 ≥ 7.10 µs。
++    // `segA` 只被 L2311 的门与 c2 档的 `RadiusRunSegVec` 选路消费 ⇒ 关掉不影响任何其它格
++    //   （c8 是 `bx == 1`，本来就进不了 `segA`）。
++    const bool segA = false;   // [v2323] v2136 夺路由致 c2 +0.45~0.65 µs；关掉即退回 RadiusRunSegVec
++    (void)gate322;             // [v2323] gate322 原本只被 segA 消费；恒 false 后保留一次引用，防 -Wunused
+     // ===== [v2031 · µs4 止血] 撤销 v2030 的 `uniWin`（`by == 1 ∧ px[0] == 0`）放宽 =====
+     if (!((!a.seg) || (a.bx == 1) || segA) || n < 64 || n > 2048 || kk <= 0 || kk > 64 ||
+         nq <= 0 || ((!entryFull) && ((kk & 7) != 0)) || !(a.r > 0.0f) || !(a.r2 <= 3.402823466e38f) ||
+@@ -3177,16 +3183,145 @@
+             }
+             fastMask |= (bmask4 << (uint32_t)qb);
+         }
+-        for (int64_t qq = 0; qq < gn; ++qq) {
+-            if (((fastMask >> (uint32_t)qq) & 1u) != 0u) { continue; }
++        //   ======== [v2141 · VECSLOW] 慢路的**查询维批量**阶梯：T2 = 4×1024、T3 = 2×2048 ========
++        //   父包（v2136）：`fastMask` 位上为 0 的查询被**逐条**重扫，且 `S` 的每一档都**从 0 重来**
++        //   ⇒ 一条慢查询先白扫 512 lane（§`S=512` 那档），再扫 512/2048 ——— 而每一步都是
++        //   「512-lane 的 6 条链 op **只为 1 条查询**服务」（快路同一条链服务 8 条）⇒ 每条慢查询
++        //   按快路单价的 ~8 倍计价，且前 512 lane 是**重复扫描**（v2092 的「零重扫」证明与本包同源）。
++        //   本包：把未凑满的查询按 4/2 条一组铺进**同一条 4096-lane 链**，窗口 [0,1024) / [0,2048)，
++        //   起点恒 0（不跨窗拼接、不逐命中 `append`、不重排候选）⇒ 单次 `GatherMask(1024|2048)`
++        //   的压实结果**就是**该查询在 `[0,W)` 内的 first-K 前缀（扫描序、升序）。
++        //   凑满 `kk` 即整行成立（`rowI` 已由 L3112 的 `Adds(rowI, tmpl, qg, gn*kpad)` 一次填满，
++        //   本档**不写** `rowI`）；未凑满则整行留给下一档覆盖，最终由原逐条全扫（下方保留原码）兜底。
++        //   `calCount=1024/2048` 两个形态在本仓均为真机在跑的既有形态（`RadiusSmallDirect` 1024、
++        //   本函数原慢路 `S=2048`）⇒ **不引入新的 API 形态**。
++        int32_t bad[GRP];
++        int32_t nbad = 0;
++        for (int32_t t = 0; t < (int32_t)gn; ++t) {
++            if (((fastMask >> (uint32_t)t) & 1u) == 0u) { bad[nbad] = t; ++nbad; }
++        }
++        int32_t still[GRP];
++        int32_t stillh[GRP];   //   [v2141] 与 `still[]` 并行：该查询在已扫窗口内的**命中数**（< kk32）
++        int32_t nstill = 0;
++        if (alN >= 1024u) {
++            for (int32_t b0 = 0; b0 < nbad; b0 += 4) {
++                const int32_t  mm = (((nbad - b0) < 4) ? (nbad - b0) : 4);
++                const uint32_t tl = (uint32_t)(mm * 1024);
++                float yA[4], yB[4];
++                for (int32_t t = 0; t < mm; ++t) {
++                    yA[t] = yi.GetValue((uint32_t)(bad[b0 + t] * DD));
++                    yB[t] = yi.GetValue((uint32_t)(bad[b0 + t] * DD + 1));
++                }
++                for (int32_t t = 0; t < mm; ++t) { Adds(d2b[t * 1024u], c0, -yA[t], 1024u); }
++                PipeBarrier<PIPE_V>();
++                Mul(d2b, d2b, d2b, tl);
++                PipeBarrier<PIPE_V>();
++                for (int32_t t = 0; t < mm; ++t) { Adds(ttb[t * 1024u], c1, -yB[t], 1024u); }
++                PipeBarrier<PIPE_V>();
++                Mul(ttb, ttb, ttb, tl);
++                PipeBarrier<PIPE_V>();
++                Add(d2b, d2b, ttb, tl);
++                PipeBarrier<PIPE_V>();
++                CompareScalar(mkb8, d2b, a.r2, CMPMODE::LE, tl);
++                PipeBarrier<PIPE_V>();
++                uint64_t sv[4];
++                for (int32_t t = 0; t < mm; ++t) { sv[t] = 0; }
++                for (int32_t t = 0; t < mm; ++t) {
++                    GatherMask(tmp8[t * 1024u], ixi, mkbu[(uint32_t)(t * 32)], true, 1024u,
++                               {1, 1, 0, 0}, sv[t]);
++                }
++                PipeBarrier<PIPE_ALL>();   // 4 条查询**共用** 1 次 V→S
++                for (int32_t t = 0; t < mm; ++t) {
++                    if (sv[t] >= (uint64_t)kk32) {
++                        Adds(rowJ[(uint32_t)(bad[b0 + t] * kpad)], tmp8[t * 1024u], (int32_t)0,
++                             (uint32_t)kpad);
++                    } else {
++                        //   [v2141] 未凑满：把**已压实的命中前缀**先落在 rowJ 上，尾巴从 `h0` 接着扫
++                        //           （`sv[t]` 个命中按扫描序就是最终答案的前 `sv[t]` 个 ⇒ 永不回退）
++                        Adds(rowJ[(uint32_t)(bad[b0 + t] * kpad)], tmp8[t * 1024u], (int32_t)0,
++                             (uint32_t)kpad);
++                        still[nstill] = bad[b0 + t];
++                        stillh[nstill] = (int32_t)sv[t];   //   [v2141] `[0,1024)` 内的命中数，留给尾巴当起点
++                        ++nstill;
++                    }
++                }
++                PipeBarrier<PIPE_V>();
++            }
++        } else {
++            for (int32_t t = 0; t < nbad; ++t) { still[nstill] = bad[t]; stillh[nstill] = 0; ++nstill; }
++        }
++        int32_t low[GRP];
++        int32_t lowh[GRP];
++        int32_t nlow = 0;
++        if (alN >= 2048u) {
++            for (int32_t b0 = 0; b0 < nstill; b0 += 2) {
++                const int32_t  mm = (((nstill - b0) < 2) ? (nstill - b0) : 2);
++                const uint32_t tl = (uint32_t)(mm * 2048);
++                float yA[2], yB[2];
++                for (int32_t t = 0; t < mm; ++t) {
++                    yA[t] = yi.GetValue((uint32_t)(still[b0 + t] * DD));
++                    yB[t] = yi.GetValue((uint32_t)(still[b0 + t] * DD + 1));
++                }
++                for (int32_t t = 0; t < mm; ++t) { Adds(d2b[t * 2048u], c0, -yA[t], 2048u); }
++                PipeBarrier<PIPE_V>();
++                Mul(d2b, d2b, d2b, tl);
++                PipeBarrier<PIPE_V>();
++                for (int32_t t = 0; t < mm; ++t) { Adds(ttb[t * 2048u], c1, -yB[t], 2048u); }
++                PipeBarrier<PIPE_V>();
++                Mul(ttb, ttb, ttb, tl);
++                PipeBarrier<PIPE_V>();
++                Add(d2b, d2b, ttb, tl);
++                PipeBarrier<PIPE_V>();
++                CompareScalar(mkb8, d2b, a.r2, CMPMODE::LE, tl);
++                PipeBarrier<PIPE_V>();
++                uint64_t sv[2];
++                for (int32_t t = 0; t < mm; ++t) { sv[t] = 0; }
++                for (int32_t t = 0; t < mm; ++t) {
++                    GatherMask(tmp8[t * 2048u], ixi, mkbu[(uint32_t)(t * 64)], true, 2048u,
++                               {1, 1, 0, 0}, sv[t]);
++                }
++                PipeBarrier<PIPE_ALL>();   // 2 条查询**共用** 1 次 V→S
++                for (int32_t t = 0; t < mm; ++t) {
++                    if (sv[t] >= (uint64_t)kk32) {
++                        Adds(rowJ[(uint32_t)(still[b0 + t] * kpad)], tmp8[t * 2048u], (int32_t)0,
++                             (uint32_t)kpad);
++                    } else {
++                        //   [v2141] 同上：`[0,2048)` 的前缀覆盖 `[0,1024)` 的那一版（扫描序前缀单调）
++                        Adds(rowJ[(uint32_t)(still[b0 + t] * kpad)], tmp8[t * 2048u], (int32_t)0,
++                             (uint32_t)kpad);
++                        low[nlow] = ((4 << 16) | still[b0 + t]);   //   [v2141] 高位 = 已扫 512 块数 = 4
++                        lowh[nlow] = (int32_t)sv[t];
++                        ++nlow;
++                    }
++                }
++                PipeBarrier<PIPE_V>();
++            }
++        } else {
++            //   `[0,1024)` 已由 T2 扫过（`alN >= 1024`）⇒ 起点块数 2；否则一条都没扫 ⇒ 0
++            const int32_t nmz = (alN >= 1024u) ? 2 : 0;
++            for (int32_t t = 0; t < nstill; ++t) {
++                low[nlow] = ((nmz << 16) | still[t]);
++                lowh[nlow] = stillh[t];
++                ++nlow;
++            }
++        }
++        PipeBarrier<PIPE_ALL>();
++        //   剩余查询（`[0,2048)` 内都凑不满 `kk` 的病态/极稀疏档）走**原逐条全扫**，代码逐字保留。
++        //   [v2141] 唯一改动：起点不是 0，而是阶梯已经扫掉/压实过的前缀（`nm0` 个 512 块、`h0` 个命中）
++        //           ⇒ ① 已扫块不重扫（原 `nmask` 的增量语义照旧）；② `[0,512)`/`[0,2048)` 两档已知凑不满
++        //           ⇒ 跳过（`S`/`rg` 两档的唯一作用就是"找到最小可行窗"，跳过不改变任何结果）。
++        for (int32_t lb = 0; lb < nlow; ++lb) {
++            const int32_t nm0 = (int32_t)(low[lb] >> 16);          //   已扫 512 块数：0 / 2 / 4
++            const int32_t h0  = lowh[lb];                           //   已写入 rowJ 的命中数（< kk32）
++            const int64_t qq = (int64_t)(low[lb] & 0xFFFF);
+             const int64_t qi = qg + qq;
+             const float yy0 = yi.GetValue((uint32_t)(qq * DD));
+             const float yy1 = yi.GetValue((uint32_t)(qq * DD + 1));
+             const uint32_t rof = (uint32_t)(qq * kpad);
+-            int32_t nmask = 0;
++            int32_t nmask = nm0;
+             int32_t fast  = 0;
+             int64_t S = ((int64_t)alN < 512) ? (int64_t)alN : 512;
+-            for (int32_t rg = 0; rg < 2; ++rg) {
++            for (int32_t rg = 0; rg < 2 && nm0 == 0; ++rg) {
+                 const int32_t need = (int32_t)(S >> 9);
+                 while (nmask < need) {
+                     const uint32_t uof = (uint32_t)(nmask * 512);
+@@ -3220,11 +3355,18 @@
+                 Duplicate(rowI[rof], (int32_t)qi, (uint32_t)kpad);
+                 PipeBarrier<PIPE_V>();
+             } else {
+-                Duplicate(rowI[rof], (int32_t)-1, (uint32_t)kpad);
+-                Duplicate(rowJ[rof], (int32_t)-1, (uint32_t)kpad);
++                if (nm0 == 0) {
++                    Duplicate(rowI[rof], (int32_t)-1, (uint32_t)kpad);
++                    Duplicate(rowJ[rof], (int32_t)-1, (uint32_t)kpad);
++                } else {
++                    //   [v2141] 阶梯已把前 `h0` 个命中写进 `rowJ[rof..]`（`rowI` 由 L3112 预填 `qi`）
++                    //           ⇒ 只清尾部空槽，不推翻已定的前缀（扫描序 ⇒ 前缀跨窗稳定）。
++                    Duplicate(rowI[rof + (uint32_t)h0], (int32_t)-1, (uint32_t)(kpad - h0));
++                    Duplicate(rowJ[rof + (uint32_t)h0], (int32_t)-1, (uint32_t)(kpad - h0));
++                }
+                 PipeBarrier<PIPE_V>();
+-                int32_t h = 0;
+-                for (int32_t u0 = 0; u0 < nu && h < kk32; u0 += 4) {
++                int32_t h = h0;
++                for (int32_t u0 = nm0; u0 < nu && h < kk32; u0 += 4) {
+                     const int32_t m = ((nu - u0) < 4) ? (nu - u0) : 4;
+                     while (nmask < u0 + m) {
+                         const uint32_t uof = (uint32_t)(nmask * 512);
+@@ -3492,6 +3634,15 @@
+     //     +10 240 B ⇒ 191 520 B <= 192 512 B（仍在本文件 `188*1024` 自律线内）。
+     static constexpr int cidIOff  = (DD == 2) ? oPZ : (oSB + spcap * 4);
+     static constexpr int ubEnd    = (DD == 2) ? 188928 : (cidIOff + 5 * pblk * 4);
++    // ===== [v2221 · S4PACK] `half2` 打包面的解交错坡道（`Gather` 的索引是**字节**偏移）=====
++    //   `rE[i] = 8i` 配 `base = 0 B` 取 x、配 `base = 4 B` 取 y —— 本文件既有写法
++    //   （L518/L659/L1742 的「第 1 分量（基址 4 B）」）⇒ **只需要一条坡道**。
++    //   `f16s` 的定义链是 `F16P = (DD == 2) && FP16` ⇒ 只有 `DD==2` 模板会建/读它；
++    //   `DD==3` 档把 `oRM` 别名到 `ppx`、`ubEndR == ubEnd`（零 UB 增量、零新语义）。
++    static constexpr int rampL  = 512;                       // 坡道长度 = 每次解交错的 half2 lane 数
++    static constexpr int oRM    = (DD == 2) ? ubEnd : oPX;
++    static constexpr int ubEndR = (DD == 2) ? (oRM + rampL * 4) : ubEnd;   // 188928 + 2048 = 190976
++    LocalTensor<int32_t>  rmp {TPosition::VECCALC, oRM, rampL};            // [v2221] 解交错坡道
+     LocalTensor<int32_t>  cOff {TPosition::VECCALC, 0 * ccap * 4, ccap};   // 格全局起点（紧排）
+     LocalTensor<int32_t>  cMy  {TPosition::VECCALC, 1 * ccap * 4, ccap};   // 本核在格内起点
+     LocalTensor<int32_t>  cTot {TPosition::VECCALC, 2 * ccap * 4, ccap};   // 格内点数
+@@ -3534,6 +3685,8 @@
+ static_assert(RadiusCsrUB<2>::oHV == 169472, "v2045 DD==2 halves offset must equal v2043");
+ static_assert(RadiusCsrUB<2>::oR3 == 172544, "v2045 DD==2 row32 offset must equal v2043");
+ static_assert(RadiusCsrUB<2>::ubEnd == 188928, "v2045 DD==2 UB peak must equal v2043");
++static_assert(RadiusCsrUB<2>::oRM == RadiusCsrUB<2>::ubEnd, "v2221 ramp tail starts at the v2174 peak");
++static_assert(RadiusCsrUB<2>::ubEndR <= 192512, "v2221 ramp tail inside the 188 KB self-imposed line");
+ static_assert(RadiusCsrUB<2>::spBOff + 2048 * 4 <= 40960, "v2045 DD==2 spB aliases dead cAcc/qAcc");
+ static_assert(RadiusCsrUB<2>::ubEnd <= 192512, "v2045 DD==2 csr UB end");
+ static_assert(RadiusCsrUB<3>::ubEnd <= 188 * 1024, "v2045 RadiusCsrUB<3> peak must be <= 188 KB");
+@@ -4220,6 +4373,10 @@
+     __gm__ uint8_t *bH = hInO1 ? b1 : b0;
+     __gm__ half *hSX = reinterpret_cast<__gm__ half *>(b0 + sxOff);   // [v2102] fp16 档：X/Y 面按 half 存
+     __gm__ half *hSY = reinterpret_cast<__gm__ half *>(b0 + syOff);
++    // ===== [v2221 · S4PACK] fp16 档的 (x, y) 打包面：1 个 4 B 面替代两个 2 B 面 =====
++    //   `[sxOff, sxOff + 4n)` 恰好等于旧 `hSX`(`[sxOff,+2n)`) + `hSY`(`[syOff,+2n)`) 的字节并集
++    //   （`syOff == sxOff + 2n`）⇒ `o0` 的布局、`sjOff` 起点、`workspace` 逐字节未变。
++    __gm__ uint32_t *pXY = reinterpret_cast<__gm__ uint32_t *>(b0 + sxOff);
+     __gm__ float *pSX = reinterpret_cast<__gm__ float *>(b0 + sxOff);
+     __gm__ float *pSY = reinterpret_cast<__gm__ float *>(b0 + syOff);
+     __gm__ float *pSZ = reinterpret_cast<__gm__ float *>(b0 + szOff);
+@@ -4234,6 +4391,8 @@
+     gPH.SetGlobalBuffer(reinterpret_cast<__gm__ float *>(bH + phOff));
+     gQH.SetGlobalBuffer(reinterpret_cast<__gm__ float *>(bH + qhOff));
+     gSX.SetGlobalBuffer(pSX); gSY.SetGlobalBuffer(pSY); gSZ.SetGlobalBuffer(pSZ); gSJ.SetGlobalBuffer(pSJ);
++    GlobalTensor<uint32_t> gXY;                                     // [v2221] f16s 打包面
++    gXY.SetGlobalBuffer(pXY);
+     gQX.SetGlobalBuffer(pQX); gQY.SetGlobalBuffer(pQY); gQZ.SetGlobalBuffer(pQZ); gQJ.SetGlobalBuffer(pQJ);
+     gCN.SetGlobalBuffer(pCN);
+     GlobalTensor<float> gHO, gHC;
+@@ -4650,9 +4809,11 @@
+                 u.cAcc.SetValue((uint32_t)cid, (float)(slot + 1));
+                 dst = u.cMy.GetValue((uint32_t)cid) + slot;
+             }
+-            if (f16s) {                               // [v2102] 半精度面（仅 D=2/fp16 档）；fp32 档一字未动
+-                hSX[(uint32_t)dst] = RadiusHalfFromFloat<half>(vx);
+-                hSY[(uint32_t)dst] = RadiusHalfFromFloat<half>(vy);
++            if (f16s) {                               // [v2221 · S4PACK] (x, y) 打包成 1 个 4 B 字
++                //   x 低 16 位 / y 高 16 位，与旧 `hSX`/`hSY` 两个 half 面**逐位同值**
++                //   （同一个 `RadiusF32ToF16Bits`）⇒ 逐点 GM 标量存 3 次（x + y + j）降到 2 次（打包 + j）。
++                pXY[(uint32_t)dst] = (uint32_t)RadiusF32ToF16Bits(vx) |
++                                     ((uint32_t)RadiusF32ToF16Bits(vy) << 16);
+             } else {
+                 pSX[(uint32_t)dst] = vx;
+                 pSY[(uint32_t)dst] = vy;
+@@ -4735,6 +4896,17 @@
+     uint32_t spPbase = 4u;
+     int32_t  spLeg96 = 0;     // [v2051 · TOP-2] 自检 0 号腿（nn=96 / nb=3）是否通过
+     int32_t sCell[27]; int32_t sCnt[27];
++    // ===== [v2221 · S4PACK] 解交错字节坡道 `u.rmp[i] = 8i`（i < rampL），每核只建一次 =====
++    //   只与下标有关、与数据无关 ⇒ 不能在格组循环里重建（c3 一组 ~26 格，重建会把收益吃光）。
++    if (f16s) {
++        for (int32_t j = 0; j < 8; ++j) { u.rmp.SetValue((uint32_t)j, (int32_t)(j * 8)); }
++        PipeBarrier<PIPE_ALL>();                       // S 写坡道 → V 倍长 `Adds`
++        for (int32_t sp = 8; sp < RadiusCsrUB<DD>::rampL; sp <<= 1) {
++            Adds(u.rmp[(uint32_t)sp], u.rmp[0], (int32_t)(sp * 8), (uint32_t)sp);
++            PipeBarrier<PIPE_V>();                     // 相邻 UB 读写（纪律 0）
++        }
++        PipeBarrier<PIPE_ALL>();                       // V 写坡道 → 阶段 5 的 `Gather` 读
++    }
+     for (int32_t c = cB; c < cE; ++c) {
+         const int32_t cLo = (int32_t)u.qOff.GetValue((uint32_t)c);
+         const int32_t cHi = (int32_t)u.qOff.GetValue((uint32_t)(c + 1));
+@@ -4826,60 +4998,68 @@
+                 }
+                 DataCopyPad(u.ppj, gSJ[(uint32_t)hstart], {1u, (uint32_t)(real * 4), 0u, 0u, 0u}, padF);
+             } else if (f16s) {
+-                // ===== [v2118 · 变量 2] fp16 档池装填：成组 DMA → 1 道 barrier → 成组 Cast/标量尾 =====
+-                //   父包逐格调 2 次 `RadiusCsrPoolLoadH`，每次自带 2 道 `PipeBarrier<PIPE_ALL>` + ≤15 lane 标量尾
+-                //   ⇒ c3 每格 4 道全排空，一核 ~26 格 = 104 道；且 MTE2 完全串行（下一条 DMA 要等上一次 Cast 落地）。
+-                //   本式把**同一面**所有格的 half 块先连续 DMA 进 `hPl`（容量 4096 半 lane，放不下才分组），
+-                //   1 道 barrier 后成组 Cast + 标量尾；两面各一轮 ⇒ 每格摊到的 drain 从 4 道降到 ~3/组。
+-                //   staging 偏移按 `roundup16(cnt)` 推进、池目标偏移按 `roundup8(cnt)` 推进，互不影响；
+-                //   池里 `[cnt, roundup8(cnt))` 的间隙仍是投毒值 ⇒ 与父包语义逐位一致。
+-                const int32_t hcap = 4096;                       // = `u.row32` 的 16 位视图容量
++                // ===== [v2221 · S4PACK] half2 面池装填：一个 4 B 面 DMA + 向量化解交错 =====
++                //   阶段 4 已把 (x, y) 打包成一个 4 B 字，所以这里只搬**一个**面：
++                //   `[sxOff, sxOff + 4n)` 恰好是旧 `hSX`/`hSY` 两个 `2n` 面的字节和
++                //   ⇒ `o0` 布局 / `sjOff` 起点 / `workspace` 逐字节未变。
++                //   解交错：`Cast` 成 `2*ch` 个**交错** fp32（落 `u.ppz` —— `DD==2` 全程死区，
++                //   与 `cidA` 别名但阶段 2/4 已用完），再用预建坡道各 `Gather` 一次：
++                //   `base = 0 B` 取 x、`base = 4 B` 取 y。
++                //   `Cast`/`Gather` 只写到 `bulk = ccnt & ~7` lane ⇒ 池里 `[ccnt, roundup8(ccnt))`
++                //   仍是 `POISON`（与 fp32 档同语义）；`bulk` 之后 ≤7 点用 UB 标量补。
++                const int32_t hcap2 = 4096;                    // `u.row32` 的 32 位视图容量（= pcap 个 half2）
++                const int32_t CH = RadiusCsrUB<DD>::rampL;     // 每块解交错的 half2 lane 数 = 坡道长度
++                LocalTensor<uint32_t> p32 = u.row32.template ReinterpretCast<uint32_t>();
++                LocalTensor<uint32_t> rE = u.rmp.template ReinterpretCast<uint32_t>();
+                 int32_t so[28]; int32_t dof[28];
+-                int32_t cst[28];                                 // [v2177] 每个 run 的 GM 起点只读一次（nsl <= 27）
++                int32_t cst[28];
+                 for (int32_t s = 0; s < nsl; ++s) {
+-                    cst[s] = u.cOff.GetValue((uint32_t)sCell[s]); // 父包在 2 个面 + j 面各读一次 = 3nsl 次 UB 标量读
++                    cst[s] = u.cOff.GetValue((uint32_t)sCell[s]);
+                 }
+                 int32_t s0 = 0, wrg = 0;
+                 while (s0 < nsl) {
+                     int32_t s1 = s0, tot = 0;
+                     while (s1 < nsl) {
+-                        const int32_t need = (sCnt[s1] + 15) & ~15;
+-                        if (s1 > s0 && (tot + need) > hcap) { break; }
++                        const int32_t need = (sCnt[s1] + 7) & ~7;
++                        if (s1 > s0 && (tot + need) > hcap2) { break; }
+                         tot += need; ++s1;
+                     }
+                     {
+                         int32_t acc = 0, w2 = wrg;
+                         for (int32_t s = s0; s < s1; ++s) {
+                             so[s - s0] = acc; dof[s - s0] = w2;
+-                            acc += (sCnt[s] + 15) & ~15;
++                            acc += (sCnt[s] + 7) & ~7;
+                             w2  += (sCnt[s] + 7) & ~7;
+                         }
+                         wrg = w2;
+                     }
+-                    for (int32_t d2 = 0; d2 < 2; ++d2) {
+-                        GlobalTensor<half> gmH;
+-                        gmH.SetGlobalBuffer(reinterpret_cast<__gm__ half *>(b0 + ((d2 == 0) ? sxOff : syOff)));
+-                        for (int32_t s = s0; s < s1; ++s) {
+-                            const int32_t ccnt = sCnt[s];
+-                            const int32_t cstart = cst[s];
+-                            DataCopy(hPl[so[s - s0]], gmH[(uint32_t)cstart], (uint32_t)((ccnt + 15) & ~15));
++                    for (int32_t s = s0; s < s1; ++s) {
++                        DataCopy(p32[so[s - s0]], gXY[(uint32_t)cst[s]],
++                                 (uint32_t)((sCnt[s] + 7) & ~7));      // 长度恒 32 B 整数倍
++                    }
++                    PipeBarrier<PIPE_ALL>();             // MTE2 落地 -> V/S 读 staging
++                    for (int32_t s = s0; s < s1; ++s) {
++                        const int32_t ccnt = sCnt[s];
++                        const int32_t bulk = ccnt & ~7;   // 只覆写真实 lane（间隙保投毒）
++                        const int32_t sp0 = 2 * so[s - s0];      // staging 的 half lane 起点
++                        const int32_t dp0 = dof[s - s0];
++                        for (int32_t t0 = 0; t0 < bulk; t0 += CH) {
++                            const int32_t ch = ((bulk - t0) < CH) ? (bulk - t0) : CH;
++                            Cast(u.ppz, hPl[sp0 + 2 * t0], RoundMode::CAST_NONE, (uint32_t)(2 * ch));
++                            PipeBarrier<PIPE_V>();               // Cast 写 scratch -> Gather 读
++                            Gather(u.ppx[dp0 + t0], u.ppz, rE, 0u, (uint32_t)ch);
++                            Gather(u.ppy[dp0 + t0], u.ppz, rE, 4u, (uint32_t)ch);
++                            PipeBarrier<PIPE_V>();               // Gather 读 scratch -> 下块 Cast 覆写
+                         }
+-                        PipeBarrier<PIPE_ALL>();             // MTE2 落地 -> V/S 读 staging
+-                        LocalTensor<float> dstP = (d2 == 0) ? u.ppx : u.ppy;
+-                        LocalTensor<uint16_t> hs16 = hPl.template ReinterpretCast<uint16_t>();
+-                        for (int32_t s = s0; s < s1; ++s) {
+-                            const int32_t ccnt = sCnt[s];
+-                            const int32_t bulk = ccnt & ~7;   // [v2177] Cast 粒度 8 lane（=32 B），父包按 16 切 ⇒ 标量尾翻倍
+-                            if (bulk > 0) {
+-                                Cast(dstP[dof[s - s0]], hPl[so[s - s0]], RoundMode::CAST_NONE, (uint32_t)bulk);
+-                            }
+-                            for (int32_t t = bulk; t < ccnt; ++t) {
+-                                dstP.SetValue((uint32_t)(dof[s - s0] + t),
+-                                              RadiusHalf2Float(hs16.GetValue((uint32_t)(so[s - s0] + t))));
+-                            }
++                        for (int32_t t = bulk; t < ccnt; ++t) {
++                            const uint32_t wv = p32.GetValue((uint32_t)(so[s - s0] + t));
++                            u.ppx.SetValue((uint32_t)(dp0 + t),
++                                           RadiusHalf2Float((uint16_t)(wv & 0xFFFFu)));
++                            u.ppy.SetValue((uint32_t)(dp0 + t),
++                                           RadiusHalf2Float((uint16_t)(wv >> 16)));
+                         }
+-                        PipeBarrier<PIPE_ALL>();             // V/S 读 staging -> 下一面 MTE2 覆写
+                     }
++                    PipeBarrier<PIPE_ALL>();             // S/V 读完 staging -> 下一组 MTE2 覆写
+                     s0 = s1;
+                 }
+                 int32_t wrj = 0;                                  // pSJ（fp32）原样逐格 DMA
+@@ -4916,7 +5096,16 @@
+                 DataCopyPad(u.qif, gQJ[(uint32_t)qbase], {1u, (uint32_t)(qm * 4), 0u, 0u, 0u}, padF);
+                 PipeBarrier<PIPE_ALL>();
+                 // ===== [v2041] 查询维批处理：`Tb` 条查询铺进同一轮宽 op（对齐 `RadiusCellExactFast`）=====
+-                const int32_t as = (al > 0u) ? (int32_t)al : 256;   // [v2177] `as = al`（al64 恒 64 lane 对齐 ⇒ 仍 32 B 对齐）
++                // ===== [v2220 · C3AS] c3（`DD == 2 && FP16`）的 `as` 还原闸 =====
++                //   审计 #1（`build/v2220_dropped_wins/REPORT.md` §B2）：`v2188` 用 `as = ceil256(al)`
++                //   （c3 的 `al64 = 576` ⇒ `as = 768`），`v2192` 随 `v2177` 改成 `as = al`（576）
++                //   ⇒ `[PLAT]` c3 60.386 → 65.500 µs。本包只在该格（c3 的编译期签名）恢复旧写法，
++                //   其余格一律保持 `as = al`（逐字节不动）。
++                //   安全性：`al64 % 64 == 0` ⇒ `ceil256(al64) % 64 == 0` ⇒ 槽基址 `tq*as*4` 仍 256 B 对齐；
++                //   `TbB = pcap/as` 保证 `nb*as <= pcap`（`u.dd`/`u.msk` 的 4096 lane 界不变）。
++                const int32_t as = ((DD == 2) && FP16 && (al > 0u))
++                                   ? (int32_t)((al + 255u) & ~255u)          // [v2188] c3 档：ceil256(al)
++                                   : ((al > 0u) ? (int32_t)al : 256);        // [v2177] 其余格：as = al
+                 const int32_t laneB = (int32_t)RadiusCsrUB<DD>::pcap;
+                 int32_t TbB = laneB / (as > 0 ? as : 256);
+                 if (TbB > 16) { TbB = 16; }              // [v2091 · QBT] 4 → 16：`as=256` 时刚好填满 pcap=4096
+@@ -4951,6 +5140,41 @@
+                         if (d) { Add(dB, dB, tgt, (uint32_t)w); PipeBarrier<PIPE_V>(); }
+                     }
+                     if (spOK && a.ignSame) {
++                        // ===== [v2217 · IGNLANE] `ignore_same_index`：距离域 13-op 罚链 → 标量单 lane 屏蔽 =====
++                        //   逐字移植 `v2167-c4-ignlane`；v2202 的 `as = al`（v2177）不改本式语义（槽宽 = al，精确对齐）。
++                        //   代数化（见 NOTES.md §2）：设 p = u.ppj[lane] 为整数、q = qi，
++                        //     t = (p-q)^2 属于 {0,1,4,...} ⇒ Mins(t,1) = [t==0 ? 0 : 1] ⇒ (t-1)*(-1e30) = [t==0 ? +1e30 : 0]
++                        //   ⇒ 整条 6-op 链的净效果**恰好**是 `dB[lane] += 1e30 当且仅当 u.ppj[lane] == qi`。
++                        //   `RadiusSortPoolG` 之后 `u.ppj[0, real)` 是 j **严格升序**（L3666 `Muls(dd, ppj, -1)`，
++                        //   该 Sort32/MrgSort 腿为降序 ⇒ `-j` 降序 = `j` 升序；哨兵 `ppj == -1` 的键被压成
++                        //   `-1e30` ⇒ 落**尾部** `[real, al)`）⇒ `ppj == qi` 至多命中 1 个 lane，二分即得；
++                        //   qi 不在池里 ⇒ hit = -1 ⇒ 不写，与旧链“什么也不加”**同义**。
++                        //   屏蔽值 3.0e38f：旧链给的是 `0 + 1e30 = 1e30`；只要 `r2 < 1e29` 两者都 > r2 ⇒ 掩码逐 bit 相同。
++                        //   `r2 >= 1e29` ⇒ **回退旧链**（判题 r <= 2 ⇒ 结构上到不了；旧链保留 ⇒ 语义零风险）。
++                        //   `pLane[16]` 上界由 v2202 自己的闸门给出：`TbB = pcap/as; if (TbB > 16) TbB = 16;`
++                        //   ⇒ `1 <= nb <= 16` 恒成立（as = al 属于 [64,704]、pcap = 4096/2048；as=64 时预钳值 64 被压回 16）。
++                        if (a.r2 < 1.0e29f) {
++                            int32_t pLane[16];
++                            for (int32_t ts = 0; ts < nb; ++ts) {
++                                const int32_t qi2 = (int32_t)u.qif.GetValue((uint32_t)(q + ts));
++                                const float qf = (float)qi2;
++                                int32_t lo = 0, hi = real - 1, hit = -1;
++                                while (lo <= hi) {
++                                    const int32_t mid = (lo + hi) >> 1;
++                                    const float pv = u.ppj.GetValue((uint32_t)mid);
++                                    if (pv == qf) { hit = mid; break; }
++                                    if (pv < qf) { lo = mid + 1; } else { hi = mid - 1; }
++                                }
++                                pLane[ts] = hit;
++                            }
++                            SetFlag<HardEvent::V_S>(0);   // 距离链写 dB 结束 → 标量写单 lane
++                            WaitFlag<HardEvent::V_S>(0);
++                            for (int32_t ts = 0; ts < nb; ++ts) {
++                                if (pLane[ts] >= 0) { dB.SetValue((uint32_t)(ts * as + pLane[ts]), 3.0e38f); }
++                            }
++                            SetFlag<HardEvent::S_V>(0);   // 标量写 dB → CompareScalar 向量读
++                            WaitFlag<HardEvent::S_V>(0);
++                        } else {
+                         for (int32_t ts = 0; ts < nb; ++ts) {
+                             const int32_t qi2 = (int32_t)u.qif.GetValue((uint32_t)(q + ts));
+                             Adds(tB[ts * as], u.ppj, -(float)(int32_t)qi2, al);
+@@ -4966,6 +5190,7 @@
+                         PipeBarrier<PIPE_V>();
+                         Add(dB, dB, tB, (uint32_t)w);
+                         PipeBarrier<PIPE_V>();
++                        }
+                     }
+                     CompareScalar(u.msk, dB, a.r2, CMPMODE::LE, (uint32_t)w);
+                     PipeBarrier<PIPE_V>();

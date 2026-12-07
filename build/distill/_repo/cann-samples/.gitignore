@@ -1,0 +1,10 @@
+build/
+build-sim/
+build_out/
+CLAUDE.md
+__pycache__/
+*.pyc
+codespell_reports/
+
+# OAT 远程 hook 报告目录
+oat_reports/

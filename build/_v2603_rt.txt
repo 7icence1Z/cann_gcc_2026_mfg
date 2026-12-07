@@ -1,0 +1,110 @@
+﻿3691                 uint64_t svp2 = 0;
+3692                 GatherMask(pk32, rowJ, mkp.template ReinterpretCast<uint32_t>(), true, (uint32_t)(gn * kpad),
+3693                            {1, 1, 0, 0}, svp2);
+3694                 PipeBarrier<PIPE_V>();
+3695                 Cast(pk64, pk32, RoundMode::CAST_NONE, (int32_t)gdma8);
+3696             }
+3697             PipeBarrier<PIPE_V>();
+3698             SetFlag<HardEvent::V_MTE3>(0);                       // [v1975 · C5] 同上（o1 行）
+3699             WaitFlag<HardEvent::V_MTE3>(0);
+3700             {
+3701                 GlobalTensor<int64_t> g1;
+3702                 g1.SetGlobalBuffer(a.o1);
+3703                 DataCopyPad(g1[(uint32_t)(qg * kk)], pk64, {1, (uint32_t)(gdma * 8), 0, 0, 0});
+3704             }
+3705             SetFlag<HardEvent::MTE3_V>(0);
+3706             WaitFlag<HardEvent::MTE3_V>(0);
+3707         }
+3708         if (gdma < gtot) {
+3709             PipeBarrier<PIPE_ALL>();
+3710             for (uint32_t s = gdma; s < gtot; ++s) {
+3711                 const int32_t r = (int32_t)(s / (uint32_t)kk);
+3712                 const int32_t t = (int32_t)(s % (uint32_t)kk);
+3713                 __gm__ int64_t *p0 = a.o0 + (qg * kk + (int64_t)s);
+3714                 __gm__ int64_t *p1 = a.o1 + (qg * kk + (int64_t)s);
+3715                 *p0 = (int64_t)rowI.GetValue((uint32_t)(r * kpad + t));
+3716                 *p1 = (int64_t)rowJ.GetValue((uint32_t)(r * kpad + t));
+3717             }
+3718         }
+3719         PipeBarrier<PIPE_ALL>();
+3720     }
+3721     return true;
+3722     }
+3723 }
+3724 #endif  // RADIUS_HAVE_VEC
+3725 
+3726 template <int DD, bool FP16, bool SMALL_US = false, bool USE_CSR = false>
+3727 __aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+3728                                       int64_t a0, int64_t b0, int64_t a1, int64_t b1) {
+3729 #ifdef RADIUS_HAVE_VEC
+3730     if constexpr (SMALL_US) {
+3731         if (RadiusSmallDirect<DD, FP16>(a, qs0, qs1, a0, b0, a1, b1)) { return; }
+3732     }
+3733     if constexpr (!SMALL_US) {
+3734         bool armWorth = ((float)a.n * (0.156f - 6.0f / 128.0f) - 1400.0f
+3735                          - (float)a.n * 128.0f / (float)a.m) > 0.0f;
+3736         if (a.bx == 1 && a.by == 1 && armWorth &&
+3737             RadiusQueryCells<DD, FP16>(a, qs0, qs1, a0, b0, a1, b1)) { return; }
+3738     }
+3739     // ===== [v1982 · M3] c6 专用臂：全点 UB 驻留 + 命名 `bid/bn` 全局等分 =====
+3740     if constexpr (!SMALL_US && (!USE_CSR || (!FP16 && DD == 2))) {
+3741         if (RadiusUbDirect<DD, FP16>(a, qs0, qs1, a0, b0, a1, b1)) { return; }
+3742     }
+3743     if (a.seg && a.bx > 1 && a.by > 0 && a.n >= 256) {
+3744         if (RadiusRunSegVec<DD, FP16>(a, qs0, qs1, a0, b0, a1, b1)) { return; }
+3745     }
+3746     if constexpr (!FP16) {
+3747         if ((!a.seg || a.bx == 1) && a.n >= 256) {
+3748             if constexpr (!USE_CSR) {
+3749                 if (RadiusTile4Scan<DD, false>(a, qs0, qs1, a0, b0, a1, b1)) { return; }
+3750             }
+3751             if (RadiusGridScan<DD, false>(a, qs0, qs1, a0, b0, a1, b1)) { return; }
+3752             RadiusVecGateScan<DD>(a, qs0, qs1, a0, b0, a1, b1);
+3753             return;
+3754         }
+3755     } else {
+3756         if ((!a.seg || a.bx == 1) && a.n >= 256) {
+3757             if constexpr (!USE_CSR) {
+3758                 if (RadiusTile4Scan<DD, true>(a, qs0, qs1, a0, b0, a1, b1)) { return; }
+3759             }
+3760             if (RadiusGridScan<DD, true>(a, qs0, qs1, a0, b0, a1, b1)) { return; }
+3761             RadiusVecGateScanHalf<DD>(a, qs0, qs1, a0, b0, a1, b1);
+3762             return;
+3763         }
+3764     }
+3765 #endif  // RADIUS_HAVE_VEC
+3766     if (!a.seg && a.qblk > 0) {
+3767         RadiusRunRangeBlocked<DD, FP16>(a, qs0, qs1, a0, b0, a1, b1);
+3768         return;
+3769     }
+3770     int64_t b = 0;
+3771     if (a.by > 0) {
+3772         int64_t lo = 0;
+3773         int64_t hi = a.by - 1;
+3774         while (lo < hi) {
+3775             const int64_t mid = (lo + hi + 1) >> 1;
+3776             if (a.py[mid] <= qs0) {
+3777                 lo = mid;
+3778             } else {
+3779                 hi = mid - 1;
+3780             }
+3781         }
+3782         b = lo;
+3783     }
+3784     for (int64_t i = qs0; i < qs1; ++i) {
+3785         while ((b + 1) < a.by && a.py[b + 1] <= i) {
+3786             ++b;
+3787         }
+3788         const int64_t yb = a.seg ? a.py[b] : 0;
+3789         int64_t xb = 0;
+3790         int64_t xe = a.n;
+3791         int64_t xbe = 0;   // [v313] 本 x 批的右端 = px[b+1]（b < bx 时必然可读）
+3792         if (a.seg) {
+3793             if (b < a.bx) {
+3794                 xb = a.px[b];
+3795                 xbe = a.px[b + 1];
+3796                 xe = a.n;   // [v307] 第一段改成后缀 [px[b], n)，第二段由 pass 循环补 [0, px[b])
+3797             } else {
+3798                 b = a.bx - 1;          // host 已保证 bx >= 1
+3799                 xb = a.px[b];
+3800                 xbe = a.px[b + 1];

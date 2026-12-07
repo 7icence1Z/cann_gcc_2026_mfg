@@ -1,0 +1,133 @@
+--- v545
++++ v551
+@@ -181,6 +181,9 @@
+ //       + 1 张字节偏移表 NBV = 28928 + 12288 + 4096 = 45312 B（44.25 KB，< 64 KB）。
+ //       （恒等下标表 SEGV_OJF 的 [20480,24576) 4 KB 槽位**留空不删**：聊地址会一次性挪动所有槽，
+ //         基线 v355 起就是这条纪律；空槽不花时间，只花地址空间。）
++//   [v551-segwide] 再加一块**整块原面** `SEGV_OWIDE`（48 KB）：它是本路第一次把「按需分块」
++//     变成「整条数组一次搬完」的代价 ⇒ 峰值从 45 344 B 涨到 94 560 B（< 192 KB 硬件上限，
++//     但**不再满足**上面那条「< 64 KB」的自设预算；这是本包唯一的容量代价，已记入 NOTES §2.3）。
+ constexpr int32_t SEGV_NB = 1024;
+ constexpr uint32_t SEGV_OC0 = 0u;
+ constexpr uint32_t SEGV_OC1 = 4096u;
+@@ -198,6 +201,15 @@
+ //   ↑ 末 +32 B 是**真机补位余量**：`blockLen = valid*DD*4` 常常不是 32 B 整数倍（DD=2/valid=1023 ⇒ 8184 B），
+ //     真机把该块补到 32 B ⇒ 最多往后写 31 B。raw 的声明长度只到 SEGV_ORAW+NB*3*4，这 32 B 必须归 raw
+ //     （若让 ix 紧贴，补位会静默改掉偏移表的前 8 项 = 最难查的一类错）。
++// [v551-segwide] 整块原面：`n <= SEGV_WIDE_N` 时一条查询只搬**一次** `[0,n)`，四段 `RadiusSegRange`
++//   共用它 ⇒ 省掉后三段各自的 DMA 描述符 + `SetFlag/WaitFlag` 往返（c2 那条 27.168 µs 的疑似固定开销）。
++//   两条上限同时成立才启用（fail-open：任一不成立就原样退回逐块路，逐字节同 v545）：
++//     ① UB：起点 45376 + (4096*3 + 8)*4 B = 94560 B < 192 KB（`ascend910b` 每 AIV 核 192 KB）
++//     ② 单次 `DataCopyPad` 的 blockLen：n*DD*4 ≤ 4096*3*4 = 49152 B < 65536 B
++//   取 SEGV_WIDE_N = 4096 ⇒ 块号 nb ∈ {0,1024,2048,3072} ⇒ 子张量视图 `vwide[nb*DD]` 的字节偏移
++//   (nb*DD*4 = 8192/12288 的整数倍) 恒落在 32 B 边界上。
++constexpr int32_t SEGV_WIDE_N = 4096;
++constexpr uint32_t SEGV_OWIDE = (uint32_t)((SEGV_OIX + SEGV_NB * 4 + 63u) & ~63u);   // 整块原面起点 (= 45376)
+ constexpr float SEGV_FAR = 1.0e30f;   // 通道面投毒值（= 包内 `GRID_FAR` 同一常量；`RadiusSegRange` 定义在它之前，故另起名）
+ 
+ 
+@@ -275,7 +287,10 @@
+                                       LocalTensor<float> c2, LocalTensor<float> d2,
+                                       LocalTensor<float> tt, LocalTensor<float> raw,
+                                       LocalTensor<uint32_t> ix,
+-                                      LocalTensor<int32_t> sl, LocalTensor<uint8_t> mk) {
++                                      LocalTensor<int32_t> sl, LocalTensor<uint8_t> mk,
++                                      LocalTensor<float> wide, bool wideLoaded) {
++    // [v551-segwide] `wideLoaded == true` ⇒ 调用方已经把 `[0,n)` 整块搬进 `wide`，块 nb 的起点是
++    //   `wide[nb*DD]`；本函数**一次 DMA 都不做**。`false` ⇒ 保持 v545 的逐块载入，逐字节不变。
+     if (hi <= lo || cnt >= cap) { return; }
+     GlobalTensor<float> gx;
+     gx.SetGlobalBuffer(reinterpret_cast<__gm__ float *>(xbase), (uint32_t)(n * DD));
+@@ -289,14 +304,19 @@
+         if (valid <= 0) { break; }
+         const uint32_t nvu = (uint32_t)valid;
+         const uint32_t al = (uint32_t)(((valid + 63) / 64) * 64);   // CompareScalar 要 64 对齐
+-        // ---- ① 连续整块载入（blockCount=1 ⇒ 不存在"每点补 32 B"的落点问题）----
+-        DataCopyExtParams cpp;
+-        cpp.blockCount = 1u;
+-        cpp.blockLen = (uint32_t)(valid * DD) * 4u;   // 字节；非 32 B 倍数只补尾部，我们不读
+-        cpp.srcStride = 0u; cpp.dstStride = 0u; cpp.rsv = 0u;
+-        DataCopyPad(raw, gx[(uint32_t)(nb * DD)], cpp, ppp);
+-        SetFlag<HardEvent::MTE2_V>(0);
+-        WaitFlag<HardEvent::MTE2_V>(0);
++        // ---- ① 取数：整块路线下 `src` 就是 `wide[nb*DD]`（调用方已一次搬完，这里一次 DMA 都不做）----
++        //   `LocalTensor<T> x = y[off]` 是子张量视图（非元素），形态同 v110/v113/v133 真机 8/8 用过的写法。
++        LocalTensor<float> src = (wideLoaded ? wide[(uint32_t)(nb * DD)] : raw);
++        if (!wideLoaded) {
++            // ---- 连续整块载入（blockCount=1 ⇒ 不存在"每点补 32 B"的落点问题）----
++            DataCopyExtParams cpp;
++            cpp.blockCount = 1u;
++            cpp.blockLen = (uint32_t)(valid * DD) * 4u;   // 字节；非 32 B 倍数只补尾部，我们不读
++            cpp.srcStride = 0u; cpp.dstStride = 0u; cpp.rsv = 0u;
++            DataCopyPad(raw, gx[(uint32_t)(nb * DD)], cpp, ppp);
++            SetFlag<HardEvent::MTE2_V>(0);
++            WaitFlag<HardEvent::MTE2_V>(0);
++        }
+         // ---- ② 按字节偏移表拆出 DD 个通道面（紧密排列：1 点 = 1 个 float）----
+         //   通道面整段投毒 GRID_FAR 再 Gather（= 包内 `RadiusGridScan` 已验证搬运形态 L1405-1412 逐字同形）：
+         //   这样 [valid, al) 的残留通道恒为 1e30 ⇒ d2 = inf ⇒ 掩码位 0，不依赖"上一块残留值是什么"。
+@@ -304,9 +324,9 @@
+         Duplicate(c1, SEGV_FAR, (uint32_t)SEGV_NB);
+         if (DD == 3) { Duplicate(c2, SEGV_FAR, (uint32_t)SEGV_NB); }
+         PipeBarrier<PIPE_V>();
+-        Gather(c0, raw, ix, 0u, nvu);
+-        Gather(c1, raw, ix, 4u, nvu);
+-        if (DD == 3) { Gather(c2, raw, ix, 8u, nvu); }
++        Gather(c0, src, ix, 0u, nvu);
++        Gather(c1, src, ix, 4u, nvu);
++        if (DD == 3) { Gather(c2, src, ix, 8u, nvu); }
+         PipeBarrier<PIPE_V>();     // Gather 写通道面 -> Adds/Mul 读通道面
+         // d2 的累加次序与 `RadiusDist2` 逐位相同：(a0^2 + a1^2) [+ a2^2]
+         Adds(d2, c0, -y0, al);
+@@ -406,28 +426,47 @@
+                 if (e < ntab) { vix.SetValue((uint32_t)e, (uint32_t)e * st); }
+                 PipeBarrier<PIPE_ALL>();
+             }
++            // ---- [v551-segwide] 整块载入：一条查询只搬一次 `[0,n)`，下面的四段共用 ----
++            //   门（fail-open）：n > SEGV_WIDE_N 时 wide=false ⇒ 四段各自按 v545 的逐块 DMA 走。
++            //   位置在造表之后、区域 1 之前：与 v545 的"每段自己搬"相比，搬运次数 4 → 1，
++            //   而造表 / 三区的控制流、判据、写回顺序一个字都没动。
++            const bool wide = (n > 0) && (n <= (int64_t)SEGV_WIDE_N);
++            LocalTensor<float> vwide(TPosition::VECCALC, SEGV_OWIDE, (uint32_t)(SEGV_WIDE_N * 3 + 8));
++            if (wide) {
++                GlobalTensor<float> gxw;
++                gxw.SetGlobalBuffer(reinterpret_cast<__gm__ float *>(xbase), (uint32_t)(n * DD));
++                DataCopyPadExtParams<float> pppw;
++                pppw.isPad = false; pppw.leftPadding = 0u; pppw.rightPadding = 0u; pppw.paddingValue = 0.0f;
++                DataCopyExtParams cpw;
++                cpw.blockCount = 1u;
++                cpw.blockLen = (uint32_t)(n * DD) * 4u;   // ≤ 4096*3*4 = 49152 B < 65536
++                cpw.srcStride = 0u; cpw.dstStride = 0u; cpw.rsv = 0u;
++                DataCopyPad(vwide, gxw[0], cpw, pppw);
++                SetFlag<HardEvent::MTE2_V>(0);
++                WaitFlag<HardEvent::MTE2_V>(0);
++            }
+             // ---- 区域 1：数本批命中 c（只数不写，截到 k+1）----
+             int64_t c = 0;
+             RadiusSegRange<DD>(xbase, xb, xbe, n, i, y0, y1, y2, r2, ignSame, false, k + 1,
+                                0, o0, o1, a0, b0, a1, b1, c,
+-                               vc0, vc1, vc2, vd2, vtt, vraw, vix, vsl, vmk);
++                               vc0, vc1, vc2, vd2, vtt, vraw, vix, vsl, vmk, vwide, wide);
+             const int64_t ch = (c < k) ? c : k;
+             // ---- 区域 2：头 = 全数组升序 [0,n) 的前 ch 个命中 ----
+             int64_t cntv = 0;
+             if (ch > 0) {
+                 RadiusSegRange<DD>(xbase, 0, n, n, i, y0, y1, y2, r2, ignSame, true, ch,
+                                    slot, o0, o1, a0, b0, a1, b1, cntv,
+-                                   vc0, vc1, vc2, vd2, vtt, vraw, vix, vsl, vmk);
++                                   vc0, vc1, vc2, vd2, vtt, vraw, vix, vsl, vmk, vwide, wide);
+             }
+             // ---- 区域 3：尾 = [xbe,n) 升序 ++ [0,xb) 升序，攒满 k 即停 ----
+             if (cntv < k) {
+                 RadiusSegRange<DD>(xbase, xbe, n, n, i, y0, y1, y2, r2, ignSame, true, k,
+                                    slot, o0, o1, a0, b0, a1, b1, cntv,
+-                                   vc0, vc1, vc2, vd2, vtt, vraw, vix, vsl, vmk);
++                                   vc0, vc1, vc2, vd2, vtt, vraw, vix, vsl, vmk, vwide, wide);
+                 if (cntv < k) {
+                     RadiusSegRange<DD>(xbase, 0, xb, n, i, y0, y1, y2, r2, ignSame, true, k,
+                                        slot, o0, o1, a0, b0, a1, b1, cntv,
+-                                       vc0, vc1, vc2, vd2, vtt, vraw, vix, vsl, vmk);
++                                       vc0, vc1, vc2, vd2, vtt, vraw, vix, vsl, vmk, vwide, wide);
+                 }
+             }
+             cnt = cntv;

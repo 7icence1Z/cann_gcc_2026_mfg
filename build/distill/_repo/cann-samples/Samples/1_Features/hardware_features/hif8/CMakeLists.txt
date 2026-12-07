@@ -1,0 +1,35 @@
+# ----------------------------------------------------------------------------
+# This program is free software, you can redistribute it and/or modify it.
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This file is a part of the CANN Open Software.
+# Licensed under CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING
+# BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+# ----------------------------------------------------------------------------
+
+cann_sample_check_arch(dav-3510)
+
+# quantize
+add_executable(quantize_hif8_demo quantize_custom.asc)
+target_compile_options(quantize_hif8_demo PRIVATE
+    "$<$<COMPILE_LANGUAGE:ASC>:--npu-arch=${NPU_ARCH}>"
+    "$<$<COMPILE_LANGUAGE:ASC>:-O3>"
+)
+target_link_libraries(quantize_hif8_demo
+    PRIVATE
+    m
+    dl
+    platform
+    tiling_api
+)
+install(TARGETS quantize_hif8_demo
+    RUNTIME DESTINATION 1_Features/hardware_features/hif8
+)
+install(DIRECTORY
+    ${CMAKE_CURRENT_SOURCE_DIR}/scripts/
+    DESTINATION 1_Features/hardware_features/hif8/scripts
+    FILES_MATCHING
+    PATTERN "*.py"
+)

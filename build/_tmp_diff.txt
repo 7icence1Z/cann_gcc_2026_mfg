@@ -1,0 +1,60 @@
+--- insert a[2563:2562] b[2563:2571]
+  +     //   ===== [v2207 · 唯一变量 A-①] 发布行 `-1` 预填：每查询 1 次 → **每核 1 次** =====
+  +     //   `cS` 是本核全部查询的发布行（`tot8 = nq*kk8` 个 float，入口已闸 `tot8 <= 1024 == cS 容量`），
+  +     //   每行在本核生命周期内只被写一次 ⇒ 预填只需在**批次循环之前**做一次。
+  +     //   父包把它放在批次循环里、每查询一次（非 `segA` 落在 `tmpf[t*asw]`，`segA` 落在 `cS[rowOff]`），
+  +     //   那是 `rem` 条 32-lane 的向量 op（每条 ≥73 cycle 的独立 op 价，与 lane 数无关）。
+  +     //   落点 `oIX` 与 `ixs`/`pmsk` 同址：`ixs`/`pmsk` 的**最后一次**读是上面的解交错
+  +     //   （`GatherMask` DD==2 / `Gather` DD==3），其后的 `PipeBarrier<PIPE_V>` 已保证 WAR 安全。
+  +     Duplicate(cS, -1.0f, tot8i);
+  +     PipeBarrier<PIPE_V>();
+--- insert a[2571:2570] b[2580:2584]
+  +     //   ===== [v2207 · 唯一变量 B] 段指针缓存 =====
+  +     //   `a.px`/`a.py` 是 `__gm__ int64_t *`（本文件 L27-28）⇒ 每次下标都是 **GM 标量读（≈73 cycle）**。
+  +     //   父包在每查询里读 3 次（`py[scB+1]` 判据 + `px[scB]` + `px[scB+1]`）。而这两张表都是**常量**，
+  +     //   `scB` 单调不减、段内不变 ⇒ 三次读的值在段内恒同，只需**换段时**重读一次。
+  +     int64_t cSeg = -1, cXb = 0, cXbe = 0, cPyN = 0;
+--- replace a[2656:2661] b[2670:2670]
+  -             if (!segA) {
+  -                 Duplicate(tmpf[t * asw], -1.0f, kk8i);   // 尾部空槽 -1（只 kk8 格，1 repeat/查询）
+  -             } else {
+  -                 // [v2136] 三区序要重排，-1 的预填必须落在**发布行** `cS` 上（`tmpf` 在这一支不用）
+  -                 Duplicate(cS[(uint32_t)((q0 + (int64_t)t) * kk8)], -1.0f, kk8i);
+  -             }
+  +             //   [v2207 · 唯一变量 A-②] 每查询一次的 `-1` 预填已上提到本函数上方（每核一次）。
+--- replace a[2668:2668] b[2677:2681]
+  -             GatherMask(tmpf[t * asw].template ReinterpretCast<int32_t>(),
+  +             //   ===== [v2207 · 唯一变量 A-③] 压实**直写发布行**，删掉每查询一次的 32-lane 拷贝 =====
+  +             //   等价的三个前提：① A-① 已把本核全部 `cS` 行铺满 `-1`；② `GatherMask` 覆写前
+  +             //   `rsvdCnt` 个槽、尾巴保持原值；③ `rowOff = (q0+t)*kk8`，而 `kk8 % 8 == 0`
+  +             //   ⇒ 行基址 32 B 对齐（`oIX` 自身是 512 的倍数，见 UB 布局）。
+  +             GatherMask(cS[(uint32_t)((q0 + (int64_t)t) * kk8)].template ReinterpretCast<int32_t>(),
+--- replace a[2672:2677] b[2685:2685]
+  -         PipeBarrier<PIPE_V>();                       // GatherMask → Adds
+  -         for (int32_t t = 0; t < rem; ++t) {
+  -             const uint32_t rowOff = (uint32_t)((q0 + (int64_t)t) * kk8);
+  -             Adds(cS[rowOff], tmpf[t * asw], 0.0f, kk8i);      // 发布前 kk8 个浮点点号（纯拷贝）
+  -         }
+  -         PipeBarrier<PIPE_V>();                       // 读 tmpf ⇒ 下一轮 Duplicate 覆写它（WAR）
+  +         PipeBarrier<PIPE_V>();                       // GatherMask ⇒ 下一轮(CompareScalar 覆写 mk8)
+--- replace a[2711:2711] b[2719:2730]
+  -             while ((scB + 1) < a.by && a.py[scB + 1] <= qi) { ++scB; }   // 与标量支 L3263 同式
+  +             //   ===== [v2207 · 唯一变量 B] 段指针 GM 读 3/查询 → 每个段一次 =====
+  +             if (cSeg < 0) {                          // 本核第一查询：三笔读全做一次
+  +                 if ((scB + 1) < a.by) { cPyN = a.py[scB + 1]; }
+  +                 if (scB < a.bx) { cXb = a.px[scB]; cXbe = a.px[scB + 1]; }
+  +                 cSeg = scB;
+  +             }
+  +             while ((scB + 1) < a.by && cPyN <= qi) {  // 判据用缓存（与 L3263 同式，只是不重读）
+  +                 ++scB;
+  +                 if (scB < a.bx) { cXb = a.px[scB]; cXbe = a.px[scB + 1]; }
+  +                 cPyN = ((scB + 1) < a.by) ? a.py[scB + 1] : cPyN;
+  +                 cSeg = scB;
+  +             }
+--- replace a[2715:2716] b[2734:2735]
+  -                 xb  = a.px[scB];
+  -                 xbe = a.px[scB + 1];
+  +                 xb  = cXb;
+  +                 xbe = cXbe;
+--- insert a[2719:2718] b[2738:2738]
+  +                 cSeg = -1;                           // 钳位支极罕见（by == bx 且走到末段外）：退回直读

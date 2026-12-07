@@ -1,0 +1,163 @@
+    // ============================================================================================
+    //   [v2313] c5-flatq3-3d 几何 v3：**枚举 40 的因子三元组**取自适应格子 + **建表前一次性升 3D**，
+    //   全程没有整臂拒门。改掉 T103 暴露的结构性坑（v2305 = `flatq3-2d`，判题 c5 仍是 201.120 = 零变化）：
+    //     ① **删掉 `est` 整臂拒门**。v2305 里 `if (!(est < (float)(RES - PB))) { return false; }`：
+    //        2D `8x5` 在 z 上完全无界（`nax == 2`），判题 c5 是 3D 点云，只要 `r/L >= 0.085` 就
+    //        `e2*65536*1.15 + 256 >= 6400` ⇒ **臂一进门就退**，一个查询都没算（= 读数与基线同值）。
+    //        现在 `est` **只用来选格子/段数**，永远不据它 `return false`。
+    //     ② **把"建表溢出 ⇒ 逐查询扫全量 `n`"从整臂级压到单段级**：本核的格按主轴切 `S` 段，
+    //        每段单独建一份驻留表（`±rc` 窗）并只处理落该段的查询 ⇒ 一段爆只影响那一段。
+    //        `S` 由 `est` 选（1/2/4/8），**不设整体拒门**。若 2D 挤不进 UB（`est >= lim`），
+    //        **建表之前**先测 z bbox 再按 3D 枚举重选格子（2D 的 `8x5` 在 z 上无界 ⇒ 三维簇云必爆）。
+    //        ⚠️ 试过"溢出后翻倍段数重试"，段重试要靠**行级幂等**才安全，实测丢查询（`Σnq < m`）
+    //        ⇒ 已收回，一轮定几何（见 NOTES §5）。
+    //     ③ 格子不再写死 `8x5`：`t_a = 2rc/span_a`，枚举 `(dx,dy,dz)`（`dx*dy*dz == 40`）取
+    //        `Π(1/d_a + t_a)` 最小者。**沿 z 退化的柱子点云**（`xy` 投影是一个点）会被自动选成
+    //        `(2,2,10)` 这类"只切 z"的格子 —— 写死的 `8x5` 在那类点云上必爆。
+    //     ④ `nax` **恒为 3**：三个轴一起过滤（`span <= 0` 的轴开 `±FLT_MAX` = 不过滤）。
+    //   **覆盖性**：段窗 `[w0, w1]`，相邻段共用**同一个 float 表达式**算出的边 ⇒ 首尾相接；
+    //   `RadiusFq3In` 的掩码是双端闭（`((v-lo)*(v-hi)) <= 0`）⇒ 正好落在共享边上的查询会被
+    //   两段各认领一次（行重写幂等、`diff == 0`），但**绝不漏**；若要"严格一次"只能留缝 ⇒ 必丢查询。
+    //   点窗 `[w0-rc, w1+rc]` **就是最紧的保守窗**（查询全 >= w0 ⇒ 比 `w0-rc` 更低的点距任何查询
+    //   都 > rc）⇒ 不漏点、只是偶许多收。**决策全程与 `bid` 无关**（40 核同进同出，禁止核间分歧）。
+    // ============================================================================================
+    const float lim = (float)(RES - PB);
+    const float gtt0 = 2.0f * rc / ex1, gtt1 = 2.0f * rc / ey1;
+    const int32_t divs[8] = {1, 2, 4, 5, 8, 10, 20, 40};
+    const int32_t nax = 3;
+    int32_t nd[3] = {8, 5, 1};
+    int32_t ax = 0, S = 1;
+    float gsc[3] = {ex1, ey1, 0.0f};
+    float goc[3] = {xlo - epsx, ylo - epsy, 0.0f};
+    float gtc[3] = {gtt0, gtt1, 0.0f};
+    float est = 0.0f, zhi = 0.0f, zlo = 0.0f, ez1 = 0.0f;
+    int32_t zdone = 0;
+    {   // 2D 枚举：z 跨度未测 ⇒ `dz == 1` 且 z 因子取 1（= z 上不过滤，等价于 v2305 的 nax=2）
+        float bf = 3.402823466e38f;
+        for (int32_t i = 0; i < 8; ++i) {
+            const int32_t dx = divs[i], dy = 40 / divs[i];
+            const float f = (1.0f / (float)dx + gtt0) * (1.0f / (float)dy + gtt1);
+            if (f < bf) { bf = f; nd[0] = dx; nd[1] = dy; nd[2] = 1; }
+        }
+        est = bf * (float)n * 1.15f + 256.0f;
+        ax = ((1.0f / (float)nd[0] + gtt0) >= (1.0f / (float)nd[1] + gtt1)) ? 0 : 1;
+    }
+    for (int32_t c = 1; c <= 8; c <<= 1) {
+        const float f0 = 1.0f / (float)(nd[0] * ((ax == 0) ? c : 1)) + gtt0;
+        const float f1 = 1.0f / (float)(nd[1] * ((ax == 1) ? c : 1)) + gtt1;
+        S = c;
+        est = f0 * f1 * (float)n * 1.15f + 256.0f;
+        if (est < lim) { break; }
+    }
+    int32_t segTotal = 1;
+    GlobalTensor<int64_t> g0, g1;
+    g0.SetGlobalBuffer(a.o0);
+    g1.SetGlobalBuffer(a.o1);
+    const float FMAX = 3.402823466e38f;
+    float pl1[3], ph1[3], ql1[3], qh1[3];
+    int32_t ovf = 0, fout = 0;
+    //   —— 2D 撑不住（`est >= lim`）⇒ **建表前一次性升 3D**：先测 z bbox（复用 `xmx/xmn` 两槽，只
+    //   `Gather` z 平面；本来"z 上无界"的窗口就是 v2305 的漏点源），再枚举 `(dx,dy,dz)`。
+    //   ⚠️ 这一步必须在**任何建表/写行之前**做完：试过"溢出后重试"，段重试要靠行级幂等，
+    //   实测会丢查询（`Σnq < m` ⇒ 行没人写）⇒ 收回。一轮定几何，溢出只走 v2305 的 `fall` 网络。
+    if (zdone == 0 && est >= lim) {
+        {
+            int32_t fz = 1;
+            for (int32_t qb = 0; qb < m; qb += PB) {
+                const int32_t ln = (m - qb < PB) ? (m - qb) : PB;
+                RadiusCsrLoadPts<3, true>(raw, hlf, a.y, (int64_t)qb, ln);
+                Gather(zf, raw, ru, 8u, (uint32_t)ln);
+                if (ln < PB) {
+                    PipeBarrier<PIPE_ALL>();
+                    const float z0v = zf.GetValue(0u);
+                    for (int32_t s = ln; s < PB; ++s) { zf.SetValue((uint32_t)s, z0v); }
+                    PipeBarrier<PIPE_ALL>();
+                } else {
+                    PipeBarrier<PIPE_V>();
+                }
+                if (fz != 0) {
+                    Adds(xmx, zf, 0.0f, (uint32_t)PB);
+                    Adds(xmn, zf, 0.0f, (uint32_t)PB);
+                    PipeBarrier<PIPE_V>();
+                    fz = 0;
+                } else {
+                    RadiusFq3MaxAcc(xmx, zf, tpx, (uint32_t)PB);
+                    RadiusFq3MinAcc(xmn, zf, tpx, (uint32_t)PB);
+                }
+            }
+            RadiusFq3FoldMax(xmx, f64, tpx);
+            WholeReduceMax(rd, f64, (uint64_t)64, (uint8_t)1, 1, 1, 8);
+            PipeBarrier<PIPE_ALL>();
+            zhi = rd.GetValue(0u);
+            RadiusFq3FoldMin(xmn, f64, tpx);
+            Muls(f64, f64, -1.0f, (uint32_t)64);
+            PipeBarrier<PIPE_V>();
+            WholeReduceMax(rd, f64, (uint64_t)64, (uint8_t)1, 1, 1, 8);
+            PipeBarrier<PIPE_ALL>();
+            zlo = -rd.GetValue(0u);
+            zdone = 1;
+            const float ez = zhi - zlo;
+            if (!(ez > 0.0f) || !(ez < FMAX)) { return false; }   // z 上退化（平面云）⇒ 让位，不硬撑
+            const float epsz = ez * 1e-4f + 1e-6f;
+            ez1 = ez + 2.0f * epsz;
+            gsc[2] = ez1; goc[2] = zlo - epsz; gtc[2] = 2.0f * rc / ez1;
+            float bf = 3.402823466e38f;
+            for (int32_t i = 0; i < 8; ++i) {
+                for (int32_t j = 0; j < 8; ++j) {
+                    const int32_t dx = divs[i], dy = divs[j], dxy = dx * dy;
+                    if (dxy > 40 || (40 % dxy) != 0) { continue; }
+                    const int32_t dz = 40 / dxy;
+                    const float f = (1.0f / (float)dx + gtt0) * (1.0f / (float)dy + gtt1) *
+                                    (1.0f / (float)dz + gtc[2]);
+                    if (f < bf) { bf = f; nd[0] = dx; nd[1] = dy; nd[2] = dz; }
+                }
+            }
+            const float gfa = 1.0f / (float)nd[0] + gtt0, gfb = 1.0f / (float)nd[1] + gtt1,
+                        gfc = 1.0f / (float)nd[2] + gtc[2];
+            ax = (gfa >= gfb) ? ((gfa >= gfc) ? 0 : 2) : ((gfb >= gfc) ? 1 : 2);
+            for (int32_t c = 1; c <= 8; c <<= 1) {
+                const float f0 = 1.0f / (float)(nd[0] * ((ax == 0) ? c : 1)) + gtt0;
+                const float f1 = 1.0f / (float)(nd[1] * ((ax == 1) ? c : 1)) + gtt1;
+                const float f2 = 1.0f / (float)(nd[2] * ((ax == 2) ? c : 1)) + gtc[2];
+                S = c;
+                est = f0 * f1 * f2 * (float)n * 1.15f + 256.0f;
+                if (est < lim) { break; }
+            }
+        }
+    }                                     // 升 3D 结束（建表之前）
+    segTotal = S;                         // [FQ3ANCHOR] 压测探针锚点（= 本核最终段数）
+    for (int32_t att = 0; att < 1; ++att) {   // 单轮（只为复用既有缩进/收尾；编译器会抹掉）
+        //   `hard` **恒真**：一轮定几何；若仍溢出，就是"本核驻留集 > UB"的**结构性不可行**
+        //   （见 NOTES §3 的容量算术）⇒ 走 v2305 已验证的 `fall` 网络：只把这**一段**的查询
+        //   改成扫全部 `n` 点（不再整臂让位，也不再翻段号）。
+        const bool hard = 1;
+        ovf = 0;
+        int32_t nb[3] = {nd[0], nd[1], nd[2]};
+        nb[ax] = nd[ax] * S;
+        const int32_t ia0 = bid % nd[0], ia1 = (bid / nd[0]) % nd[1], ia2 = bid / (nd[0] * nd[1]);
+        const float gsp0 = gsc[0] / (float)nb[0], gsp1 = gsc[1] / (float)nb[1], gsp2 = gsc[2] / (float)nb[2];
+        for (int32_t sg = 0; sg < S; ++sg) {
+            const int32_t bd0 = (ax == 0) ? (ia0 * S + sg) : ia0;
+            const int32_t bd1 = (ax == 1) ? (ia1 * S + sg) : ia1;
+            const int32_t bd2 = (ax == 2) ? (ia2 * S + sg) : ia2;
+            const int32_t bd[3] = {bd0, bd1, bd2};
+            const float gspv[3] = {gsp0, gsp1, gsp2};
+            for (int32_t k = 0; k < 3; ++k) {
+                if (gsc[k] <= 0.0f) {
+                    pl1[k] = -FMAX; ph1[k] = FMAX; ql1[k] = -FMAX; qh1[k] = FMAX;
+                    continue;
+                }
+                const float w0 = goc[k] + (float)bd[k] * gspv[k];
+                //   段边界**必须用同一个表达式算两次**：`w1` 绝不写成 `w0 + sp`。
+                //   `w0+sp` 与相邻段的 `w0` 只差 1 ulp，量化过的查询正好落在缝隙上就会被**两段同时
+                //   认领**（实测 `Σnq = m + 1..117`）。同式求值 ⇒ 相邻段共享同一个 float ⇒ 严格不相交。
+                const float w1 = goc[k] + (float)(bd[k] + 1) * gspv[k];
+                const bool last = (bd[k] + 1 == nb[k]);
+                //   **窗口就是紧的**：`w0 - rc` / `w1 + rc` 已是我们能给的**最大**范围 ——
+                //   比 `w0 - rc` 更低的点距任何查询都 > rc（查询全 >= w0），比 `w1 + rc` 更高的同理。
+                //   v2305 在首格用 `w0 - rc - span`（多留一个整跨度）、末格用 `+FLT_MAX`，纯属多收点、多吃容量。
+                pl1[k] = w0 - rc;
+                ph1[k] = w1 + rc;
+                ql1[k] = w0;
+                qh1[k] = last ? FMAX : w1;
+            }

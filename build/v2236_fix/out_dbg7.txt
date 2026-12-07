@@ -1,0 +1,11 @@
+段长: LOADX=8192 P1X=8192 POOLX=8200
+LOADX 与真 x 逐位一致率 = 1.000000  零车道数 = 8  位置=[ 505 2214 3248 3443 4021 4543 4629 6047]
+LOADJ 是否 4*i = False
+P1X 零车道数 = 8 位置=[2786 3968 4696 4839 5240 5607 5663 6671] 首元素=[ -91.5 -120.   -96.5 -161.5]
+P1X 哨兵车道数 = 0 位置=[]
+P1J 前 8 = [ 5. 13. 14. 18. 19. 20. 25. 28.]
+Traceback (most recent call last):
+  File "D:\cann_gcc_2026_mfg\build\v2236_fix\dbg7.py", line 57, in <module>
+    ok = (np.abs(px[px < 1e29] - X[pj[pj >= 0][:px[px < 1e29].size]]) < 1e-6)
+                                 ~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: arrays used as indices must be of integer (or boolean) type

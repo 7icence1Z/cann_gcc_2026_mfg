@@ -1,0 +1,71 @@
+| # | 阶段 | cycles/core (A) | µs (A) | 占比 | µs (B 可流水) |
+|---|---|---|---|---|---|
+| 1 | ① 装池 | 162858 | **90.3** | 21.5% | 35.2 |
+| 2 | ② 排池 Sort | 19197 | **10.6** | 2.5% | 10.4 |
+| 3 | ③ 批量距离 CompareScalar | 318083 | **176.4** | 42.1% | 143.0 |
+| 4 | ④ GatherMask+V→S+填行+写 o1 | 138683 | **76.9** | 18.3% | 68.5 |
+| 5 | ⑤ 读 pCN+写 o0 | 123639 | **68.6** | 16.4% | 30.9 |
+| 6 | ⑥ 固定开销(启动+prep) | 28670 | **15.9** | 3.8% | 15.9 |
+| Σ | | 791129 | **438.8** | | **304.0** |
+
+MEASURED 419.368 ; SigmaA 438.8 (delta +19.4 = +4.6%) ; SigmaB 304.0 (delta -115.4)
+
+--- items ---
+### ① 装池
+  - S1 bbox 8seg×16pts: 9 DMA + 32 UB读 + 6 op(16lane) + 16 GM存 : 912 cyc = 0.51 µs
+      B: 537 cyc = 0.30 µs
+  - S1b 40 行 bbox 折叠: 1 2D DMA + 120 UB读 + 2 op + 1 DMA : 1300 cyc = 0.72 µs
+      B: 712 cyc = 0.39 µs
+  - S2 2×Duplicate(C=1024) : 103 cyc = 0.06 µs
+      B: 103 cyc = 0.06 µs
+  - S2 2× LoadPts DMA (4KB) : 83 cyc = 0.05 µs
+      B: 83 cyc = 0.05 µs
+  - S2 2× CidPlanesF (8 op + 3 Gather, 512 lane) : 967 cyc = 0.54 µs
+      B: 727 cyc = 0.40 µs
+  - S2 点侧标量 512×(2 cid 读 + acc 读改写 + cidP 存) : 18944 cyc = 10.51 µs
+      B: 6400 cyc = 3.55 µs
+  - S2 查询侧标量 644×(2 cid 读 + acc 读改写 + cidP 存) : 23828 cyc = 13.22 µs
+      B: 8050 cyc = 4.46 µs
+  - S2 2× DataCopyPad(C floats) : 60 cyc = 0.03 µs
+      B: 60 cyc = 0.03 µs
+  - S4 点散点 512×(1 UB读 + cOff读 + 游标RMW + 3 GM标量存 + 循环12) : 51405 cyc = 28.51 µs
+      B: 20480 cyc = 11.36 µs
+  - S4 查询散点 644×同上 : 64658 cyc = 35.86 µs
+      B: 25760 cyc = 14.29 µs
+  - S4 块 DMA / 循环控制 : 600 cyc = 0.33 µs
+      B: 600 cyc = 0.33 µs
+### ② 排池 Sort
+  - S3 shHist 2×[入DMA 350 + 80 op(26lane) + 1 Adds + 40 出DMA] : 5734 cyc = 3.18 µs
+      B: 5612 cyc = 3.11 µs
+  - S3 RadiusCsrPrefixVec ×2 on C=1024 (~40 op) : 4117 cyc = 2.28 µs
+      B: 4117 cyc = 2.28 µs
+  - S3 4× 行读 (4KB) : 165 cyc = 0.09 µs
+      B: 165 cyc = 0.09 µs
+  - S5a 6.4 run ×[9 cOff UB读 + 9 DMA + 3 Duplicate(al) + SortPoolG 26 op + 6 barrier] : 9180 cyc = 5.09 µs
+      B: 8898 cyc = 4.94 µs
+### ③ 批量距离 CompareScalar
+  - 距离链 129批×[2d×nb Adds(al) + 2 Mul(w) + 1 Add(w)]@依赖价 : 130305 cyc = 72.27 µs
+      B: 107705 cyc = 59.74 µs
+  - ignSame 罚链 129批×[nb Adds(al) + 5 op(w)]@依赖价 : 160528 cyc = 89.03 µs
+      B: 122860 cyc = 68.14 µs
+  - CompareScalar 129批 on w : 27250 cyc = 15.11 µs
+      B: 27250 cyc = 15.11 µs
+### ④ GatherMask+V→S+填行+写 o1
+  - GatherMask 129批×nb (平坦73) : 47085 cyc = 26.11 µs
+      B: 47085 cyc = 26.11 µs
+  - Cast 填行 129批×nb (nc8≤64) : 48571 cyc = 26.94 µs
+      B: 48571 cyc = 26.94 µs
+  - 读 u.qif ×nb + 写 pCN ×nb (GM标量存) : 17415 cyc = 9.66 µs
+      B: 5482 cyc = 3.04 µs
+  - 写 o1: 129批×nb DMA 512B : 20839 cyc = 11.56 µs
+      B: 20839 cyc = 11.56 µs
+  - nhv[] 回读 ×nb : 4773 cyc = 2.65 µs
+      B: 1612 cyc = 0.89 µs
+### ⑤ 读 pCN+写 o0
+  - S6 序言 32×(2 Duplicate(64) + SetValue) : 1319 cyc = 0.73 µs
+      B: 1162 cyc = 0.64 µs
+  - S6 129批×[2 Gather + 8 op(320lane) + 1 Cast + 1 DMA(2560B)] : 122320 cyc = 67.84 µs
+      B: 54518 cyc = 30.24 µs
+### ⑥ 固定开销(启动+prep)
+  - 启动 40 块 + prep (=40×0.363+1.381 µs) : 28670 cyc = 15.90 µs
+      B: 28670 cyc = 15.90 µs

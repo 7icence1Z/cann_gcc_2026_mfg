@@ -1,0 +1,64 @@
+--- v2625-batch-contract/op_kernel/radius.cpp
++++ v2626-closed-unroll/op_kernel/radius.cpp
+@@ -242,14 +242,53 @@
+     const int64_t slot = i * k;
+     int64_t cnt = 0;
+     if (r > 0.0f) {
+-        for (int64_t j = xb; j < xe && cnt < k; ++j) {
+-            if (ignSame && j == i) { continue; }
+-            if (RadiusDist2<DD, FP16>(xbase, j, y0, y1, y2) <= r2) {
+-                RadiusPut(o0, o1, slot + cnt, i, j, a0, b0, a1, b1);
+-                ++cnt;
+-            }
+-        }
+-    }
++        int64_t j = xb;
++        for (; j + 4 <= xe; j += 4) {
++            const float q0 = RadiusDist2<DD, FP16>(xbase, j + 0, y0, y1, y2);
++            const float q1 = RadiusDist2<DD, FP16>(xbase, j + 1, y0, y1, y2);
++            const float q2 = RadiusDist2<DD, FP16>(xbase, j + 2, y0, y1, y2);
++            const float q3 = RadiusDist2<DD, FP16>(xbase, j + 3, y0, y1, y2);
++            if (q0 <= r2) {
++                if (!(ignSame && (j + 0) == i)) {
++                    RadiusPut(o0, o1, slot + cnt, i, j + 0, a0, b0, a1, b1);
++                    ++cnt;
++                    if (cnt == k) { goto radius_done; }
++                }
++            }
++            if (q1 <= r2) {
++                if (!(ignSame && (j + 1) == i)) {
++                    RadiusPut(o0, o1, slot + cnt, i, j + 1, a0, b0, a1, b1);
++                    ++cnt;
++                    if (cnt == k) { goto radius_done; }
++                }
++            }
++            if (q2 <= r2) {
++                if (!(ignSame && (j + 2) == i)) {
++                    RadiusPut(o0, o1, slot + cnt, i, j + 2, a0, b0, a1, b1);
++                    ++cnt;
++                    if (cnt == k) { goto radius_done; }
++                }
++            }
++            if (q3 <= r2) {
++                if (!(ignSame && (j + 3) == i)) {
++                    RadiusPut(o0, o1, slot + cnt, i, j + 3, a0, b0, a1, b1);
++                    ++cnt;
++                    if (cnt == k) { goto radius_done; }
++                }
++            }
++        }
++        for (; j < xe; ++j) {
++            const float d2 = RadiusDist2<DD, FP16>(xbase, j, y0, y1, y2);
++            if (d2 <= r2) {
++                if (!(ignSame && j == i)) {
++                    RadiusPut(o0, o1, slot + cnt, i, j, a0, b0, a1, b1);
++                    ++cnt;
++                    if (cnt == k) { break; }
++                }
++            }
++        }
++    }
++radius_done:
+     for (int64_t c = cnt; c < k; ++c) {
+         RadiusPut(o0, o1, slot + c, -1, -1, a0, b0, a1, b1);
+     }

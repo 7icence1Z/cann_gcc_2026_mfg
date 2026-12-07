@@ -1,0 +1,229 @@
+ver	pkg	notes_bytes	title	sids	files_bytes	flags
+1950	v1950-clean-combo	12481	v1950-clean-combo —— 干净总装：`v1942-cells-novs` ＋ `v1933` 的 `SMALL_US` 直通入口（门口放宽到 `bx==1`）＋ `v1931` 的 fp16 多批向量段		189777	未发,未提交,从未提交,判负,回滚,RESULT: PASS
+1951	v1951-shape-ruler	14376	v1951-shape-ruler —— 纯诊断包：5-bit 形状尺，**一发**解码全 8 格的 5 个布尔形状特征	6b0ab6e085ad43bbe0181548,6b0ad07285ad43bbe05d75ff,6b0ad19085ad43bbe060b386	172125	未发,RESULT: PASS
+1952	v1952-us4-1gmask	14683	v1952-us4-1gmask —— µs 独立小核 `RadiusSmallDirect` 的**每查询收尾**从「2 次满宽 `GatherMask` + 1 次满宽 `Adds`」砍到「**1 次满宽 `GatherMask` + 32/64-lane 浮点魔数链**」		175845	未发,判负,回滚,+0.5
+1960	v1960-c6-cells	14603	v1960-c6-cells —— 给 c6 开一条「本核查询区间局部格 ＋ 全点 UB 驻留」的臂		206214	未发,回滚,单点,+0.5
+1961	v1961-c4-novs	13077	v1961-c4-novs —— 把 c4 的 `ignore_same_index = 1` 从「整条 cells 臂回落」改成「零 V→S 的自身剔除」，顺带把批写宽度按 `k` 放大		185236	未发,未提交,从未提交,没进,判负
+1962	v1962-c3-cells	14180	v1962-c3-cells —— 让 **c3 档**（fp16 / D=2 / n≈16384 / m∈[512,1023] / k∈{8,16,24,32}）破例进 cells 臂：`nc = 40`（每核恰 1 格）+ 父包的零 V→S 单遍收尾		183976	未发,未提交,从未提交,没进,回滚,打包
+1963	v1963-us4-anyk	17293	v1963-us4-anyk —— µs 独立小核 `RadiusSmallDirect` 的形状闸从 `k % 8 == 0` 放开到**任意 `k ∈ [1, 64]`**		185226	未发,未提交,从未提交,回滚,+0.5,RESULT: PASS
+1965	v1965-all8-breakthrough	12701	v1965-all8-breakthrough —— 八格破冰：四条独立破冰臂 + 五处真机对齐修复的**合成包**		240280	未发,未提交,从未提交,没进,判负,回滚,单点,+0.5,RESULT: PASS,正交
+1970	v1970-c6-ubdirect	11924	v1970-c6-ubdirect —— c6 档：点集常驻 UB + 阶梯早退直扫臂	6b0ae35885ad43bbe09b7664	198828	未发,判负,回滚
+1971	v1971-cells-t2	9609	v1971-cells-t2 —— cells 臂 `RadiusCellExactFast` 的 T 查询批（查询维铺满向量宽度）		190664	未发,未提交,没进,判负,回滚,+0.5,打包
+1972	v1972-us4-turbo	19620	v1972-us4-turbo —— µs 四格（c1/c2/c7/c8）门口直达臂：y 行 UB 预取 + `k%8!=0` 直达 + `bx>1` 多批直达		221284	未发,未提交,从未提交,没进,回滚,RESULT: PASS,打包
+1973	v1973-c3-fastgrid	17822	v1973-c3-fastgrid —— c3 专用「零标量写回」格点扫臂		198663	未发,未提交,从未提交,判负,回滚,+0.5
+1975	v1975-all8-breakthrough	11652	v1975-all8-breakthrough		256361	未发
+1976	v1976-c3-fastgrid	13389	v1976-c3-fastgrid —— c3 专用「4096 宽格点 + rawH 双缓冲 + 定长向量写回」臂		199964	未发,未提交,从未提交,回滚,RESULT: PASS,打包
+1977	v1977-cells-t2-d3	9920	`v1977-cells-t2-d3` —— 零拷贝 T 查询批，`DD` 通用（把 c5 的 D=3 也拉进配对路径）		191623	未发,已发,+0.5,打包
+1978	v1978-all8-clean	8452	v1978-all8-clean —— 四个正交模块合成一发（8/8 全绿，目标均分 48–58）		247675	未发,未提交,从未提交,没进,正交
+1980	v1980-cells-pipesplit	13808	`v1980-cells-pipesplit` —— 架构 D「管道裂解」：掩码走查搬到标量管道，V→S 从**每查询一次**降到**每批一次**		186101	未发,+0.5,打包
+1981	v1981-us4-pipesplit	10204	v1981-us4-pipesplit —— µs 四格（c1/c2/c7/c8）小核的"管道裂解"		244720	未发,未提交,从未提交,判负,单点
+1982	v1982-all8-record	18930	v1942-cells-novs —— cells 臂「精确复核」的**零 V→S 单遍收尾快路**：`GatherMask` 压实 + 64 lane 浮点魔数造 `o0` 行，把每查询的标量回读链整段删掉	6b0ad07285ad43bbe05d75ff	235012	未发,未提交,从未提交,判负,回滚,拖累
+1983	v1983-c6-1pass	213	v1983-c6-1pass		223356	未发
+1984	v1984-c3-zero-vs	255	v1984-c3-zero-vs		233469	未发
+1985	v1985-all8-turbo	576	v1985-all8-turbo		235163	未发
+1986	v1986-c5-widemagic	446	v1986-c5-widemagic		237704	未发
+1987	v1987-all8-newrecord	513	v1987-all8-newrecord		235182	未发
+1988	v1988-c4c6-boost	10222	v1988-c4c6-boost —— c4 双格共享载入（A）+ c6 阶梯/慢路块宽（B）		251721	未发,判负,回滚
+1989	v1989-gmask-all8	10242	v1989-gmask-all8 —— 解交错 `Gather` → `GatherMask` ＋ 常量用户掩码（八格全覆盖）		249545	未发,判负,回滚,RESULT: PASS
+1990	v1990-us4-c8	7802	v1990-us4-c8c2 —— `k % 8 != 0` 快路解锁 µs 四格的 c8		245920	未发,判负,回滚,RESULT: PASS
+1991	v1991-c5-nc80	5876	v1991-c5-nc80		237005	未发,没进,回滚
+1992	v1992-all8-gmask-nc80	276	v1992-all8-gmask-nc80		249548	未发
+1994	v1994-all8-c8-c6tb4	12797	v1994-all8-c8-c6tb4 —— c6 的 512 档早退从「逐查询一次 V→S」改成「4 查询一批共用一次」		252580	未发,回滚,可叠加
+1995	v1995-us4-c2c8	7403	v1995-us4-c2c8 —— µs 小格 **c2**（多批 `bx > 1`）的 UB 直扫快路		267499	未发,回滚,RESULT: PASS,打包
+1996	v1996-all8-d2gmask	11333	v1996-all8-d2gmask —— **只在 `DD == 2`** 把解交错的 `Gather` 换成 `GatherMask` 常量用户掩码		261595	未发,未提交,+0.5
+1997	v1997-c6-sort32-anyk	14908	v1997-c6-sort32-anyk —— c6 排序臂（格内排序取 first-K，任意 `k`）		314359	未发,没进,判负,回滚,RESULT: PASS,打包
+1998	v1998-us4-bd12-batch	10132	v1998-us4-bd12-batch —— µs 四格：`blockDim` 20→12 ＋「查询铺 lane」批处理（**绑定成一个变量**）		272098	未发,回滚,+0.5,RESULT: PASS
+1999	v1999-us4-bd20-batch	416	v1999-us4-bd20-batch		270812	未发
+2000	v2000-c6-tb8	11431	v2000-c6-tb8 —— c6 的 512 档早退批宽从 `Tb = 4` **翻倍到 `Tb = 8`**（零新增 UB）		274817	未发,RESULT: PASS
+2001	v2001-c6-xband	11278	v2001-c6-xband —— c6 单批「1D x 分桶 CSR + 窄带连续扫描」臂		302049	未发,未提交,遗漏
+2003	v2003-c4c5-xband	7847	v2003-c4c5-xband —— cell 内**查询**按 x 分桶 + 桶内候选压实（不改扫描序）		275014	未发
+2004	v2004-c3-tile4	15154	v2004-c3-tile4 —— c3 的 `T = 4` query-tile 内层（本包唯一变量）		292964	未发,判负,回滚,单点,RESULT: PASS,打包
+2005	v2005-xband-c3t4	1815	v2005-xband-c3t4 — Orthogonal Dual-Breakthrough Combo (c6 1D x-band CSR + c3 T=4 Query-Tile)		320146	未发
+2006	v2006-us4-fast	12046	v2006-us4-fast —— µs 四格的机身改写（y 批量 DMA / batchMask 解锁 / ignSame 整批 / D=2 GatherMask）		288326	未发,回滚,+0.5,RESULT: PASS
+2007	v2007-c3-anynq	19732	`v2007-c3-anynq` —— c3 的 `T=4` query-tile 内层，**闸门放到任意 `nq`**		297005	未发,没进,判负,回滚,单点,RESULT: PASS,打包
+2008	v2008-mega-c3c4c5	1644	v2008-mega-c3c4c5 — Orthogonal Mega-Combo (c3 T=4 Any-nq + c4/c5 In-UB 1D x-Band CSR + c1/c7/c6 v2000 Base)		310073	未发
+2009	v2009-us4-cells-tb	14717	v2009-us4-cells-tb —— cells 臂的两条「纯指令数削减」：`canB` 解锁 `DD == 3` ＋ 批内 `CompareScalar` 并成一条		292838	未发,没进
+2010	v2010-all8-unblock	2218	v2010-all8-unblock — All-8 Orthogonal Combo (v2006 µs4-fast + v2009 c4/c5 Tb+batchCompare + Unblocked c3 T=4)		315063	未发
+2012	v2012-cells-il8	5474	v2012-cells-il8 — Stage-Major 行组装（cells 臂 `RadiusCellExactFast` 的 IL 化）		318826	未发,回滚,RESULT: PASS
+2013	v2013-global-csr	8520	v2013-global-csr —— 40 核全局 CSR 单遍邻域臂（v2010 血统）		345945	未发,放弃,判负,回滚
+2014	v2014-c3q40-il8	5474	v2012-cells-il8 — Stage-Major 行组装（cells 臂 `RadiusCellExactFast` 的 IL 化）		318909	未发,回滚,RESULT: PASS
+2015	v2015-d3-gmask	13700	v2015-d3-gmask — `RadiusCellLoad` 的 `DD == 3` 解交错换常量周期-3 `GatherMask`（＋ 回退 `v2014` 的 c3 `WSLOT4/qchunk`）		325235	未发,判负,回滚,+0.5,RESULT: PASS
+2016	v2016-c6-fasttail	5469	v2016-c6-fasttail —— c6 回退阶梯：继承 512 档 + 一次全域 `GatherMask` 收口		324667	未发
+2017	v2017-c3-aabb	9332	v2017-c3-aabb —— c3 块级 AABB 预筛（有效段规约 ＋ 关断闸）		336680	未发,+0.5
+2018	v2018-fix-d3mask	5469	v2016-c6-fasttail —— c6 回退阶梯：继承 512 档 + 一次全域 `GatherMask` 收口		325338	未发
+2019	v2019-c2logn-us4clean	5469	v2016-c6-fasttail —— c6 回退阶梯：继承 512 档 + 一次全域 `GatherMask` 收口		326317	未发
+2020	v2020-csr-fast	7218	v2020-csr-fast —— 无全局 `poolBad` 的 40 核全局 CSR 流式命中臂		359954	未发,判负,RESULT: PASS
+2021	v2021-schedmode1	9223	v2021-schedmode1 —— H2 单变量：host 侧 `SetScheduleMode(1)`（batchmode 发射）		327999	未发
+2022	v2022-c2direct	14378	v2022-c2direct —— c2（`bx > 1` 多批）改走 `RadiusSmallDirect` 的**零 V→S 直扫臂**	6b0b664885ad43bbe0effb09,6b0b9f2d85ad43bbe0805d76,6b0bd0bd85ad43bbe0183883	338703	未发,回滚,RESULT: PASS
+2023	v2023-csr-turbo	23484	v2023-csr-turbo —— `RadiusGlobalCSR` 四条标量 / 屏障大洞的向量化		367691	未发,未提交,判负,RESULT: PASS,正交
+2024	v2024-c2direct-clean	13183	v2024-c2direct-clean —— 把 c6 的 `RadiusUbDirect` 回退到 256 µs 版（**并给出这条归因的可判定实验**）		340978	未发,拖累
+2025	v2025-us4-ultra	20868	v2025-us4-ultra —— µs 四格：把 y 的 GM→UB DMA 从"解交错之后"提到"点数据 DMA 之后"		342349	未发,判负,回滚,+0.5,RESULT: PASS
+2026	v2026-grand-us4-csr	12157	v2026-grand-us4-csr —— 四段正交成果的**合体包**（µs 四格 + ms 四格同时带走）	6b0bfdfa85ad43bbe0a521f9	379728	未发,回滚,+0.5,RESULT: PASS,正交
+2027	v2027-clean-sched1	11380	v2027-clean-sched1 —— 合规止血 + `multiB` 退役 + batchmode 三合一		370109	未发,回滚
+2028	v2028-csr-plana	14467	v2028-csr-plana —— 血统 / 唯一变量 / 反证		387707	未发,未提交,回滚,打包
+2029	v2029-clean-record	1731	v2029-clean-record —— 撤销 SetScheduleMode(1)，冲击合规全8格新纪录	6b0c111285ad43bbe0df9ecf,6b0c185a85ad43bbe0f633be	370169	
+2030	v2030-split-c2	10030	v2030-split-c2 —— 编译期 `tiling_key` 隔离 + c2 快路解锁		384203	未发,未提交,从未提交,回滚,正交,打包
+2031	v2031-big-leap	14422	v2031-big-leap —— 四轴正交提速（µs4 止血 + 破地板 E2 + c4/c5 Plan A + c6 P1a + c3 P2-A）		385879	未发,遗漏,判负,RESULT: PASS,正交
+2032	v2032-csr-sortpool	7429	v2032-csr-sortpool —— 大跃升第 1 发：CSR 格首排池（`Sort32` + 两级 `MrgSort`）		382866	未发,回滚
+2032	v2032b-csr-sortpool-fix	7429	v2032-csr-sortpool —— 大跃升第 1 发：CSR 格首排池（`Sort32` + 两级 `MrgSort`）		382353	未发,回滚
+2033	v2033-us4-break5	12547	v2033-us4-break5 —— µs 四格的「破地板 E3」：核数改成价差判据		389262	未发,判负,回滚,+0.5
+2033	v2033b-us4-break5	985	v2033b-us4-break5 (rebased from v2032b-csr-sortpool-fix)	6b0c38fe85ad43bbe057f254	383272	
+2034	v2034-c4t8-c6sort	13583	v2034-c4t8-c6sort —— 排池定长 512 ＋ 查询批交错发射（c4 主攻）	6b0c38fe85ad43bbe057f254	387073	未发,放弃,判负,回滚
+2035	v2035-us4-body	12704	v2035-us4-body —— µs 四格：让 `bx > 1 ∧ by > 1`（c2）真正进零 V→S 的 `RadiusSmallDirect`	6b0c38fe85ad43bbe057f254	384883	未发,没进,判负,回滚,RESULT: PASS,打包
+2036	v2036-c6-ubxband	16886	v2036-c6-ubxband —— c6 单批「1D x 分桶 UB-CSR 窄带 + 三段扫描 + 三路归并」臂		372784	未发,判负,回滚,RESULT: PASS
+2037	v2037-c3-fast	12259	v2037-c3-fast —— 第 1 发定向 c3：把「格首排池」的硬门 `qn>=4` 换成**代价门**（激活判据，不是新算法）		383349	未发,回滚
+2038	v2038-csr-v2	9804	v2038-csr-v2 —— 修活「格首排池」分支 + 阶段 6 按批写回 + 删 1 道 SyncAll		385000	未发,回滚,RESULT: PASS
+2039	v2039-c3-fast	8284	v2039-c3-fast —— c3 内层：把「每（查询,块）一次 V→S 排干」并成「每批一次」		384155	未发,判负,回滚,RESULT: PASS
+2040	v2040-us4-slim	12999	v2040-us4-slim —— µs 四格「机身瘦身 + c2 零 V→S」合包	6b0c38fe85ad43bbe057f254	377820	未发,没进,单点,正交
+2041	v2041-csr-v3	8242	v2041-csr-v3 —— 通用归并树排池（256 → 1024）+ 阶段 5 查询维批处理（Tb ≤ 4）		391265	未发,回滚,RESULT: PASS
+2042	v2042-combo-t2	1224	v2042-combo-t2 (T2 Grand Combo: c6 UbXBand + c3 Tile4 Batch + us4/c2 Slim)	6b0c38fe85ad43bbe057f254	388469	
+2043	v2043-combo-t3	7141	v2043-combo-t3 —— T3 破局包（c6 UbXBand + c3 批容量封顶，基底 v2041-csr-v3）		384465	未发,回滚
+2044	v2044-us4-c2fix	8333	`v2044-us4-c2fix` —— µs4 档 c2 环序臂「对齐修复 ＋ 瘦身」独立验证包		381183	没进
+2045	v2045-csr-v4	7780	v2045-csr-v4 —— 删掉 c6 负优化臂 + 排池放开到 2048（c5 首次进池）+ 阶段 5 `o1` 写回整批化	6b0c696c85ad43bbe0eb8c35	365388	未发,判负
+2046	v2046-c6-brcb	11090	v2046-c6-brcb —— c6 预扫的「Gather 广播 + 静态斜坡」：每 8 查询的向量发射条数 34 → 9	6b0c696c85ad43bbe0eb8c35	367973	未发,判负,回滚
+2047	v2047-c3-fp16	10121	v2047-c3-fp16 —— FP16 原生超集粗筛 + 带内 FP32 精确复核（c3 = T5/T6 专用）		379675	未发,单点,+0.5,RESULT: PASS,打包
+2048	v2048-csr-fast	7691	v2048-csr-fast —— `RadiusGlobalCSR` 的结构性提速（阶段 1/2/4）		377208	未发,回滚,RESULT: PASS
+2049	v2049-c6-append	13707	v2049-c6-append —— c6 兜底链「从 0 重扫」→「追加式 512 档阶梯」		365933	未发,回滚,RESULT: PASS
+2050	v2050-t5-csr-fix	7691	v2048-csr-fast —— `RadiusGlobalCSR` 的结构性提速（阶段 1/2/4）		378039	未发,回滚,RESULT: PASS
+2051	v2051-csr-top12	11458	v2051-csr-top12 —— CSR 臂上「每查询一次 V→S」的三处结构性削减	6b0c72ff85ad43bbe004904e	375635	未发,判负,RESULT: PASS
+2052	v2052-c6-tmpl	8384	v2052-c6-tmpl —— c6 `RadiusUbDirect` 的 fast 行号改成"常量模板 + 每核一次 + 每组一次 `Adds`"	6b0c72ff85ad43bbe004904e	367441	未发
+2053	v2053-t6-combo	1556	v2053-t6-combo — T6 Disjoint 3-Front Combo (c3 FP16 + c6 rowI Template + c4/c5 CSR TOP-1/2)	6b0c72ff85ad43bbe004904e	391975	
+2054	v2054-us4-ycast	8265	v2054-us4-ycast —— µs4：fp16 的 `y` 一次向量 `Cast` 替掉逐查询标量半精度解码		388940	未发,没进,回滚
+2055	v2055-c6-adw	7062	v2055-c6-adw —— c6 自适应窗宽（ADW）+ `Brcb` 广播 + GRP=16		394793	未发,回滚,RESULT: PASS
+2056	v2056-csr-halo2d	5520	v2056-csr-halo2d — `RadiusGlobalCSR` 2D 光环零排序（c4 主炮）+ 静态 `C` 格号 bug 修复		388744	未发,RESULT: PASS
+2057	v2057-t7-adw-ycast	2642	v2057-t7-adw-ycast (T7 Combo: v2055-c6-adw + v2054-us4-ycast)	6b0c8dbf85ad43bbe04420a1,6b0c9c7a85ad43bbe0662210	391758	rollback,RESULT: PASS
+2058	v2058-t8-halo2d-ycast	2452	v2058-t8-halo2d-ycast (T8 Candidate: v2056-csr-halo2d + v2054-us4-ycast, ADW dropped)	6b0c8dbf85ad43bbe04420a1,6b0c9c7a85ad43bbe0662210	387317	RESULT: PASS
+2059	v2059-us4-directcs	7986	v2059-us4-directcs —— `RadiusSmallDirect` 批内压实：屏障 `3·rem → 3`		391421	回滚
+2060	v2060-csr-fast-s124	6518	v2060-csr-fast-s124 —— CSR 臂三处提速（抽样 bbox ＋ 向量化格号 ＋ cid 缓存）		395770	回滚,RESULT: PASS
+2061	v2061-c6-sort32	7358	v2061-c6-sort32 —— c6 臂：`Sort32` + 两级 `MrgSort` 取代 512 lane `GatherMask` 压实		395771	未发,未提交,从未提交,回滚,+0.5,RESULT: PASS
+2062	v2062-csr-prefix	5428	v2062-csr-prefix —— 阶段 3 的两条 `O(C)` 标量格表前缀循环 → 向量前缀和		398173	未发,没进,判负,回滚,+0.5,RESULT: PASS
+2063	v2063-c3-fast	7940	v2063-c3-fast —— c3 的「每命中 2 次 int64 标量存」换成「每 (查询,块) 1 个位掩码 + 段末向量装配」		392721	未发,判负,RESULT: PASS
+2064	v2064-us4-bd8-cap2k	15920	v2064-us4-bd8-cap2k —— µs 四格 `cap 20 → 8`（＋ `RadiusSmallDirect` 槽容量 `1024 → 2048`）		389947	未发,判负,回滚,RESULT: PASS
+2065	v2065-t9-combo	6290	v2065-t9-combo —— T9 三臂合并包（c4/c5 CSR · c6 Sort32 · µs 四格 bd8/cap2k）		275719	未发,回滚,RESULT: PASS
+2066	v2066-c6-2dgrid	12194	v2066-c6-2dgrid —— 把 c6 路由进 `RadiusGlobalCSR<2,false>`（2D 格），并补上 `k % 8 != 0` 的压实写回		396915	未发,回滚,RESULT: PASS
+2067	v2067-c4c5-2x	11088	v2067-c4c5-2x —— c4 / c5 阶段 5 的结构性提速（第一刀：拆掉逐查询 V→S 握手链）		279417	回滚,RESULT: PASS
+2068	v2068-us4-fast	12239	v2068-us4-fast —— `RadiusSmallDirect` 压实段：批内 `rem` 槽 + 三段流水（`cap` 一个字节不动）		391335	未发,回滚,+0.5,RESULT: PASS
+2069	v2069-t10-combo	9224	v2069-t10-combo —— T10 提交候选：干净 T8 机身 + 三条**互不相交**的已过闸补丁		271093	未发,遗漏,判负,RESULT: PASS
+2070	v2070-csr-part	10634	v2070-csr-part —— 阶段 5 的两条结构性杠杆：掩码 lane 粒度 256→64 ＋ 40 核按**查询数**均衡分区		275197	未发,未提交,回滚,打包
+2071	v2071-c6-c3-base	10269	v2071-c6-c3-base —— c6 2D-grid CSR + c3 fast，其余逐字复用 T8（清白版基座）		273789	未发,遗漏,回滚,RESULT: PASS,打包
+2072	v2072-t11-combo	7789	v2072-t11-combo —— T11 组合包：`v2071` 基座 + **Stage 5 按查询数均衡分区**		275504	未发,判负,回滚,RESULT: PASS
+2073	v2073-c3-na4	11533	v2073-c3-na4 —— c3 快路 `RadiusTile4Scan` 的**每批查询数 2 → 4**（不加一个字节 UB）		276020	未发,回滚
+2074	v2074-c5-slab-c4-wb	17062	v2074-c5-slab-c4-wb —— Stage 5 邻域装载：逐格 DMA → **x 方向连续段**一次 DMA		275235	未发,回滚,RESULT: PASS,正交
+2076	v2076-c4c5-design-a	33205	v2076-c4c5-design-a —— Stage 5 批宽 **4 → 8**：`nb` 次 `GatherMask` 压成**一道** V→S，尾批按实际余数成批		279361	未发,未提交,回滚,RESULT: PASS,正交
+2077	v2077-t12-combo	2582	v2077-t12-combo — T12 Combo (v2076 Design A + v2074 x-slab + v2072 Stage 5 equal-query partition + v2073 c3 na=4)	6b0cd1c485ad43bbe0e10400	281191	未发,revert
+2078	v2078-t13-combo	7319	v2078-t13-combo — T13 合包（底板 = `v2072-t11-combo`，只动 CSR 臂的两处）	6b0cc52985ad43bbe0c2a2fc,6b0cddcb85ad43bbe001aa53	275589	放弃,遗漏,回滚,RESULT: PASS
+2080	v2080-t14-c4-design-a	6930	v2078-t13-combo — T13 合包（底板 = `v2072-t11-combo`，只动 CSR 臂的两处）	6b0cc52985ad43bbe0c2a2fc	275589	未发,放弃,遗漏,回滚,RESULT: PASS
+2081	v2081-t14-combo	8257	v2081-t14-combo —— 三正交改动合并（c5 `wcap` 解耦 / Stage-3 树归约 / c6 全快组零压实）		281592	未发,回滚,正交
+2083	v2083-us4-slim	17980	v2083-us4-slim —— 04 Radius µs 四格瘦身包（c1 / c2 / c7 / c8）		278641	未发,判负,回滚,RESULT: PASS
+2084	v2084-c4c5-batch	13521	`v2084-c4c5-batch` —— c4/c5 臂 Stage 5 的 `nh` 排空批化（每查询一次 → 每批一次）		276681	未发,回滚,+0.5,RESULT: PASS,正交,可叠加,打包
+2085	v2085-c6-pfx256	9189	v2085-c6-pfx256 —— `RadiusUbDirect<2,false>` 的早退预扫窗口 `B1: 512 → 256`（＋`TB: 8 → 16`）	6b0cf84385ad43bbe0511b0f	277939	未发,回滚,正交
+2086	v2086-c3-roww	6765	v2086-c3-roww —— T15-B 反证包（**内核零变更**，`sid: 未发`）		275504	未发,+0.5
+2087	v2087-c4c5-o1s2	4879	v2087-c4c5-o1s2 —— c4/c5 Stage 5 查询铺宽（`TbB` 4 → 8）		276070	未发,回滚,+0.5,RESULT: PASS
+2088	v2088-t16-combo	3262	v2088-t16-combo (T16 Clean Combo)	6b0d02d185ad43bbe0714e63	278297	RESULT: PASS
+2089	v2089-t17-combo	9683	v2089-t17-combo —— c6 臂第二档批量预扫 `[0,1024)`（TB2 = 4）		281472	未发,判负,回滚,+0.5,RESULT: PASS
+2090	v2090-f3-s24-scalar	15149	v2090-f3-s24-scalar —— S24 标量税包：F3（阶段 2/4 格号向量化）+ F4（阶段 6 批内 S/V 解耦）+ K1（删 `syncAll #1b`）+ K2（行 run 连续装池）		281347	未发,判负,回滚,RESULT: PASS
+2091	v2091-f1-qbt-csr	5937	v2091-f1-qbt-csr —— F1：CSR Stage-5 **查询批平铺**（Query-Batch Tiling, QBT）		276972	未发,判负,回滚,RESULT: PASS
+2092	v2092-f2-c6-q32p128	9218	v2092-f2-c6-q32p128 —— c6 臂多档短前缀批量预扫（T1/T2/T3）+ **零重扫**慢路 + V/MTE3 重叠		281605	未发,未提交,放弃,判负,回滚,RESULT: PASS,打包
+2093	v2093-us4-qvs-l1	9575	v2093-us4-qvs-l1 —— µs 四格的四件杠杆合包（L1 核数 / L2a spin / L2b 入口延迟读 / L2c 掩码提前 / q-vs 压实段批发射）	6b08453f85ad43bbe088bde3	278947	未发,已发,回滚,RESULT: PASS
+2094	v2094-us4-qvs-l1-fix	8753	v2094-us4-qvs-l1-fix —— T19 c4 WA 的回归修复包（L2b 整块撤回）	6b0d1f5885ad43bbe0cc855b	278614	未发,未提交,从未提交,RESULT: PASS
+2095	v2095-combo-qbt-us4	11383	v2095-combo-qbt-us4 —— 干净零探针的**双轨合并包**（T2 CSR-QBT ＋ T4 µs4 L1/L2c/q-vs，**不带 L2a**）	6b0d1bbd85ad43bbe0c0fd58	279936	未发,未提交,从未提交,判负,RESULT: PASS
+2096	v2096-c6-ubfold-kpad32	7038	v2096-c6-ubfold-kpad32		279246	未发,未提交,从未提交,判负,回滚,+0.5,RESULT: PASS,打包
+2097	v2097-csr-batch-s5-fuse-o0	8793	v2097-csr-batch-s5-fuse-o0 —— Stage-5 `!spOK` 路的查询批处理（Lever B）		278503	未发,RESULT: PASS
+2098	v2098-us4-break6	10249	v2098-us4-break6 —— 把 µs 四格的结构性大头砍掉（c8 写回并发 / 5 道 `PIPE_ALL` → 精确事件 / 入口 64 位除法 / host 降 B）		287102	未发,回滚,RESULT: PASS
+2099	v2099-c6-csr-unlock	12871	v2099-c6-csr-unlock —— 把 c6（kW）档真正放进 40 核全局 CSR：**gO0 scratch 硬省 321 KiB ＋ n 下界 4096→1024**		281904	未发,未提交,从未提交,回滚,RESULT: PASS,正交
+2100	v2100-csr-s3	11853	v2100-csr-s3 —— CSR 的两处结构性大头：网格按 `m` 粗化（`Cp` 改运行期宽度）＋ 阶段 3 两级直方图归约		291511	未发,判负,回滚,+0.5,RESULT: PASS
+2101	v2101-us4-nbb6k	12241	v2101-us4-nbb6k —— `NBB` 4096 → 6144：把 `as ∈ {1280,1536}` 的批宽从 3/2 抬到 4		287818	未发,已发,回滚,RESULT: PASS,打包
+2102	v2102-c3-csr-unlock	3604	v2102-c3-csr-unlock —— 容量自适应 40 核全局 CSR，解锁 c3（`D=2 / fp16 / m∈[512,1023] / k∈{16,24,32}`）	6b0d5fa985ad43bbe099d529	295368	
+2103	v2103-c6-csr-k8plus	9469	v2103-c6-csr-k8plus —— 把判题 c6 真正放进「40 核全局并行 CSR」		294310	未发,RESULT: PASS
+2104	v2104-combo-c3c6-csr	3631	v2104-combo-c3c6-csr	6b0d5fa985ad43bbe099d529,6b0d696185ad43bbe0b9ed0b	296584	已发
+2105	v2105-c6-o1align32	5940	v2105-c6-o1align32 —— 把 `out` 第二半区的对齐闸从 64 B 放宽到硬件实际的 32 B	6b0d696185ad43bbe0b9ed0b	297376	未发,回滚,RESULT: PASS,打包
+2106	v2106-csr-runmerge-firstk	17473	v2106-csr-runmerge-firstk	6b0d696185ad43bbe0b9ed0b	302350	未发,回滚,单点,+0.5,0.5 门槛,RESULT: PASS
+2107	v2107-us4-d3mask-tb8	6499	v2107-us4-d3mask-tb8 —— 改动 A（D=3 常量周期-3 掩码解交错）+ 改动 B（cap=ceil(m/Tb)、Tb 4->8）		307345	未发,回滚,RESULT: PASS
+2108	v2108-c6-csr-unlock	6954	v2108-c6-csr-unlock —— 唯一变量：给 c6 真身（`k ∈ {8,16,24}`）新开一条 `kS` 形状门		299344	未提交,回滚,RESULT: PASS
+2109	v2109-c5-qtail-hist2	8593	v2109-c5-qtail-hist2 —— qsArm 命中尾「纯向量化」（QTAIL）		298189	未发,已发,RESULT: PASS
+2110	v2110-combo-us4-c6-runmerge	3238	v2110-combo-us4-c6-runmerge (T28)	6b0d696185ad43bbe0b9ed0b,6b0dab8b85ad43bbe08b9c92	315679	+0.5
+2111	v2111-us4-c2c8-segrot	10753	v2111-us4-c2c8-segrot —— c2 的 multiB 旋转臂（把 V→S 从"每查询一次"降到"每批一次"）		308882	未发,回滚,单点,RESULT: PASS,正交
+2112	v2112-c5-qtail-g12	10739	v2112-c5-qtail-g12 —— c5（D=3, K>=64）的 **QTAIL 对齐修复** + **G=10 -> 12**	6b0dab8b85ad43bbe08b9c92	301819	未发,回滚,打包
+2113	v2113-c4-csr-fast	11478	v2113-c4-csr-fast —— c4（D=2 · fp32 · k≥64 · n∈[16384,24576)）标量面收敛	6b0dab8b85ad43bbe08b9c92	297548	未发,判负,回滚,+0.5,RESULT: PASS,正交,打包
+2114	v2114-c6-csr-true	7716	v2114-c6-csr-true —— 把 c6（D=2 / fp32 / K<64 / n<8192）真放进 40 核 CSR		301549	未发,没进,RESULT: PASS
+2115	v2115-us4-floor-break	9273	v2115-us4-floor-break —— 打破 us4 薄路径地板：`cap` 19→11（成本模型选核数）+ 批量宽度 `Tb` 4→8	6b08453f85ad43bbe088bde3,6b0d5fa985ad43bbe099d529	300716	未发,已发,放弃,回滚,+0.5,RESULT: PASS
+2116	v2116-t29-combo	1882	v2116-t29-combo	6b0d5fa985ad43bbe099d529	328072	正交
+2117	v2117-c4-2x-stage3	7867	v2117-c4-2x-stage3 —— 阶段 5 邻域「按行合并 run」：每格 27 次 DataCopyPad → 9 次		329722	判负,RESULT: PASS
+2118	v2118-c3c5-fp16-fast	11557	v2118-c3c5-fp16-fast		335524	未发,RESULT: PASS,正交,打包
+2119	v2119-us4-sub5	5707	v2119-us4-sub5		331126	未发,回滚,RESULT: PASS,正交,打包
+2120	v2120-t30-combo	2000	v2120-t30-combo		338789	未发,正交,打包
+2121	v2121-t31-combo	2000	v2120-t30-combo		327237	未发,正交,打包
+2122	v2122-t32-clean-c3c4c5	7808	v2122-t32-clean-c3c4c5	6b0d5fa985ad43bbe099d529,6b0e178385ad43bbe07edcf9,6b0e2ede85ad43bbe0ba9d7b	326882	判负,rollback,+0.5,打包
+2123	v2123-us4-c2segrot	10010	v2123-us4-c2segrot	6b0e2ede85ad43bbe0ba9d7b	340691	未发,回滚,+0.5
+2124	v2124-us4-fastentry	6972	v2124-us4-fastentry	6b0e178385ad43bbe07edcf9,6b0e2ede85ad43bbe0ba9d7b	342548	未发,回滚,+0.5,0.5 门槛
+2125	v2125-us4-c8unlock-div32	14109	v2125-us4-c8unlock-div32	6b0e178385ad43bbe07edcf9	333815	未发,未提交,从未提交,遗漏,+0.5,RESULT: PASS,打包
+2126	v2126-csr-l1l2l5	6775	v2126-csr-l1l2l5 —— CSR 臂：批内槽宽收紧（L1b）+ 删 1 道冗余屏障（L5a）		330032	未发,回滚
+2127	v2127-c6-csr-direct	8432	v2127-c6-csr-direct —— c6 进 CSR 的「直接写回」态（**未发炮：经核为 no-op**）		329995	未发,判负,RESULT: PASS
+2128	v2128-t33-c2segrot-csr2	12429	v2128-t33-c2segrot-csr2 —— T33 combo：c2 `segRot/multiB` 薄路径 × CSR 两行（严格正交合并）	6b0e2ede85ad43bbe0ba9d7b,6b0e3f4485ad43bbe0e7c9b2	340632	未发,回滚,RESULT: PASS,正交
+2129	v2129-t34-c8unlock-csr2	6237	v2129-t34-c8unlock-csr2 —— T34：`v2125` 全部 + `v2126` 的两行（严格正交合成）		333756	未发,未提交,从未提交,回滚,正交
+2130	v2130-clean-slim-us4	11287	v2130-clean-slim-us4 —— 在 T32 基线上「只做体积/内联清理 + 捎带已判赢的 us4」		319494	未发,判负,回滚
+2133	v2133-c6-ubgrid	9408	v2133-c6-ubgrid —— c6 单批「一维 x 分桶 UB-CSR + 三段窄带 + 三路归并」臂		363943	未发,未提交,从未提交,回滚,RESULT: PASS,打包
+2134	v2134-c4c5-csr	14864	v2134-c4c5-csr —— c4/c5 的 Stage 4/5 结构瓶颈定位（**结论：本包不装机制，勿发**）		333815	未发,放弃,判负,RESULT: PASS,打包
+2135	v2135-us4-lowb-novs	7406	v2135-us4-lowb-novs —— `DD==2` 解交错换成「内置固定模式 `GatherMask`」（零掩码表）		334584	未发,未提交,从未提交,判负,回滚,+0.5
+2136	v2136-c2-thin-unlock	20881	v2136-c2-thin-unlock —— 把判题 c2（fp32 · D=2 · `seg` · `bx>1` · `by>1`）放进薄路径		341805	未发,回滚,+0.5,RESULT: PASS
+2137	v2137-c4c5-routea	12626	v2137-c4c5-routea —— Route A：`cTot` 恒等消除（UB 无损释 13 888 B）＋「抬 G」的定量关门		342146	未发,没进,回滚,+0.5,打包
+2138	v2138-us4-tbest	5949	v2138-us4-tbest — µs 四格的「发射侧固定成本」收尾包（AIV_ONLY + µs TU 裁 ms 专用臂）		336024	未发,已发,未提交,回滚,+0.5,RESULT: PASS
+2140	v2140-csr-stage4	13025	v2140-csr-stage4 —— Stage 4 标量散列的 8 B 对打包		341924	未发,放弃,单点,打包
+2141	v2141-c6-vec	7359	v2141-c6-vec —— c6 慢路：把查询铺进向量宽度（4/2 批阶梯）+ 零重扫		350254	未发,回滚
+2142	v2142-c4-break	16525	v2142-c4-break —— 把 c4 的 `ignore_same_index` 自命中剔除从「距离域 6 条宽惩罚链」改成「掩码清位」		345776	未发,未提交,没进,判负,回滚,RESULT: PASS,打包
+2143	v2143-us4-lowb	18742	v2143-us4-lowb —— 低 `B` 裁决（**结论：不动**）＋ `segA` 发布段「2K 次标量槽写 → 3 条向量拷贝」	6b0e733b85ad43bbe08f4fe4	344187	未发,已发,判负,回滚,+0.5,RESULT: PASS
+2144	v2144-c3-break	10774	v2144-c3-break —— 把 c3（fp16 / D=2 / `!seg`，快路 `f16s`）的 Stage-3 行前缀与 Stage-4/5 X/Y 面拆掉		346896	未发,回滚,+0.5,RESULT: PASS
+2145	v2145-c5-break	10968	v2145-c5-break —— c5（D=3 / fp16 / 40 核 CSR 臂）的逐 op 机身账，与一处白算槽宽	6b0e733b85ad43bbe08f4fe4	343100	未发,未提交,放弃,正交,打包
+2146	v2146-c6-csr	9594	v2146-c6-csr —— 把 c6 放进 40 核全局 CSR（Route A 解锁）		343486	未发,打包
+2147	v2147-c6-ub2d	11034	v2147-c6-ub2d —— c6 的「行带索引」臂（UB 驻留 + 二分定位 + 3 带扫描）		367255	未发,未提交,没进,判负,回滚,+0.5
+2148	v2148-csr-s4s5	18068	v2148-csr-s4s5 —— `RadiusGlobalCSR` Stage-5 批内槽距紧致化（唯一变量）		343488	未发,没进,+0.5,RESULT: PASS
+2149	v2149-us4-break	19312	v2149-us4-break —— µs 四格：把 `prep` 与"每查询机身"的**发射槽 / 依赖链**压掉	6b0e733b85ad43bbe08f4fe4	349944	未发,回滚,+0.5,RESULT: PASS
+2150	v2150-c4c5-newfam	10755	v2150-c4c5-newfam — c4 / c5 换族候选的量化裁决 + 已验证载体		341805	未发,判负,回滚,RESULT: PASS
+2151	v2151-c6-ub2d-safe	15786	v2151-c6-ub2d-safe —— c6 行带索引臂的「零编译风险 + n=4096 可用」收口包		373189	放弃,没进,判负,回滚,打包
+2152	v2152-c4c5-turbo	5186	v2152-c4c5-turbo —— 阶段 5「每查询/每 run 定长开销」收割包		342241	未发,单点,+0.5,打包
+2153	v2153-c6-true2d	6636	v2153-c6-true2d —— c6 真 2D UB 网格臂（v2，已修 lead 抓的 3 个 bug）		356289	未发,没进,判负,回滚
+2154	v2154-us4-turbo	8057	v2154-us4-turbo —— 小 case 薄路径「四刀」（只动 `RadiusSmallDirect`）		345837	未发,判负,回滚,RESULT: PASS
+2155	v2155-csr-fold-vec	9571	v2155-csr-fold-vec —— **不发**（唯一变量已被算术反证否决）；留作负面证据 + 两条前置事实		341805	未发,回滚
+2156	v2156-c6-vec2d	11016	v2156-c6-vec2d —— c6（190.7 µs / tbest 34.0 µs，5.60×）的 2D 网格臂		372644	回滚,RESULT: PASS
+2157	v2157-c6-csr-optc	6630	v2157-c6-csr-optc —— c6 的 40 核并行 CSR 快路径（母包 `v2136-c2-thin-unlock` 的"Option C"）		349862	未发,回滚,RESULT: PASS
+2158	v2158-us4-deep	11206	v2158-us4-deep —— µs 四格（c1/c2/c7/c8）深优化三刀		352776	未发,已发,RESULT: PASS
+2159	v2159-c6-vec2d-fix	8827	v2159-c6-vec2d-fix	6b0efad985ad43bbe0787b11	373413	回滚,RESULT: PASS
+2161	v2161-c4-vecfold	16311	0.0 🔴 T49 实测复盘（2026-12-02，sid `6b0f0e2d85ad43bbe0bfad46`）：**闸门在判题 c4 上从未触发**	6b0f0e2d85ad43bbe0bfad46	357777	未发,回滚,+0.5,RESULT: PASS
+2162	v2162-c3-f16fast	6696	v2162-c3-f16fast —— c3 单格：阶段 4 免掉逐点 f32→f16 软件转换（P1）		344348	未发,回滚,打包
+2163	v2163-us4-clean	8688	`v2163-us4-clean` —— us4 四刀的"零副作用"版（**只留三刀，刀 1 整刀不做**）		343653	未发,已发,未提交,判负,+0.5,RESULT: PASS
+2165	v2165-cidvec-base	8692	`v2165-cidvec-base` —— 零风险底座包（**父包 v2136 + 两个已被专项门禁跑绿的零副作用改动，一字不多**）		346196	未发,未提交,没进,+0.5,RESULT: PASS,正交
+2166	v2166-c6-csr-kw	6839	`v2166-c6-csr-kw` —— 让 `c6 · kW`（`k % 8 != 0`）真正走进 40 核 `RadiusGlobalCSR`		350660	未发,回滚,RESULT: PASS
+2167	v2167-c4-ignlane	10577	v2167-c4-ignlane —— `ignore_same_index`：距离域 13-op 罚链 → 标量单 lane 屏蔽		344616	未发,未提交,判负,回滚,单点,RESULT: PASS
+2172	v2172-c6-csr-kw-fix	5653	v2172-c6-csr-kw-fix —— c6 `kW` 进 40 核 CSR 臂的**两项硬件安全加固**（合一发）		355319	未发,未提交,回滚,RESULT: PASS
+2173	v2173-c6-bisect	5075	v2173-c6-bisect —— 把 `kW` 档「逐行 int64 落盘」的 DMA 前缀整段摘掉（一次只动一个函数体）		356382	未发,回滚
+2174	v2174-add-i32-cid	11092	v2174-add-i32-cid —— 格号只走 `Add<int32_t>` 整数阶梯（单变量）		349691	未发,回滚,+0.5
+2175	v2175-c6-bisect-s6	3503	v2175-c6-bisect-s6 —— 阶段 1-5 / 阶段 6 二分（c6 `ACL error 507015`）		358026	未发
+2176	v2176-c6-bisect-s4	3164	v2176-c6-bisect-s4 —— c6 的 507015 二分：阶段 1-4 vs 阶段 5	6b0f40b385ad43bbe04ff52e	358169	未发
+2177	v2177-s5-tail3del	8071	v2177-s5-tail3del —— 阶段 5「定长尾三连删」（DESIGN.md §6 #2）		342229	未发,未提交,回滚,RESULT: PASS,打包
+2178	v2178-c6-bisect-s2	3107	v2178-c6-bisect-s2 —— c6 的 507015 二分：阶段 1-2 vs 阶段 3-4	6b0f40b385ad43bbe04ff52e,6b0f47f585ad43bbe0628911	356968	未发
+2179	v2179-c6-bisect-s3	7398	v2179-c6-bisect-s3 —— c6 的 507015 二分：阶段 1-3 vs 阶段 4	6b0f40b385ad43bbe04ff52e,6b0f47f585ad43bbe0628911	357101	未发,RESULT: PASS,打包
+2180	v2180-c4-g40	16153	v2180-c4-g40 —— 把 c4（fp32 · D=2 · 单批 · k≥32）的格分辨率从 `G=32` 推到 `G=40`		351013	未发,回滚,打包
+2181	v2181-c6-s3-1d-fix	7919	v2181-c6-s3-1d-fix —— 阶段 3 的 2D 跨步 `DataCopyPad` → `kW` 下 40×1D（探针炮）		357887	未发,未提交,回滚,+0.5,RESULT: PASS
+2182	v2182-c6-s3-bisect	15560	v2182-c6-s3-bisect —— 阶段 3 的**分支归属**闸（T62）		358280	未发,未提交,RESULT: PASS
+2183	v2183-c6-s3-1d-gated	9851	v2183-c6-s3-1d-gated —— 阶段 3 的两条 40 行 **2D 跨步读** → 40×1D，**保留 T59 闸**（T63）		358492	未发,RESULT: PASS,正交
+2185	v2185-us4-tu-pipe	13414	v2185-us4-tu-pipe —— µs 四格的 TU 瘦身 + 流水/依赖链整形（八刀）		356047	未发,判负,回滚,RESULT: PASS,正交
+2187	v2187-us4-c2c8-vec	14283	v2187-us4-c2c8-vec —— c2 的三区重排 + c8 的掩码构造：把两处**逐元素标量**换成**向量 / 解析常量**		350953	未发,判负,回滚,打包
+2188	v2188-c3-bulkarm	16417	v2188-c3-bulkarm —— 让 c3 的 `qsArm` 格**不再退出**整池排序/批量压实路（删掉一行 `二选一` 互斥闸）		341925	未发,回滚,+0.5
+2189	v2189-host-qabstar	9980	v2189-host-qabstar —— host 侧把 `nq0` 对齐到 kernel 的 `qa`，消掉 µs 薄路径的空转核		342965	未发,未提交,放弃,回滚,RESULT: PASS
+2190	v2190-us4-dchain	13821	v2190-us4-dchain —— 薄路 prep 尾部三机制重排（`dz` 距离链 / 毒尾提前 / `qv` 上提）		346851	未发,回滚,+0.5,RESULT: PASS,打包
+2191	v2191-us4-b12	11911	v2191-us4-b12 —— µs 四格 `cap` 常数 `20 → 12`（纯 host 单变量）	6b03cb3585ad43bbe0bb61a3,6b0adf2485ad43bbe08e1ae7,6b0bad5085ad43bbe0aaaa03,6b0e733b85ad43bbe08f4fe4	343986	未发,判负,回滚,单点,+0.5,RESULT: PASS,正交
+2192	v2192-ms-tail3del	11139	v2192-ms-tail3del —— 把 `v2177` 的「定长尾三连删」原样叠到 `v2188` 的 c3 解锁上	6b0f23b985ad43bbe0032d5d,6b0f5db385ad43bbe09b37a5,6b0f9a4d85ad43bbe05adf9e	342349	未发,未提交,回滚,+0.5
+2193	v2193-c6-else-csr	14868	v2193-c6-else-csr —— 让 c6 真身档 **100% 进 `RadiusGlobalCSR`**，并把它逼出 `shHist`		345658	未发,未提交,判负,回滚,打包
+2194	v2194-c2c8-pairreduce	17074	v2194-c2c8-pairreduce —— `DD==2` 交错域距离：一次 `PairReduceSum` 替掉两条 `GatherMask` 解交错	6b093e0085ad43bbe0f7c5c8	353198	未发,已发,未提交,从未提交,放弃,回滚,正交
+2195	v2195-c4-batchtail	12645	v2195-c4-batchtail —— `!spOK` 臂「逐查询串行尾」批化		346085	未发,未提交,回滚,+0.5,门禁 PASS
+2196	v2196-c2c8-bcastsub	16451	v2196-c2c8-bcastsub —— c2/c8 的「广播 `Sub` + `Mul` + `PairReduceSum`」最小形态		356988	未发,未提交,从未提交,判负,回滚,RESULT: PASS
+2200	v2200-c5-sortcsr	14199	v2200-c5-sortcsr —— c5 点表改「硬件排序 + 换位」		356613	未发,RESULT: PASS
+2201	v2201-c6-pfx128	13239	v2201-c6-pfx128 —— c6 `RadiusUbDirect` 早退预扫：`512 lane × 8 条` → `256 lane × 16 条`		344536	未发,未提交,从未提交,放弃,回滚,+0.5
+2202	v2202-c5-cidfold	13084	v2202-c5-cidfold —— 把 `v2174` 的「三平面 → 单平面整数格号」逐字叠到 `v2192-ms-tail3del`		350235	未发,未提交,回滚,+0.5,正交
+2203	v2203-c6-csr-fix	11221	v2203-c6-csr-fix		353341	未发,未提交,遗漏,没进,回滚,单点
+2204	v2204-c4-kwin	7786	v2204-c4-kwin —— k-截断扫描窗口（KWIN）		362246	未发,判负,正交,可叠加,打包
+2207	v2207-us4-pubmin	5624	v2207-us4-pubmin —— µs 四格「每查询串行开销」删除包		352194	未发,回滚,RESULT: PASS
+2208	v2208-c4-hist2	17297	v2208-c4-hist2 —— HIST2 的**残余**：阶段 3 分片归约闸门 `C >= 256` → `C >= 144`		351970	未发,放弃,回滚,+0.5,正交,可叠加
+2209	v2209-us4-pubmin2	10554	v2209-us4-pubmin2 —— µs 四格「每查询串行开销」**按正确形态**重新落地		355953	未发,回滚,RESULT: PASS
+2211	v2211-us4-qacap	12287	v2211-us4-qacap —— host 侧 `bstar` 先过 kernel 的 `qa` 取整再折算核数（**加固版**）	6b0fa8eb85ad43bbe08f3a86,6b0fabee85ad43bbe09b08e9	352544	未发,已发,回滚,+0.5,RESULT: PASS
+2217	v2217-c4c5-ignlane	10584	v2217-c4c5-ignlane —— `ignore_same_index`：距离域 13-op 罚链 → 标量单 lane 屏蔽（移植到 v2202）		353389	未发,未提交,判负,回滚,+0.5,RESULT: PASS,本地 PASS,打包

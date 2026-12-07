@@ -1,0 +1,135 @@
+--- v2202
++++ v2204
+@@ -4905,6 +4905,13 @@
+             }
+             PipeBarrier<PIPE_ALL>();          // 全部 MTE2 落地 → V 可以读池
+             if (spOK && (!useHalo)) { RadiusSortPoolG<DD>(u, spPbase, al, u.sramp, u.off8); }   // [v2045] 任意长度整池排好
++            // ===== [v2204 · KWIN] k-截断扫描窗口的**适用门** =====
++            //   契约：输出行 = 该查询在邻域池里按 j 升序的前 `kk` 个命中；池已由 `RadiusSortPoolG` 按 j 升序排好（填充槽在尾部）。
++            //   ⇒ 扫描只需覆盖到「第 kk 个命中」为止。池长 `al` 常远大于该点（c4：`al`=512、全池命中≈161、前 64 个命中平均落在前 ~200 lane）⇒ 少扫的那一段是**白扫**（c4 过扫比 2.86×）。
++            //   门：仅当整池已排好（`spOK`）、fp32 池（`f16s` 是半精度装填路径）、行无垫存（`!kW` ⇒ `kk8==kk`）、
++            //   非 halo 臂、池长 ≥ 128（太短不值得探针）、`kk` 有限（≤512）时启用。任一条不满足 ⇒ `az = al`，与父包**逐字节同构**。
++            const bool kwOk = (!f16s) && (!kW) && (!useHalo) && spOK && (al >= 128u)
++                              && (kk > 0) && ((int32_t)kk <= 512);
+             for (int32_t qp = 0; qp < qn; qp += RadiusCsrUB<DD>::qblk) {
+                 const int32_t qm = (qn - qp) < RadiusCsrUB<DD>::qblk ? (qn - qp) : RadiusCsrUB<DD>::qblk;
+                 const int32_t qbase = qLo + qp;
+@@ -4915,8 +4922,64 @@
+                 }
+                 DataCopyPad(u.qif, gQJ[(uint32_t)qbase], {1u, (uint32_t)(qm * 4), 0u, 0u, 0u}, padF);
+                 PipeBarrier<PIPE_ALL>();
++                // ===== [v2204 · KWIN] 窗口长度 `az`：每格一次单查询探针 =====
++                //   三个量：`nhF` = 全池命中数（第二次 GatherMask count=al）；
++                //   `nhH` = 前 `alb` lane 的命中数（count=alb）；`alb = round64(al/2)`。
++                //   定窗口：让窗口内**期望命中** = 1.5·kk ⇒ az = al·(3kk)/(2·nhF)，向上对齐到 64。
++                //   病态序守卫：若前一半的命中密度 < 全池密度的 70%，说明池不是「空间随机序」而是按空间有序 ⇒ 窗口前缀会偏稀，直接退回 `az = al`。
++                int32_t az = (int32_t)al;
++                if (kwOk && (qp == 0)) {
++                    const float qwx = u.qcb.GetValue(0u);
++                    const float qwy = u.qcb.GetValue((uint32_t)RadiusCsrUB<DD>::qblk);
++                    const float qwz = (DD == 3) ? u.qcb.GetValue((uint32_t)(2 * RadiusCsrUB<DD>::qblk)) : 0.0f;
++                    LocalTensor<float> pw = u.dd;
++                    LocalTensor<float> tw = u.tmp;
++                    PipeBarrier<PIPE_V>();                  // 排池(V) -> 探针(V) 读同一段池
++                    for (int32_t d = 0; d < DD; ++d) {
++                        auto srcP = (d == 0) ? u.ppx : ((d == 1) ? u.ppy : u.ppz);
++                        auto tgtP = (d == 0) ? pw : tw;
++                        const float yc = (d == 0) ? qwx : ((d == 1) ? qwy : qwz);
++                        Adds(tgtP, srcP, -yc, al);
++                        PipeBarrier<PIPE_V>();
++                        Mul(tgtP, tgtP, tgtP, (uint32_t)al);
++                        PipeBarrier<PIPE_V>();
++                        if (d) { Add(pw, pw, tw, (uint32_t)al); PipeBarrier<PIPE_V>(); }
++                    }
++                    CompareScalar(u.msk, pw, a.r2, CMPMODE::LE, (uint32_t)al);
++                    PipeBarrier<PIPE_V>();
++                    int32_t alb = (((int32_t)al >> 1) + 63) & ~63;
++                    if (alb < 64) { alb = 64; }
++                    if (alb > (int32_t)al) { alb = (int32_t)al; }
++                    LocalTensor<int32_t> dwI = u.dd.template ReinterpretCast<int32_t>();
++                    LocalTensor<int32_t> pjI = u.ppj.template ReinterpretCast<int32_t>();
++                    LocalTensor<uint32_t> mkI = u.msk.template ReinterpretCast<uint32_t>();
++                    uint64_t nhH = 0;
++                    GatherMask(dwI, pjI, mkI[0], true, (uint32_t)alb, {1, 1, 0, 0}, nhH);
++                    PipeBarrier<PIPE_V>();
++                    uint64_t nhF = 0;
++                    GatherMask(dwI, pjI, mkI[0], true, (uint32_t)al, {1, 1, 0, 0}, nhF);
++                    PipeBarrier<PIPE_ALL>();                // 整格**一次** V->S：nhH / nhF 可见
++                    const int32_t nhFx = (int32_t)nhF;
++                    int32_t azT = (int32_t)al;
++                    if (nhFx > (int32_t)kk) {
++                        int64_t need = ((int64_t)al) * 3 * kk;
++                        azT = (int32_t)(need / (2 * (int64_t)nhFx));
++                        if (azT < 64) { azT = 64; }
++                        azT = (azT + 63) & ~63;
++                        if (azT > (int32_t)al) { azT = (int32_t)al; }
++                        // 密度一致性：前 alb 段命中/全池命中 ≈ alb/al（允许 30% 偏稀）
++                        if (((int64_t)nhH) * (int64_t)al * 10 < ((int64_t)nhFx) * (int64_t)alb * 7) {
++                            azT = (int32_t)al;
++                        }
++                    }
++                    az = azT;
++#ifdef RADIUS_PROBE
++                    RadiusProbeHook(31, (int32_t)nhFx);
++                    RadiusProbeHook(32, az);
++#endif
++                }
++                const int32_t as = (az > 0) ? az : 256;   // [v2204 · KWIN] `as = az`（az 恒 64 lane 对齐 ⇒ 仍 32 B 对齐）
+                 // ===== [v2041] 查询维批处理：`Tb` 条查询铺进同一轮宽 op（对齐 `RadiusCellExactFast`）=====
+-                const int32_t as = (al > 0u) ? (int32_t)al : 256;   // [v2177] `as = al`（al64 恒 64 lane 对齐 ⇒ 仍 32 B 对齐）
+                 const int32_t laneB = (int32_t)RadiusCsrUB<DD>::pcap;
+                 int32_t TbB = laneB / (as > 0 ? as : 256);
+                 if (TbB > 16) { TbB = 16; }              // [v2091 · QBT] 4 → 16：`as=256` 时刚好填满 pcap=4096
+@@ -4943,7 +5006,7 @@
+                         auto tgt = (d == 0) ? dB : tB;
+                         for (int32_t ts = 0; ts < nb; ++ts) {
+                             const float y = u.qcb.GetValue((uint32_t)(d * RadiusCsrUB<DD>::qblk + q + ts));
+-                            Adds(tgt[ts * as], src, -y, al);
++                            Adds(tgt[ts * as], src, -y, (uint32_t)az);   // [v2204 · KWIN] 计数用窗口 `az`（与 `as = az` 同宽，不会写穿下一槽）
+                         }
+                         PipeBarrier<PIPE_V>();
+                         Mul(tgt, tgt, tgt, (uint32_t)w);
+@@ -4982,7 +5045,7 @@
+                         for (int32_t tq = 0; tq < nb; ++tq) {
+                             GatherMask(ddI[(uint32_t)(tq * as)], u.ppj.template ReinterpretCast<int32_t>(),
+                                        u.msk.template ReinterpretCast<uint32_t>()[(uint32_t)((tq * as) / 32)],
+-                                       true, (uint32_t)al, {1, 1, 0, 0}, nhv[tq]);
++                                       true, (uint32_t)az, {1, 1, 0, 0}, nhv[tq]);   // [v2204 · KWIN] 只压稦窗口内的命中
+                             if (tq + 1 < nb) { PipeBarrier<PIPE_V>(); }
+                         }
+                         PipeBarrier<PIPE_ALL>();          // 整个批 **一次** V→S：`nhv[]` 全部可见
+@@ -4996,6 +5059,34 @@
+                                 Cast(rw, u.dd[(uint32_t)(tq * as)], RoundMode::CAST_NONE, (uint32_t)nc8);
+                             }
+                             pCN[(uint32_t)qi] = (float)(int32_t)cnt;
++                            // ===== [v2204 · KWIN] 窗口内命中不足 kk 的**精确补尾** =====
++                            //   池按 j 升序，所以只需从 `az` 继续往后扫，遇到足够的命中就停。语义与父包「扫全池取前 kk 个命中」**逐位相同**：
++                            //   ① 距离表达式逐字拄自 `useHalo` 标量路（`dx*dx+dy*dy <= r2`，已判题跑过）；
++                            //   ② 自选跳过与 `a.ignSame` 的 -1e30 惩罚项等价；③ `rw[cnt, kk8)` 仍为批首 `Duplicate(u.row32,-1,...)` 的 -1。
++                            //   c4 实测触发率 ~1e-4/查询（窗口定位已留 1.5× 余量）。
++                            if ((az < (int32_t)al) && (nhx < (int32_t)kk)) {
++                                const float tqx = u.qcb.GetValue((uint32_t)(q + tq));
++                                const float tqy = u.qcb.GetValue((uint32_t)(RadiusCsrUB<DD>::qblk + q + tq));
++                                const float tqz = (DD == 3)
++                                    ? u.qcb.GetValue((uint32_t)(2 * RadiusCsrUB<DD>::qblk + q + tq)) : 0.0f;
++                                int32_t cnt2 = cnt;
++                                for (int32_t t5 = az; (t5 < (int32_t)al) && (cnt2 < (int32_t)kk); ++t5) {
++                                    const int32_t jj5 = (int32_t)u.ppj.GetValue((uint32_t)t5);
++                                    if (a.ignSame && ((int64_t)jj5 == qi)) { continue; }
++                                    const float dx5 = u.ppx.GetValue((uint32_t)t5) - tqx;
++                                    const float dy5 = u.ppy.GetValue((uint32_t)t5) - tqy;
++                                    float dd5 = dx5 * dx5 + dy5 * dy5;
++                                    if (DD == 3) {
++                                        const float dz5 = u.ppz.GetValue((uint32_t)t5) - tqz;
++                                        dd5 += dz5 * dz5;
++                                    }
++                                    if (dd5 <= a.r2) { rw.SetValue((uint32_t)cnt2, jj5); ++cnt2; }
++                                }
++                                pCN[(uint32_t)qi] = (float)(int32_t)cnt2;
++#ifdef RADIUS_PROBE
++                                RadiusProbeHook(33, (int32_t)cnt2);
++#endif
++                            }
+                             if (tq + 1 < nb) { PipeBarrier<PIPE_V>(); }
+                         }
+                     } else {

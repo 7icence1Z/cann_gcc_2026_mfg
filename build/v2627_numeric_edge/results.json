@@ -1,0 +1,52 @@
+{
+  "result": "PASS",
+  "kind": "CPU actual Init/SetTiling/Process; not NPU",
+  "source_sha256": "15a567699c02dc6b3c0ad5e065f3fda27a8bffd0fb326c8ac1356bc1c85b182a",
+  "entry_functions_verbatim": true,
+  "compile_command": [
+    "C:\\mingw64\\bin\\g++.exe",
+    "-O2",
+    "-std=c++17",
+    "-ffp-contract=off",
+    "-fno-fast-math",
+    "-w",
+    "D:\\cann_gcc_2026_mfg\\build\\v2627_numeric_edge\\actual_entry.cpp",
+    "-o",
+    "D:\\cann_gcc_2026_mfg\\build\\v2627_numeric_edge\\actual_entry.exe"
+  ],
+  "oracle": "NumPy float32 subtract, multiply, D2 add then D3 add; actual f16 bytes astype(f32); host radius rounds to f32 before squared f32",
+  "families": {
+    "radius_nextafter": 144,
+    "positive_r2_underflow": 144,
+    "r_zero": 144,
+    "float32_overflow": 144,
+    "signed_zero": 144,
+    "fp16_extrema": 144,
+    "noninteger_random": 144
+  },
+  "numpy_warning_policy": "np.errstate(over/under/invalid/divide=warn), warnings.catch_warnings(record=True); expected warnings counted, not treated as mismatches; no input NaN/Inf",
+  "numpy_warning_counts": {
+    "underflow encountered in multiply": 708,
+    "underflow encountered in nextafter": 288,
+    "overflow encountered in subtract": 348,
+    "overflow encountered in multiply": 72,
+    "underflow encountered in cast": 179
+  },
+  "oracle_cases_with_warning": 360,
+  "backend": {
+    "cases": 1008,
+    "runs": 6048,
+    "pass": 6048,
+    "fail": 0,
+    "guard_fail": 0,
+    "coverage_fail": 0,
+    "cacheline_fail": 0,
+    "host_r2_bit_mismatches": 0,
+    "Init_SetTiling_Process_calls_each": 123984,
+    "GetBlockIdx_calls": 123984,
+    "GetBlockNum_calls": 123984
+  },
+  "returncode": 0,
+  "elapsed_seconds": 2.1649835999996867,
+  "first_errors": []
+}

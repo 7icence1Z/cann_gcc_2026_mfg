@@ -1,0 +1,42 @@
+[v2236-c6-newfam-fix_v36t] 编译 OK 9.36 s
+   stderr: C6DBG call=1 true=1
+c6-k12-n8192-ru6       b1   PASS  
+   stderr: C6DBG call=3 true=3
+c6-k12-n8192-ru6       b3   PASS  
+   stderr: C6DBG call=1 true=1
+c6-k31-n8192-ru6       b1   PASS  
+   stderr: C6DBG call=3 true=3
+c6-k31-n8192-ru6       b3   PASS  
+   stderr: C6DBG call=1 true=1
+c6-k12-n8192-dense     b1   PASS  
+   stderr: C6DBG call=3 true=3
+c6-k12-n8192-dense     b3   PASS  
+   stderr: C6DBG call=1 true=1
+c6-k12-n8192-r0126     b1   PASS  
+   stderr: C6DBG call=3 true=3
+c6-k12-n8192-r0126     b3   PASS  
+   stderr: C6DBG call=1 true=1
+c6-k9-n8192-ru6        b1   PASS  
+   stderr: C6DBG call=3 true=3
+c6-k9-n8192-ru6        b3   PASS  
+   stderr: C6DBG call=1 true=1
+c6-k16-n8192-ignoff    b1   PASS  
+   stderr: C6DBG call=3 true=3
+c6-k16-n8192-ignoff    b3   PASS  
+   stderr: C6DBG call=1 true=1
+c6-k12-n6000-ru6       b1   PASS  
+   stderr: C6DBG call=3 true=3
+c6-k12-n6000-ru6       b3   PASS  
+   stderr: C6DBG call=1 true=1
+nohit-k12-n8192        b1   PASS  
+   stderr: C6DBG call=3 true=3
+nohit-k12-n8192        b3   PASS  
+   stderr: C6DBG call=1 true=1
+n8off-k12-n6003        b1   PASS  
+   stderr: C6DBG call=3 true=3
+n8off-k12-n6003        b3   PASS  
+   stderr: C6DBG call=1 true=1
+n8off-k31-n7001        b1   PASS  
+   stderr: C6DBG call=3 true=3
+n8off-k31-n7001        b3   PASS  
+---- v2236-c6-newfam-fix：PASS=20 FAIL=0 / 20  期望=pass

@@ -1,0 +1,40 @@
+[v2254-c6-bal4_v54v] 编译 OK 9.10 s
+   stderr: C6DBG call=1 true=1
+c6-k12-n8192-same      b1   PASS  
+   stderr: C6DBG call=1 true=1
+c6-k12-n8192-same-ign  b1   PASS  
+   stderr: C6DBG call=1 true=1
+c6-k31-n8192-same      b1   PASS  
+---- v2254-c6-bal4：PASS=3 FAIL=0 / 3  期望=pass
+[v2254-c6-bal4_v54v] 编译 OK 5.14 s
+   stderr: C6DBG call=1 true=0
+c6-k12-n8192-r0        b1   PASS  
+   stderr: C6DBG call=3 true=0
+c6-k12-n8192-r0        b3   PASS  
+   stderr: C6DBG call=40 true=0
+c6-k12-n8192-r0        b40  PASS  
+   stderr: C6DBG call=1 true=1
+c6-k32-n8192           b1   PASS  
+   stderr: C6DBG call=3 true=3
+c6-k32-n8192           b3   PASS  
+   stderr: C6DBG call=40 true=40
+c6-k32-n8192           b40  PASS  
+   stderr: C6DBG call=1 true=1
+c6-k12-dense-nh_gt_k   b1   PASS  
+   stderr: C6DBG call=3 true=3
+c6-k12-dense-nh_gt_k   b3   PASS  
+   stderr: C6DBG call=40 true=40
+c6-k12-dense-nh_gt_k   b40  PASS  
+   stderr: C6DBG call=1 true=1
+c6-k12-sparse-nh0      b1   PASS  
+   stderr: C6DBG call=3 true=3
+c6-k12-sparse-nh0      b3   PASS  
+   stderr: C6DBG call=40 true=40
+c6-k12-sparse-nh0      b40  PASS  
+   stderr: C6DBG call=1 true=1
+c6-k12-n6003           b1   PASS  
+   stderr: C6DBG call=3 true=3
+c6-k12-n6003           b3   PASS  
+   stderr: C6DBG call=40 true=40
+c6-k12-n6003           b40  PASS  
+---- v2254-c6-bal4：PASS=15 FAIL=0 / 15  期望=pass

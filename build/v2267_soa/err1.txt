@@ -1,0 +1,645 @@
+﻿python : In file included from C:/mingw64/include/c++/15.2.0/bits/std_thread.h:45,
+所在位置 行:1 字符: 154
++ ... c_2026_mfg; python -X utf8 -B build\v2202_suite\run_suite.py v2267-c4 ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (In file include...td_thread.h:45,:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+                 from C:/mingw64/include/c++/15.2.0/thread:47,
+                 from D:\cann_gcc_2026_mfg\build\v2202_suite\_out\_tu_v2267-c4-soa.cpp:6656:
+C:/mingw64/include/c++/15.2.0/bits/unique_ptr.h: In function 'bool RadiusGlobalCSR(const RadiusCoreArgs&, SyncFn)':
+C:/mingw64/include/c++/15.2.0/bits/unique_ptr.h:47:1: error: 'namespace' definition is not allowed here [-Wtemplate-bod
+y]
+   47 | namespace std _GLIBCXX_VISIBILITY(default)
+      | ^~~~~~~~~
+In file included from C:/mingw64/x86_64-w64-mingw32/include/process.h:10,
+                 from C:/mingw64/x86_64-w64-mingw32/include/pthread.h:66,
+                 from C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:35,
+                 from C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr.h:157,
+                 from C:/mingw64/include/c++/15.2.0/bits/std_thread.h:48:
+C:/mingw64/x86_64-w64-mingw32/include/corecrt_startup.h:13:8: error: expected unqualified-id before string constant [-W
+template-body]
+   13 | extern "C" {
+      |        ^~~
+C:/mingw64/x86_64-w64-mingw32/include/process.h:17:8: error: expected unqualified-id before string constant [-Wtemplate
+-body]
+   17 | extern "C" {
+      |        ^~~
+In file included from C:/mingw64/x86_64-w64-mingw32/include/pthread.h:68:
+C:/mingw64/x86_64-w64-mingw32/include/signal.h:13:8: error: expected unqualified-id before string constant [-Wtemplate-
+body]
+   13 | extern "C" {
+      |        ^~~
+In file included from C:/mingw64/x86_64-w64-mingw32/include/time.h:25,
+                 from C:/mingw64/x86_64-w64-mingw32/include/pthread.h:69:
+C:/mingw64/x86_64-w64-mingw32/include/sys/timeb.h:18:8: error: expected unqualified-id before string constant [-Wtempla
+te-body]
+   18 | extern "C" {
+      |        ^~~
+In file included from C:/mingw64/x86_64-w64-mingw32/include/sys/timeb.h:126:
+C:/mingw64/x86_64-w64-mingw32/include/sec_api/sys/timeb_s.h:13:8: error: expected unqualified-id before string constant
+ [-Wtemplate-body]
+   13 | extern "C" {
+      |        ^~~
+C:/mingw64/x86_64-w64-mingw32/include/time.h:30:8: error: expected unqualified-id before string constant [-Wtemplate-bo
+dy]
+   30 | extern "C" {
+      |        ^~~
+In file included from C:/mingw64/x86_64-w64-mingw32/include/time.h:323:
+C:/mingw64/x86_64-w64-mingw32/include/pthread_time.h:74:8: error: expected unqualified-id before string constant [-Wtem
+plate-body]
+   74 | extern "C" {
+      |        ^~~
+In file included from C:/mingw64/x86_64-w64-mingw32/include/pthread.h:72:
+C:/mingw64/x86_64-w64-mingw32/include/sched.h:47:8: error: expected unqualified-id before string constant [-Wtemplate-b
+ody]
+   47 | extern "C" {
+      |        ^~~
+C:/mingw64/x86_64-w64-mingw32/include/pthread.h:79:8: error: expected unqualified-id before string constant [-Wtemplate
+-body]
+   79 | extern "C" {
+      |        ^~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:62:9: error: 'pthread_t' does not name a type; did
+ you mean '_threadid'? [-Wtemplate-body]
+   62 | typedef pthread_t __gthread_t;
+      |         ^~~~~~~~~
+      |         _threadid
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:63:9: error: 'pthread_key_t' does not name a type 
+[-Wtemplate-body]
+   63 | typedef pthread_key_t __gthread_key_t;
+      |         ^~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:64:9: error: 'pthread_once_t' does not name a type
+ [-Wtemplate-body]
+   64 | typedef pthread_once_t __gthread_once_t;
+      |         ^~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:65:9: error: 'pthread_mutex_t' does not name a typ
+e [-Wtemplate-body]
+   65 | typedef pthread_mutex_t __gthread_mutex_t;
+      |         ^~~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:69:9: error: 'pthread_mutex_t' does not name a typ
+e [-Wtemplate-body]
+   69 | typedef pthread_mutex_t __gthread_recursive_mutex_t;
+      |         ^~~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:70:9: error: 'pthread_cond_t' does not name a type
+ [-Wtemplate-body]
+   70 | typedef pthread_cond_t __gthread_cond_t;
+      |         ^~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:347:1: error: a function-definition is not allowed
+ here before '{' token [-Wtemplate-body]
+  347 | {
+      | ^
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:705:1: error: 'inline' specifier invalid for varia
+ble '__gthread_create' declared at block scope [-Wtemplate-body]
+  705 | __GTHREAD_INLINE int
+      | ^~~~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:706:19: error: '__gthread_t' was not declared in t
+his scope; did you mean '__threadid'? [-Wtemplate-body]
+  706 | __gthread_create (__gthread_t *__threadid, void *(*__func) (void*),
+      |                   ^~~~~~~~~~~
+      |                   __threadid
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:706:44: error: expected primary-expression before 
+'void' [-Wtemplate-body]
+  706 | __gthread_create (__gthread_t *__threadid, void *(*__func) (void*),
+      |                                            ^~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:707:19: error: expected primary-expression before 
+'void' [-Wtemplate-body]
+  707 |                   void *__args)
+      |                   ^~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:707:31: error: expression list treated as compound
+ expression in initializer [-Wtemplate-body]
+  707 |                   void *__args)
+      |                               ^
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:712:1: error: 'inline' specifier invalid for varia
+ble '__gthread_join' declared at block scope [-Wtemplate-body]
+  712 | __GTHREAD_INLINE int
+      | ^~~~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:713:28: error: expected ')' before '__threadid' [-
+Wtemplate-body]
+  713 | __gthread_join (__gthread_t __threadid, void **__value_ptr)
+      |                ~           ^~~~~~~~~~~
+      |                            )
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:713:41: error: expected primary-expression before 
+'void' [-Wtemplate-body]
+  713 | __gthread_join (__gthread_t __threadid, void **__value_ptr)
+      |                                         ^~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:713:59: error: expression list treated as compound
+ expression in initializer [-Wtemplate-body]
+  713 | __gthread_join (__gthread_t __threadid, void **__value_ptr)
+      |                                                           ^
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:718:1: error: 'inline' specifier invalid for varia
+ble '__gthread_detach' declared at block scope [-Wtemplate-body]
+  718 | __GTHREAD_INLINE int
+      | ^~~~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:719:30: error: expected ')' before '__threadid' [-
+Wtemplate-body]
+  719 | __gthread_detach (__gthread_t __threadid)
+      |                  ~           ^~~~~~~~~~~
+      |                              )
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:720:1: error: expected ',' or ';' before '{' token
+ [-Wtemplate-body]
+  720 | {
+      | ^
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:724:1: error: 'inline' specifier invalid for varia
+ble '__gthread_equal' declared at block scope [-Wtemplate-body]
+  724 | __GTHREAD_INLINE int
+      | ^~~~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:725:29: error: expected ')' before '__t1' [-Wtempl
+ate-body]
+  725 | __gthread_equal (__gthread_t __t1, __gthread_t __t2)
+      |                 ~           ^~~~~
+      |                             )
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:725:47: error: expected ')' before '__t2' [-Wtempl
+ate-body]
+  725 | __gthread_equal (__gthread_t __t1, __gthread_t __t2)
+      |                 ~                             ^~~~~
+      |                                               )
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:725:52: error: expression list treated as compound
+ expression in initializer [-Wtemplate-body]
+  725 | __gthread_equal (__gthread_t __t1, __gthread_t __t2)
+      |                                                    ^
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:730:18: error: '__gthread_t' does not name a type;
+ did you mean '_threadid'? [-Wtemplate-body]
+  730 | __GTHREAD_INLINE __gthread_t
+      |                  ^~~~~~~~~~~
+      |                  _threadid
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:738:1: error: a function-definition is not allowed
+ here before '{' token [-Wtemplate-body]
+  738 | {
+      | ^
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:742:1: error: 'inline' specifier invalid for varia
+ble '__gthread_once' declared at block scope [-Wtemplate-body]
+  742 | __GTHREAD_INLINE int
+      | ^~~~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:743:17: error: '__gthread_once_t' was not declared
+ in this scope; did you mean '__gthread_once'? [-Wtemplate-body]
+  743 | __gthread_once (__gthread_once_t *__once, void (*__func) (void))
+      |                 ^~~~~~~~~~~~~~~~
+      |                 __gthread_once
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:743:35: error: '__once' was not declared in this s
+cope [-Wtemplate-body]
+  743 | __gthread_once (__gthread_once_t *__once, void (*__func) (void))
+      |                                   ^~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:743:50: error: '__func' was not declared in this s
+cope [-Wtemplate-body]
+  743 | __gthread_once (__gthread_once_t *__once, void (*__func) (void))
+      |                                                  ^~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:743:59: error: expected primary-expression before 
+'void' [-Wtemplate-body]
+  743 | __gthread_once (__gthread_once_t *__once, void (*__func) (void))
+      |                                                           ^~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:743:43: error: void value not ignored as it ought 
+to be [-Wtemplate-body]
+  743 | __gthread_once (__gthread_once_t *__once, void (*__func) (void))
+      |                                           ^~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:743:64: error: expression list treated as compound
+ expression in initializer [-Wtemplate-body]
+  743 | __gthread_once (__gthread_once_t *__once, void (*__func) (void))
+      |                                                                ^
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:751:1: error: 'inline' specifier invalid for varia
+ble '__gthread_key_create' declared at block scope [-Wtemplate-body]
+  751 | __GTHREAD_INLINE int
+      | ^~~~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:752:23: error: '__gthread_key_t' was not declared 
+in this scope; did you mean '__gthread_time_t'? [-Wtemplate-body]
+  752 | __gthread_key_create (__gthread_key_t *__key, void (*__dtor) (void *))
+      |                       ^~~~~~~~~~~~~~~
+      |                       __gthread_time_t
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:752:40: error: '__key' was not declared in this sc
+ope [-Wtemplate-body]
+  752 | __gthread_key_create (__gthread_key_t *__key, void (*__dtor) (void *))
+      |                                        ^~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:752:54: error: '__dtor' was not declared in this s
+cope [-Wtemplate-body]
+  752 | __gthread_key_create (__gthread_key_t *__key, void (*__dtor) (void *))
+      |                                                      ^~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:752:63: error: expected primary-expression before 
+'void' [-Wtemplate-body]
+  752 | __gthread_key_create (__gthread_key_t *__key, void (*__dtor) (void *))
+      |                                                               ^~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:752:47: error: void value not ignored as it ought 
+to be [-Wtemplate-body]
+  752 | __gthread_key_create (__gthread_key_t *__key, void (*__dtor) (void *))
+      |                                               ^~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:752:70: error: expression list treated as compound
+ expression in initializer [-Wtemplate-body]
+  752 | __gthread_key_create (__gthread_key_t *__key, void (*__dtor) (void *))
+      |                                                                      ^
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:757:1: error: 'inline' specifier invalid for varia
+ble '__gthread_key_delete' declared at block scope [-Wtemplate-body]
+  757 | __GTHREAD_INLINE int
+      | ^~~~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:758:38: error: expected ')' before '__key' [-Wtemp
+late-body]
+  758 | __gthread_key_delete (__gthread_key_t __key)
+      |                      ~               ^~~~~~
+      |                                      )
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:759:1: error: expected ',' or ';' before '{' token
+ [-Wtemplate-body]
+  759 | {
+      | ^
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:763:1: error: 'inline' specifier invalid for varia
+ble '__gthread_getspecific' declared at block scope [-Wtemplate-body]
+  763 | __GTHREAD_INLINE void *
+      | ^~~~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:764:39: error: expected ')' before '__key' [-Wtemp
+late-body]
+  764 | __gthread_getspecific (__gthread_key_t __key)
+      |                       ~               ^~~~~~
+      |                                       )
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:765:1: error: expected ',' or ';' before '{' token
+ [-Wtemplate-body]
+  765 | {
+      | ^
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:769:1: error: 'inline' specifier invalid for varia
+ble '__gthread_setspecific' declared at block scope [-Wtemplate-body]
+  769 | __GTHREAD_INLINE int
+      | ^~~~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:770:39: error: expected ')' before '__key' [-Wtemp
+late-body]
+  770 | __gthread_setspecific (__gthread_key_t __key, const void *__ptr)
+      |                       ~               ^~~~~~
+      |                                       )
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:770:47: error: expected primary-expression before 
+'const' [-Wtemplate-body]
+  770 | __gthread_setspecific (__gthread_key_t __key, const void *__ptr)
+      |                                               ^~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:770:64: error: expression list treated as compound
+ expression in initializer [-Wtemplate-body]
+  770 | __gthread_setspecific (__gthread_key_t __key, const void *__ptr)
+      |                                                                ^
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:776:1: error: variable or field '__gthread_mutex_i
+nit_function' declared void [-Wtemplate-body]
+  776 | __gthread_mutex_init_function (__gthread_mutex_t *__mutex)
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:776:32: error: '__gthread_mutex_t' was not declare
+d in this scope; did you mean '__gthread_time_t'? [-Wtemplate-body]
+  776 | __gthread_mutex_init_function (__gthread_mutex_t *__mutex)
+      |                                ^~~~~~~~~~~~~~~~~
+      |                                __gthread_time_t
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:776:51: error: '__mutex' was not declared in this 
+scope [-Wtemplate-body]
+  776 | __gthread_mutex_init_function (__gthread_mutex_t *__mutex)
+      |                                                   ^~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:782:1: error: 'inline' specifier invalid for varia
+ble '__gthread_mutex_destroy' declared at block scope [-Wtemplate-body]
+  782 | __GTHREAD_INLINE int
+      | ^~~~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:784:1: error: expected ',' or ';' before '{' token
+ [-Wtemplate-body]
+  784 | {
+      | ^
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:791:1: error: 'inline' specifier invalid for varia
+ble '__gthread_mutex_lock' declared at block scope [-Wtemplate-body]
+  791 | __GTHREAD_INLINE int
+      | ^~~~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:793:1: error: expected ',' or ';' before '{' token
+ [-Wtemplate-body]
+  793 | {
+      | ^
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:800:1: error: 'inline' specifier invalid for varia
+ble '__gthread_mutex_trylock' declared at block scope [-Wtemplate-body]
+  800 | __GTHREAD_INLINE int
+      | ^~~~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:802:1: error: expected ',' or ';' before '{' token
+ [-Wtemplate-body]
+  802 | {
+      | ^
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:810:1: error: 'inline' specifier invalid for varia
+ble '__gthread_mutex_timedlock' declared at block scope [-Wtemplate-body]
+  810 | __GTHREAD_INLINE int
+      | ^~~~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:812:28: error: expected primary-expression before 
+'const' [-Wtemplate-body]
+  812 |                            const __gthread_time_t *__abs_timeout)
+      |                            ^~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:812:65: error: expression list treated as compound
+ expression in initializer [-Wtemplate-body]
+  812 |                            const __gthread_time_t *__abs_timeout)
+      |                                                                 ^
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:821:1: error: 'inline' specifier invalid for varia
+ble '__gthread_mutex_unlock' declared at block scope [-Wtemplate-body]
+  821 | __GTHREAD_INLINE int
+      | ^~~~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:823:1: error: expected ',' or ';' before '{' token
+ [-Wtemplate-body]
+  823 | {
+      | ^
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:832:1: error: 'inline' specifier invalid for varia
+ble '__gthread_recursive_mutex_init_function' declared at block scope [-Wtemplate-body]
+  832 | __GTHREAD_INLINE int
+      | ^~~~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:833:42: error: '__gthread_recursive_mutex_t' was n
+ot declared in this scope; did you mean '__gthread_recursive_mutex_init_function'? [-Wtemplate-body]
+  833 | __gthread_recursive_mutex_init_function (__gthread_recursive_mutex_t *__mutex)
+      |                                          ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                          __gthread_recursive_mutex_init_function
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:834:1: error: expected ',' or ';' before '{' token
+ [-Wtemplate-body]
+  834 | {
+      | ^
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:854:1: error: 'inline' specifier invalid for varia
+ble '__gthread_recursive_mutex_lock' declared at block scope [-Wtemplate-body]
+  854 | __GTHREAD_INLINE int
+      | ^~~~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:856:1: error: expected ',' or ';' before '{' token
+ [-Wtemplate-body]
+  856 | {
+      | ^
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:860:1: error: 'inline' specifier invalid for varia
+ble '__gthread_recursive_mutex_trylock' declared at block scope [-Wtemplate-body]
+  860 | __GTHREAD_INLINE int
+      | ^~~~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:862:1: error: expected ',' or ';' before '{' token
+ [-Wtemplate-body]
+  862 | {
+      | ^
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:867:1: error: 'inline' specifier invalid for varia
+ble '__gthread_recursive_mutex_timedlock' declared at block scope [-Wtemplate-body]
+  867 | __GTHREAD_INLINE int
+      | ^~~~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:869:38: error: expected primary-expression before 
+'const' [-Wtemplate-body]
+  869 |                                      const __gthread_time_t *__abs_timeout)
+      |                                      ^~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:869:75: error: expression list treated as compound
+ expression in initializer [-Wtemplate-body]
+  869 |                                      const __gthread_time_t *__abs_timeout)
+      |                                                                           ^
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:875:1: error: 'inline' specifier invalid for varia
+ble '__gthread_recursive_mutex_unlock' declared at block scope [-Wtemplate-body]
+  875 | __GTHREAD_INLINE int
+      | ^~~~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:877:1: error: expected ',' or ';' before '{' token
+ [-Wtemplate-body]
+  877 | {
+      | ^
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:881:1: error: 'inline' specifier invalid for varia
+ble '__gthread_recursive_mutex_destroy' declared at block scope [-Wtemplate-body]
+  881 | __GTHREAD_INLINE int
+      | ^~~~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:883:1: error: expected ',' or ';' before '{' token
+ [-Wtemplate-body]
+  883 | {
+      | ^
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:896:1: error: 'inline' specifier invalid for varia
+ble '__gthread_cond_broadcast' declared at block scope [-Wtemplate-body]
+  896 | __GTHREAD_INLINE int
+      | ^~~~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:897:27: error: '__gthread_cond_t' was not declared
+ in this scope; did you mean '__gthread_once'? [-Wtemplate-body]
+  897 | __gthread_cond_broadcast (__gthread_cond_t *__cond)
+      |                           ^~~~~~~~~~~~~~~~
+      |                           __gthread_once
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:897:45: error: '__cond' was not declared in this s
+cope [-Wtemplate-body]
+  897 | __gthread_cond_broadcast (__gthread_cond_t *__cond)
+      |                                             ^~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:898:1: error: expected ',' or ';' before '{' token
+ [-Wtemplate-body]
+  898 | {
+      | ^
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:902:1: error: 'inline' specifier invalid for varia
+ble '__gthread_cond_signal' declared at block scope [-Wtemplate-body]
+  902 | __GTHREAD_INLINE int
+      | ^~~~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:904:1: error: expected ',' or ';' before '{' token
+ [-Wtemplate-body]
+  904 | {
+      | ^
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:908:1: error: 'inline' specifier invalid for varia
+ble '__gthread_cond_wait' declared at block scope [-Wtemplate-body]
+  908 | __GTHREAD_INLINE int
+      | ^~~~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:909:74: error: expression list treated as compound
+ expression in initializer [-Wtemplate-body]
+  909 | __gthread_cond_wait (__gthread_cond_t *__cond, __gthread_mutex_t *__mutex)
+      |                                                                          ^
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:914:1: error: 'inline' specifier invalid for varia
+ble '__gthread_cond_timedwait' declared at block scope [-Wtemplate-body]
+  914 | __GTHREAD_INLINE int
+      | ^~~~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:916:27: error: expected primary-expression before 
+'const' [-Wtemplate-body]
+  916 |                           const __gthread_time_t *__abs_timeout)
+      |                           ^~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:916:64: error: expression list treated as compound
+ expression in initializer [-Wtemplate-body]
+  916 |                           const __gthread_time_t *__abs_timeout)
+      |                                                                ^
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:921:1: error: 'inline' specifier invalid for varia
+ble '__gthread_cond_wait_recursive' declared at block scope [-Wtemplate-body]
+  921 | __GTHREAD_INLINE int
+      | ^~~~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:923:68: error: expression list treated as compound
+ expression in initializer [-Wtemplate-body]
+  923 |                                __gthread_recursive_mutex_t *__mutex)
+      |                                                                    ^
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:928:1: error: 'inline' specifier invalid for varia
+ble '__gthread_cond_destroy' declared at block scope [-Wtemplate-body]
+  928 | __GTHREAD_INLINE int
+      | ^~~~~~~~~~~~~~~~
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/gthr-default.h:930:1: error: expected ',' or ';' before '{' token
+ [-Wtemplate-body]
+  930 | {
+      | ^
+C:/mingw64/include/c++/15.2.0/bits/std_thread.h:54:1: error: 'namespace' definition is not allowed here [-Wtemplate-bod
+y]
+   54 | namespace std _GLIBCXX_VISIBILITY(default)
+      | ^~~~~~~~~
+In file included from C:/mingw64/include/c++/15.2.0/bits/chrono.h:39,
+                 from C:/mingw64/include/c++/15.2.0/bits/this_thread_sleep.h:38,
+                 from C:/mingw64/include/c++/15.2.0/thread:48:
+C:/mingw64/include/c++/15.2.0/ratio:47:1: error: 'namespace' definition is not allowed here [-Wtemplate-body]
+   47 | namespace std _GLIBCXX_VISIBILITY(default)
+      | ^~~~~~~~~
+In file included from C:/mingw64/include/c++/15.2.0/bits/chrono.h:43:
+C:/mingw64/include/c++/15.2.0/ctime:60:1: error: 'namespace' definition is not allowed here [-Wtemplate-body]
+   60 | namespace std
+      | ^~~~~~~~~
+In file included from C:/mingw64/include/c++/15.2.0/bits/chrono.h:45:
+C:/mingw64/include/c++/15.2.0/bits/parse_numbers.h:44:1: error: 'namespace' definition is not allowed here [-Wtemplate-
+body]
+   44 | namespace std _GLIBCXX_VISIBILITY(default)
+      | ^~~~~~~~~
+C:/mingw64/include/c++/15.2.0/bits/chrono.h:53:1: error: 'namespace' definition is not allowed here [-Wtemplate-body]
+   53 | namespace std _GLIBCXX_VISIBILITY(default)
+      | ^~~~~~~~~
+C:/mingw64/include/c++/15.2.0/bits/this_thread_sleep.h:45:1: error: 'namespace' definition is not allowed here [-Wtempl
+ate-body]
+   45 | namespace std _GLIBCXX_VISIBILITY(default)
+      | ^~~~~~~~~
+C:/mingw64/include/c++/15.2.0/thread:58:1: error: 'namespace' definition is not allowed here [-Wtemplate-body]
+   58 | namespace std _GLIBCXX_VISIBILITY(default)
+      | ^~~~~~~~~
+In file included from C:/mingw64/include/c++/15.2.0/mutex:49,
+                 from D:\cann_gcc_2026_mfg\build\v2202_suite\_out\_tu_v2267-c4-soa.cpp:6657:
+C:/mingw64/include/c++/15.2.0/bits/std_mutex.h:45:1: error: 'namespace' definition is not allowed here [-Wtemplate-body
+]
+   45 | namespace std _GLIBCXX_VISIBILITY(default)
+      | ^~~~~~~~~
+In file included from C:/mingw64/include/c++/15.2.0/bits/unique_lock.h:42,
+                 from C:/mingw64/include/c++/15.2.0/mutex:50:
+C:/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/error_constants.h:36:1: error: 'namespace' definition is not allo
+wed here [-Wtemplate-body]
+   36 | namespace std _GLIBCXX_VISIBILITY(default)
+      | ^~~~~~~~~
+C:/mingw64/include/c++/15.2.0/bits/unique_lock.h:46:1: error: 'namespace' definition is not allowed here [-Wtemplate-bo
+dy]
+   46 | namespace std _GLIBCXX_VISIBILITY(default)
+      | ^~~~~~~~~
+In file included from C:/mingw64/include/c++/15.2.0/mutex:55:
+C:/mingw64/include/c++/15.2.0/ext/atomicity.h:43:1: error: 'namespace' definition is not allowed here [-Wtemplate-body]
+   43 | namespace __gnu_cxx _GLIBCXX_VISIBILITY(default)
+      | ^~~~~~~~~
+C:/mingw64/include/c++/15.2.0/mutex:64:1: error: 'namespace' definition is not allowed here [-Wtemplate-body]
+   64 | namespace std _GLIBCXX_VISIBILITY(default)
+      | ^~~~~~~~~
+In file included from C:/mingw64/include/c++/15.2.0/bits/shared_ptr_base.h:52,
+                 from C:/mingw64/include/c++/15.2.0/bits/shared_ptr.h:53,
+                 from C:/mingw64/include/c++/15.2.0/condition_variable:47,
+                 from D:\cann_gcc_2026_mfg\build\v2202_suite\_out\_tu_v2267-c4-soa.cpp:6658:
+C:/mingw64/include/c++/15.2.0/typeinfo:46:8: error: expected unqualified-id before string constant [-Wtemplate-body]
+   46 | extern "C++" {
+      |        ^~~~~
+In file included from C:/mingw64/include/c++/15.2.0/bits/shared_ptr_base.h:53:
+C:/mingw64/include/c++/15.2.0/bits/allocated_ptr.h:40:1: error: 'namespace' definition is not allowed here [-Wtemplate-
+body]
+   40 | namespace std _GLIBCXX_VISIBILITY(default)
+      | ^~~~~~~~~
+In file included from C:/mingw64/include/c++/15.2.0/bits/shared_ptr_base.h:60:
+C:/mingw64/include/c++/15.2.0/ext/aligned_buffer.h:42:1: error: 'namespace' definition is not allowed here [-Wtemplate-
+body]
+   42 | namespace __gnu_cxx
+      | ^~~~~~~~~
+In file included from C:/mingw64/include/c++/15.2.0/ext/concurrence.h:36,
+                 from C:/mingw64/include/c++/15.2.0/bits/shared_ptr_base.h:62:
+C:/mingw64/include/c++/15.2.0/exception:43:8: error: expected unqualified-id before string constant [-Wtemplate-body]
+   43 | extern "C++" {
+      |        ^~~~~
+In file included from C:/mingw64/include/c++/15.2.0/bits/exception_ptr.h:36,
+                 from C:/mingw64/include/c++/15.2.0/exception:168:
+C:/mingw64/include/c++/15.2.0/bits/cxxabi_init_exception.h:52:1: error: 'namespace' definition is not allowed here [-Wt
+emplate-body]
+   52 | namespace std
+      | ^~~~~~~~~
+C:/mingw64/include/c++/15.2.0/bits/cxxabi_init_exception.h:57:1: error: 'namespace' definition is not allowed here [-Wt
+emplate-body]
+   57 | namespace __cxxabiv1
+      | ^~~~~~~~~
+C:/mingw64/include/c++/15.2.0/bits/exception_ptr.h:50:8: error: expected unqualified-id before string constant [-Wtempl
+ate-body]
+   50 | extern "C++" {
+      |        ^~~~~
+In file included from C:/mingw64/include/c++/15.2.0/exception:169:
+C:/mingw64/include/c++/15.2.0/bits/nested_exception.h:40:8: error: expected unqualified-id before string constant [-Wte
+mplate-body]
+   40 | extern "C++" {
+      |        ^~~~~
+C:/mingw64/include/c++/15.2.0/ext/concurrence.h:45:1: error: 'namespace' definition is not allowed here [-Wtemplate-bod
+y]
+   45 | namespace __gnu_cxx _GLIBCXX_VISIBILITY(default)
+      | ^~~~~~~~~
+C:/mingw64/include/c++/15.2.0/bits/shared_ptr_base.h:69:1: error: 'namespace' definition is not allowed here [-Wtemplat
+e-body]
+   69 | namespace std _GLIBCXX_VISIBILITY(default)
+      | ^~~~~~~~~
+C:/mingw64/include/c++/15.2.0/bits/shared_ptr.h:55:1: error: 'namespace' definition is not allowed here [-Wtemplate-bod
+y]
+   55 | namespace std _GLIBCXX_VISIBILITY(default)
+      | ^~~~~~~~~
+C:/mingw64/include/c++/15.2.0/condition_variable:56:1: error: 'namespace' definition is not allowed here [-Wtemplate-bo
+dy]
+   56 | namespace std _GLIBCXX_VISIBILITY(default)
+      | ^~~~~~~~~
+D:\cann_gcc_2026_mfg\build\v2202_suite\_out\_tu_v2267-c4-soa.cpp:6661:10: error: 'mutex' in namespace 'std' does not na
+me a type [-Wtemplate-body]
+ 6661 |     std::mutex mu;
+      |          ^~~~~
+D:\cann_gcc_2026_mfg\build\v2202_suite\_out\_tu_v2267-c4-soa.cpp:6659:1: note: 'std::mutex' is defined in header '<mute
+x>'; this is probably fixable by adding '#include <mutex>'
+ 6658 | #include <condition_variable>
+  +++ |+#include <mutex>
+ 6659 | 
+D:\cann_gcc_2026_mfg\build\v2202_suite\_out\_tu_v2267-c4-soa.cpp:6662:10: error: 'condition_variable' in namespace 'std
+' does not name a type [-Wtemplate-body]
+ 6662 |     std::condition_variable cv;
+      |          ^~~~~~~~~~~~~~~~~~
+D:\cann_gcc_2026_mfg\build\v2202_suite\_out\_tu_v2267-c4-soa.cpp:6659:1: note: 'std::condition_variable' is defined in 
+header '<condition_variable>'; this is probably fixable by adding '#include <condition_variable>'
+ 6658 | #include <condition_variable>
+  +++ |+#include <condition_variable>
+ 6659 | 
+D:\cann_gcc_2026_mfg\build\v2202_suite\_out\_tu_v2267-c4-soa.cpp: In member function 'void RadiusGlobalCSR(const Radius
+CoreArgs&, SyncFn)::V2202Bar::wait()':
+D:\cann_gcc_2026_mfg\build\v2202_suite\_out\_tu_v2267-c4-soa.cpp:6668:14: error: 'unique_lock' is not a member of 'std'
+ [-Wtemplate-body]
+ 6668 |         std::unique_lock<std::mutex> lk(mu);
+      |              ^~~~~~~~~~~
+D:\cann_gcc_2026_mfg\build\v2202_suite\_out\_tu_v2267-c4-soa.cpp:6668:14: note: 'std::unique_lock' is defined in header
+ '<mutex>'; this is probably fixable by adding '#include <mutex>'
+D:\cann_gcc_2026_mfg\build\v2202_suite\_out\_tu_v2267-c4-soa.cpp:6668:31: error: 'mutex' is not a member of 'std' [-Wte
+mplate-body]
+ 6668 |         std::unique_lock<std::mutex> lk(mu);
+      |                               ^~~~~
+D:\cann_gcc_2026_mfg\build\v2202_suite\_out\_tu_v2267-c4-soa.cpp:6668:31: note: 'std::mutex' is defined in header '<mut
+ex>'; this is probably fixable by adding '#include <mutex>'
+D:\cann_gcc_2026_mfg\build\v2202_suite\_out\_tu_v2267-c4-soa.cpp:6668:41: error: 'mu' was not declared in this scope; d
+id you mean 'u'? [-Wtemplate-body]
+ 6668 |         std::unique_lock<std::mutex> lk(mu);
+      |                                         ^~
+      |                                         u
+D:\cann_gcc_2026_mfg\build\v2202_suite\_out\_tu_v2267-c4-soa.cpp:6668:38: error: there are no arguments to 'lk' that de
+pend on a template parameter, so a declaration of 'lk' must be available [-Wtemplate-body]
+ 6668 |         std::unique_lock<std::mutex> lk(mu);
+      |                                      ^~
+D:\cann_gcc_2026_mfg\build\v2202_suite\_out\_tu_v2267-c4-soa.cpp:6668:38: note: (if you use '-fpermissive', G++ will ac
+cept your code, but allowing the use of an undeclared name is deprecated)
+D:\cann_gcc_2026_mfg\build\v2202_suite\_out\_tu_v2267-c4-soa.cpp:6670:43: error: 'cv' was not declared in this scope; d
+id you mean 'cE'? [-Wtemplate-body]
+ 6670 |         if (++cnt == n) { cnt = 0; ++gen; cv.notify_all(); return; }
+================================================================================================================
+[v2202_suite] v2267-c4-soa —— g++ 整文件编译 + 朴素全量扫 golden 逐字节对拍
+  shim :build/v2202_suite/shim_sort.h
+  golden: tools/radius_ref.py  单批(bx=by=1) 用 closed-attr-global-scan（= 朴素全量扫，题面契约）；
+           多批按 `build/v2187_verify.py::cell_of` 由**判题读数反解**出的同一套规则取格：
+           bx>1 ⇒ wrap-attr-global-scan（全量池、扫描序从 ptr_x[b] 起绕回）；
+           by>bx ⇒ wrap-...+beyondclamp（b>=Bx 的查询钳到末个 x 批）。
+================================================================================================================
+      |                                           ^~
+      |                                           cE
+D:\cann_gcc_2026_mfg\build\v2202_suite\_out\_tu_v2267-c4-soa.cpp:6671:9: error: 'cv' was not declared in this scope; di
+d you mean 'cE'? [-Wtemplate-body]
+ 6671 |         cv.wait(lk, [&] { return gen != g; });
+      |         ^~
+      |         cE
+D:\cann_gcc_2026_mfg\build\v2202_suite\_out\_tu_v2267-c4-soa.cpp:6671:17: error: 'lk' was not declared in this scope; d
+id you mean 'kk'? [-Wtemplate-body]
+ 6671 |         cv.wait(lk, [&] { return gen != g; });
+      |                 ^~
+      |                 kk
+D:\cann_gcc_2026_mfg\build\v2202_suite\_out\_tu_v2267-c4-soa.cpp: In function 'bool RadiusGlobalCSR(const RadiusCoreArg
+s&, SyncFn)':
+D:\cann_gcc_2026_mfg\build\v2202_suite\_out\_tu_v2267-c4-soa.cpp:6708:36: error: a function-definition is not allowed h
+ere before '{' token [-Wtemplate-body]
+ 6708 | static std::string io_tok(FILE *f) {
+      |                                    ^
+D:\cann_gcc_2026_mfg\build\v2202_suite\_out\_tu_v2267-c4-soa.cpp:6719:60: error: a function-definition is not allowed h
+ere before '{' token [-Wtemplate-body]
+ 6719 | static std::vector<uint8_t> io_unhex(const std::string &h) {
+      |                                                            ^
+D:\cann_gcc_2026_mfg\build\v2202_suite\_out\_tu_v2267-c4-soa.cpp:6734:1: error: a template declaration cannot appear at
+ block scope [-Wtemplate-body]
+ 6734 | template <int DD, bool FP16>
+      | ^~~~~~~~
+D:\cann_gcc_2026_mfg\build\v2202_suite\_out\_tu_v2267-c4-soa.cpp:6909:11: error: expected identifier before '{' token [
+-Wtemplate-body]
+ 6909 | namespace { struct V2202Dump { ~V2202Dump() {
+      |           ^
+D:\cann_gcc_2026_mfg\build\v2202_suite\_out\_tu_v2267-c4-soa.cpp:6915:20: error: expected '}' at end of input [-Wtempla
+te-body]
+ 6915 | } } g_v2202_dump; }
+      |                    ^
+D:\cann_gcc_2026_mfg\build\v2202_suite\_out\_tu_v2267-c4-soa.cpp:4945:100: note: to match this '{'
+ 4945 | __aicore__ __attribute__((noinline)) bool RadiusGlobalCSR(const RadiusCoreArgs &a, SyncFn syncAll) {
+      |                                                                                                    ^
+编译失败: v2267-c4-soa

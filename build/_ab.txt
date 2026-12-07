@@ -1,0 +1,55 @@
+146 | 
+147 | def cloud(rng, m, d, half=400, step=0.5):
+148 |     # half=400 . .... [-200,200] . 0.5 ....2D . 160801 ..... r=6.0 ......
+149 |     #   . pi*36/160801 . 7e-4.n=4097 . .... 3 ... . **.... x .......**..
+150 |     #   ..... 4 ......... << K . ..... . ......
+151 |     # half=4 + r=100 ..".. K / .....".....
+152 |     return (rng.integers(-half, half + 1, size=(m, d)) * step).astype(np.float32)
+153 | 
+154 | 
+155 | def toks(raw):
+156 |     return raw.split()
+157 | 
+158 | 
+159 | def cmp_bytes(a, b):
+160 |     if a is None or b is None:
+161 |         return 'CRASH'
+162 |     ta, tb = toks(a), toks(b)
+163 |     if len(ta) != len(tb):
+164 |         return 'LEN %d/%d' % (len(ta), len(tb))
+165 |     bad = sum(1 for x, y in zip(ta, tb) if x != y)
+166 |     return 'OK' if bad == 0 else 'DIFF %d tok' % bad
+167 | 
+168 | 
+169 | def case_of(name, n, m, d, k, r, ign=False, dtype='f32', seed=1, nohit=False,
+170 |             same=False, bx=1, by=1, half=400, tailhit=False):
+171 |     rng = np.random.default_rng(seed)
+172 |     gx = cloud(rng, n, d, half)
+173 |     if same:
+174 |         assert n == m, name
+175 |         gy = gx.copy()
+176 |     else:
+177 |         gy = cloud(rng, m, d, half)
+178 |         if nohit:
+179 |             gy = (gy + np.float32(1000.0)).astype(np.float32)
+180 |     if tailhit:
+181 |         # . x .**.....**............... 0 . . .......
+182 |         #   .... FAR ...1e30................ . . DIFF..
+183 |         gx = gx.copy()
+184 |         gx[n - 1] = gy[0]
+185 |     if bx > 1 or by > 1:
+186 |         px = [int(round(n * i / bx)) for i in range(bx + 1)]
+187 |         py = [int(round(m * i / by)) for i in range(by + 1)]
+188 |     else:
+189 |         px, py = [0, n], [0, m]
+190 |     c = REF._mk_case(gx, gy, r, k, px, py, ignore_same=ign, dtype=dtype)
+191 |     return (name, c)
+192 | 
+193 | 
+194 | def main():
+195 |     os.makedirs(OUTD, exist_ok=True)
+196 |     log('=' * 108)
+197 |     log('[2dtile] v331-2dtile-fp32 ..... / . UB / ... API .. . v325 .........')
+198 |     log('=' * 108)
+199 |     for c in (0, 1, 3):
+200 |         p = PKG[c]

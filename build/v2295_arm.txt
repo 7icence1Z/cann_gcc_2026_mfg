@@ -1,0 +1,209 @@
+#define RPAD(off, len) RadiusAlnProbe((int64_t)(off), (int64_t)(len))
+#else
+#define RPAD(off, len) do {} while (0)
+#endif
+
+// [v2291] flatq3: 27-neighborhood box pool; zero SyncAll; overflow => per-query stream
+__aicore__ inline void RadiusFq3In(const LocalTensor<float> &ac, const LocalTensor<float> &t1, const LocalTensor<float> &t2, const LocalTensor<float> *p3, const float *lov, const float *hiv, int32_t nax, int32_t ln, const LocalTensor<uint8_t> &mk) {
+    Duplicate(ac, 0.0f, (uint32_t)ln);
+    for (int32_t k = 0; k < nax; ++k) {
+        Adds(t1, p3[k], -lov[k], (uint32_t)ln);
+        Adds(t2, p3[k], -hiv[k], (uint32_t)ln);
+        PipeBarrier<PIPE_V>();
+        Mul(t1, t1, t2, (uint32_t)ln);
+        PipeBarrier<PIPE_V>();
+        Maxs(t1, t1, 0.0f, (uint32_t)ln);
+        PipeBarrier<PIPE_V>();
+        Add(ac, ac, t1, (uint32_t)ln);
+        PipeBarrier<PIPE_V>();
+    }
+    CompareScalar(mk, ac, 0.0f, CMPMODE::LE, (uint32_t)ln);
+    PipeBarrier<PIPE_V>();
+}
+
+__aicore__ inline void RadiusFq3Sc(const LocalTensor<float> *p3, const LocalTensor<int32_t> &js, int32_t cn, const float *qv, float r2, const LocalTensor<float> &ac, const LocalTensor<float> &t1, const LocalTensor<uint8_t> &mk, const LocalTensor<int32_t> &jh, int32_t &cnt, const LocalTensor<int32_t> &row) {
+    LocalTensor<int32_t> &rw = RadiusMutable(row);
+    LocalTensor<int32_t> &jw = RadiusMutable(jh);
+    Duplicate(ac, 0.0f, (uint32_t)cn);
+    PipeBarrier<PIPE_V>();
+    for (int32_t k = 0; k < 3; ++k) {
+        Adds(t1, p3[k], -qv[k], (uint32_t)cn);
+        PipeBarrier<PIPE_V>();
+        Mul(t1, t1, t1, (uint32_t)cn);
+        PipeBarrier<PIPE_V>();
+        Add(ac, ac, t1, (uint32_t)cn);
+        PipeBarrier<PIPE_V>();
+    }
+    CompareScalar(mk, ac, r2, CMPMODE::LE, (uint32_t)cn);
+    PipeBarrier<PIPE_V>();
+    uint64_t c = 0;
+    GatherMask(jh, js, mk.ReinterpretCast<uint32_t>(), true, (uint32_t)cn, {1, 1, 0, 0}, c);
+    PipeBarrier<PIPE_ALL>();
+    int32_t nd = (int32_t)c;
+    if (nd > 0) {
+        if (nd > 64 - cnt) { nd = 64 - cnt; }
+        //   32 B 写粒度：`row[cnt]` 只有 cnt 是 8 的倍数时才允许向量写；否则标量搬（cnt 非 8 倍数时必 RE 507035）
+        if ((cnt & 7) == 0) {
+            const int32_t np = (nd + 7) & ~7;
+            Adds(rw[(uint32_t)cnt], jh, (int32_t)0, (uint32_t)np);
+            PipeBarrier<PIPE_ALL>();
+            for (int32_t s = cnt + nd; s < cnt + np; ++s) { rw.SetValue((uint32_t)s, (int32_t)-1); }
+        } else {
+            for (int32_t s = 0; s < nd; ++s) { rw.SetValue((uint32_t)(cnt + s), jw.GetValue((uint32_t)s)); }
+            PipeBarrier<PIPE_ALL>();
+        }
+        cnt += nd;
+    }
+}
+
+__aicore__ __attribute__((noinline)) bool RadiusFlatQ3(const RadiusCoreArgs &a) {
+    const int32_t n = a.n, m = a.m;
+    if (n <= 0 || m <= 0) { return false; }
+    const int32_t bid = (a.bid < 0) ? 0 : ((a.bid > 39) ? 39 : a.bid);
+    constexpr int32_t PB = 512, CH = 2048, RES = 6912;
+    RadiusCsrUB<3> u;
+    LocalTensor<half> rh{TPosition::VECCALC, 0, 3 * RES};
+    LocalTensor<int32_t> rj{TPosition::VECCALC, RadiusCsrUB<3>::oSA, RES}, ql{TPosition::VECCALC, 41472, PB};
+    LocalTensor<float> xf = u.ppx, yf = u.ppy, zf = u.ppz, ac = u.ppj, t1 = u.dd, t2 = u.tmp;
+    LocalTensor<int32_t> row = u.row32, jh = u.hits;
+    LocalTensor<int64_t> r64 = u.row64();
+    LocalTensor<uint8_t> mk = u.msk;
+    LocalTensor<float> raw = u.raw;
+    LocalTensor<half> hlf = u.halves;
+    LocalTensor<float> p3[3] = {xf, yf, zf}, src3[3] = {t1, t2, ac};
+    const LocalTensor<uint32_t> mku = mk.ReinterpretCast<uint32_t>();
+    RadiusCsrGatherTab(3, u.sramp, u.off8, PB);
+    const LocalTensor<uint32_t> ru = u.sramp.ReinterpretCast<uint32_t>();
+    LocalTensor<float> mx = ac, mn = ac[64u];
+    for (int32_t qb = 0; qb < m; qb += PB) {
+        const int32_t ln = (m - qb < PB) ? (m - qb) : PB;
+        RadiusCsrLoadPts<3, true>(raw, hlf, a.y, (int64_t)qb, ln);
+        Gather(xf, raw, ru, 0u, (uint32_t)ln);
+        if (ln < PB) {
+            PipeBarrier<PIPE_ALL>();
+            const float x0 = xf.GetValue(0u);
+            for (int32_t s = ln; s < PB; ++s) { xf.SetValue((uint32_t)s, x0); }
+            PipeBarrier<PIPE_ALL>();
+        } else {
+            PipeBarrier<PIPE_V>();
+        }
+        if (qb == 0) {
+            Adds(mx, xf, 0.0f, (uint32_t)64);
+            Muls(mn, xf, -1.0f, (uint32_t)64);
+            PipeBarrier<PIPE_V>();
+        }
+        for (int32_t s = 0; s < PB; s += 64) {
+            Sub(t1, xf[(uint32_t)s], mx, (uint32_t)64); PipeBarrier<PIPE_V>();
+            Maxs(t1, t1, 0.0f, (uint32_t)64); PipeBarrier<PIPE_V>();
+            Add(mx, mx, t1, (uint32_t)64); PipeBarrier<PIPE_V>();
+            Add(t2, mn, xf[(uint32_t)s], (uint32_t)64); PipeBarrier<PIPE_V>();
+            Mins(t2, t2, 0.0f, (uint32_t)64); PipeBarrier<PIPE_V>();
+            Sub(mn, mn, t2, (uint32_t)64); PipeBarrier<PIPE_V>();
+        }
+        PipeBarrier<PIPE_V>();
+    }
+    WholeReduceMax(t2[128u], mx, (uint64_t)64, (uint8_t)1, 1, 1, 8);
+    PipeBarrier<PIPE_ALL>();
+    const float xhi = t2.GetValue((uint32_t)128);
+    WholeReduceMax(t2[128u], mn, (uint64_t)64, (uint8_t)1, 1, 1, 8);
+    PipeBarrier<PIPE_ALL>();
+    const float xlo = -t2.GetValue((uint32_t)128);
+    const float sp = (xhi - xlo + 2.0f) * 0.025f;
+    if (!(sp > 0.0f) || !(sp < 3.402823466e38f)) { return false; }
+    const float rc = 1.0009765625f * a.r;
+    const float nxt = xlo - 1.0f + (float)(bid + 1) * sp;
+    const float slo = xlo - 1.0f + (float)bid * sp;
+    const float pl1[1] = {slo - rc}, ph1[1] = {(bid == 39) ? (xhi + rc) : (nxt + rc)};
+    const float ql1[1] = {slo}, qh1[1] = {(bid == 39) ? 3.402823466e38f : nxt};
+    int32_t nRes = 0, fall = 0;
+    for (int32_t st = 0; st < n; st += PB) {
+        const int32_t ln = (n - st < PB) ? (n - st) : PB;
+        RadiusCsrLoadPts<3, true>(raw, hlf, a.x, (int64_t)st, ln);
+        for (int32_t k = 0; k < 3; ++k) { Gather(p3[k], raw, ru, (uint32_t)(4 * k), (uint32_t)ln); }
+        CreateVecIndex(row, (int32_t)st, (uint32_t)ln);
+        PipeBarrier<PIPE_V>();
+        RadiusFq3In(ac, t1, t2, p3, pl1, ph1, 1, ln, mk);
+        uint64_t ct = 0;
+        for (int32_t k = 0; k < 3; ++k) {
+            ct = 0; GatherMask(src3[k].ReinterpretCast<int32_t>(), p3[k].ReinterpretCast<int32_t>(), mku, true, (uint32_t)ln, {1, 1, 0, 0}, ct);
+        }
+        ct = 0; GatherMask(jh, row, mku, true, (uint32_t)ln, {1, 1, 0, 0}, ct);
+        PipeBarrier<PIPE_ALL>();
+        const int32_t got = (int32_t)ct;
+        //   32 B 写粒度：`rh` 是 half（32 B = 16 个）、`rj` 是 int32（32 B = 8 个）⇒ 步进必须 16 对齐，
+        //   否则 `Cast`/`Adds` 落在非 32 B 地址上真机必 RE 507035。尾部用"永不命中的哨兵点"补满。
+        const int32_t gt = (got + 15) & ~15;
+        if (nRes + gt > RES) { fall = 1; break; }
+        if (gt > 0) {
+            float sx = xlo - rc - 16.0f;
+            if (sx < -65000.0f) {
+                sx = xhi + rc + 16.0f;
+                if (sx > 65000.0f) { fall = 1; break; }
+            }
+            for (int32_t s = got; s < gt; ++s) {
+                src3[0].SetValue((uint32_t)s, sx); src3[1].SetValue((uint32_t)s, 0.0f); src3[2].SetValue((uint32_t)s, 0.0f);
+                jh.SetValue((uint32_t)s, (int32_t)-1);
+            }
+            PipeBarrier<PIPE_ALL>();
+            for (int32_t k = 0; k < 3; ++k) { Cast(rh[(uint32_t)(RES * k + nRes)], src3[k], RoundMode::CAST_NONE, gt); }
+            Adds(rj[(uint32_t)nRes], jh, (int32_t)0, (uint32_t)gt);
+            PipeBarrier<PIPE_V>();
+            nRes += gt;
+        }
+    }
+    GlobalTensor<int64_t> g0, g1;
+    g0.SetGlobalBuffer(a.o0);
+    g1.SetGlobalBuffer(a.o1);
+    for (int32_t qb = 0; qb < m; qb += PB) {
+        const int32_t ln = (m - qb < PB) ? (m - qb) : PB;
+        RadiusCsrLoadPts<3, true>(raw, hlf, a.y, (int64_t)qb, ln);
+        for (int32_t k = 0; k < 3; ++k) { Gather(p3[k], raw, ru, (uint32_t)(4 * k), (uint32_t)ln); }
+        CreateVecIndex(row, (int32_t)qb, (uint32_t)ln);
+        PipeBarrier<PIPE_V>();
+        RadiusFq3In(ac, t1, t2, p3, ql1, qh1, 1, ln, mk);
+        uint64_t cq = 0;
+        GatherMask(ql, row, mku, true, (uint32_t)ln, {1, 1, 0, 0}, cq);
+        PipeBarrier<PIPE_ALL>();
+        const int32_t nq = (int32_t)cq;
+        for (int32_t t = 0; t < nq; ++t) {
+            const int32_t qi = ql.GetValue((uint32_t)t);
+            const uint32_t po = (uint32_t)(qi - qb) * 3u;
+            const float qv[3] = {raw.GetValue(po), raw.GetValue(po + 1u), raw.GetValue(po + 2u)};
+            Duplicate(row, (int32_t)-1, (uint32_t)64);
+            PipeBarrier<PIPE_V>();
+            int32_t cnt = 0;
+            const int32_t nt = (fall != 0) ? n : nRes;
+            const int32_t cw = (fall != 0) ? PB : CH;
+            for (int32_t off = 0; off < nt && cnt < 64; off += cw) {
+                const int32_t cn = (nt - off < cw) ? (nt - off) : cw;
+                if (fall != 0) {
+                    RadiusCsrLoadPts<3, true>(t2, hlf, a.x, (int64_t)off, cn);
+                    for (int32_t k = 0; k < 3; ++k) { Gather(p3[k], t2, ru, (uint32_t)(4 * k), (uint32_t)cn); }
+                    CreateVecIndex(rj, (int32_t)off, (uint32_t)cn);
+                } else {
+                    for (int32_t k = 0; k < 3; ++k) { Cast(p3[k], rh[(uint32_t)(RES * k + off)], RoundMode::CAST_NONE, cn); }
+                }
+                PipeBarrier<PIPE_V>();
+                RadiusFq3Sc(p3, (fall != 0) ? rj : rj[(uint32_t)off], cn, qv, a.r2, ac, t1, mk, jh, cnt, row);
+            }
+            //   32 B 写粒度：`64 + cnt` 不是 8 的倍数 ⇒ 向量写必 RE 507035。先整块填 -1，再按 8 对齐填 qi，
+            //   尾部 [cnt, cnt8) 用标量补回 -1（cnt8 <= 64 ⇒ 不越过行缓冲）。
+            Duplicate(row[64u], (int32_t)-1, (uint32_t)64);
+            PipeBarrier<PIPE_V>();
+            if (cnt > 0) {
+                const int32_t cnt8 = (cnt + 7) & ~7;
+                Duplicate(row[64u], (int32_t)qi, (uint32_t)cnt8);
+                PipeBarrier<PIPE_ALL>();
+                for (int32_t s = cnt; s < cnt8; ++s) { row.SetValue((uint32_t)(64 + s), (int32_t)-1); }
+            }
+            PipeBarrier<PIPE_ALL>();
+            Cast(r64, row, RoundMode::CAST_NONE, (int32_t)128);
+            PipeBarrier<PIPE_V>();
+            SetFlag<HardEvent::V_MTE3>(0); WaitFlag<HardEvent::V_MTE3>(0);
+            DataCopyPad(g1[(uint32_t)(qi * 64)], r64, {1u, 512u, 0u, 0u, 0u});
+            DataCopyPad(g0[(uint32_t)(qi * 64)], r64[64u], {1u, 512u, 0u, 0u, 0u});
+            SetFlag<HardEvent::MTE3_V>(0); WaitFlag<HardEvent::MTE3_V>(0);
+        }
+    }
+    return true;
+}

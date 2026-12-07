@@ -1,0 +1,57 @@
+{
+ "spec": "github:ShwStone/Ascend-Champion-2",
+ "ref": "main",
+ "files": 12,
+ "kept": 12,
+ "bytes": 51131,
+ "items": [
+  {
+   "path": ".gitignore",
+   "bytes": 87
+  },
+  {
+   "path": "Erfinv_zip/op_host/CMakeLists.txt",
+   "bytes": 6474
+  },
+  {
+   "path": "Erfinv_zip/op_host/erfinv.cpp",
+   "bytes": 4161
+  },
+  {
+   "path": "Erfinv_zip/op_host/erfinv_tiling.h",
+   "bytes": 367
+  },
+  {
+   "path": "Erfinv_zip/op_kernel/CMakeLists.txt",
+   "bytes": 154
+  },
+  {
+   "path": "Erfinv_zip/op_kernel/erfinv.cpp",
+   "bytes": 13289
+  },
+  {
+   "path": "IsNan_zip/op_host/CMakeLists.txt",
+   "bytes": 8516
+  },
+  {
+   "path": "IsNan_zip/op_host/is_nan.cpp",
+   "bytes": 4344
+  },
+  {
+   "path": "IsNan_zip/op_host/is_nan_tiling.h",
+   "bytes": 421
+  },
+  {
+   "path": "IsNan_zip/op_kernel/CMakeLists.txt",
+   "bytes": 154
+  },
+  {
+   "path": "IsNan_zip/op_kernel/is_nan.cpp",
+   "bytes": 9767
+  },
+  {
+   "path": "README.md",
+   "bytes": 3397
+  }
+ ]
+}

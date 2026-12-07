@@ -1,0 +1,321 @@
+### @@ -2404,17 +2404,5 @@ __aicore__ inline bool RadiusSmallDirect(const RadiusCoreArgs &a, int64_t qs0, i
+-    //   ===== [v2548 · 唯一变量] `D == 2` 合并尾批用的加宽批缓冲（6144 lane / 6144 bit）=====
+-    //   旧路 `uEnd` 以内**一个 offset 都不动**；加宽批的两条算术缓冲复用**已经死掉的**区段：
+-    //     `d2` → `oC2`（8 KB）＋紧跟的 `oD2`（16 KB）＝ 24 576 B = 6144 float
+-    //            （`DD == 2` 时 `c2` 从不写；`oD2` 只以 `ft` 的身份在**批循环之后**被魔数链写）
+-    //     `tt` → `oRAW`（24 576 B = 6144 float；`raw` 在 fp16 的 `Cast(raw, rawH)` 与两条解交错
+-    //            `GatherMask` 之后即死，`rawY*` 落在 `oYDC`、不在这块）
+-    //   掩码必须一起加宽（6144 bit = 768 B > `oMK` 的 512 B），只能**追加在尾部**——压到 `oC0` 会毁掉解交错列。
+-    constexpr uint32_t NBM   = 6144u;                      // [v2548] 加宽批 lane / bit 容量
+-    constexpr uint32_t oMKB  = uEnd;                       // [v2548] 768 B (6144 bit)
+-    constexpr uint32_t uEnd2 = oMKB + NBM / 8u;            // [v2548] 166784 B = 162.9 KB
+-    static_assert(uEnd2 <= 188u * 1024u, "v2548: 加宽批缓冲越 188 KB");
+-    static_assert((oMKB & 31u) == 0u, "v2548: 加宽掩码区必须 32 B 对齐");
+### @@ -2427,9 +2415,10 @@ __aicore__ inline bool RadiusSmallDirect(const RadiusCoreArgs &a, int64_t qs0, i
+-    //   [v2548] `mk8` / `d2` / `tt` 三条挪到下面「批缓冲选点」处声明 —— 加宽批要换基址，
+-    //   而 `Tb == Tb0`（旧路）时基址仍是 `oMK` / `oD2` / `oTT`，逐字节不变。
+### @@ -2600,37 +2589,8 @@ __aicore__ inline bool RadiusSmallDirect(const RadiusCoreArgs &a, int64_t qs0, i
+-    const int32_t Tb0 = ((int32_t)(NBB / as) > 4) ? 4 : (int32_t)(NBB / as);
+-    //   ===== [v2548 · 唯一变量] `DD == 2` 的批宽放宽到 `min(4, 6144 / as)`，**只在批数真会减少时**启用 =====
+-    //   为什么是它（c8 = `bx == 1 ∧ by > 1 ∧ fp16 ∧ DD == 2 ∧ k < 64 ∧ n ≈ 1770`，每核 `nq == 3`、`as == 1792`）：
+-    //     `Tb0 = min(4, 4096 / 1792) = 2` ⇒ 3 条查询被切成 **2 + 1** 两批，尾批要单独跑完整条 5 层依赖链
+-    //     （`Adds→Mul→Adds→Mul→Add`）＋ 自己的 `CompareScalar` ＋ `Duplicate/GatherMask/Adds`；
+-    //     批宽 3 ⇒ **一批**跑完，净删 5 条 1792-lane 的**串行** op（lane 总量不变，省的是每 op 的头/latency）。
+-    //   ⚠️ 与 `v2068`（T10 判题负结果）的区别同 v2093：本包**不放大任何 lane**，只把两条尾批并成一条，
+-    //     `tl = rem * as` 仍是"每条查询一片 `as`"，掩码/落点/发布行的槽序逐位不变。
+-    //   反证条件（预登记，见 NOTES §4）：判题 c8 **不**比父包短 ≥ 0.30 µs ⇒ "每 op 头价"这笔账是错的，回滚。
+-    //   不误伤别的格：`as == 2048`（c1 的 `nq == 4`）时 `T3 = 3` 仍使 `ceil(4/3) == ceil(4/2) == 2`
+-    //   ⇒ **不启用**，c1 继续走旧缓冲；`as <= 1024` 时 `T3 == Tb0 == 4` ⇒ 同样不动；`DD == 3` 整支不动。
+-    //   ⚠️ 再加 `FP16` 的理由（实测，不是保守）：c1 的 `m = 75` 在 `blockDim = 20` 下每个核
+-    //     **不是**都拿 4 条（15 核 × 4 + 5 核 × 3），拿 3 条的那 5 个核会真的启用合并
+-    //     （本地 `c1-f32-n2048-m75` b20 实测 `batch 40 → 35`，`vec −30 / bar −45`）。
+-    //     c1 是 f32、`!seg`，走的是**另一支**（`RadiusGridScan` 的发布行语义与 c8 不同），
+-    //     收益只有 3% 量级的 op 数、却把爆半径从 1 格扩到 2 格 ⇒ 加 `FP16` 把 c1/c2 逐位钉死，
+-    //     本条变量在判题 8 格里**只可能**影响 c8（唯一 `fp16 ∧ DD == 2 ∧ 64 ≤ n ≤ 2048` 的格）。
+-    int32_t Tb = Tb0;
+-    if constexpr ((DD == 2) && FP16) {
+-        int32_t T3 = (int32_t)(NBM / as);
+-        if (T3 > 4) { T3 = 4; }
+-        if ((T3 > Tb0) &&
+-            ((nq + (int64_t)T3 - 1) / (int64_t)T3 < (nq + (int64_t)Tb0 - 1) / (int64_t)Tb0)) {
+-            Tb = T3;
+-        }
+-    }
+-    //   ===== [v2548] 批缓冲选点：加宽批只换**基址**（`Tb == Tb0` 时与父包同址同长）=====
+-    const bool bigB = (Tb > Tb0);
+-    LocalTensor<uint8_t>  mk8  (TPosition::VECCALC, bigB ? oMKB : oMK, bigB ? (NBM / 8u) : 512u);
+-    LocalTensor<float>    d2   (TPosition::VECCALC, bigB ? oC2  : oD2, bigB ? NBM : NBB);
+-    LocalTensor<float>    tt   (TPosition::VECCALC, bigB ? oRAW : oTT, bigB ? NBM : NBB);
+-    LocalTensor<uint32_t> mk8U = mk8.template ReinterpretCast<uint32_t>();   // 32-bit 掩码字
+### @@ -2652,5 +2612,5 @@ __aicore__ inline bool RadiusSmallDirect(const RadiusCoreArgs &a, int64_t qs0, i
+-        const int32_t tl  = rem * (int32_t)as;       // 一批的 lane 数 = 掩码 bit 数 <= 4096（加宽批 <= 6144）
+### @@ -2673,26 +2633,24 @@ __aicore__ inline bool RadiusSmallDirect(const RadiusCoreArgs &a, int64_t qs0, i
+-        //   ===== [v2517-us4defma · 唯一变量] 撤掉 [v2335-us4-fma]，退回 `Mul + Add` 两次舍入 =====
+-        //   依据（判题读数，两个独立发）：
+-        //     带 FMA：c1 7.024 / 7.170 · c7 7.177 / 7.250 · c8 6.917 / 7.267
+-        //     无 FMA：c1 6.890      · c7 7.057      · c8 6.817       （纪录提交 v2202-c5-cidfold）
+-        //   ⇒ 三个 µs 格 × 两发 = 6/6 同向更慢。`MulAddDst` 在这颗核上不是免费的融合，
+-        //     而且它顺带少掉的 2 道 `PipeBarrier<PIPE_V>` 也没换来时间。
+-        //   负结果后来被并进了 t4tab 这条栈底，四天来一直在付这笔钱。
+-        PipeBarrier<PIPE_V>();
+-        Mul(d2, d2, d2, (uint32_t)tl);
+-        Mul(tt, tt, tt, (uint32_t)tl);
+-        Add(d2, d2, tt, (uint32_t)tl);
+-            Mul(tt, tt, tt, (uint32_t)tl);
+-            PipeBarrier<PIPE_V>();
+-            Add(d2, d2, tt, (uint32_t)tl);
+### @@ -2713,24 +2671,7 @@ __aicore__ inline bool RadiusSmallDirect(const RadiusCoreArgs &a, int64_t qs0, i
+-        //   ===== [v2548 · 变量②] 压实段直接落 `cS`（只在加宽批这一支）=====
+-        //   旧路：`Duplicate(tmpf,-1)` → `GatherMask(tmpf,…)` → `Adds(cS←tmpf, 0.0f)` 三段，
+-        //   最后那条是**纯拷贝**（`kk8` 格、每查询 1 条串行 op）。加宽批这一支把预填和压实
+-        //   都改落在**发布行** `cS` 上 ⇒ 这条拷贝整体消失；落点 `(q0+t)*kk8*4 B`（`kk8` 是 8 的
+-        //   倍数 ⇒ 恒 32 B 对齐），行间步长 `kk8` ⇒ 各行互不相交，`GatherMask` 只写 `rsvdCnt`
+-        //   个 lane（`<= nvu <= kk8`）⇒ 不会踩下一行。
+-        //   ⚠️ 与变量①的关系：`q2c` **恒等于** `bigB`（即"合并批真的生效"），所以两处改动
+-        //   的作用域是同一批核（c8 的 `nq == 3` 核），不会外溢到 c1/c2/c7 或旧路的任何核。
+-        const bool q2c = bigB;
+-            //   [v2548] 掩码按 **4096 bit 一块**发射：旧路（`tl <= 4096`）恰好仍是一条 op、逐字节不变；
+-            //   加宽批（`tl == 5376`）是 4096 + 1280 两条 ⇒ 单条 `CompareScalar` 的位宽上限仍是
+-            //   父包已经在真机上跑过的 4096（c1 的 `al == 2048 ∧ rem == 2` 就是 4096 bit）。
+-            //   两块在 `mk8` 里首尾相接（4096 bit = 512 B，32 B 对齐）⇒ 掩码仍是"第 t 条查询从
+-            //   `(t*asw)>>5` 字起"的同一张图，`GatherMask` 的取址一字不改。
+-            for (int32_t moff = 0; moff < tl; moff += 4096) {
+-                const uint32_t mcnt = (uint32_t)(((tl - moff) < 4096) ? (tl - moff) : 4096);
+-                CompareScalar(mk8[(uint32_t)(moff >> 3)], d2[moff], a.r2, CMPMODE::LE, mcnt);
+-            }
+### @@ -2741,36 +2682,13 @@ __aicore__ inline bool RadiusSmallDirect(const RadiusCoreArgs &a, int64_t qs0, i
+-        //   ===== [v2541-c1forge · 站点②] `rem` 条 `Duplicate` -> 1 条（宽度归并，按条数兑现）=====
+-        //   改前（父包 v2523，L2686-L2698）：循环体里逐查询发一条
+-        //       `Duplicate(tmpf[t * asw], -1.0f, kk8i)`
+-        //       = **`rem` 条窄向量 op**（每条只 kk8 ≤ 64 lane，判题格 c1 是 rem=4 ⇒ 4 条）。
+-        //   改后（本包）：一次
+-        //       `Duplicate(tmpf, -1.0f, (int32_t)(rem * asw))`
+-        //       = **1 条宽向量 op**（rem*asw ≤ Tb*as ≤ NBB = 4096 lane）。
+-        //   为什么逐位等价：`tmpf[t*asw + i]` 对 i ∈ [0, kk8) 是 `Adds(cS[…], tmpf[t*asw], 0.0f, kk8i)`
+-        //       的唯一读取窗口，而 `[t*asw, t*asw + kk8) ⊂ [t*asw, (t+1)*asw)` ⊆ 新写入的整段
+-        //       ⇒ 被读的那 `kk8` 格**逐 lane 相同（都是 -1.0f 的同一个位型）**；`kk8` 之后被
+-        //       `GatherMask` 覆写的那些格本来就没被读过，多填它们不改任何输出位。
+-        //       （⚠️ 恰是父包 L2684-L2685 注释里被否掉的 v2068 的反面：v2068 把预填长度取成 `tl`
+-        //         是**每查询白做 `tl` 格**、条数一条没省；这里预填长度 = `rem*asw`，条数从 rem 降到 1。）
+-        //   为什么不越界：`rem ≤ Tb = min(4, NBB/as)` ⇒ `rem*asw ≤ Tb*as ≤ NBB` = `tmpf` 的容量
+-        //       （L2587 声明 `LocalTensor<float> tmpf(TPosition::VECCALC, oTT, NBB)`，NBB=4096），
+-        //       且 `asw = as = ceil256(al)` 恒为 256 的倍数 ⇒ 起点 0 与长度都满足 32 B 粒度。
+-        //   为什么不与掩码打架：`mk8`(oMK=0) 与 `tmpf`(oTT=41472) 是两块不相交的 UB 区，
+-        //       `CompareScalar` 写掩码、本 op 写 `tmpf`，既无 RAW 也无 WAW ⇒ 顺序可换。
+-        if (!batchMask) {
+-            for (int32_t t = 0; t < rem; ++t) {
+-        }
+-        // [v2552 合并解] 两个父包的预填互斥而非冲突：
+-        //   `!segA && !q2c` ⇒ v2541 的整批宽预填（1 条覆盖 rem 段，rem → 1）；
+-        //   `!segA &&  q2c` 或 `segA` ⇒ 必须落在发布行 `cS` 上（`tmpf` 在该支不用），逐查询。
+-        if (!segA && !q2c) {
+-            Duplicate(tmpf, -1.0f, (int32_t)(rem * asw));   // 整批尾部空槽 -1（1 条，覆盖 rem 段）
+-        } else {
+-            for (int32_t t = 0; t < rem; ++t) {
+### @@ -2782,16 +2700,9 @@ __aicore__ inline bool RadiusSmallDirect(const RadiusCoreArgs &a, int64_t qs0, i
+-            if (q2c) {                               // [v2548 变量②] 直接压进发布行
+-                GatherMask(cS[(uint32_t)((q0 + (int64_t)t) * kk8)].template ReinterpretCast<int32_t>(),
+-                           ixf.template ReinterpretCast<int32_t>(),
+-                           mk8U[mOff], true, nvu, {1, 1, 0, 0}, selv);
+-            } else {
+-                GatherMask(tmpf[t * asw].template ReinterpretCast<int32_t>(),
+-                           ixf.template ReinterpretCast<int32_t>(),
+-                           mk8U[mOff], true, nvu, {1, 1, 0, 0}, selv);
+-            }
+-        PipeBarrier<PIPE_V>();                       // GatherMask → Adds/下一段
+-        if (!q2c) {
+### @@ -2799,5 +2710,4 @@ __aicore__ inline bool RadiusSmallDirect(const RadiusCoreArgs &a, int64_t qs0, i
+-        }
+### @@ -2902,21 +2812,6 @@ __aicore__ inline bool RadiusSmallDirect(const RadiusCoreArgs &a, int64_t qs0, i
+-    //   ===== [v2541-c1forge · 站点③] `nq` 条 `Duplicate` -> 1 条 + 倍长 `Adds`（条数从 nq 降到 1+ceil(log2 nq)）=====
+-    //   改前（父包 v2523，L2816-L2818）：
+-    //       `for (q < nq) Duplicate(qv[q * kk8], (float)(int32_t)(qs0 + q + 1), kk8i);`
+-    //       = **`nq` 条窄向量 op**（判题格 c1 的 `nq` = 3 或 4 ⇒ 该核 3~4 条）。
+-    //   改后（本包）：第 0 段 1 条 `Duplicate` + 倍长 `Adds` 补满其余段
+-    //       = **1 + ceil(log2 nq) 条**（`nq`=4 ⇒ 3；`nq`=3 ⇒ 3；`nq`=2 ⇒ 2；`nq`=1 ⇒ 1，与父包同）。
+-    //   为什么逐位等价：`qv[q*kk8 + i]` 的取值恒为 `(float)(int32_t)(qs0 + q + 1)`，即"段号 + 同一常数"，
+-    //       是**等差**的 ⇒ 第 q 段 = 第 0 段 + q。`qs0+q+1 ≤ m ≤ 2^20` 远小于 2^24
+-    //       ⇒ 这些浮点加是**逐位精确**的，写进去的位型与父包那条 `Duplicate` 完全相同。
+-    //       倍长写法里源段恒在目的段之前、且 `cnt ≤ sp` ⇒ 目的区间
+-    //       `[sp*kk8, (sp+cnt)*kk8)` 与源区间 `[0, cnt*kk8)` 不相交（同一 op 内无 RAW）。
+-    //   ⚠️ 只有 `nq >= 2` 才会进 `Adds`；`nq == 1` 逐字退化成父包那 1 条 `Duplicate`。
+-    Duplicate(qv, (float)(int32_t)(qs0 + 1), (uint32_t)kk8i);
+-    for (int64_t sp = 1; sp < nq; sp <<= 1) {
+-        const int64_t cnt = ((nq - sp) < sp) ? (nq - sp) : sp;
+-        PipeBarrier<PIPE_V>();
+-        Adds(qv[(uint32_t)(sp * kk8)], qv, (float)(int32_t)sp, (int32_t)(cnt * kk8));
+### @@ -5030,6 +4925,4 @@ __aicore__ __attribute__((noinline)) bool RadiusGlobalCSR(const RadiusCoreArgs &
+-    //   ===== [v2523 · C4DBL] 两级软件流水的跨格状态（只有一个整数：已经被预取装填的格号）=====
+-    int32_t pfC = -1;
+### @@ -5094,11 +4987,4 @@ __aicore__ __attribute__((noinline)) bool RadiusGlobalCSR(const RadiusCoreArgs &
+-        // ===== [v2523 · C4DBL] 两级软件流水的"消费端"：本格池面是否已由**上一格**的迭代装填好 =====
+-        //   预取槽恒为 `[halfP, pcap)`，装填槽恒为 `[0, halfP)` ⇒ **零 UB 增量**（`ubEnd` 一个字不动），
+-        //   且父包的排池 / 算 / 写回全部仍读装填槽 ⇒ 语义与父包同址。`pfHit` 为真 ⇒ 本格不再投毒、
+-        //   不再装填，只把另半幅搬回来（4 条向量写）。
+-        const int32_t halfP = (int32_t)RadiusCsrUB<DD>::pcap / 2;
+-        const bool    pfHit = (pfC == c);
+-        pfC = -1;                                  // 一次性消费；后面的格必须重新命中才会再为真
+### @@ -5122,11 +5008,4 @@ __aicore__ __attribute__((noinline)) bool RadiusGlobalCSR(const RadiusCoreArgs &
+-            // ===== [v2523 · C4DBL] 双缓冲闸（本包唯一机制）=====
+-            //   `dblOn` 为真 ⇔ 本格池面 ≤ 半幅 `pcap`，可把**下一格**的池面装进另半幅而不相交
+-            //   （判题 c4：al64 = 256 ≤ halfP = 2048）。`useHalo` / `f16s` 是整核常量
+-            //   （`f16s = F16P && !kW && !haloG`）⇒ 装填形态与单格路径不同，本包一律不预取
+-            //   （`dblOn` 恒假 ⇒ 逐字走父包路径：投毒 + 装填 + 排池，一个字节不变）。
+-            const bool dblOn = (!useHalo) && (!f16s) && (al64 <= halfP);
+-            if (!pfHit) {
+### @@ -5134,5 +5013,4 @@ __aicore__ __attribute__((noinline)) bool RadiusGlobalCSR(const RadiusCoreArgs &
+-            }
+### @@ -5222,5 +5100,4 @@ __aicore__ __attribute__((noinline)) bool RadiusGlobalCSR(const RadiusCoreArgs &
+-            if (!pfHit) {
+### @@ -5235,16 +5112,5 @@ __aicore__ __attribute__((noinline)) bool RadiusGlobalCSR(const RadiusCoreArgs &
+-            }
+-            // ===== [v2523 · C4DBL] 流水消费端：把上一格预取进来的那半幅搬进装填槽 =====
+-            //   4 条 256-lane 向量写（c4 口径），换来本格整段池面装填不再上关键路径。
+-            //   只在 `pfHit` 时执行 —— 起止都由判定式（同一 `al64` 公式）保证长度一致。
+-            if (pfHit) {
+-                Adds(u.ppx, u.ppx[halfP], 0.0f, al);
+-                Adds(u.ppy, u.ppy[halfP], 0.0f, al);
+-                Adds(u.ppz, u.ppz[halfP], 0.0f, al);
+-                Adds(u.ppj, u.ppj[halfP], 0.0f, al);
+-                PipeBarrier<PIPE_V>();
+-            }
+### @@ -5258,75 +5124,4 @@ __aicore__ __attribute__((noinline)) bool RadiusGlobalCSR(const RadiusCoreArgs &
+-                // ===== [v2523 · C4DBL] 两级软件流水：第 `c+1` 格的池面装填，与第 `c` 格的算 + 写回重叠 =====
+-                //   只改**时相**：格循环的两级（装填 / 算+写回）由"串行"变成"上一格装下一格"。
+-                //   位置：本格"查询块 DMA 落地"那道 PIPE_ALL **之后**、距离链之前 —— 从这里到本格批尾
+-                //   的 `PipeBarrier<PIPE_ALL>`（`row64` Cast 之前）之间没有第二道全屏障，MTE2 得以在
+-                //   整条距离链 + ignore 屏蔽 + CompareScalar + 行填充 + GatherMask 期间飞行。
+-                //   写入只落在 `[halfP, pcap)` 那**半幅**（装填槽在用 `[0, halfP)`，两段不相交），不碰
+-                //   row32/row64/dd/tmp/msk/off8/sramp/spA/spB ⇒ 不改任何跨格共享缓冲、不改扫描序、
+-                //   不改候选顺序。
+-                //   退化：`nc >= cE`（尾格）/ `nqn <= 0` / `preal == 0` / `pal > halfP` / `useHalo` /
+-                //   `f16s` ⇒ 不预取，下一格照父包原路自己装填（`pfHit` 恒假 ⇒ 逐字走父包路径）。
+-                if (qp == 0 && dblOn) {
+-                    pfC = -1;
+-                    const int32_t nc = c + 1;
+-                    if (nc < cE) {
+-                        const int32_t nLo = (int32_t)u.qOff.GetValue((uint32_t)nc);
+-                        const int32_t nHi = (int32_t)u.qOff.GetValue((uint32_t)(nc + 1));
+-                        const int32_t nql = (nLo > Q0i) ? nLo : Q0i;
+-                        const int32_t nqh = (nHi < Q1i) ? nHi : Q1i;
+-                        const int32_t nqn = nqh - nql;
+-                        if (nqn > 0) {
+-                            const int32_t nx = nc % gx, ny = (nc / gx) % gy, nz = (DD == 3) ? (nc / gxy) : 0;
+-                            int32_t pfc[27]; int32_t pfn[27];
+-                            int32_t pnsl = 0, pused = 0, preal = 0;
+-                            for (int32_t dz = -1; dz <= 1; ++dz) {
+-                                if (DD == 2 && dz != 0) { continue; }
+-                                const int32_t z0 = nz + dz;
+-                                if (z0 < 0 || z0 >= gz) { continue; }
+-                                for (int32_t dy = -1; dy <= 1; ++dy) {
+-                                    const int32_t y0 = ny + dy;
+-                                    if (y0 < 0 || y0 >= gy) { continue; }
+-                                    const int32_t xlo = (nx > 0) ? (nx - 1) : 0;
+-                                    const int32_t xhi = (nx + 1 < gx) ? (nx + 1) : (gx - 1);
+-                                    const int32_t cf0 = xlo + y0 * gx + z0 * gxy;
+-                                    int32_t rlen = 0, rnz = 0;
+-                                    for (int32_t x0 = xlo; x0 <= xhi; ++x0) {
+-                                        const int32_t c1 = u.cTot.GetValue((uint32_t)(cf0 + (x0 - xlo)));
+-                                        if (c1 > 0) { rlen += c1; ++rnz; }
+-                                    }
+-                                    if (rnz <= 0) { continue; }
+-                                    pfc[pnsl] = cf0; pfn[pnsl] = rlen; ++pnsl;
+-                                    pused += (rlen + 7) & ~7;
+-                                    preal += rlen;
+-                                }
+-                            }
+-                            const int32_t pal = (pused + 63) & ~63;
+-                            //   固定写"另半幅"：装填槽恒为 [0, halfP)、预取槽恒为 [halfP, pcap)
+-                            //   ⇒ 消费端只需 4 条向量搬运，父包的排池 / 算 / 写回一行不改。
+-                            const uint32_t slN = (uint32_t)halfP;
+-                            if (preal > 0 && pal <= halfP) {
+-                                Duplicate(u.ppx[slN], POISON, (uint32_t)pal);
+-                                Duplicate(u.ppy[slN], POISON, (uint32_t)pal);
+-                                Duplicate(u.ppz[slN], POISON, (uint32_t)pal);
+-                                Duplicate(u.ppj[slN], -1.0f, (uint32_t)pal);
+-                                PipeBarrier<PIPE_ALL>();       // V 投毒 → MTE2 覆写同一段 UB（此刻 V 队列已空）
+-                                int32_t pwr = 0;
+-                                for (int32_t s = 0; s < pnsl; ++s) {
+-                                    const int32_t ccnt = pfn[s];
+-                                    const int32_t cstart = u.cOff.GetValue((uint32_t)pfc[s]);
+-                                    DataCopyPad(u.ppx[slN + (uint32_t)pwr], gSX[(uint32_t)cstart], {1u, (uint32_t)(ccnt * 4), 0u, 0u, 0u}, padF);
+-                                    DataCopyPad(u.ppy[slN + (uint32_t)pwr], gSY[(uint32_t)cstart], {1u, (uint32_t)(ccnt * 4), 0u, 0u, 0u}, padF);
+-                                    if (DD == 3) {
+-                                        DataCopyPad(u.ppz[slN + (uint32_t)pwr], gSZ[(uint32_t)cstart], {1u, (uint32_t)(ccnt * 4), 0u, 0u, 0u}, padF);
+-                                    }
+-                                    DataCopyPad(u.ppj[slN + (uint32_t)pwr], gSJ[(uint32_t)cstart], {1u, (uint32_t)(ccnt * 4), 0u, 0u, 0u}, padF);
+-                                    pwr += (ccnt + 7) & ~7;
+-                                }
+-                                pfC = nc;
+-                            }
+-                        }
+-                    }
+-                }
+### @@ -6136,71 +5931,34 @@ __global__ __aicore__ void radius(GM_ADDR x, GM_ADDR y, GM_ADDR ptr_x, GM_ADDR p
+-        //   ===== [v2541-c1forge · 唯一变量] 入口 tiling 取数：12 次 4 B GM 标量读 => 6 次 8 B GM 标量读 =====
+-        //   改前（父包 v2523，即 [v2522] 那一步）：
+-        //       `const __gm__ uint32_t *tg = ...; tvN = tg[0]; ... tvQblk = tg[11];`
+-        //       = **12 次 4 B GM 标量读**，模型价 12 x 73 = 876 cycle = 0.487 us
+-        //         （73 cycle/次 = OPLAW §2，由 v886 的 68/78 与 celltab 的 73.4 定值）。
+-        //   改后（本包）：12 个槽位两两落在 6 个 **8 B 对齐窗口**里
+-        //       （槽 0/1、2/3、4/5、6/7、8/9、10/11）=> **6 次 8 B GM 标量读**，
+-        //       模型价 6 x 73 = 438 cycle = 0.243 us。
+-        //   ⇒ 一个人次都没少，只是"读几个字"除以 2：判据是**条数**不是字节（AGENTS §0.7 第 5 条）。
+-        //
+-        //   为什么每一对槽位必在同一个 8 B 窗口：本函数 L6008-L6020 的 12 条
+-        //   `static_assert(__builtin_offsetof(...))` 已把
+-        //   n=0/m=4/d=8/k=12/bx=16/by=20/isFp16=24/ignoreSame=28/r2=32/r=36/spin=40/qblk=44 钉死，
+-        //   而 `sizeof(RadiusTilingData) == 48u` —— 相邻两槽恒差 4 B，故槽 2i/2i+1 恰好占满 [8i, 8i+8)。
+-        //
+-        //   逐位同源（不是近似）：小端 ⇒ 8 B 窗口的低 32 位 = 偶数槽、高 32 位 = 奇数槽。
+-        //   本块改动前那两行 `union { uint32_t u; float f; }`（r2/r 的位重解释）**早已依赖同一条小端假设**。
+-        //
+-        //   ⚠️ 取数形态零新增：`__gm__ int64_t` 标量读在本文件本来就有**活体**消费者
+-        //      （`a.px[...]` / `a.py[...]`，标量支 L3263-L3281 与 segA 支 L2747-L2756），
+-        //      不是新原语、不吃 AICore 的 `unsigned<->浮点` 禁令（本块只有整数位运算）。
+-        //   ⚠️ 8 B 对齐是**运行时条件、不是假设**：tiling 指针不是 8 B 对齐时逐字退回父包的
+-        //      12 次 4 B 读（同一份代码两条路；退回那条与改动前一模一样 ⇒ 不崩、也不更慢）。
+-        //   ⚠️ 不越界：两条路都只读 [tiling, tiling+48)，与父包 DataCopyPad 的 blockLen(=sizeof) 相同。
+-        if ((((uint64_t)(uintptr_t)tiling) & 7u) != 0u) {
+-            const __gm__ uint32_t *tg = reinterpret_cast<__gm__ uint32_t *>(tiling);
+-            tvN    = tg[0];
+-            tvM    = tg[1];
+-            tvD    = tg[2];
+-            tvK    = tg[3];
+-            tvBx   = tg[4];
+-            tvBy   = tg[5];
+-            tvFp16 = tg[6];
+-            tvIgn  = tg[7];
+-            union { uint32_t u; float f; } cvR2;
+-            cvR2.u = tg[8];
+-            tvR2   = cvR2.f;
+-            union { uint32_t u; float f; } cvR;
+-            cvR.u  = tg[9];
+-            tvR    = cvR.f;
+-            tvSpin = tg[10];
+-            tvQblk = tg[11];
+-        } else {
+-            const __gm__ int64_t *tg8 = reinterpret_cast<__gm__ int64_t *>(tiling);
+-            const uint64_t w0 = (uint64_t)tg8[0];   // 槽 0(n) | 槽 1(m)
+-            const uint64_t w1 = (uint64_t)tg8[1];   // 槽 2(d) | 槽 3(k)
+-            const uint64_t w2 = (uint64_t)tg8[2];   // 槽 4(bx) | 槽 5(by)
+-            const uint64_t w3 = (uint64_t)tg8[3];   // 槽 6(isFp16) | 槽 7(ignoreSame)
+-            const uint64_t w4 = (uint64_t)tg8[4];   // 槽 8(r2) | 槽 9(r)
+-            const uint64_t w5 = (uint64_t)tg8[5];   // 槽 10(spin) | 槽 11(qblk)
+-            tvN    = (uint32_t)(w0 & 0xFFFFFFFFULL);
+-            tvM    = (uint32_t)((w0 >> 32) & 0xFFFFFFFFULL);
+-            tvD    = (uint32_t)(w1 & 0xFFFFFFFFULL);
+-            tvK    = (uint32_t)((w1 >> 32) & 0xFFFFFFFFULL);
+-            tvBx   = (uint32_t)(w2 & 0xFFFFFFFFULL);
+-            tvBy   = (uint32_t)((w2 >> 32) & 0xFFFFFFFFULL);
+-            tvFp16 = (uint32_t)(w3 & 0xFFFFFFFFULL);
+-            tvIgn  = (uint32_t)((w3 >> 32) & 0xFFFFFFFFULL);
+-            union { uint32_t u; float f; } cvR2;
+-            cvR2.u = (uint32_t)(w4 & 0xFFFFFFFFULL);
+-            tvR2   = cvR2.f;
+-            union { uint32_t u; float f; } cvR;
+-            cvR.u  = (uint32_t)((w4 >> 32) & 0xFFFFFFFFULL);
+-            tvR    = cvR.f;
+-            tvSpin = (uint32_t)(w5 & 0xFFFFFFFFULL);
+-            tvQblk = (uint32_t)((w5 >> 32) & 0xFFFFFFFFULL);
+-        }

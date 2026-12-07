@@ -1,0 +1,23 @@
+{
+  "cases": 960,
+  "result": "PASS",
+  "kind": "CPU core only; exact batch oracle; bn 1/40; not device entry validation",
+  "files": {
+    "op_host/radius.cpp": {
+      "bytes": 7898,
+      "md5": "4a9ae0fa8e62ba3b0fb54e9d276ae3b4"
+    },
+    "op_kernel/radius.cpp": {
+      "bytes": 28096,
+      "md5": "e4050ae54900f01bde82f4b88a9d6773"
+    },
+    "op_kernel/radius_tiling.h": {
+      "bytes": 1181,
+      "md5": "691356ffb330a6858152dbf15fc76356"
+    },
+    "op_kernel/tiling_key_radius.h": {
+      "bytes": 322,
+      "md5": "617ecda0a215f355f7493123eb2fefc3"
+    }
+  }
+}

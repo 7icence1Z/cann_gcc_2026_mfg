@@ -1,0 +1,58 @@
+================================================================================================================
+[v2202_suite] v2236-c6-newfam-fix —— g++ 整文件编译 + 朴素全量扫 golden 逐字节对拍
+  shim :build/v2202_suite/shim_sort.h
+  golden: tools/radius_ref.py  单批(bx=by=1) 用 closed-attr-global-scan（= 朴素全量扫，题面契约）；
+           多批按 `build/v2187_verify.py::cell_of` 由**判题读数反解**出的同一套规则取格：
+           bx>1 ⇒ wrap-attr-global-scan（全量池、扫描序从 ptr_x[b] 起绕回）；
+           by>bx ⇒ wrap-...+beyondclamp（b>=Bx 的查询钳到末个 x 批）。
+================================================================================================================
+编译: OK  9.06 s  (_v2236-c6-newfam-fix.exe)
+单元自检: PASS  (0.37 s 编译 + 0.14 s 运行)
+csr-c4-d2k64-f32         b1  PASS  closed sort32=0     mrg=0     calib=0    spOK=0    poolG=0    csr=0    116 ms
+csr-c4-d2k64-f32         b40 PASS  closed sort32=237   mrg=1013  calib=40   spOK=117  poolG=117  csr=40    72 ms
+csr-c4-n24k              b40 PASS  closed sort32=478   mrg=1672  calib=40   spOK=358  poolG=358  csr=40    83 ms
+csr-c4-m1600             b40 PASS  closed sort32=460   mrg=916   calib=38   spOK=346  poolG=346  csr=40    79 ms
+csr-c5-d3k64-f32         b40 PASS  closed sort32=232   mrg=1073  calib=29   spOK=87   poolG=87   csr=40    90 ms
+csr-c5-d3k64-f16         b40 PASS  closed sort32=212   mrg=1024  calib=28   spOK=72   poolG=72   csr=40    71 ms
+csr-c5-d3k64-ign         b40 PASS  closed sort32=230   mrg=1131  calib=31   spOK=75   poolG=75   csr=40    69 ms
+csr-c3-d2k64-f16         b40 PASS  closed sort32=348   mrg=2099  calib=40   spOK=228  poolG=228  csr=40    60 ms
+csr-k32-d2-f32           b40 PASS  closed sort32=266   mrg=968   calib=40   spOK=146  poolG=146  csr=40    65 ms
+csr-k16-d2-f16           b40 PASS  closed sort32=369   mrg=1530  calib=40   spOK=249  poolG=249  csr=40    49 ms
+csr-c6-k12-n8k           b40 PASS  closed sort32=838   mrg=1294  calib=38   spOK=724  poolG=724  csr=40    64 ms
+csr-c6-k10-n6k           b40 PASS  closed sort32=644   mrg=1130  calib=40   spOK=524  poolG=524  csr=40    58 ms
+rej-d3-m512                b40  CRASH  打不开用例文件: D:\cann_gcc_2026_mfg\build\v2202_suite\_out\_case_37968.txt
+SORT sort32=0 spairs=0 mrg=0 mpairs=0 calib=0 spcal=0 spok=0 poolg=0 qsarm=0 csrok=0 csrno=0
+Traceback (most recent call last):
+  File "D:\cann_gcc_2026_mfg\build\v2202_suite\run_suite.py", line 625, in <module>
+    sys.exit(main(sys.argv))
+             ~~~~^^^^^^^^^^
+  File "D:\cann_gcc_2026_mfg\build\v2202_suite\run_suite.py", line 556, in main
+    raw, err = ab.run(exe, c, out, bn)
+               ~~~~~~^^^^^^^^^^^^^^^^^
+  File "D:\cann_gcc_2026_mfg\build\research\2dtile\ab2dt.py", line 126, in run
+    p = subprocess.run([exe, CASE, out, '1', str(bn), str(qblk), str(probe), str(bhead)],
+                       capture_output=True, text=True, encoding='utf-8', errors='replace')
+  File "C:\Python314\Lib\subprocess.py", line 555, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\subprocess.py", line 1553, in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                       ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+                             # no special security
+                             ^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+                             cwd,
+                             ^^^^
+                             startupinfo)
+                             ^^^^^^^^^^^^
+FileNotFoundError: [WinError 2] 系统找不到指定的文件。

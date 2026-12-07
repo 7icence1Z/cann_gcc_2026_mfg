@@ -1,0 +1,90 @@
+﻿op_kernel/radius.cpp               child   349102 B  fb2d13f9bec8ca1a170e408355ff0c2d
+                                   parent  340492 B  6c4387b2b496c7750af718932ce9b9d9  DIFF
+op_host/radius.cpp                 child    22801 B  3a9117f4cbec71b55c9dc38203abcd38
+                                   parent   22801 B  3a9117f4cbec71b55c9dc38203abcd38  SAME
+op_kernel/radius_tiling.h          child     1562 B  1036a15004028cf2b3069319c56a7618
+                                   parent    1562 B  1036a15004028cf2b3069319c56a7618  SAME
+op_kernel/tiling_key_radius.h      child     3430 B  afada4ae46bf3485043760dd0bd40bde
+                                   parent    3430 B  afada4ae46bf3485043760dd0bd40bde  SAME
+
+child kernel lines=6274 parent lines=6103
+
+--- hunk 1: replace parent[1916:1916] -> child[1916:1916]  (+0 lines)
+  P 1916-                                            int first, int nq, int used) {
+  C 1916+                                            int first, int nq, int used, int cbase) {
+
+--- hunk 2: replace parent[1956:1956] -> child[1956:1956]  (+0 lines)
+  P 1956-                         Adds(tgt[t * stride], u.packed(d), -u.ys.GetValue(d * 512 + qa + t), (uint32_t)al);
+  C 1956+                         Adds(tgt[t * stride], u.packed(d)[cbase], -u.ys.GetValue(d * 512 + qa + t), (uint32_t)al);
+
+--- hunk 3: replace parent[1965:1965] -> child[1965:1965]  (+0 lines)
+  P 1965-                         Adds(tB[t * stride], u.packed(3), -(float)(int32_t)(rowI[qq + t]), (uint32_t)al);
+  C 1965+                         Adds(tB[t * stride], u.packed(3)[cbase], -(float)(int32_t)(rowI[qq + t]), (uint32_t)al);
+
+--- hunk 4: replace parent[1995:1995] -> child[1995:1995]  (+0 lines)
+  P 1995-                                u.packed(3).template ReinterpretCast<int32_t>(),
+  C 1995+                                u.packed(3)[cbase].template ReinterpretCast<int32_t>(),
+
+--- hunk 5: replace parent[2008:2008] -> child[2008:2008]  (+0 lines)
+  P 2008-                 Adds(v, u.packed(d), -u.ys.GetValue(d*512+q0+qq), al);
+  C 2008+                 Adds(v, u.packed(d)[cbase], -u.ys.GetValue(d*512+q0+qq), al);
+
+--- hunk 6: replace parent[2015:2015] -> child[2015:2015]  (+0 lines)
+  P 2015-                 Adds(u.term, u.packed(3), -(float)(int32_t)i, al);
+  C 2015+                 Adds(u.term, u.packed(3)[cbase], -(float)(int32_t)i, al);
+
+--- hunk 7: replace parent[2033:2033] -> child[2033:2033]  (+0 lines)
+  P 2033-             GatherMask(u.work[qq*kk].template ReinterpretCast<int32_t>(), u.packed(3).template ReinterpretCast<int32_t>(),
+  C 2033+             GatherMask(u.work[qq*kk].template ReinterpretCast<int32_t>(), u.packed(3)[cbase].template ReinterpretCast<int32_t>(),
+
+--- hunk 8: insert parent[2068:2067] -> child[2068:2235]  (+168 lines)
+  C 2068+ }
+  C 2068+ 
+  C 2068+ // ===== [v2402 · 本包唯一机制变量] 候选表空间四分 `RadiusCellExact4` =====
+  C 2068+ // 现状: 一组查询 `nq` 条 x 整张候选表 `used` 条 = `nq*used` 个距离对全部要算一遍。
+  C 2068+ // 改成: 按位置把本组查询切成四段"空间上相邻"的连续子段; 每段只在自己那一份候选表上复核。
+  C 2068+ // 保守性(为什么语义不变):
+  C 2068+ //   段 k 的每条查询都落在它自己的 bbox(bucket k) 内, 而复核判据仍是"点到 bbox 的距离 <= r"(与主筛逐字同一判据)
+  C 2068+ //   => 段候选集 ⊇ 该段所有查询的 r-邻域; GatherMask 压实保序 => 点仍是升序 => first-K 截断与 (-1,-1) 空槽不变。
+  C 2068+ // 代价: 每段一次盒测(14 op/候选) + 一次压实(4 GatherMask/候选); 收益: 精确复核的候选数约 /4。
+  C 2068+ // UB: 暂存区只借扫点已结束的死区 u.stride/u.serial/u.plane(0)/u.plane(1)(各 2048 float), 不改 RadiusCellUB 布局,
+  C 2068+ //     且四段压实全部在第一次 ExactFast 之前完成(ExactFast 会复用 plane(0))/plane(2)/rows 等别名区)。
+  C 2068+ // 失败即返回 false, 调用方沿原路走单表: 此时 packed 尚未被改动(只重排了本组查询次序, 对单表路径无影响)。
+  C 2068+ template<int DD>
+  C 2068+ __aicore__ inline bool RadiusCellExact4(const RadiusCoreArgs &a, RadiusCellUB &u, int64_t epoch,
+  C 2068+                                         int first, int nq, int used) {
+  C 2068+     if (DD != 3 || nq < 12 || used < 256 || used > u.slab) { return false; }
+  C 2068+     const int al = (used+63)&~63;
+  C 2068+     // ---- 0) 取两条最宽轴 A,B(切分方向) ----
+  C 2068+     float mn[3], mx[3];
+  C 2068+     int ax[3] = {0,1,2};
+  C 2068+     for (int d=0; d<3; ++d) {
+  C 2068+         mn[d] = u.ys.GetValue(d*512+first);
+  C 2068+         mx[d] = mn[d];
+  C 2068+         for (int q=1; q<nq; ++q) {
+  C 2068+             const float v = u.ys.GetValue(d*512+first+q);
+  C 2068+             if (v<mn[d]) { mn[d]=v; }
+  C 2068+             if (v>mx[d]) { mx[d]=v; }
+  C 2068+         }
+  C 2068+     }
+  C 2068+     for (int i=0; i<3; ++i) {
+  C 2068+         for (int j=i+1; j<3; ++j) {
+  C 2068+             if (mx[ax[j]]-mn[ax[j]] > mx[ax[i]]-mn[ax[i]]) { const int t=ax[i]; ax[i]=ax[j]; ax[j]=t; }
+  C 2068+         }
+  C 2068+     }
+  C 2068+     const int A = ax[0], B = ax[1];
+  C 2068+     if (!(mx[A] > mn[A]) || !(mx[B] > mn[B])) { return false; }
+  C 2068+     const float midA = 0.5f*(mn[A]+mx[A]);
+  C 2068+     const float midB = 0.5f*(mn[B]+mx[B]);
+  C 2068+     // ---- 1) 落桶计数 + 前缀和 ----
+  C 2068+     int base[5] = {0,0,0,0,0};
+  ... (128 more child lines)
+
+--- hunk 9: replace parent[2160:2160] -> child[2328:2331]  (+3 lines)
+  P 2160-                 RadiusCellExactFast<DD>(a,u,epoch,first,nq,used);
+  C 2328+                 // [v2402] 先试"候选表空间四分"; 不满足条件(DD!=3 / 段太少 / 工程量不足 / 容量不足)时原路单表不变
+  C 2328+                 if (!RadiusCellExact4<DD>(a,u,epoch,first,nq,used)) {
+  C 2328+                     RadiusCellExactFast<DD>(a,u,epoch,first,nq,used,0);
+  C 2328+                 }
+
+total hunks=9

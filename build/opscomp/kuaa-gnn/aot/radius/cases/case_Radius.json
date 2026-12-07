@@ -1,0 +1,257 @@
+[
+  {
+    "case_name": "Test_001_basic",
+    "op_name": "Radius",
+    "case_path": "",
+  "expect_func": "custom_radius.py:radius_golden",
+    "input_desc": [
+      {
+        "name": "x",
+        "format": "ND",
+        "data_type": "float32",
+        "param_type": "required",
+        "shape": [
+          8,
+          3
+        ],
+        "data_path": "",
+        "value_range": [
+          0,
+          1
+        ]
+      },
+      {
+        "name": "y",
+        "format": "ND",
+        "data_type": "float32",
+        "param_type": "required",
+        "shape": [
+          8,
+          3
+        ],
+        "data_path": "",
+        "value_range": [
+          0,
+          1
+        ]
+      },
+      {
+        "name": "r",
+        "format": "ND",
+        "data_type": "float32",
+        "param_type": "required",
+        "shape": [
+          1
+        ],
+        "data_path": "",
+        "value_range": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "name": "max_num_neighbors",
+        "format": "ND",
+        "data_type": "int32",
+        "param_type": "required",
+        "shape": [
+          1
+        ],
+        "data_path": "",
+        "value_range": [
+          8,
+          8
+        ]
+      }
+    ],
+    "output_desc": [
+      {
+        "name": "edge_index",
+        "format": "ND",
+        "data_type": "int64",
+        "param_type": "required",
+        "shape": [
+          2,
+          64
+        ],
+        "data_path": "",
+        "golden_path": "",
+        "err_threshold": [
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "attr_desc": []
+  },
+  {
+    "case_name": "Test_002_truncation",
+    "op_name": "Radius",
+    "case_path": "",
+  "expect_func": "custom_radius.py:radius_golden",
+    "input_desc": [
+      {
+        "name": "x",
+        "format": "ND",
+        "data_type": "float32",
+        "param_type": "required",
+        "shape": [
+          64,
+          3
+        ],
+        "data_path": "",
+        "value_range": [
+          0,
+          1
+        ]
+      },
+      {
+        "name": "y",
+        "format": "ND",
+        "data_type": "float32",
+        "param_type": "required",
+        "shape": [
+          4,
+          3
+        ],
+        "data_path": "",
+        "value_range": [
+          0.4,
+          0.6
+        ]
+      },
+      {
+        "name": "r",
+        "format": "ND",
+        "data_type": "float32",
+        "param_type": "required",
+        "shape": [
+          1
+        ],
+        "data_path": "",
+        "value_range": [
+          0.6,
+          0.6
+        ]
+      },
+      {
+        "name": "max_num_neighbors",
+        "format": "ND",
+        "data_type": "int32",
+        "param_type": "required",
+        "shape": [
+          1
+        ],
+        "data_path": "",
+        "value_range": [
+          5,
+          5
+        ]
+      }
+    ],
+    "output_desc": [
+      {
+        "name": "edge_index",
+        "format": "ND",
+        "data_type": "int64",
+        "param_type": "required",
+        "shape": [
+          2,
+          20
+        ],
+        "data_path": "",
+        "golden_path": "",
+        "err_threshold": [
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "attr_desc": []
+  },
+  {
+    "case_name": "Test_003_large",
+    "op_name": "Radius",
+    "case_path": "",
+  "expect_func": "custom_radius.py:radius_golden",
+    "input_desc": [
+      {
+        "name": "x",
+        "format": "ND",
+        "data_type": "float32",
+        "param_type": "required",
+        "shape": [
+          512,
+          3
+        ],
+        "data_path": "",
+        "value_range": [
+          0,
+          1
+        ]
+      },
+      {
+        "name": "y",
+        "format": "ND",
+        "data_type": "float32",
+        "param_type": "required",
+        "shape": [
+          64,
+          3
+        ],
+        "data_path": "",
+        "value_range": [
+          0,
+          1
+        ]
+      },
+      {
+        "name": "r",
+        "format": "ND",
+        "data_type": "float32",
+        "param_type": "required",
+        "shape": [
+          1
+        ],
+        "data_path": "",
+        "value_range": [
+          0.2,
+          0.2
+        ]
+      },
+      {
+        "name": "max_num_neighbors",
+        "format": "ND",
+        "data_type": "int32",
+        "param_type": "required",
+        "shape": [
+          1
+        ],
+        "data_path": "",
+        "value_range": [
+          16,
+          16
+        ]
+      }
+    ],
+    "output_desc": [
+      {
+        "name": "edge_index",
+        "format": "ND",
+        "data_type": "int64",
+        "param_type": "required",
+        "shape": [
+          2,
+          1024
+        ],
+        "data_path": "",
+        "golden_path": "",
+        "err_threshold": [
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "attr_desc": []
+  }
+]

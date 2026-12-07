@@ -1,0 +1,76 @@
+# sxite raw dump  c4 bn=40  ok=PASS  SITETOT=4206788  sites=74  nq/core=189.6
+# 每核次数 = 全局次数 / 40；每查询 = 每核 / 189.6
+SITE 0x7ff7a93d35ca GET    970880  24272.0/核  128.00/查询  23.08%  TU:2033  R:1241  | for (int32_t k = 0; k < count; ++k) { dst.SetValue((uint32_t)k, (int64_t)src.GetValue((uin
+SITE 0x7ff7a93d35da SET    970880  24272.0/核  128.00/查询  23.08%  TU:2033  R:1241  | for (int32_t k = 0; k < count; ++k) { dst.SetValue((uint32_t)k, (int64_t)src.GetValue((uin
+SITE 0x7ff7a93d362a GET    635520  15888.0/核   83.79/查询  15.11%  TU:2037  R:1245  | for (int32_t k = 0; k < count; ++k) { dst.SetValue((uint32_t)k, (int32_t)src.GetValue((uin
+SITE 0x7ff7a93d363c SET    635520  15888.0/核   83.79/查询  15.11%  TU:2037  R:1245  | for (int32_t k = 0; k < count; ++k) { dst.SetValue((uint32_t)k, (int32_t)src.GetValue((uin
+SITE 0x7ff7a942e5e2 GET     81920   2048.0/核   10.80/查询   1.95%  TU:2037  R:1245  | for (int32_t k = 0; k < count; ++k) { dst.SetValue((uint32_t)k, (int32_t)src.GetValue((uin
+SITE 0x7ff7a942e5f4 SET     81920   2048.0/核   10.80/查询   1.95%  TU:2037  R:1245  | for (int32_t k = 0; k < count; ++k) { dst.SetValue((uint32_t)k, (int32_t)src.GetValue((uin
+SITE 0x7ff7a942e643 GET     81920   2048.0/核   10.80/查询   1.95%  TU:2037  R:1245  | for (int32_t k = 0; k < count; ++k) { dst.SetValue((uint32_t)k, (int32_t)src.GetValue((uin
+SITE 0x7ff7a942e657 SET     81920   2048.0/核   10.80/查询   1.95%  TU:2037  R:1245  | for (int32_t k = 0; k < count; ++k) { dst.SetValue((uint32_t)k, (int32_t)src.GetValue((uin
+SITE 0x7ff7a942e68a GET     81920   2048.0/核   10.80/查询   1.95%  TU:2037  R:1245  | for (int32_t k = 0; k < count; ++k) { dst.SetValue((uint32_t)k, (int32_t)src.GetValue((uin
+SITE 0x7ff7a942e69c SET     81920   2048.0/核   10.80/查询   1.95%  TU:2037  R:1245  | for (int32_t k = 0; k < count; ++k) { dst.SetValue((uint32_t)k, (int32_t)src.GetValue((uin
+SITE 0x7ff7a93d376a GET     31610    790.2/核    4.17/查询   0.75%  TU:2037  R:1245  | for (int32_t k = 0; k < count; ++k) { dst.SetValue((uint32_t)k, (int32_t)src.GetValue((uin
+SITE 0x7ff7a93d377c SET     31610    790.2/核    4.17/查询   0.75%  TU:2037  R:1245  | for (int32_t k = 0; k < count; ++k) { dst.SetValue((uint32_t)k, (int32_t)src.GetValue((uin
+SITE 0x7ff7a93d37aa GET     31610    790.2/核    4.17/查询   0.75%  TU:2037  R:1245  | for (int32_t k = 0; k < count; ++k) { dst.SetValue((uint32_t)k, (int32_t)src.GetValue((uin
+SITE 0x7ff7a93d37bc SET     31610    790.2/核    4.17/查询   0.75%  TU:2037  R:1245  | for (int32_t k = 0; k < count; ++k) { dst.SetValue((uint32_t)k, (int32_t)src.GetValue((uin
+SITE 0x7ff7a9401a90 GET     24025    600.6/核    3.17/查询   0.57%  TU:5343  R:4551  | u.cAcc.SetValue((uint32_t)cid, u.cAcc.GetValue((uint32_t)cid) + 1.0f);
+SITE 0x7ff7a9401a9c GET     24025    600.6/核    3.17/查询   0.57%  TU:5343  R:4551  | u.cAcc.SetValue((uint32_t)cid, u.cAcc.GetValue((uint32_t)cid) + 1.0f);
+SITE 0x7ff7a9401ab2 SET     24025    600.6/核    3.17/查询   0.57%  TU:5344  R:4552  | if (cidCache) { cidP.SetValue((uint32_t)(cidBase + pb0 + t), cid); }
+SITE 0x7ff7a9401adf SET     24025    600.6/核    3.17/查询   0.57%  TU:5344  R:4552  | if (cidCache) { cidP.SetValue((uint32_t)(cidBase + pb0 + t), cid); }
+SITE 0x7ff7a9402689 GET     24025    600.6/核    3.17/查询   0.57%  TU:5585  R:4439,4793,4858  | const float vy = u.raw.GetValue((uint32_t)(t * DD + 1));
+SITE 0x7ff7a9402697 GET     24025    600.6/核    3.17/查询   0.57%  TU:5585  R:4439,4793,4858  | const float vy = u.raw.GetValue((uint32_t)(t * DD + 1));
+SITE 0x7ff7a940252d GET     24025    600.6/核    3.17/查询   0.57%  TU:5588  R:4796  | ? cidP.GetValue((uint32_t)(cidBase + pb0 + t))
+SITE 0x7ff7a9402568 GET     24025    600.6/核    3.17/查询   0.57%  TU:5616  R:4824  | cAccI.SetValue((uint32_t)cid, dst + 1);
+SITE 0x7ff7a940257e SET     24025    600.6/核    3.17/查询   0.57%  TU:5616  R:4824  | cAccI.SetValue((uint32_t)cid, dst + 1);
+SITE 0x7ff7a9405df3 GET     15170    379.2/核    2.00/查询   0.36%  TU:209  R:  | r.p = p + pos;
+SITE 0x7ff7a93d42e5 GET     10240    256.0/核    1.35/查询   0.24%  TU:4678  R:3886  | if (pi.GetValue((uint32_t)(2 * s) + lo) != 262 - s) { return 0; }
+SITE 0x7ff7a940336c GET      9130    228.2/核    1.20/查询   0.22%  TU:5755  R:4963  | if (c1 > 0) { rlen += c1; ++rnz; }
+SITE 0x7ff7a9401e63 GET      7585    189.6/核    1.00/查询   0.18%  TU:5362  R:4570  | u.qAcc.SetValue((uint32_t)cid, u.qAcc.GetValue((uint32_t)cid) + 1.0f);
+SITE 0x7ff7a9401e6f GET      7585    189.6/核    1.00/查询   0.18%  TU:5362  R:4570  | u.qAcc.SetValue((uint32_t)cid, u.qAcc.GetValue((uint32_t)cid) + 1.0f);
+SITE 0x7ff7a9401e85 SET      7585    189.6/核    1.00/查询   0.18%  TU:5363  R:4571  | if (cidCache) { cidP.SetValue((uint32_t)(cidBase + (int32_t)npt + qb0 + t), cid); }
+SITE 0x7ff7a9401eb2 SET      7585    189.6/核    1.00/查询   0.18%  TU:5363  R:4571  | if (cidCache) { cidP.SetValue((uint32_t)(cidBase + (int32_t)npt + qb0 + t), cid); }
+SITE 0x7ff7a9402b45 GET      7585    189.6/核    1.00/查询   0.18%  TU:5650  R:4439,4793,4858  | const float vy = u.raw.GetValue((uint32_t)(t * DD + 1));
+SITE 0x7ff7a9402b53 GET      7585    189.6/核    1.00/查询   0.18%  TU:5650  R:4439,4793,4858  | const float vy = u.raw.GetValue((uint32_t)(t * DD + 1));
+SITE 0x7ff7a94029f9 GET      7585    189.6/核    1.00/查询   0.18%  TU:5653  R:4861  | ? cidP.GetValue((uint32_t)(cidBase + (int32_t)npt + qb0 + t))
+SITE 0x7ff7a9402a1e GET      7585    189.6/核    1.00/查询   0.18%  TU:5658  R:4866  | qAccI.SetValue((uint32_t)cid, dst + 1);
+SITE 0x7ff7a9402a34 SET      7585    189.6/核    1.00/查询   0.18%  TU:5658  R:4866  | qAccI.SetValue((uint32_t)cid, dst + 1);
+SITE 0x7ff7a9406697 GET      7585    189.6/核    1.00/查询   0.18%  TU:6155  R:5359,5400,5448,5486,5516,5631  | if (kW && kScal) {
+SITE 0x7ff7a9406496 GET      7574    189.3/核    1.00/查询   0.18%  TU:6032  R:5236  | const int32_t cnt = (nhx < (int32_t)kk) ? nhx : (int32_t)kk;
+SITE 0x7ff7a940102d GET      5120    128.0/核    0.68/查询   0.12%  TU:5231  R:4439,4793,4858  | const float vy = u.raw.GetValue((uint32_t)(t * DD + 1));
+SITE 0x7ff7a9401044 GET      5120    128.0/核    0.68/查询   0.12%  TU:5231  R:4439,4793,4858  | const float vy = u.raw.GetValue((uint32_t)(t * DD + 1));
+SITE 0x7ff7a93d448e GET      5120    128.0/核    0.68/查询   0.12%  TU:4693  R:3901,3906  | if (res.GetValue(2u * s + slo) != (float)(int32_t)(nn - 1u - s)) { bad = 1; break; }
+SITE 0x7ff7a93d44b1 GET      5120    128.0/核    0.68/查询   0.12%  TU:4694  R:3902,3907  | if (ri.GetValue(2u * s + lo) != (int32_t)(nn + 6u - s)) { bad = 1; break; }
+SITE 0x7ff7a94014ca GET      3200     80.0/核    0.42/查询   0.08%  TU:5260  R:4468  | const float hi = u.hrow.GetValue((uint32_t)(r * 8 + 2 * d + 1));
+SITE 0x7ff7a94014df GET      3200     80.0/核    0.42/查询   0.08%  TU:5261  R:4469  | if (lo > hi) { continue; }               // 空核的哨兵行
+SITE 0x7ff7a9405878 GET      3108     77.7/核    0.41/查询   0.07%  TU:234  R:  | GlobalTensor operator[](uint32_t off) const { GlobalTensor r; r.p = p + off; return r; }
+SITE 0x7ff7a9403f11 SET      2560     64.0/核    0.34/查询   0.06%  TU:6361  R:5565  | for (int32_t s = 0; s < kk8; ++s) { u.ppx.SetValue((uint32_t)s, (float)s); }
+SITE 0x7ff7a94040b5 SET      1280     32.0/核    0.17/查询   0.03%  TU:6370  R:5574  | for (int32_t r2 = 0; r2 < (int32_t)rb8; ++r2) { u.raw.SetValue((uint32_t)r2, (float)r2); }
+SITE 0x7ff7a9403190 GET      1059     26.5/核    0.14/查询   0.03%  TU:5722  R:4930  | const int32_t cHi = (int32_t)u.qOff.GetValue((uint32_t)(c + 1));
+SITE 0x7ff7a94031a6 GET      1059     26.5/核    0.14/查询   0.03%  TU:5724  R:4932  | const int32_t qHi = (cHi < Q1i) ? cHi : Q1i;   // 全局查询终点（不含）
+SITE 0x7ff7a942e142 SET       640     16.0/核    0.08/查询   0.02%  TU:4903  R:4111,4680  | for (int32_t j = 0; j < 8; ++j) { iA.SetValue((uint32_t)j, j * 4); }
+SITE 0x7ff7a942e30e SET       560     14.0/核    0.07/查询   0.01%  TU:4913  R:4121  | for (int32_t p = 0; p < s; ++p) { iP.SetValue((uint32_t)p, (int32_t)(c8 * 4)); }
+SITE 0x7ff7a9406db6 GET       547     13.7/核    0.07/查询   0.01%  TU:6134  R:5331,5338  | while (p > 0 && rw.GetValue((uint32_t)(p - 1)) > jj) {
+SITE 0x7ff7a93d38d7 SET       500     12.5/核    0.07/查询   0.01%  TU:4734  R:3942  | rawp.SetValue((uint32_t)(t * DD + 1), p1);
+SITE 0x7ff7a93d38e5 SET       500     12.5/核    0.07/查询   0.01%  TU:4730  R:3938  | for (int32_t t = bulk; t < len; ++t) {
+SITE 0x7ff7a9402d46 GET       401     10.0/核    0.05/查询   0.01%  TU:5686  R:4894  | if (u.qOff.GetValue((uint32_t)(mid + 1)) > Q0i) { hi = mid; } else { lo = mid + 1; }
+SITE 0x7ff7a9402e51 GET       400     10.0/核    0.05/查询   0.01%  TU:5692  R:4900  | if (u.qOff.GetValue((uint32_t)mid) >= Q1i) { hi = mid; } else { lo = mid + 1; }
+SITE 0x7ff7a9406d92 GET       394      9.8/核    0.05/查询   0.01%  TU:6135  R:5332,5339  | rw.SetValue((uint32_t)p, rw.GetValue((uint32_t)(p - 1)));
+SITE 0x7ff7a9406d9f SET       394      9.8/核    0.05/查询   0.01%  TU:6134  R:5331,5338  | while (p > 0 && rw.GetValue((uint32_t)(p - 1)) > jj) {
+SITE 0x7ff7a942dd59 SET       320      8.0/核    0.04/查询   0.01%  TU:4756  R:3964  | for (int32_t j = 0; j < 8; ++j) { r.SetValue((uint32_t)j, j); }
+SITE 0x7ff7a93f9d32 SET       320      8.0/核    0.04/查询   0.01%  TU:4548  R:3756  | for (int32_t j = 0; j < 8; ++j) { sramp.SetValue((uint32_t)j, j); }
+SITE 0x7ff7a9406d3e GET       173      4.3/核    0.02/查询   0.00%  TU:6122  R:5326  | const int32_t jj = (int32_t)RadiusBitsToFloat((uint32_t)u.hits.GetValue((uint32_t)t));
+SITE 0x7ff7a9406dd6 SET       173      4.3/核    0.02/查询   0.00%  TU:6121  R:5325  | for (int32_t t = 0; t < nhx; ++t) {
+SITE 0x7ff7a942e6c0 GET        80      2.0/核    0.01/查询   0.00%  TU:4937  R:4145  | offT.SetValue((uint32_t)C, (int32_t)A.GetValue((uint32_t)(C - 1)));
+SITE 0x7ff7a942e6d6 SET        80      2.0/核    0.01/查询   0.00%  TU:4937  R:4145  | offT.SetValue((uint32_t)C, (int32_t)A.GetValue((uint32_t)(C - 1)));
+SITE 0x7ff7a940124e SET        40      1.0/核    0.01/查询   0.00%  TU:5243  R:4451  | u.raw.SetValue(0u, mnx); u.raw.SetValue(1u, mxx);
+SITE 0x7ff7a940125e SET        40      1.0/核    0.01/查询   0.00%  TU:5244  R:4452  | u.raw.SetValue(2u, mny); u.raw.SetValue(3u, mxy);
+SITE 0x7ff7a9401274 SET        40      1.0/核    0.01/查询   0.00%  TU:5244  R:4452  | u.raw.SetValue(2u, mny); u.raw.SetValue(3u, mxy);
+SITE 0x7ff7a9401284 SET        40      1.0/核    0.01/查询   0.00%  TU:5245  R:4453  | u.raw.SetValue(4u, mnz); u.raw.SetValue(5u, mxz);
+SITE 0x7ff7a9401299 SET        40      1.0/核    0.01/查询   0.00%  TU:5245  R:4453  | u.raw.SetValue(4u, mnz); u.raw.SetValue(5u, mxz);
+SITE 0x7ff7a94012ae SET        40      1.0/核    0.01/查询   0.00%  TU:5246  R:4454  | u.raw.SetValue(6u, 0.0f); u.raw.SetValue(7u, 0.0f);
+SITE 0x7ff7a94012bf SET        40      1.0/核    0.01/查询   0.00%  TU:5246  R:4454  | u.raw.SetValue(6u, 0.0f); u.raw.SetValue(7u, 0.0f);
+SITE 0x7ff7a94012d0 SET        40      1.0/核    0.01/查询   0.00%  TU:5248  R:4456  | DataCopyPad(gBB[(uint32_t)(a.bid * 8)], u.raw, {1u, 32u, 0u, 0u, 0u});
+SITE 0x7ff7a93d423a GET        40      1.0/核    0.01/查询   0.00%  TU:4673  R:3881  | if (u.spA.GetValue(0u) == 255.0f && pi.GetValue(1u) == 262) { pbase = 4u; }
+SITE 0x7ff7a93d4252 GET        40      1.0/核    0.01/查询   0.00%  TU:4673  R:3881  | if (u.spA.GetValue(0u) == 255.0f && pi.GetValue(1u) == 262) { pbase = 4u; }
+SITE 0x7ff7a9406aff GET        11      0.3/核    0.00/查询   0.00%  TU:6042  R:5233,5246,5358  | const int64_t qi = (int64_t)(int32_t)u.qif.GetValue((uint32_t)(q + tq));

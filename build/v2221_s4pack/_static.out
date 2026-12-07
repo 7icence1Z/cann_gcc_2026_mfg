@@ -1,0 +1,111 @@
+﻿
+================================================================================================
+① 4 文件口径（体积 / CRLF / md5）
+  v op_host/radius.cpp               22801 B  md5 3a9117f4cbec71b55c9dc38203abcd38  CRLF=0
+  v op_kernel/radius_tiling.h         1562 B  md5 1036a15004028cf2b3069319c56a7618  CRLF=0
+  v op_kernel/tiling_key_radius.h     3430 B  md5 afada4ae46bf3485043760dd0bd40bde  CRLF=0
+  v op_kernel/radius.cpp            338009 B  md5 17eafcaff0625e77a16e9996beed97f9  CRLF=0
+  v 4 文件合计 365802 B < 390000（余 24198）
+
+================================================================================================
+② workspace / 禁用构造 / noinline / SyncAll
+  v workspace: `currentWorkspace[0] = 0;`（1 处，严格 0）
+  v 禁用构造 PRINTF             0 处 == 基线
+  v 禁用构造 getenv             0 处 == 基线
+  v 禁用构造 Select(            0 处 == 基线
+  v 禁用构造 Muls<int32_t>      1 处 == 基线（行 [3996]，全在注释里: True）
+  v 禁用构造 Duplicate<int64_t> 0 处 == 基线
+  v 禁用构造 And<uint8_t>       0 处 == 基线
+  v 禁用构造 And<int32_t>       0 处 == 基线
+  v 禁用构造 Or<uint16_t>       0 处 == 基线
+  v 禁用构造 CAST_FLOOR         6 处 == 基线（行 [3990, 3992, 4036, 4038, 4504, 4506]，全在注释里: True）
+  v (float)(unsigned…) 0 处
+  v __attribute__((noinline)) 计数 5 == 基线 5（Δ0）
+  v SyncAll 计数 8 == 基线 8（Δ0）
+     L4862  缩进=4   //   零额外 SyncAll、零 GM 工作区、零 UB 增量（2 次 UB 内二分 + 每格 2 条标量读）。
+     L5651  缩进=0   struct DevSyncAll {
+     L5652  缩进=4   __aicore__ inline void operator()() const { AscendC::SyncAll(); }
+     L5753  缩进=20  if (RadiusGlobalCSR<2, false>(args_, DevSyncAll{})) { return; }
+     L5755  缩进=20  if (RadiusGlobalCSR<3, false>(args_, DevSyncAll{})) { return; }
+     L5760  缩进=24  if (RadiusGlobalCSR<2, true>(args_, DevSyncAll{})) { return; }
+     L5762  缩进=24  if (RadiusGlobalCSR<3, true>(args_, DevSyncAll{})) { return; }
+     L5786  缩进=8   //   `RadiusDivT<SMALL_US>::f` 的溢出证明见 `DevSyncAll` 之后的注释块
+  v 真实 `AscendC::SyncAll()` 调用仅 1 处（L5652，在 `DevSyncAll::operator()` 内，缩进=4）=> 最外层作用域
+
+================================================================================================
+③ 与基线 v2220-harvest-pack 的精确 diff（hunk 归组）
+  合计: 删 84 行 / 增 79 行 / 净 -5 行；字节 -664 B（基线 338673 -> 本包 338009）
+  S4PACK-UB    insert   基线 L3631..3630 (0 行) -> 本包 L3631..3639 (9 行) | LocalTensor<int32_t>  cOff {TPosition::VECCALC, 0 * 
+  S4PACK-UB    insert   基线 L3673..3672 (0 行) -> 本包 L3682..3683 (2 行) | static_assert(RadiusCsrUB<2>::spBOff + 2048 * 4 <= 4
+  S4PACK-GM    insert   基线 L4359..4358 (0 行) -> 本包 L4370..4373 (4 行) | __gm__ float *pSX = reinterpret_cast<__gm__ float *>
+  S4PACK-GM    insert   基线 L4373..4372 (0 行) -> 本包 L4388..4389 (2 行) | gQX.SetGlobalBuffer(pQX); gQY.SetGlobalBuffer(pQY); 
+  S4PACK-S4    replace  基线 L4789..4791 (3 行) -> 本包 L4806..4810 (5 行) | if (f16s) {                               // [v2102]
+  S4PACK-RAMP  insert   基线 L4874..4873 (0 行) -> 本包 L4893..4903 (11 行) | for (int32_t c = cB; c < cE; ++c) {
+  S4PACK-S5    replace  基线 L4965..4972 (8 行) -> 本包 L4995..5007 (13 行) | // ===== [v2118 · 变量 2] fp16 档池装填：成组 DMA → 1 道 barri
+  S4PACK-S5    replace  基线 L4974..4974 (1 行) -> 本包 L5009..5009 (1 行) | int32_t cst[28];                                 // 
+  S4PACK-S5    replace  基线 L4976..4976 (1 行) -> 本包 L5011..5011 (1 行) | cst[s] = u.cOff.GetValue((uint32_t)sCell[s]); // 父包在
+  S4PACK-S5    replace  基线 L4982..4983 (2 行) -> 本包 L5017..5018 (2 行) | const int32_t need = (sCnt[s1] + 15) & ~15;
+  S4PACK-S5    replace  基线 L4990..4990 (1 行) -> 本包 L5025..5025 (1 行) | acc += (sCnt[s] + 15) & ~15;
+  S4PACK-S5    replace  基线 L4995..5001 (7 行) -> 本包 L5030..5046 (17 行) | for (int32_t d2 = 0; d2 < 2; ++d2) {
+  S4PACK-S5    replace  基线 L5003..5015 (13 行) -> 本包 L5048..5053 (6 行) | PipeBarrier<PIPE_ALL>();             // MTE2 落地 -> V
+  S4PACK-S5    delete   基线 L5017..5017 (1 行) -> 本包 L5055..5054 (0 行) | PipeBarrier<PIPE_ALL>();             // V/S 读 stagin
+  S4PACK-S5    insert   基线 L5019..5018 (0 行) -> 本包 L5056..5056 (1 行) | s0 = s1;
+  DEL-E2       delete   基线 L5183..5222 (40 行) -> 本包 L5221..5220 (0 行) | // ===== [v2195 · C4BATCH] `!spOK` 臂逐查询尾**批化**（本包唯一变
+  DEL-E2       delete   基线 L5226..5227 (2 行) -> 本包 L5224..5223 (0 行) | LocalTensor<int32_t> hsl = u.hits[(uint32_t)(qTailB 
+  DEL-E2       delete   基线 L5243..5243 (1 行) -> 本包 L5239..5238 (0 行) | }
+  DEL-E2       replace  基线 L5245..5245 (1 行) -> 本包 L5240..5240 (1 行) | const int32_t nhx = (int32_t)(qTailB ? (int32_t)nhb[
+  DEL-E2       replace  基线 L5258..5258 (1 行) -> 本包 L5253..5253 (1 行) | Muls(qkf, hsl.template ReinterpretCast<float>(), -1.
+  DEL-E2       replace  基线 L5274..5274 (1 行) -> 本包 L5269..5269 (1 行) | Cast(qpl, hsl.template ReinterpretCast<float>(), Rou
+  DEL-E2       replace  基线 L5307..5307 (1 行) -> 本包 L5302..5302 (1 行) | const int32_t jj = (int32_t)RadiusBitsToFloat((uint3
+  v S4PACK-UB    hunk 2 个（期望 2）
+  v S4PACK-GM    hunk 2 个（期望 2）
+  v S4PACK-S4    hunk 1 个（期望 1）
+  v S4PACK-RAMP  hunk 1 个（期望 1）
+  v S4PACK-S5    hunk 9 个（期望 9）
+  v S4PACK-S5    hunk 全部落在基线 L4960..5039 区间内
+  v DEL-E2       hunk 7 个（期望 7）
+  v DEL-E2       hunk 全部落在基线 L5040..5307 区间内
+  v E3           相对基线 0 hunk（E1/E3 与基线逐字相同，由 ④ 锚点证明仍在位）
+  v E1           相对基线 0 hunk（E1/E3 与基线逐字相同，由 ④ 锚点证明仍在位）
+  v hunk 总数 22 = 2+2+1+1+9(S4PACK) + 7(去E2)，无夹带改动
+
+================================================================================================
+④ 三项改动落地自检（逐字锚点）
+  v E1 c3 `as` 还原闸     1 处
+  v E1 其余格保 as=al      1 处
+  v E3 T2 阶梯           1 处
+  v E3 T3 阶梯           1 处
+  v E3 零重扫起点           1 处
+  v E3 前缀不推翻           1 处
+  v E3 尾扫接续            1 处
+  v S4PACK GM 别名       1 处
+  v S4PACK GTensor     1 处
+  v S4PACK 坡道声明        1 处
+  v S4PACK 坡道预算        1 处
+  v S4PACK 打包一存        1 处
+  v S4PACK 坡道预建        1 处
+  v S4PACK 单面 DMA      1 处
+  v S4PACK 解交 x        1 处
+  v S4PACK 解交 y        1 处
+  v S4PACK 投毒间隙        1 处
+  v S4PACK 标量尾         1 处
+  v S4PACK UB 红线       1 处
+  v S4PACK 峰值不变        1 处
+  v 布局未动(planeXY)      1 处
+  v f16s 蕴含 DD==2      1 处
+  v E2 残留 C4BATCH                0 处
+  v E2 残留 qTailB                 0 处
+  v E2 残留 hsl                    0 处
+  v E2 残留 qTail                  0 处
+  v 半精度面旧写点仅剩 1 处/面（= useHalo 死码孪生，`haloG` 恒 false）
+     L4786  hSX[(uint32_t)d2] = RadiusHalfFromFloat<half>(vx);
+     L4787  hSY[(uint32_t)d2] = RadiusHalfFromFloat<half>(vy);
+
+================================================================================================
+⑤ S4PACK 新机制的 32 B / 越界穷举（红线 §4-1）
+  穷举 cnt=1..4096：DMA 长度恒整 32 B、staging 恒 <= 4096、（打包面 4n）⊆ 旧两面区间、bulk=rounddown8(cnt) 恒 8 的倍数
+  v 对齐/容量穷举 0 违约（4096 组）；`Gather` 汇总长度 <= rampL=512，`Cast` 源恒 32 B 对齐
+
+================================================================================================
+⑥ 结论
+RESULT: PASS   (静态红线：0 项失败)

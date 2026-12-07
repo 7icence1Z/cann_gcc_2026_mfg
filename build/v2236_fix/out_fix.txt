@@ -1,0 +1,56 @@
+[v2236-c6-newfam-fix] 编译 OK 9.07 s（门禁放宽 + 回落关闭）
+c6-k12-n6000-ru6         b40  PASS  
+c6-k12-n6000-ru6         b1   PASS  
+c6-k12-n8192-ru6         b40  PASS  
+c6-k12-n8192-ru6         b1   PASS  
+c6-k31-n8192-ru6         b40  PASS  
+c6-k31-n8192-ru6         b1   PASS  
+c6-k9-n8192-ru6          b40  PASS  
+c6-k9-n8192-ru6          b1   PASS  
+c6-k12-n8192-r0126       b40  PASS  
+c6-k12-n8192-r0126       b1   PASS  
+c6-k12-n8192-dense       b40  PASS  
+c6-k12-n8192-dense       b1   PASS  
+c6-k31-n6000-dense       b40  PASS  
+c6-k31-n6000-dense       b1   PASS  
+c6-k12-n4096-half        b40  PASS  
+c6-k12-n4096-half        b1   PASS  
+c6-k16-n8192-ignoff      b40  PASS  
+c6-k16-n8192-ignoff      b1   PASS  
+nohit-k12-n8192          b40  PASS  
+nohit-k12-n8192          b1   PASS  
+nohit-k31-n6000          b40  PASS  
+nohit-k31-n6000          b1   PASS  
+n8off-k12-n6003          b40  PASS  
+n8off-k12-n6003          b1   PASS  
+n8off-k31-n7001          b40  PASS  
+n8off-k31-n7001          b1   PASS  
+---- v2236-c6-newfam-fix：PASS=26 FAIL=0（13 用例 × 2 拓扑）
+[v2236-c6-newfam-fix] 编译 OK 8.86 s（门禁放宽 + 回落关闭）
+c6-k12-n6000-ru6         b40  PASS  
+c6-k12-n6000-ru6         b1   PASS  
+c6-k12-n8192-ru6         b40  PASS  
+c6-k12-n8192-ru6         b1   PASS  
+c6-k31-n8192-ru6         b40  PASS  
+c6-k31-n8192-ru6         b1   PASS  
+c6-k9-n8192-ru6          b40  PASS  
+c6-k9-n8192-ru6          b1   PASS  
+c6-k12-n8192-r0126       b40  PASS  
+c6-k12-n8192-r0126       b1   PASS  
+c6-k12-n8192-dense       b40  PASS  
+c6-k12-n8192-dense       b1   PASS  
+c6-k31-n6000-dense       b40  PASS  
+c6-k31-n6000-dense       b1   PASS  
+c6-k12-n4096-half        b40  PASS  
+c6-k12-n4096-half        b1   PASS  
+c6-k16-n8192-ignoff      b40  PASS  
+c6-k16-n8192-ignoff      b1   PASS  
+nohit-k12-n8192          b40  PASS  
+nohit-k12-n8192          b1   PASS  
+nohit-k31-n6000          b40  PASS  
+nohit-k31-n6000          b1   PASS  
+n8off-k12-n6003          b40  PASS  
+n8off-k12-n6003          b1   PASS  
+n8off-k31-n7001          b40  PASS  
+n8off-k31-n7001          b1   PASS  
+---- v2236-c6-newfam-fix：PASS=26 FAIL=0（13 用例 × 2 拓扑）

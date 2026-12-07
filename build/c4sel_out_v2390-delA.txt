@@ -1,0 +1,39 @@
+﻿[build] D:\cann_gcc_2026_mfg\build\v2202_suite\_out\_csel_v2390-delA.exe  (512470 B)
+====================================================================================================
+c4-n24025-m7585-k64-f32      PASS  lane=-1 vec=-1  (per-core: lane=-0 vec=-0.0)
+    [LOCAL] csrok=40 csrno=0 poolg=1047 spok=1047 gmsk=7185
+    bar             59370   /核   1484.2
+    fam:Adds        27391   /核    684.8
+    fam:Add          9998   /核    249.9
+    gmsk             7585   /核    189.6
+    fam:Duplicate     6813   /核    170.3
+    gath             5148   /核    128.7
+    mrg              3721   /核     93.0
+    fam:Mul          2368   /核     59.2
+    fam:Muls         2334   /核     58.4
+    fam:Sub          1607   /核     40.2
+    fam:Maxs         1527   /核     38.2
+    fam:Mins         1527   /核     38.2
+    s32              1167   /核     29.2
+    cmp              1064   /核     26.6
+    castf             120   /核      3.0
+    TRACKED        131740   (sum of tracked)
+====================================================================================================
+c6-n5184-m15232-k17-f32      PASS  lane=-1 vec=-1  (per-core: lane=-0 vec=-0.0)
+    [LOCAL] csrok=40 csrno=0 poolg=2 spok=2 gmsk=7599
+    bar             47774   /核   1194.3
+    fam:Adds        39602   /核    990.0
+    gmsk            15712   /核    392.8
+    fam:Duplicate     7450   /核    186.2
+    fam:Add          6162   /核    154.1
+    fam:Mul          3004   /核     75.1
+    cmp              1382   /核     34.5
+    gath              888   /核     22.2
+    fam:Sub           562   /核     14.1
+    fam:Maxs          402   /核     10.1
+    fam:Mins          402   /核     10.1
+    fam:Muls          164   /核      4.1
+    mrg                32   /核      0.8
+    s32                 8   /核      0.2
+    castf               6   /核      0.1
+    TRACKED        123550   (sum of tracked)

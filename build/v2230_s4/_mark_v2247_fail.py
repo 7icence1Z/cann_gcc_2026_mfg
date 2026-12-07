@@ -1,0 +1,46 @@
+# -*- coding: utf-8 -*-
+import io
+import os
+
+p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..',
+                 'ops', 'radius', 'v2247-c5-postsort', 'NOTES.md')
+t = io.open(p, encoding='utf-8', newline='').read()
+t = t.replace('# v2247-c5-postsort',
+              '# \U0001F534 v2247-c5-postsort \u2014\u2014 \u4f5c\u5e9f\uff08\u672c\u5730\u95e8\u7981 26/34\uff0c\u540e\u6392\u5e8f\u5b9e\u73b0\u9519\uff09', 1)
+ADD = """
+## \U0001F534 \u5b9e\u6d4b\u7ed3\u679c\uff082026-12-03 00:5x\uff0c\u672c\u5730\u95e8\u7981\uff09
+
+`python -B build/v2202_suite/run_suite.py v2247-c5-postsort` \u21d2 **26/34 PASS, RESULT: FAIL**\u3002
+
+\u5931\u8d25\u6e05\u5355\uff088 \u6761\uff09\uff1acsr-c4-d2k64-f32 (poolG=0, spOK=117) / csr-c4-n24k (0/358) /
+csr-c4-m1600 (0/346) / csr-c3-d2k64-f16 (0/228) / csr-k32-d2-f32 (0/146) / csr-k16-d2-f16 (3/249) /
+csr-c6-k12-n8k (11/724) / csr-c6-k10-n6k (128/524)\u3002
+
+**\u7ed3\u8bba**\uff1a`poolG=0` \u8bf4\u660e `postS` \u95e8\u786e\u5b9e\u751f\u6548\u3001\u524d\u6392\u5e8f\u786e\u5b9e\u88ab\u8df3\u8fc7\uff0c\u4f46**\u540e\u6392\u5e8f\u4ea7\u51fa\u7684 `j` \u5e8f\u5217\u4e0e golden \u4e0d\u4e00\u81f4**\u3002
+
+### \u5f85\u67e5\u4e09\u4e2a\u5047\u8bbe\uff08\u6309\u53ef\u7591\u5ea6\uff09
+
+1. `[2i] = value, [2i+1] = index` \u7684\u53cc\u8f93\u51fa\u5e03\u5c40\u3002\u5b83\u662f\u6211\u4ece
+   `Gather(hits, res, off8=8i, pbase=4, n)` \u53cd\u63a8\u7684\uff0c\u4f46 `Gather` \u7684 offset \u53c2\u6570
+   \u662f**\u5b57\u8282**\u8fd8\u662f**\u5143\u7d20**\u3001`pbase` \u52a0\u5728\u5b57\u8282\u8fd8\u662f\u5143\u7d20\u4e0a\uff0c
+   \u4e24\u79cd\u8bfb\u6cd5\u4f1a\u5f97\u51fa**\u76f8\u53cd**\u7684\u5947\u5076\u7ed3\u8bba\u3002
+2. `Sort32(u.spA, sf, idx, nb)` \u7684 `idx` \u5fc5\u987b\u662f**\u7f13\u51b2\u533a\u76f8\u5bf9**\u7684 `0..n-1` \u659c\u5761\u3002
+   \u6c60\u6392\u5e8f\u65f6 `sf` \u4ece `dd[0]` \u8d77\u3001`idx = sramp` \u6070\u597d\u5bf9\u9f50\uff1b
+   \u540e\u6392\u5e8f\u65f6 `sf` \u4ece `dd[tq*as]` \u8d77\uff0c**\u4e0d\u5bf9\u9f50**\u3002
+3. `Duplicate(u.dd[tq*as + nhx], ...)` \u7684\u57fa\u5740\u4e0d\u662f 32 B \u5bf9\u9f50 \u2014\u2014
+   \u771f\u673a\u6309 32 B \u7c92\u5ea6\u843d\u76d8\u4f1a\u8d8a\u5199\uff0cshim \u6a21\u62df\u4e0d\u51fa\u6765\uff08\u4e0e `ACL 507035` \u540c\u65cf\uff09\u3002
+   \u5373\u4f7f\u524d\u4e24\u6761\u4fee\u597d\uff0c\u8fd9\u4e00\u6761\u4e5f\u5fc5\u987b\u6362\u6210\u201c\u6574\u69fd\u94fa `+1e30` \u518d\u538b\u56de\u201d\u3002
+
+### \u672a\u53d1\u7684\u7406\u7531
+\u672c\u5730\u4e0d\u8fbe 34/34\uff0c\u4e0d\u8bb8\u53d1\u70ae\u3002\u4e0b\u4e00\u6b65\u5e94\u5148\u7528**\u5355\u683c\u5355\u67e5\u8be2**\u7684\u6700\u5c0f fixture
+\u628a\u7b2c 1 \u6761\u9489\u6b7b\uff08\u6253\u5370 `RadiusSortGP` \u8f93\u5165/\u8f93\u51fa\u7684\u524d 8 \u4e2a 4 B \u5b57\uff09\uff0c\u518d\u8c08\u590d\u7528\u3002
+
+### \u4ecd\u7136\u6210\u7acb\u7684\u90e8\u5206
+- `probe10` \u7684 `nh` \u76f4\u65b9\u56fe\uff08c5 44.7% `nh==0` / 55.3% `1-8`\uff1bc4 `nh in [9,32]`\uff09\u3002
+- `RadiusSortPoolG` \u8d26\uff08c5 \u6bcf\u683c \u2248 2 143 cycle\u3001\u5168\u683c 26%\uff1bc4 \u6bcf\u683c \u2248 1 498\u30016%\uff09\u3002
+- **\u7ed3\u8bba\u4e0d\u53d8**\uff1a`qn <= 8` \u4e14 `nh` \u5c0f\u65f6\u540e\u6392\u5e8f\u6709\u5229\uff0c\u4f46**\u5fc5\u987b\u53e6\u5199\u4e00\u4e2a\u4e0d\u4f9d\u8d56
+  `RadiusSortGP` \u5e03\u5c40\u5047\u8bbe**\u7684\u5c0f\u6392\u5e8f\uff08\u4f8b\u5982 `nh<=16` \u7684\u6807\u91cf\u63d2\u5165\u6392\u5e8f\uff0c\u96f6 API \u98ce\u9669\uff09\u3002
+"""
+t = t.rstrip() + ADD
+io.open(p, 'w', encoding='utf-8', newline='\n').write(t)
+print('NOTES updated', len(t))

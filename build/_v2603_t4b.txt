@@ -1,0 +1,29 @@
+﻿1384         const int64_t sbase = qs0 * kk;
+1385         const int64_t nslot = nq * kk;
+1386         if (!(a0 <= sbase && b0 >= sbase + nslot && a1 <= sbase && b1 >= sbase + nslot)) { return false; }
+1387         if (((sbase * 8) & 31) != 0 || ((nslot * 8) & 31) != 0) { return false; }
+1388         if ((reinterpret_cast<uint64_t>(a.x) & 31u) != 0) { return false; }
+1389         if ((reinterpret_cast<uint64_t>(a.y) & 31u) != 0) { return false; }
+1390         if ((reinterpret_cast<uint64_t>(a.o0) & 31u) != 0) { return false; }
+1391         if ((reinterpret_cast<uint64_t>(a.o1) & 31u) != 0) { return false; }
+1392 
+1393         int64_t qchunk = (int64_t)2048 / kk;
+1394         if (qchunk > 32) { qchunk = 32; }
+1395         if (qchunk < 4) { return false; }                // `kk > 512` 已挡，这里是兜底
+1396         if (kk > 32) { return false; }
+1397 
+1398         HT hR2Hi{};                                     // 超集阈值 half(r2 * 1.02)
+1399         uint16_t r2LoBits = 0u;                         // 确定阈值 half(r2 * 0.98) 的**位型**
+1400         if constexpr ((DD == 2) && FP16 && RadiusHalfArith<HT>::value) {
+1401             hR2Hi = RadiusHalfFromFloat<HT>(a.r2 * 1.02f);
+1402             r2LoBits = RadiusF32ToF16Bits(a.r2 * 0.98f);
+1403         }
+1404         const bool hfastRun = ((DD == 2) && FP16 && RadiusHalfArith<HT>::value &&
+1405                                (a.r >= 0.01f) && (a.r <= 100.0f));
+1406 
+1407         uint32_t cur = 0u;
+1408         const uint32_t NBu = (uint32_t)NB;
+1409         const uint32_t nwtot = (uint32_t)((int64_t)DD * NB / 32);   // 128 字/张
+1410         const uint32_t oMKP  = cur; cur = ((cur + 2u * nwtot * 4u + 63u) & ~63u);
+1411         const uint32_t oIX   = cur; cur = ((cur + NBu * 4u + 63u) & ~63u);
+1412         const uint32_t oRAW  = cur; cur = ((cur + NBu * (uint32_t)DD * 4u + 63u) & ~63u);

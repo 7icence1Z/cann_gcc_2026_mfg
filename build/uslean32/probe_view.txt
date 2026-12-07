@@ -1,0 +1,44 @@
+================================================================================================================
+[v2202_suite] v2446-uslean32 —— g++ 整文件编译 + 朴素全量扫 golden 逐字节对拍
+  shim :build/v2202_suite/shim_sort.h
+  golden: tools/radius_ref.py  单批(bx=by=1) 用 closed-attr-global-scan（= 朴素全量扫，题面契约）；
+           多批按 `build/v2187_verify.py::cell_of` 由**判题读数反解**出的同一套规则取格：
+           bx>1 ⇒ wrap-attr-global-scan（全量池、扫描序从 ptr_x[b] 起绕回）；
+           by>bx ⇒ wrap-...+beyondclamp（b>=Bx 的查询钳到末个 x 批）。
+================================================================================================================
+编译: OK  10.12 s  (_v2446-uslean32.exe)
+单元自检: PASS  (0.41 s 编译 + 0.15 s 运行)
+Traceback (most recent call last):
+  File "D:\cann_gcc_2026_mfg\build\v2202_suite\run_suite.py", line 625, in <module>
+    sys.exit(main(sys.argv))
+             ~~~~^^^^^^^^^^
+  File "D:\cann_gcc_2026_mfg\build\v2202_suite\run_suite.py", line 556, in main
+    raw, err = ab.run(exe, c, out, bn)
+               ~~~~~~^^^^^^^^^^^^^^^^^
+  File "D:\cann_gcc_2026_mfg\build\research\2dtile\ab2dt.py", line 126, in run
+    p = subprocess.run([exe, CASE, out, '1', str(bn), str(qblk), str(probe), str(bhead)],
+                       capture_output=True, text=True, encoding='utf-8', errors='replace')
+  File "C:\Python314\Lib\subprocess.py", line 555, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\subprocess.py", line 1553, in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                       ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+                             # no special security
+                             ^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+                             cwd,
+                             ^^^^
+                             startupinfo)
+                             ^^^^^^^^^^^^
+FileNotFoundError: [WinError 2] ϵͳ�Ҳ���ָ�����ļ���

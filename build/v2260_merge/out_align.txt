@@ -1,0 +1,17 @@
+D:\cann_gcc_2026_mfg\build\v2260_merge\probe_align.py:14: SyntaxWarning: "\p" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\p"? A raw string is also an option.
+  用法：python -B build\v2260_merge\probe_align.py
+al-ze8-ok    m=8192   k=12 ze=98304   ze%8=0  o1@0B
+al-ze4-32b   m=8195   k=12 ze=98340   ze%8=4  o1@32B
+al-ze4-k7    m=8195   k=7  ze=57365   ze%8=5  o1@40B
+al-ze2-k7    m=8194   k=7  ze=57358   ze%8=6  o1@48B
+[v2260-c5c6-combo_v60al] 编译 OK 5.25 s
+   stderr: C6DBG call=40 true=40
+al-ze8-ok              b40  PASS  
+   stderr: C6DBG call=40 true=0
+al-ze4-32b             b40  PASS  
+   stderr: C6DBG call=40 true=0
+al-ze4-k7              b40  PASS  
+   stderr: C6DBG call=40 true=0
+al-ze2-k7              b40  PASS  
+---- v2260-c5c6-combo：PASS=4 FAIL=0 / 4  期望=pass
+rc=0

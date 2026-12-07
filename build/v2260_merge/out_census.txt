@@ -1,0 +1,19 @@
+D:\cann_gcc_2026_mfg\build\v2260_merge\census.py:20: SyntaxWarning: "\c" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\c"? A raw string is also an option.
+  用法：python -B build\v2260_merge\census.py
+===== A  包原样，probe=1（判题等价）
+[v2260-c5c6-combo_cA] 编译 OK 5.13 s
+   stderr: C6DBG call=40 true=0
+A        PASS
+===== B  去 `|| a.probe`，probe=1
+[v2260-c5c6-combo_cB] 编译 OK 5.13 s
+   stderr: C6DBG call=40 true=40
+B        PASS
+===== C  去 probe 门 + o0/o1 63→31，ze%8=4
+[v2260-c5c6-combo_cC] 编译 OK 5.09 s
+   stderr: C6DBG call=40 true=40
+C        PASS
+===== D  只去 probe 门（不动对齐），ze%8=4
+[v2260-c5c6-combo_cD] 编译 OK 5.12 s
+   stderr: C6DBG call=40 true=0
+D        PASS
+非 PASS 组数 = 0 / 4

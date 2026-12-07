@@ -1,0 +1,115 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+env/
+venv/
+ENV/
+.venv
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+.settings/
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Logs
+*.log
+
+# Environment variables
+.env
+.env.local
+
+# Ascend/NPU profiling
+*.prof
+*.dump
+msprof_output/
+profiling/
+
+#Ascend temp
+kernel_meta
+# Model checkpoints and large files
+*.pth
+*.pt
+*.onnx
+#*.om
+checkpoints/
+weights/
+*.cfg
+*.h264
+# Output directories
+outputs/
+temp/
+tmp/
+results/
+
+# Test coverage
+htmlcov/
+.coverage
+.coverage.*
+.coverage.*.*
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+demo/
+assets/
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# pyenv
+.python-version
+
+# Large archive files (GitHub 100MB limit)
+*.tar.gz
+*.zip
+*.rar
+*.7z
+
+#unimplemented dir
+qwen3_4B
+funasr
+FunASR
+llm
+avatar
+cosyvoice
+sensevoice
+wenet
+RTMpose
+rtmpose3d
+mmhuman3d
+sherpa_onnx/sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23/

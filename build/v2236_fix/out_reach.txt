@@ -1,0 +1,6 @@
+[v2236-c6-newfam-fix_v36r] 编译 OK 8.93 s
+   stderr: C6DBG call=1 true=1 canary=1
+c6-k12-n8192-ru6       b1   FAIL  DIFF
+   stderr: C6DBG call=3 true=3 canary=3
+c6-k12-n8192-ru6       b3   FAIL  DIFF
+---- v2236-c6-newfam-fix REACH：PASS=0 FAIL=2 / 2  期望=fail

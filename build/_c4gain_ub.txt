@@ -1,0 +1,209 @@
+838:     const uint32_t oIX  = cur; cur = ((cur + (uint32_t)(NB * 4) + 63u) & ~63u);   // [v427] 空槽（原恒等表 ixs）；[v1996] DD==2 拿它装解交错用户掩码 pmsk（零新增 UB、布局不变）
+864:     LocalTensor<int32_t>  pmsk(TPosition::VECCALC, oIX,  (uint32_t)NB);
+955:         RadiusBuildDeintMask<DD>(pmsk, nwtot);
+1043:                     GatherMask(c0.template ReinterpretCast<int32_t>(), rawI, pmsk.template ReinterpretCast<uint32_t>(),
+1046:                     GatherMask(c1.template ReinterpretCast<int32_t>(), rawI, pmsk[nwtot].template ReinterpretCast<uint32_t>(),
+1333:         LocalTensor<int32_t>  pmsk (TPosition::VECCALC, oMKP, (uint32_t)(2u * nwtot));
+1384:         RadiusBuildDeintMask<DD>(pmsk, nwtot);
+1446:                     GatherMask(c0.template ReinterpretCast<int32_t>(), rawI, pmsk.template ReinterpretCast<uint32_t>(),
+1449:                     GatherMask(c1.template ReinterpretCast<int32_t>(), rawI, pmsk[nwtot].template ReinterpretCast<uint32_t>(),
+1690:     LocalTensor<int32_t> dmsk{TPosition::VECCALC, 184*1024, 1024};
+1697: static_assert(3 * (2048 / 32 * 3) <= 1024, "v2015 DD=3 de-interleave masks (3 x 192 words) must fit dmsk");
+1723:                        u.dmsk[0u].template ReinterpretCast<uint32_t>(), true, nacnt, {1, 1, 0, 0}, rsv);
+1726:                        u.dmsk[mstep].template ReinterpretCast<uint32_t>(), true, nacnt, {1, 1, 0, 0}, rsv);
+1734:                        u.dmsk[0u].template ReinterpretCast<uint32_t>(), true, nacnt, {1, 1, 0, 0}, rsv);
+1737:                        u.dmsk[mstep].template ReinterpretCast<uint32_t>(), true, nacnt, {1, 1, 0, 0}, rsv);
+1740:                        u.dmsk[2u * mstep].template ReinterpretCast<uint32_t>(), true, nacnt, {1, 1, 0, 0}, rsv);
+2223:         RadiusBuildDeintMask<DD>(u.dmsk, (uint32_t)((uint32_t)u.slab / 32u * (uint32_t)DD));
+2247:     const int64_t msk = (DD == 3) ? 7 : 3;   // 32B/(DD*4B) 下取整：D2⇒4 点、D3⇒8 点
+2261:         ax.n0   = rb & ~msk;
+2411:     LocalTensor<int32_t>  pmsk (TPosition::VECCALC, oIX,   256u);
+2466:     //   在飞的 MTE2 重叠。`pmsk` 落在 `oIX`，与点/查询 DMA 的落点（`oRAW`/`oRAWH`/`oYDC`）不相交。
+2469:         Duplicate(pmsk, (int32_t)0x55555555, (int32_t)nwtot);          // p=0：偶 lane
+2470:         Duplicate(pmsk[nwtot], (int32_t)0xAAAAAAAA, (int32_t)nwtot);   // p=1：奇 lane
+2474:     //   V(`Duplicate` 写 `pmsk`)、以及**排干在飞的 MTE2**（点 DMA / y DMA）。
+2475:     //   前两件里：`pmsk` 的写与读（`GatherMask`）**都在 V pipe 内、同 pipe 保序** ⇒ 不需要事件；
+2507:         GatherMask(c0.template ReinterpretCast<int32_t>(), rawI, pmsk.template ReinterpretCast<uint32_t>(),
+2510:         GatherMask(c1.template ReinterpretCast<int32_t>(), rawI, pmsk[nwtot].template ReinterpretCast<uint32_t>(),
+2900:     const int64_t msk = FP16 ? ((DD == 3) ? 15 : 7) : ((DD == 3) ? 7 : 3);
+2914:         ax.n0   = rb & ~msk;
+3460:     //   第三腿本来就是 `nn = 1728`）；`spA/spB` 各需 `2*nmax` 个 float ⇒ 与下面的 `spcap` 联立。
+3462:     static constexpr int spcap = 2 * nmax;                  // [v2112] `spA/spB` 槽数（nmax 对 x 8 B）
+3479:     static constexpr int oSR = oR3 + 2048 * 4;              // sramp（仍留 2048 的间距，`row32` 不缩）
+3481:     static constexpr int oSA = oOF + nmax * 4;              // spA   nmax 对 x 8 B
+3482:     static constexpr int oSB = oSA + spcap * 4;             // spB   nmax 对 x 8 B
+3485:     static constexpr int spAOff   = (DD == 2) ? 180736 : oSA;
+3497:     LocalTensor<float>    ppx  {TPosition::VECCALC, oPX, pcap};            // 池（格主序）
+3498:     LocalTensor<float>    ppy  {TPosition::VECCALC, oPY, pcap};
+3500:     LocalTensor<float>    ppj  {TPosition::VECCALC, oPJ, pcap};
+3503:     LocalTensor<uint8_t>  msk  {TPosition::VECCALC, oMK, mskB};
+3509:     // ===== 整行写回缓冲：`row32` 落空闲尾；`row64` = `u.hits` 的 int64 视图 =====
+3510:     LocalTensor<int32_t>  row32{TPosition::VECCALC, oR3, 2048};
+3514:     LocalTensor<float>    spA  {TPosition::VECCALC, spAOff, spcap};
+3515:     LocalTensor<float>    spB  {TPosition::VECCALC, spBOff, spcap};
+3516:     LocalTensor<float>    hblk {TPosition::VECCALC, oPX, 8 * 1024};
+3517:     __aicore__ inline LocalTensor<int64_t> row64() const { return hits.template ReinterpretCast<int64_t>(); }
+3519: static_assert(RadiusCsrUB<2>::oPX == 46080, "v2045 DD==2 ppx offset must equal v2043");
+3522: static_assert(RadiusCsrUB<2>::oR3 == 172544, "v2045 DD==2 row32 offset must equal v2043");
+3524: static_assert(RadiusCsrUB<2>::spBOff + 2048 * 4 <= 40960, "v2045 DD==2 spB aliases dead cAcc/qAcc");
+3527: static_assert(RadiusCsrUB<3>::oSR >= RadiusCsrUB<3>::oR3 + 2048 * 4, "v2045 DD==3 sramp clear of row32");
+3529: static_assert(RadiusCsrUB<3>::oSA >= RadiusCsrUB<3>::oOF + RadiusCsrUB<3>::nmax * 4, "v2112 DD==3 spA clear of off8");
+3530: static_assert(RadiusCsrUB<3>::oSB >= RadiusCsrUB<3>::oSA + RadiusCsrUB<3>::spcap * 4, "v2112 DD==3 spB clear of spA");
+3532: static_assert(4 * 1728 * 4 <= 8 * 1024 * 4, "v2112 DD==3 4-row hist staging must fit the hblk alias window");
+3534:               "v2112 DD==3 hblk aliases ppx..ppj only");
+3541:     Sort32(u.spA, sf, idx, 8);
+3546:         MrgSortSrcList<float> s1(u.spA[0], u.spA[64], u.spA[128], u.spA[192]);
+3547:         MrgSort<float, false>(u.spB, s1, cnt1, snum, 15u, 1);
+3551:         MrgSortSrcList<float> s2(u.spA[256], u.spA[320], u.spA[384], u.spA[448]);
+3552:         MrgSort<float, false>(u.spB[256], s2, cnt1, snum, 15u, 1);
+3557:         MrgSortSrcList<float> s3(u.spB[0], u.spB[256], u.spB[0], u.spB[0]);
+3558:         MrgSort<float, false>(u.spA, s3, cnt2, snum, 3u, 1);
+3588:         Sort32(u.spA, sf, idx, (int32_t)nb);
+3593:             Sort32(u.spA[b0 * 64u], sf[b0 * 32u], idx[b0 * 32u], (int32_t)bi);
+3601:         LocalTensor<float> &srcT = inA ? u.spA : u.spB;
+3602:         LocalTensor<float> &dstT = inA ? u.spB : u.spA;
+3639:     return inA ? u.spA : u.spB;
+3646:     Muls(u.dd, u.ppj, -1.0f, n);
+3658:     Gather(u.tmp, u.ppx, u.hits.template ReinterpretCast<uint32_t>(), 0u, n);
+3660:     Adds(u.ppx, u.tmp, 0.0f, n);
+3662:     Gather(u.tmp, u.ppy, u.hits.template ReinterpretCast<uint32_t>(), 0u, n);
+3664:     Adds(u.ppy, u.tmp, 0.0f, n);
+3672:     Gather(u.tmp, u.ppj, u.hits.template ReinterpretCast<uint32_t>(), 0u, n);
+3674:     Adds(u.ppj, u.tmp, 0.0f, n);
+3689:     const LocalTensor<int32_t> pi = u.spA.template ReinterpretCast<int32_t>();
+3690:     if (u.spA.GetValue(0u) == 255.0f && pi.GetValue(1u) == 262) { pbase = 4u; }
+3691:     else if (pi.GetValue(0u) == 262 && u.spA.GetValue(1u) == 255.0f) { pbase = 0u; }
+3722:     return (DD == 3) ? RadiusCsrUB<DD>::nmax : 1024;   // [v2112] 1728 = 第三腿成功档 ⇒ 与 `spA/spB` 容量自洽
+3820:     LocalTensor<float> A = u.ppx, B = u.ppy, E = u.ppz;   // 乒乓 + 中转
+3821:     LocalTensor<int32_t> iA = u.ppj.template ReinterpretCast<int32_t>();   // 字节坡道 4p
+4223:     LocalTensor<int32_t> cidTabI = u.row32[3 * RadiusCsrUB<DD>::pblk];
+4225:     RadiusCsrGatherTab(DD, cidTabI, u.row32, (int32_t)RadiusCsrUB<DD>::pblk);
+4244:     // 写游标折叠：halo 档走 spA，不动
+4302:     //   每核只负责分片 [c0, c1)（8 格对齐，sLen <= 64），用 1 次 2D 跨步 DataCopyPad 读 40 行分片进 u.hblk
+4315:             DataCopyPad(u.hblk, gPH[(uint32_t)c0], {(uint16_t)40u, sB, gapB, 0u, 0u}, padF);
+4319:             // 保存每核 pre 到 u.hblk[40*sLen + r*sLen]（40*64*2 = 5120 <= 8192 floats，不碰 u.dd）
+4321:                 LocalTensor<float> dstPre = u.hblk[(uint32_t)((40 + r) * sLen)];
+4322:                 LocalTensor<float> srcRow = u.hblk[(uint32_t)(r * sLen)];
+4329:             Adds(u.hblk[(uint32_t)(40 * sLen)], u.cAcc, 0.0f, (uint32_t)sLen);
+4332:                 DataCopyPad(gPH[(uint32_t)(r * C + c0)], u.hblk[(uint32_t)((40 + r) * sLen)],
+4337:             DataCopyPad(u.hblk, gQH[(uint32_t)c0], {(uint16_t)40u, sB, gapB, 0u, 0u}, padF);
+4342:                 LocalTensor<float> dstPre = u.hblk[(uint32_t)((40 + r) * sLen)];
+4343:                 LocalTensor<float> srcRow = u.hblk[(uint32_t)(r * sLen)];
+4349:             Adds(u.hblk[(uint32_t)(40 * sLen)], u.qAcc, 0.0f, (uint32_t)sLen);
+4352:                 DataCopyPad(gQH[(uint32_t)(r * C + c0)], u.hblk[(uint32_t)((40 + r) * sLen)],
+4385:                 DataCopyPad(u.hblk, gPH[(uint32_t)(r0 * C)], {1u, (uint32_t)(hRow * C * 4), 0u, 0u, 0u}, padF);
+4388:                     Add(u.cAcc, u.cAcc, u.hblk[(uint32_t)(r * C)], (uint32_t)C);
+4389:                     if (r0 + r < (int32_t)a.bid) { Add(u.hrow, u.hrow, u.hblk[(uint32_t)(r * C)], (uint32_t)C); }
+4409:             Duplicate(u.ppx, 0.0f, gpA);
+4414:                     u.ppx.SetValue((uint32_t)((y + 1) * gxa + x + 1),
+4423:             Gather(u.ppz, u.ppx, iP.template ReinterpretCast<uint32_t>(), (uint32_t)0, gpA);
+4429:             Gather(u.ppj, u.ppx, iP.template ReinterpretCast<uint32_t>(), (uint32_t)0, gpA);
+4431:             Add(u.ppz, u.ppz, u.ppj, gpA);                                      // z[p-1] + z[p+1]
+4433:             Add(u.ppz, u.ppz, u.ppx, gpA);                                      // s = z + z[p±1]
+4435:             Adds(u.ppj, u.ppz, 0.0f, gpA);
+4437:             Add(u.ppj[(uint32_t)gxa], u.ppj[(uint32_t)gxa], u.ppz[0], gpA - (uint32_t)gxa);
+4439:             Add(u.ppj[0], u.ppj[0], u.ppz[(uint32_t)gxa], gpA - (uint32_t)gxa);  // H = s + s[p±gxa]
+4444:                     u.spA.SetValue((uint32_t)p, (float)acc);                    // gHOff（<= 9n <= 2^24 ⇒ 浮点精确）
+4445:                     acc += (int32_t)(u.ppj.GetValue((uint32_t)p) + 0.5f);
+4447:                 u.spA.SetValue((uint32_t)gp, (float)acc);                       // 表尾 = 实格总点数
+4450:                     DataCopyPad(gHO, u.spA, {1u, (uint32_t)(gpA * 4u), 0u, 0u, 0u});
+4451:                     DataCopyPad(gHC, u.ppj, {1u, (uint32_t)(gpA * 4u), 0u, 0u, 0u});
+4456:                     u.spA.SetValue((uint32_t)p, u.spA.GetValue((uint32_t)p) + u.ppj.GetValue((uint32_t)p));
+4468:                 DataCopyPad(u.hblk, gQH[(uint32_t)(s0 * C)], {1u, (uint32_t)(hRow * C * 4), 0u, 0u, 0u}, padF);
+4471:                     Add(u.qAcc, u.qAcc, u.hblk[(uint32_t)(r * C)], (uint32_t)C);
+4472:                     if (s0 + r < (int32_t)a.bid) { Add(u.hrow, u.hrow, u.hblk[(uint32_t)(r * C)], (uint32_t)C); }
+4489:         Duplicate(u.spB, 0.0f, (uint32_t)((gp + 7) & ~7));
+4501:     LocalTensor<int32_t> sS4 = u.spB.template ReinterpretCast<int32_t>();      // [v2056] 光环 S 计数
+4530:                         const int32_t d2 = (int32_t)u.spA.GetValue(hp) + sl2;
+4627:         DataCopyPad(u.spA, gHO, {1u, hb, 0u, 0u, 0u}, padF);
+4628:         DataCopyPad(u.spB, gHC, {1u, hb, 0u, 0u, 0u}, padF);
+4652:             hstart = (int32_t)(u.spA.GetValue(hp) + 0.5f);
+4653:             real = (int32_t)(u.spB.GetValue(hp) + 0.5f);
+4709:             Duplicate(u.ppx, POISON, al);
+4710:             Duplicate(u.ppy, POISON, al);
+4712:             Duplicate(u.ppj, -1.0f, al);
+4714:             // [v2102] fp16 档：X/Y 面走 `u.row32` 的 16 位视图（4096 个半 lane = 池上限 `pcap`），
+4716:             LocalTensor<half> hPl = u.row32.template ReinterpretCast<half>();
+4720:                     RadiusCsrPoolLoadH(u.ppx, hPl, b0 + sxOff, hstart, real);
+4721:                     RadiusCsrPoolLoadH(u.ppy, hPl, b0 + syOff, hstart, real);
+4723:                 DataCopyPad(u.ppx, gSX[(uint32_t)hstart], {1u, (uint32_t)(real * 4), 0u, 0u, 0u}, padF);
+4724:                 DataCopyPad(u.ppy, gSY[(uint32_t)hstart], {1u, (uint32_t)(real * 4), 0u, 0u, 0u}, padF);
+4726:                 DataCopyPad(u.ppj, gSJ[(uint32_t)hstart], {1u, (uint32_t)(real * 4), 0u, 0u, 0u}, padF);
+4735:                 const int32_t hcap = 4096;                       // = `u.row32` 的 16 位视图容量
+4763:                         LocalTensor<float> dstP = (d2 == 0) ? u.ppx : u.ppy;
+4784:                     DataCopyPad(u.ppj[wrj], gSJ[(uint32_t)cstart], {1u, (uint32_t)(ccnt * 4), 0u, 0u, 0u}, padF);
+4792:                 DataCopyPad(u.ppx[wr], gSX[(uint32_t)cstart], {1u, (uint32_t)(ccnt * 4), 0u, 0u, 0u}, padF);
+4793:                 DataCopyPad(u.ppy[wr], gSY[(uint32_t)cstart], {1u, (uint32_t)(ccnt * 4), 0u, 0u, 0u}, padF);
+4797:                 DataCopyPad(u.ppj[wr], gSJ[(uint32_t)cstart], {1u, (uint32_t)(ccnt * 4), 0u, 0u, 0u}, padF);
+4821:                 LocalTensor<float> dB = u.dd;
+4837:                         auto src = (d == 0) ? u.ppx : ((d == 1) ? u.ppy : u.ppz);
+4851:                             Adds(tB[ts * as], u.ppj, -(float)(int32_t)qi2, al);
+4865:                     CompareScalar(u.msk, dB, a.r2, CMPMODE::LE, (uint32_t)w);
+4867:                     Duplicate(u.row32, (int32_t)-1, (uint32_t)(nb * kk8));
+4878:                             GatherMask(ddI[(uint32_t)(tq * as)], u.ppj.template ReinterpretCast<int32_t>(),
+4879:                                        u.msk.template ReinterpretCast<uint32_t>()[(uint32_t)((tq * as) / 32)],
+4886:                             LocalTensor<int32_t> rw = u.row32[(uint32_t)(tq * kk8)];
+4911:                     GatherMask(u.hits, u.ppj.template ReinterpretCast<int32_t>(),
+4912:                                u.msk.template ReinterpretCast<uint32_t>()[(uint32_t)((tq * as) / 32)],
+4915:                     LocalTensor<int32_t> rw = u.row32[(uint32_t)(tq * kk8)];
+4927:                         LocalTensor<float> qkf = u.spB;                        // 键（-j），窗口 [0,128)
+4928:                         LocalTensor<int32_t> qpl = u.spB.template ReinterpretCast<int32_t>()[128];
+4950:                         LocalTensor<float> qs3 = u.spA;                        // Sort32 出（4 组 * 64 lane）
+4953:                         LocalTensor<float> qm3 = u.spB[256];                   // MrgSort 出（128 对 = 256 lane）
+5002:                     PipeBarrier<PIPE_ALL>();          // S 写 `rw` / V 写 `row32` -> 读
+5004:                         Cast(u.row64(), u.row32, RoundMode::CAST_NONE, (uint32_t)(nb * kk8));
+5012:                             RADIUS_ROWSCAL(a.o1, (int64_t)qi * kk, u.row32, (int64_t)tq * kk8, kk);
+5015:                             DataCopyPad(gST[(uint32_t)(qi * rst)], u.row32[(uint32_t)(tq * kk8)],
+5018:                             DataCopyPad(gO1[(uint32_t)(qi * kk)], u.row64()[(uint32_t)(tq * kk8)],
+5041:                     Duplicate(u.row32, (int32_t)-1, (uint32_t)kk8);
+5049:                         if (dx * dx + dy * dy <= a.r2) { u.row32.SetValue((uint32_t)cnt, jj); ++cnt; }
+5053:                         RADIUS_ROWSCAL(a.o1, slot, u.row32, 0, kk);
+5056:                         DataCopyPad(gST[(uint32_t)(qi * rst)], u.row32, {1u, (uint32_t)(rst * 4), 0u, 0u, 0u});
+5058:                         Cast(u.row64(), u.row32, RoundMode::CAST_NONE, kk8);
+5062:                         DataCopyPad(gO1[(uint32_t)slot], u.row64(), {1u, (uint32_t)(kk8 * 8), 0u, 0u, 0u});
+5087:                     Duplicate(u.row32, (int32_t)-1, (uint32_t)kk8);
+5097:                         if (d2 <= a.r2) { u.row32.SetValue((uint32_t)cnt, (int32_t)j); ++cnt; }
+5099:                     PipeBarrier<PIPE_ALL>();      // S 写 row32 → 读
+5101:                         RADIUS_ROWSCAL(a.o1, slot, u.row32, 0, kk);
+5104:                         DataCopyPad(gST[(uint32_t)(qi * rst)], u.row32, {1u, (uint32_t)(rst * 4), 0u, 0u, 0u});
+5106:                         Cast(u.row64(), u.row32, RoundMode::CAST_NONE, kk8);
+5110:                         DataCopyPad(gO1[(uint32_t)slot], u.row64(), {1u, (uint32_t)(kk8 * 8), 0u, 0u, 0u});
+5128:                     Duplicate(u.row32, (int32_t)-1, (uint32_t)(nb * kk8));
+5131:                         Cast(u.row64(), u.row32, RoundMode::CAST_NONE, (uint32_t)(nb * kk8));
+5139:                             RADIUS_ROWSCAL(a.o1, (int64_t)qi * kk, u.row32, (int64_t)t * kk8, kk);
+5142:                             DataCopyPad(gST[(uint32_t)(qi * rst)], u.row32[(uint32_t)(t * kk8)],
+5145:                             DataCopyPad(gO1[(uint32_t)(qi * kk)], u.row64()[(uint32_t)(t * kk8)],
+5186:         LocalTensor<int32_t> mw = u.msk.template ReinterpretCast<int32_t>();
+5191:             DataCopyPad(u.row32, gST[(uint32_t)((q0 + tb) * rst)],
+5195:             GatherMask(u.spA.template ReinterpretCast<int32_t>(), u.row32,
+5196:                        u.msk.template ReinterpretCast<uint32_t>(), true, (uint32_t)(nb * rst), {1, 1, 0, 0}, nh);
+5198:             Cast(u.row64(), u.spA.template ReinterpretCast<int32_t>(), RoundMode::CAST_NONE,
+5204:             DataCopyPad(gO1[(uint32_t)((q0 + tb) * kk)], u.row64(),
+5212:     // [v2121 M2(a)] 阶段 6 向量化 out[0] 填充：预建 slot 坡道 u.ppx[r2*kk8 + s] = (float)s
+5213:     //   与行号字节偏移表 u.ppj(int32)[r2*kk8 + s] = r2*4，批内 0 次标量 GetValue/SetValue/V_S。
+5216:         LocalTensor<int32_t> rOff = u.ppj.template ReinterpretCast<int32_t>();
+5217:         for (int32_t s = 0; s < kk8; ++s) { u.ppx.SetValue((uint32_t)s, (float)s); }
+5220:             Adds(u.ppx[(uint32_t)(r2 * kk8)], u.ppx[0u], 0.0f, (uint32_t)kk8);
+5236:             LocalTensor<uint32_t> rOffU = u.ppj.template ReinterpretCast<uint32_t>();
+5237:             // cntB = Gather(u.dd, rOffU, tb*4, totN) -> u.ppy
+5238:             Gather(u.ppy, u.dd, rOffU, (uint32_t)(tb * 4), totN);
+5245:             // ind = clamp(s - cntB + 1, 0, 1) -> u.ppy  (s < cntB => 0; s >= cntB => 1)
+5246:             Sub(u.ppy, u.ppx, u.ppy, totN);
+5248:             Adds(u.ppy, u.ppy, 1.0f, totN);
+5250:             Maxs(u.ppy, u.ppy, 0.0f, totN);
+5252:             Mins(u.ppy, u.ppy, 1.0f, totN);
+5257:             Mul(u.ppy, u.ppy, u.ppz, totN);
+5259:             Sub(u.tmp, u.tmp, u.ppy, totN);
+5261:             Cast(u.row32, u.tmp, RoundMode::CAST_ROUND, totN);
+5264:             Duplicate(u.row32, (int32_t)-1, (uint32_t)(nb * kk8));       // 整批一次铺 -1
+5273:                 if (cntA > 0) { Duplicate(u.row32[r2 * kk8], (int32_t)qi, (uint32_t)cntA); }
+5278:                     u.row32.SetValue((uint32_t)(r2 * kk8 + s), (int32_t)-1);
+5281:             PipeBarrier<PIPE_ALL>();              // S 补 -1 / V 铺 qi → 读 row32
+5285:             RADIUS_ROWSCAL(a.o0, (q0 + tb + r2) * kk, u.row32, (int64_t)r2 * kk8, kk);
+5289:             GatherMask(u.spA.template ReinterpretCast<int32_t>(), u.row32,
+5290:                        u.msk.template ReinterpretCast<uint32_t>(), true, (uint32_t)(nb * rst), {1, 1, 0, 0}, nh);
+5292:             Cast(u.row64(), u.spA.template ReinterpretCast<int32_t>(), RoundMode::CAST_NONE,
+5298:             DataCopyPad(gO0[(uint32_t)((q0 + tb) * kk)], u.row64(),
+5301:             Cast(u.row64(), u.row32, RoundMode::CAST_NONE, (uint32_t)(nb * kk8));
+5306:             DataCopyPad(gO0[(uint32_t)((q0 + tb) * kk)], u.row64(),
+5309:         SetFlag<HardEvent::MTE3_V>(0);        // 下一批 `Duplicate(row32)`/`Cast(row64)` 前必须等 MTE3 读完

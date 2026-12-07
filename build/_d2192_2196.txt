@@ -1,0 +1,280 @@
+--- v2192
++++ v2196
+@@ -2286,4 +2286,75 @@
+ 
+ #ifdef RADIUS_HAVE_VEC
++// ===== [v2196 · 本机门禁补桩] `PairReduceSum` 与**广播 `Sub`** 的精确语义
++//       （真机编不到这里：`FPGATE_LAND` 只由本地 shim 定义）=====
++//   ① **必须定义在 `RadiusSmallDirect` 之前**：`d2`/`c0` 全是非依赖类型（`LocalTensor<float>`）⇒
++//      `PairReduceSum<float>` 的名字查找/重载决议发生在**模板定义处**，晚放直接编不过
++//      （v1771 记过原形：`PairReduceSum was not declared in this scope`）。
++//   ② 语义照 CANN 910beta3 官方 API（Atlas A2 支持 float）：
++//      `dst[r*32 + i] = src[r*8blocks + 2i] + src[r*8blocks + 2i + 1]`
++//      （每 repeat 源 64 个 fp32 = 8 个 32 B block ⇒ `srcRepStride` 单位 **32 B**；
++//        目的 32 个 fp32 = 128 B ⇒ `dstRepStride` 单位 **128 B**；`mask` 连续模式 = 每 repeat 参与元素数）。
++//      ⇒ `dstRepStride = 1` 时输出**连续**（本包正是这么用的，与真机先例
++//        `2_roxy/cloud24_accel/v769-retaincells` L2189-2192 的 `PairReduceSum(sums,delta,al/32,64,1,1,8)` 同值）。
++//   ③ 逐字继承 `v1771-d2-pairreduce` L969-981（那条第 ② 步已在本地跑过 29 用例）⇒ 桩本身不是新变量。
++//   ⇒ 本地门禁因此能**真正校验**交错域算术：A 列标量链 vs B 列（Sub/Mul/PairReduceSum）逐字节相同；
++//     并且**广播**这一层也被真正建模（`src1` 的两个 stride = 0 ⇒ 每 8 lane 复用同一个 32 B 块）。
++#if defined(FPGATE_LAND)
++namespace AscendC {
++// [v2196] `BinaryRepeatParams` 的**逐字字段序**（CANN 910beta3：dstBlk/src0Blk/src1Blk/
++//   dstRep/src0Rep/src1Rep，各 uint8_t）。真机先例 `2_roxy/cloud24_accel/v769-retaincells`
++//   L2190 的 `{1,1,0,8,8,0}` 就是按这个顺序聚合初始化的 ⇒ 第 3/6 位 = `src1` 的 block/rep
++//   stride = 0 ⇒ `src1` 每 8 lane 复用同一个 32 B 块。
++struct BinaryRepeatParams {
++    uint8_t dstBlkStride;
++    uint8_t src0BlkStride;
++    uint8_t src1BlkStride;
++    uint8_t dstRepStride;
++    uint8_t src0RepStride;
++    uint8_t src1RepStride;
++};
++
++template <typename T>
++inline void PairReduceSum(LocalTensor<T> dst, const LocalTensor<T> &src,
++                          int32_t repeatTime, int32_t mask, int32_t dstRepStride,
++                          int32_t srcBlkStride, int32_t srcRepStride) {
++    ++g_n_vec;
++    (void)srcBlkStride;
++    const int32_t per = (mask < 64) ? mask : 64;
++    for (int32_t r = 0; r < repeatTime; ++r) {
++        const T *s = src.p + (int64_t)r * (int64_t)srcRepStride * 8;
++        T *d = dst.p + (int64_t)r * (int64_t)dstRepStride * 32;
++        for (int32_t i = 0; i < per / 2; ++i) { d[i] = (T)(s[2 * i] + s[2 * i + 1]); }
++    }
++}
++
++// [v2196] 广播 `Sub` 的**精确语义桩**（真机不可见：`FPGATE_LAND` 只由本地 shim 定义）。
++//   语义照 CANN 910beta3 的 `Sub(dst, src0, src1, mask, repeatTimes, repeatParams)`：
++//     第 r 个 repeat 的第 i 个元素（i < mask，mask <= 64）：
++//       dst [ r*dstRepStride *8 + (i/8)*dstBlkStride *8 + i%8 ]
++//         = src0[ r*src0RepStride*8 + (i/8)*src0BlkStride*8 + i%8 ]
++//         - src1[ r*src1RepStride*8 + (i/8)*src1BlkStride*8 + i%8 ]
++//   （repStride 单位 = 32 B = 8 个 fp32；blkStride 单位同上。与 `PairReduceSum` 桩同一口径。）
++//   ⇒ 本包 `{1,1,0,8,8,0}`：dst/src0 连续（每 repeat 前进 8 块 = 64 lane），
++//     src1 恒读基址那一个 32 B 块 ⇒ 逐 lane 取 `qpair[i%8]` = `[qx,qy,qx,qy,...]` 循环。
++template <typename T>
++inline void Sub(LocalTensor<T> dst, const LocalTensor<T> &src0, const LocalTensor<T> &src1,
++                uint64_t mask, uint8_t repeatTimes, const BinaryRepeatParams &rp) {
++    ++g_n_vec;
++    const int32_t per = (mask < 64u) ? (int32_t)mask : 64;
++    for (int32_t r = 0; r < (int32_t)repeatTimes; ++r) {
++        for (int32_t i = 0; i < per; ++i) {
++            const int32_t b    = i >> 3;
++            const int32_t lane = i & 7;
++            const int64_t dOff = (int64_t)r * rp.dstRepStride  * 8 + (int64_t)b * rp.dstBlkStride  * 8 + lane;
++            const int64_t aOff = (int64_t)r * rp.src0RepStride * 8 + (int64_t)b * rp.src0BlkStride * 8 + lane;
++            const int64_t bOff = (int64_t)r * rp.src1RepStride * 8 + (int64_t)b * rp.src1BlkStride * 8 + lane;
++            dst.p[dOff] = (T)(src0.p[aOff] - src1.p[bOff]);
++        }
++    }
++}
++}
++#endif
++
+ template <int DD, bool FP16>
+ __aicore__ inline bool RadiusSmallDirect(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+@@ -2410,4 +2481,12 @@
+     LocalTensor<float>    rawYf(TPosition::VECCALC, oRAWH, YN);  //   [v2054] y 的 fp32 落点（`Cast(raw,rawH)` 后 `oRAWH` 已死）
+     LocalTensor<int32_t>  pmsk (TPosition::VECCALC, oIX,   256u);
++    //   ===== [v2196] 广播 `Sub` 的查询图案：只占 **32 float = 128 B**（死区 `oIXF`）=====
++    //   落点 `oIXF`：`RadiusSmallDirect` 从 [v2025] 起 `oIXF`/`oIXB` 就是**死区**
++    //   （只有常量定义，没有任何 tensor 落在上面）⇒ **本包新增 UB = 0 字节**，`uEnd` 一字不动。
++    //   `rem <= 4`（`Tb = min(4, 4096/as)`）⇒ 每批至多 4 条查询 × 8 float = 32 float，正好装下。
++    //   对齐：`oIXF` 是 128 B 的倍数；`qpair[t*8]` 的偏移 `t*32 B` ⇒ **32 B 对齐**
++    //   （广播 `Sub` / `PairReduceSum` 的 32 B 起址红线满足）。
++    //   容量：本包**不再需要** `2*al <= 2048` 这个模板容量前提（模板整段消失）。
++    LocalTensor<float>    qpair (TPosition::VECCALC, oIXF,  32u);      // [qx,qy] × rem <= 4
+ 
+     const uint32_t nvu = (uint32_t)n;
+@@ -2416,4 +2495,24 @@
+     const uint32_t as  = (al + 255u) & ~255u;
+     const int32_t  tot8i = (int32_t)tot8;      // [v1963] = nq*kk8（父包是 nq*kk）
++
++    //   ===== [v2194 · 唯一变量] 交错域距离：`DD==2` 不再解交错，直接在 `[x0,y0,x1,y1,...]` 域上一次 `PairReduceSum` =====
++    //   为什么能省：`d2[i] = (x_i-qx)^2 + (y_i-qy)^2`。父包要把 `raw` 拆成 `c0`(x) 与 `c1`(y) 两个 1-D 域
++    //   （= 2 条 `GatherMask` 解交错 + 毒尾），再各自算 `(c-y)^2`、最后 `Add` 一次。
++    //   本包**不解交错**：用**广播 `Sub`**（`src1` 的两个 stride 都是 0，`qpair` 只有 8 个 float）
++    //   直接算 `raw - [qx,qy,qx,qy,...]`，`Mul` 平方后由
++    //   ``PairReduceSum(dst, src, rep, 64, 1, 1, 8)`` 一次把相邻两 lane 相加
++    //   ⇒ **输出仍是 `d2[t*as` 起头的 `al` 个 float**，与父包 `d2` **逐位相同**（`==` 链见 NOTES §3）。
++    //   闸门（全部在编译期或入口常量上判，`nvu/al/as` 都已定值）：
++    //     `DD == 2`（c2 fp32 / c8 fp16 的形状）∧ `nvu <= 1024`（`2*al <= 2048` ⇒ 两块模板装得下）
++    //     ∧ `kk == 4 || kk == 8`（c2/c8 的 K；本包只买这两档）
++    //     ∧ (`!gate322` 或 `a.bx == 1`)。后者是**可证的**：`seg ∧ bx>1 ∧ !segA` 在入口 L2311 已被拒，
++    //       ⇒ 能走到这里的 `gate322 == true` 只可能是 `bx == 1`（fp16 c8 那一档），而此时 golden 的
++    //       `bhead` 序与 `probe` 序都退化成"全数组升序"（`xb == 0 ∧ xbe == n`）⇒ **扫描序无歧义**；
++    //       何况本包**只换 `d2` 的算法、完全不碰压实与写回**，`d2` 逐位相同 ⇒ 扫描序原样继承。
++    //       注意 `nvu <= 1024` 已蕴含 `n < 131072` ⇒ `gate322` 里 `n` 那一项恒真，无需再判。
++    //   ⚠️ 除 `d2` 的算法外，本函数**其余每一个字节都不动**：`ixf` 造表（压实的恒等源）、
++    //      魔数链、`segA` 三区序、`kk8 != kk` 的掩码尾**全部逐字保留**。
++    const bool pairMode = (DD == 2) && (nvu <= 1024u) && ((kk == 4) || (kk == 8)) &&
++                          ((!gate322) || (a.bx == 1));
+ 
+     if (FP16) {
+@@ -2460,4 +2559,6 @@
+         if constexpr (DD != 2) { ixs.SetValue((uint32_t)j, j * st); }
+         ixf.SetValue((uint32_t)j, (float)j);
++        // [v2196] `qpair` 是**每批**按查询写的（不像 v2194 的 `pE`/`pO` 是每核一次建好的常量模板）
++        //   ⇒ 这里没有任何种子；也正是本包省掉「模板 + 倍长循环」的地方。
+     }
+     // ===== [v2093 · L2c] `DD == 2` 的两条掩码常量提前到点 DMA 等待之前发射 =====
+@@ -2465,8 +2566,12 @@
+     //   于是原来在 `Cast` 之后的那道 `PIPE_ALL` 可以删掉（2 道 → 1 道），且 Duplicate 与
+     //   在飞的 MTE2 重叠。`pmsk` 落在 `oIX`，与点/查询 DMA 的落点（`oRAW`/`oRAWH`/`oYDC`）不相交。
++    //   [v2194] `pairMode` 下**没有** `GatherMask` 读 `pmsk` ⇒ 两条 `Duplicate` 整块跳过
++    //   （`pmsk` 的唯一消费者就是下面那两条 `GatherMask`，本包在该档里一条都不发）。
+     if constexpr (DD == 2) {
+-        const uint32_t nwtot = 128u;                 // 与下方同名常量逐字一致
+-        Duplicate(pmsk, (int32_t)0x55555555, (int32_t)nwtot);          // p=0：偶 lane
+-        Duplicate(pmsk[nwtot], (int32_t)0xAAAAAAAA, (int32_t)nwtot);   // p=1：奇 lane
++        if (!pairMode) {
++            const uint32_t nwtot = 128u;                 // 与下方同名常量逐字一致
++            Duplicate(pmsk, (int32_t)0x55555555, (int32_t)nwtot);          // p=0：偶 lane
++            Duplicate(pmsk[nwtot], (int32_t)0xAAAAAAAA, (int32_t)nwtot);   // p=1：奇 lane
++        }
+     }
+     //   ===== [v2098 · µs 格拆地板 ①] 这道 `PIPE_ALL` 换成精确 `S_V` =====
+@@ -2486,4 +2591,8 @@
+         PipeBarrier<PIPE_V>();
+     }
++    //   ===== [v2196] `pE`/`pO` 的**倍长整段消失** =====
++    //   这是本包相对 `v2194` 最实在的一刀：那 8 轮 `Adds(±0.0f)` × 2 条 = 每核 16 条 `cnt` lane 的
++    //   向量拷贝（`cnt` 一路涨到 `al`，合计 ≈ `2*(2*al) = 4*al` lane-op/核）**一条都不发**。
++    //   `qpair` 只有 32 float，按查询 8 次标量写即可（≤ 4×8 = 32 次 `SetValue`，一次批内）。
+ 
+     SetFlag<HardEvent::MTE2_V>(0);
+@@ -2499,5 +2608,10 @@
+     }
+     //   ===== [v2006 · 动作 4] 解交错：`DD == 2` 走 `GatherMask`，`DD == 3` **原样保留 `Gather`** =====
++    //   ===== [v2194] `pairMode` 下整段解交错**消失**（2 条 `GatherMask` + 2 条 `Duplicate` 毒尾全不发），
++    //                 改成把 `raw` 自己的尾区间 `[2*nvu, 2*al)` 毒成 `GRID_FAR` —— 效果与父包毒 `c0`/`c1`
++    //                 的 `[nvu, al)` **完全相同**：那些 lane 的 `d2` 两边都是 `inf`（`(1e30-q)^2` 溢出），
++    //                 `CompareScalar(inf <= r2)` 恒假 ⇒ 掩码位恒 0 ⇒ 输出逐字节相同（论证见 NOTES §3）。
+     if constexpr (DD == 2) {
++        if (!pairMode) {
+         const uint32_t nwtot = 128u;                     // 128 字 = 4096 lane >= n*DD <= 2048*2
+         // [v2093 · L2c] 掩码 `Duplicate` 已提前到本段上方第一道 `PIPE_ALL` 之前（见那处注释）。
+@@ -2524,4 +2638,26 @@
+             PipeBarrier<PIPE_V>();
+         }
++        } else {
++            //   [v2194] 毒尾换成 `raw` 的偶数域视图：`[2*nvu, 2*al)` —— 起点 `2*nvu` 只保证 8 lane
++            //   对齐（`raw` 基址 32 B 对齐 + 下标 %8==0 ⇒ 32 B 对齐），零头（<=7 lane）标量补，
++            //   其余 `Duplicate`（长度 `2*al - nvu28` 恒为 8 的倍数 ⇒ 32 B 整块）。
++            const uint32_t l2   = al << 1u;
++            const uint32_t nvu2 = nvu << 1u;
++            if (nvu2 < l2) {
++                const uint32_t nvu28 = (nvu2 + 7u) & ~7u;
++                if (nvu2 < nvu28) {
++                    for (uint32_t e = nvu2; e < nvu28; ++e) { raw.SetValue(e, GRID_FAR); }
++                    //   [v2196] 这里**只需要 S_V**：上方 L2569 的 `MTE2_V` 已把点 DMA 与 y DMA
++                    //   全部排干，本处唯一真依赖是 S(`SetValue` 投毒) → V(`Duplicate` 写同一段)。
++                    //   原来的 `PIPE_ALL` 顺带排干 MTE2/MTE3/S 三条管道，全是白付。
++                    SetFlag<HardEvent::S_V>(0);
++                    WaitFlag<HardEvent::S_V>(0);             // S(标量投毒) → V(下面 Duplicate)
++                }
++                if (nvu28 < l2) {
++                    Duplicate(raw[nvu28], GRID_FAR, (uint32_t)(l2 - nvu28));
++                }
++                PipeBarrier<PIPE_V>();
++            }
++        }
+     } else {
+         const uint32_t pf  = (nvu / 64u) * 64u;
+@@ -2569,4 +2705,7 @@
+     //   `px`/`py` 的读是 GM 标量读（≈73 cycle/次）；每查询只多读 1 次 `py[b+1]`。
+     int64_t scB = 0;
++    int64_t scBc  = -1;     // [v2194 · 瘦身 A] `px` 窗缓存对应的批号（-1 = 未命中）
++    int64_t xbc   = 0;      // [v2194] 缓存值 `px[scBc]`
++    int64_t xbec  = 0;      // [v2194] 缓存值 `px[scBc + 1]`
+     if (segA) {
+         int64_t lo2 = 0;
+@@ -2604,4 +2743,5 @@
+             }
+         }
++        if (!pairMode) {
+         for (int32_t t = 0; t < rem; ++t) { Adds(d2[t * asw], c0, -yy0[t], al); }
+         PipeBarrier<PIPE_V>();
+@@ -2619,4 +2759,48 @@
+             PipeBarrier<PIPE_V>();
+             Add(d2, d2, tt, (uint32_t)tl);
++        }
++        } else {
++            //   ===== [v2196 · 唯一变量] 广播 `Sub` + `Mul` + `PairReduceSum`：零模板、零倍长 =====
++            //   三条 op **逐字**取自真机 8/8 Pass 的先例
++            //   （`2_roxy/cloud24_accel/v769-retaincells/op_kernel/radius.cpp` L2188-2192）：
++            //     `Sub(delta, xy, query, (uint64_t)64, (uint8_t)(al/32), {1,1,0,8,8,0});`  // L2190
++            //     `Mul(delta, delta, delta, 2*al);`                                        // L2191
++            //     `PairReduceSum(sums, delta, al/32, 64, 1, 1, 8);`                         // L2192
++            //   `BinaryRepeatParams` 的第 3/6 位是 `src1` 的 block/rep stride = **0**
++            //   ⇒ `src1` 每 8 lane 复用同一个 32 B 块 ⇒ `[qx,qy]` 天然循环。
++            //   ⇒ **每查询只剩 3 条向量 op**（`Sub`/`Mul` 各 `2*al` lane，`PairReduceSum` 读 `2*al`、写 `al`）
++            //     ≈ `7*al` lane-op，而 `v2194` 的 `pE`/`pO` 形态是 `13*al`（2.6× 父包）⇒ 本包 1.4× 父包。
++            //   与父包的逐位等价（`d2[i] = (x_i-qx)² + (y_i-qy)²`）：
++            //     ① `Sub` 逐 lane：偶 lane `raw[2j] - qpair[0] = x_j - qx`；奇 lane `raw[2j+1] - qpair[1] = y_j - qy`；
++            //     ② `Mul` 平方；③ `PairReduceSum` 每 repeat 做一次 `s[2i]+s[2i+1]` = `dx²+dy²`
++            //        —— 与父包 `Adds/Mul/Adds/Mul/Add` 链**同一次加法、同一舍入**。
++            //   ⚠️ `dstRepStride = 1` 是硬要求（先例 L2192 逐字同值；`v757/v758` 用 4 是已修掉的错）。
++            const uint32_t l2 = al << 1u;
++            //   ① 整批把 `rem` 条查询的 `[qx,qy,qx,qy,qx,qy,qx,qy]` 一次写进死区（纯 S 管道标量写）
++            //      ⚠️ 若本核有多批（`nq > Tb`），上一批的 `Sub` 读的就是这同一块 128 B ⇒ 换批前要等 V 读完。
++            //      判题 c2/c8 每核 `nq = 2 < Tb = 4` ⇒ 只有 1 批 ⇒ 这道 WAR 防护**一次都不会发**。
++            if (q0 > 0) {
++                SetFlag<HardEvent::V_S>(0);
++                WaitFlag<HardEvent::V_S>(0);             // V(上一批 Sub 读 qpair) → S(本批覆写)
++            }
++            for (int32_t t = 0; t < rem; ++t) {
++                const uint32_t qo = (uint32_t)t << 3u;
++                for (int32_t c = 0; c < 8; c += 2) {
++                    qpair.SetValue(qo + (uint32_t)c,      yy0[t]);
++                    qpair.SetValue(qo + (uint32_t)c + 1u, yy1[t]);
++                }
++            }
++            //   ② **全批只此 1 道** S→V（`qpair` 32 次标量写 → 下面第一条 `Sub`）；
++            //      不是每查询一道 —— 这是本包相对"每查询一次 S_V"的形态优势。
++            SetFlag<HardEvent::S_V>(0);
++            WaitFlag<HardEvent::S_V>(0);
++            for (int32_t t = 0; t < rem; ++t) {
++                Sub(c0, raw, qpair[t * 8], (uint64_t)64, (uint8_t)(al >> 5u), {1, 1, 0, 8, 8, 0});
++                PipeBarrier<PIPE_V>();
++                Mul(c0, c0, c0, l2);
++                PipeBarrier<PIPE_V>();
++                PairReduceSum<float>(d2[t * asw], c0, (int32_t)(al >> 5u), 64, 1, 1, 8);
++                PipeBarrier<PIPE_V>();
++            }
+         }
+         //   ===== [v2006 · 动作 3] `ignSame` 的毒化整批一次 =====
+@@ -2710,14 +2894,20 @@
+             const int64_t qi = qs0 + q0 + (int64_t)t;
+             while ((scB + 1) < a.by && a.py[scB + 1] <= qi) { ++scB; }   // 与标量支 L3263 同式
+-            int64_t xb = 0;
+-            int64_t xbe = 0;
+-            if (scB < a.bx) {
+-                xb  = a.px[scB];
+-                xbe = a.px[scB + 1];
+-            } else {
+-                scB = a.bx - 1;                      // 与标量支 L3276 同式（host 已保证 bx >= 1）
+-                xb  = a.px[scB];
+-                xbe = a.px[scB + 1];
+-            }
++            //   ===== [v2194 · 瘦身 A] `px` 窗缓存 =====
++            //   `scB` 单调不减 ⇒ 同一批内的连续查询拿到的是**同一对** `(px[bs], px[bs+1])`。
++            //   父包每查询 2 次 GM 标量读（≈73 cycle/次，见 AGENTS §0.7 第 5 条）⇒ 批内第 2..m 条查询
++            //   白付 146 cycle。本包只在**批号变化**时重读（判题 c2：`bx=2` ⇒ 每核 2 条查询里省 1 次重读；
++            //   `by=4` 的 c8 同理）。`bs` 的钳位（`scB >= bx ⇒ bx-1`）与父包 L2822 **逐字同式**，
++            //   且钳位后的 `scB` 再赋回（`scB = bs`）⇒ 后续 `while` 推进的行为与父包完全一致。
++            //   ⚠️ `py[scB+1]` 的那次读**保留**（它是 `while` 的判据，每查询必需）。
++            const int64_t bs = (scB < a.bx) ? scB : (a.bx - 1);
++            if (bs != scBc) {
++                scBc = bs;
++                xbc  = a.px[bs];
++                xbec = a.px[bs + 1];
++            }
++            scB = bs;
++            int64_t xb = xbc;
++            int64_t xbe = xbec;
+             const uint32_t base = (uint32_t)(t * asw);
+             const uint32_t rowOff = (uint32_t)((q0 + (int64_t)t) * kk8);

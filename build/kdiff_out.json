@@ -1,0 +1,928 @@
+{
+ "A->B": [
+  {
+   "idx": 1,
+   "a_range": [
+    1247,
+    1246
+   ],
+   "b_range": [
+    1247,
+    1259
+   ],
+   "a_func": "RadiusGridScan",
+   "b_func": "RadiusGridScan",
+   "net_lines": 13,
+   "net_bytes": 808,
+   "eff_a_lines": 0,
+   "eff_b_lines": 8,
+   "eff_net_lines": 8,
+   "eff_net_bytes": 292,
+   "added": 13,
+   "removed": 0,
+   "a_head": "",
+   "b_head": "// ===== [v2335-us4-fma] 本地门禁 shim：`MulAddDst` 的 count 重载 =====\n//   与上面 [v2063] 同一道 `FPGATE_LAND` 闸：**只对本地 g++ 门禁生效，真机编译不定义该宏**。\n//   ⚠️ 本 shim 故意用「先乘（舍）后加（舍）」两次舍入 = 与改前表达式逐位相同 ⇒\n//      本地门禁只证「公式等价 / µs TU 能编译执行」，**不建模单次舍入**；\n//      单次舍入的精度后果只在判题机 `precision_ratio` 上裁决（见 NOTES.md §5）。\ninline void MulAddDst(LocalTensor<float> dst, const LocalTensor<float> &s0,"
+  },
+  {
+   "idx": 2,
+   "a_range": [
+    2309,
+    2309
+   ],
+   "b_range": [
+    2322,
+    2328
+   ],
+   "a_func": "RadiusSmallDirect",
+   "b_func": "RadiusSmallDirect",
+   "net_lines": 6,
+   "net_bytes": 594,
+   "eff_a_lines": 1,
+   "eff_b_lines": 2,
+   "eff_net_lines": 1,
+   "eff_net_bytes": 128,
+   "added": 7,
+   "removed": 1,
+   "a_head": "const bool segA = a.seg && (a.bx > 1) && (a.by > 0) && (DD == 2) && (!FP16) && (kk < 64) && (!gate322);",
+   "b_head": "// ===== [v2323 · 唯一变量] `segA` 关闭：退回 `RadiusRunSegVec` =====\n// 依据（判题读数，非模型）：`v2266-c2-revert` 与 `v2320-c3stream-sega` 两次实测\n//   `segA=false` 时 c2 = 7.07 / 6.60 µs；而 `segA=true` 的 21 发 c2 读数全部 ≥ 7.10 µs。\n// `segA` 只被 L2311 的门与 c2 档的 `RadiusRunSegVec` 选路消费 ⇒ 关掉不影响任何其它格\n//   （c8 是 `bx == 1`，本来就进不了 `segA`）。\nconst bool segA = false;   // [v2323] v2136 夺路由致 c2 +0.45~0.65 µs；关掉即退回 RadiusRunSegVec"
+  },
+  {
+   "idx": 3,
+   "a_range": [
+    2606,
+    2613
+   ],
+   "b_range": [
+    2625,
+    2639
+   ],
+   "a_func": "RadiusSmallDirect",
+   "b_func": "RadiusSmallDirect",
+   "net_lines": 7,
+   "net_bytes": 1080,
+   "eff_a_lines": 8,
+   "eff_b_lines": 6,
+   "eff_net_lines": -2,
+   "eff_net_bytes": -4,
+   "added": 11,
+   "removed": 4,
+   "a_head": "for (int32_t t = 0; t < rem; ++t) { Adds(d2[t * asw], c0, -yy0[t], al); }\nPipeBarrier<PIPE_V>();\nMul(d2, d2, d2, (uint32_t)tl);\nfor (int32_t t = 0; t < rem; ++t) { Adds(tt[t * asw], c1, -yy1[t], al); }\nPipeBarrier<PIPE_V>();\nMul(tt, tt, tt, (uint32_t)tl);",
+   "b_head": "//   ===== [v2335-us4-fma · 唯一变量] 平方距离链：`Mul + Add`（两次舍入）→ `MulAddDst`（单次舍入）=====\n//   改前：D=3 = `3 Adds(Sub) + 3 Mul + 2 Add` = 8 条向量 op；D=2 = `2 Adds + 2 Mul + 1 Add` = 5 条。\n//   改后：D=3 = `3 Adds + 1 Mul + 2 MulAddDst` = 6 条（−25%）；D=2 = `2 Adds + 1 Mul + 1 MulAddDst` = 4 条。\n//   语义：`MulAddDst(dst, s0, s1, n)` 逐字同 `dst = dst + s0*s1`（真机先例\n//   `refs/others/code/op_kernel/pinv_stable.h` L409 的 coun"
+  },
+  {
+   "idx": 4,
+   "a_range": [
+    2618,
+    2620
+   ],
+   "b_range": [
+    2644,
+    2644
+   ],
+   "a_func": "RadiusSmallDirect",
+   "b_func": "RadiusSmallDirect",
+   "net_lines": -2,
+   "net_bytes": -23,
+   "eff_a_lines": 3,
+   "eff_b_lines": 1,
+   "eff_net_lines": -2,
+   "eff_net_bytes": -23,
+   "added": 1,
+   "removed": 3,
+   "a_head": "Mul(tt, tt, tt, (uint32_t)tl);\nPipeBarrier<PIPE_V>();\nAdd(d2, d2, tt, (uint32_t)tl);",
+   "b_head": "MulAddDst(d2, tt, tt, (uint32_t)tl);      // d2 += dz*dz（融合，单次舍入）"
+  },
+  {
+   "idx": 5,
+   "a_range": [
+    3180,
+    3181
+   ],
+   "b_range": [
+    3204,
+    3334
+   ],
+   "a_func": "RadiusUbDirect",
+   "b_func": "RadiusUbDirect",
+   "net_lines": 129,
+   "net_bytes": 7792,
+   "eff_a_lines": 2,
+   "eff_b_lines": 111,
+   "eff_net_lines": 109,
+   "eff_net_bytes": 5349,
+   "added": 131,
+   "removed": 2,
+   "a_head": "for (int64_t qq = 0; qq < gn; ++qq) {\nif (((fastMask >> (uint32_t)qq) & 1u) != 0u) { continue; }",
+   "b_head": "//   ======== [v2141 · VECSLOW] 慢路的**查询维批量**阶梯：T2 = 4×1024、T3 = 2×2048 ========\n//   父包（v2136）：`fastMask` 位上为 0 的查询被**逐条**重扫，且 `S` 的每一档都**从 0 重来**\n//   ⇒ 一条慢查询先白扫 512 lane（§`S=512` 那档），再扫 512/2048 ——— 而每一步都是\n//   「512-lane 的 6 条链 op **只为 1 条查询**服务」（快路同一条链服务 8 条）⇒ 每条慢查询\n//   按快路单价的 ~8 倍计价，且前 512 lane 是**重复扫描**（v2092 的「零重扫」证明与本包同源）。\n//   本包：把未凑满的查询按 4/2 条一组铺进**同一条 4096-lane 链**，窗口 [0,1024) / [0,2048"
+  },
+  {
+   "idx": 6,
+   "a_range": [
+    3186,
+    3189
+   ],
+   "b_range": [
+    3339,
+    3342
+   ],
+   "a_func": "RadiusUbDirect",
+   "b_func": "RadiusUbDirect",
+   "net_lines": 0,
+   "net_bytes": 14,
+   "eff_a_lines": 4,
+   "eff_b_lines": 4,
+   "eff_net_lines": 0,
+   "eff_net_bytes": 14,
+   "added": 2,
+   "removed": 2,
+   "a_head": "int32_t nmask = 0;\nint32_t fast  = 0;\nint64_t S = ((int64_t)alN < 512) ? (int64_t)alN : 512;\nfor (int32_t rg = 0; rg < 2; ++rg) {",
+   "b_head": "int32_t nmask = nm0;\nint32_t fast  = 0;\nint64_t S = ((int64_t)alN < 512) ? (int64_t)alN : 512;\nfor (int32_t rg = 0; rg < 2 && nm0 == 0; ++rg) {"
+  },
+  {
+   "idx": 7,
+   "a_range": [
+    3223,
+    3227
+   ],
+   "b_range": [
+    3376,
+    3387
+   ],
+   "a_func": "RadiusUbDirect",
+   "b_func": "RadiusUbDirect",
+   "net_lines": 7,
+   "net_bytes": 507,
+   "eff_a_lines": 5,
+   "eff_b_lines": 10,
+   "eff_net_lines": 5,
+   "eff_net_bytes": 267,
+   "added": 11,
+   "removed": 4,
+   "a_head": "Duplicate(rowI[rof], (int32_t)-1, (uint32_t)kpad);\nDuplicate(rowJ[rof], (int32_t)-1, (uint32_t)kpad);\nPipeBarrier<PIPE_V>();\nint32_t h = 0;\nfor (int32_t u0 = 0; u0 < nu && h < kk32; u0 += 4) {",
+   "b_head": "if (nm0 == 0) {\nDuplicate(rowI[rof], (int32_t)-1, (uint32_t)kpad);\nDuplicate(rowJ[rof], (int32_t)-1, (uint32_t)kpad);\n} else {\n//   [v2141] 阶梯已把前 `h0` 个命中写进 `rowJ[rof..]`（`rowI` 由 L3112 预填 `qi`）\n//           ⇒ 只清尾部空槽，不推翻已定的前缀（扫描序 ⇒ 前缀跨窗稳定）。"
+  },
+  {
+   "idx": 8,
+   "a_range": [
+    3495,
+    3494
+   ],
+   "b_range": [
+    3655,
+    3663
+   ],
+   "a_func": "RadiusRunSegs",
+   "b_func": "RadiusRunSegs",
+   "net_lines": 9,
+   "net_bytes": 885,
+   "eff_a_lines": 0,
+   "eff_b_lines": 4,
+   "eff_net_lines": 4,
+   "eff_net_bytes": 371,
+   "added": 9,
+   "removed": 0,
+   "a_head": "",
+   "b_head": "// ===== [v2221 · S4PACK] `half2` 打包面的解交错坡道（`Gather` 的索引是**字节**偏移）=====\n//   `rE[i] = 8i` 配 `base = 0 B` 取 x、配 `base = 4 B` 取 y —— 本文件既有写法\n//   （L518/L659/L1742 的「第 1 分量（基址 4 B）」）⇒ **只需要一条坡道**。\n//   `f16s` 的定义链是 `F16P = (DD == 2) && FP16` ⇒ 只有 `DD==2` 模板会建/读它；\n//   `DD==3` 档把 `oRM` 别名到 `ppx`、`ubEndR == ubEnd`（零 UB 增量、零新语义）。\nstatic constexpr int rampL  = 512;                       // 坡道长度 = 每次解交错的 "
+  },
+  {
+   "idx": 9,
+   "a_range": [
+    3537,
+    3536
+   ],
+   "b_range": [
+    3706,
+    3707
+   ],
+   "a_func": "RadiusRunSegs",
+   "b_func": "RadiusRunSegs",
+   "net_lines": 2,
+   "net_bytes": 207,
+   "eff_a_lines": 0,
+   "eff_b_lines": 2,
+   "eff_net_lines": 2,
+   "eff_net_bytes": 207,
+   "added": 2,
+   "removed": 0,
+   "a_head": "",
+   "b_head": "static_assert(RadiusCsrUB<2>::oRM == RadiusCsrUB<2>::ubEnd, \"v2221 ramp tail starts at the v2174 peak\");\nstatic_assert(RadiusCsrUB<2>::ubEndR <= 192512, \"v2221 ramp tail inside the 188 KB self-imposed line\");"
+  },
+  {
+   "idx": 10,
+   "a_range": [
+    4223,
+    4222
+   ],
+   "b_range": [
+    4394,
+    4397
+   ],
+   "a_func": "RadiusProbeHook",
+   "b_func": "RadiusProbeHook",
+   "net_lines": 4,
+   "net_bytes": 386,
+   "eff_a_lines": 0,
+   "eff_b_lines": 1,
+   "eff_net_lines": 1,
+   "eff_net_bytes": 75,
+   "added": 4,
+   "removed": 0,
+   "a_head": "",
+   "b_head": "// ===== [v2221 · S4PACK] fp16 档的 (x, y) 打包面：1 个 4 B 面替代两个 2 B 面 =====\n//   `[sxOff, sxOff + 4n)` 恰好等于旧 `hSX`(`[sxOff,+2n)`) + `hSY`(`[syOff,+2n)`) 的字节并集\n//   （`syOff == sxOff + 2n`）⇒ `o0` 的布局、`sjOff` 起点、`workspace` 逐字节未变。\n__gm__ uint32_t *pXY = reinterpret_cast<__gm__ uint32_t *>(b0 + sxOff);"
+  },
+  {
+   "idx": 11,
+   "a_range": [
+    4237,
+    4236
+   ],
+   "b_range": [
+    4412,
+    4413
+   ],
+   "a_func": "RadiusProbeHook",
+   "b_func": "RadiusProbeHook",
+   "net_lines": 2,
+   "net_bytes": 122,
+   "eff_a_lines": 0,
+   "eff_b_lines": 2,
+   "eff_net_lines": 2,
+   "eff_net_bytes": 122,
+   "added": 2,
+   "removed": 0,
+   "a_head": "",
+   "b_head": "GlobalTensor<uint32_t> gXY;                                     // [v2221] f16s 打包面\ngXY.SetGlobalBuffer(pXY);"
+  },
+  {
+   "idx": 12,
+   "a_range": [
+    4653,
+    4655
+   ],
+   "b_range": [
+    4830,
+    4834
+   ],
+   "a_func": "RadiusProbeHook",
+   "b_func": "RadiusProbeHook",
+   "net_lines": 2,
+   "net_bytes": 231,
+   "eff_a_lines": 3,
+   "eff_b_lines": 3,
+   "eff_net_lines": 0,
+   "eff_net_bytes": -2,
+   "added": 5,
+   "removed": 3,
+   "a_head": "if (f16s) {                               // [v2102] 半精度面（仅 D=2/fp16 档）；fp32 档一字未动\nhSX[(uint32_t)dst] = RadiusHalfFromFloat<half>(vx);\nhSY[(uint32_t)dst] = RadiusHalfFromFloat<half>(vy);",
+   "b_head": "if (f16s) {                               // [v2221 · S4PACK] (x, y) 打包成 1 个 4 B 字\n//   x 低 16 位 / y 高 16 位，与旧 `hSX`/`hSY` 两个 half 面**逐位同值**\n//   （同一个 `RadiusF32ToF16Bits`）⇒ 逐点 GM 标量存 3 次（x + y + j）降到 2 次（打包 + j）。\npXY[(uint32_t)dst] = (uint32_t)RadiusF32ToF16Bits(vx) |\n((uint32_t)RadiusF32ToF16Bits(vy) << 16);"
+  },
+  {
+   "idx": 13,
+   "a_range": [
+    4738,
+    4737
+   ],
+   "b_range": [
+    4917,
+    4927
+   ],
+   "a_func": "RadiusProbeHook",
+   "b_func": "RadiusProbeHook",
+   "net_lines": 11,
+   "net_bytes": 788,
+   "eff_a_lines": 0,
+   "eff_b_lines": 9,
+   "eff_net_lines": 9,
+   "eff_net_bytes": 545,
+   "added": 11,
+   "removed": 0,
+   "a_head": "",
+   "b_head": "// ===== [v2221 · S4PACK] 解交错字节坡道 `u.rmp[i] = 8i`（i < rampL），每核只建一次 =====\n//   只与下标有关、与数据无关 ⇒ 不能在格组循环里重建（c3 一组 ~26 格，重建会把收益吃光）。\nif (f16s) {\nfor (int32_t j = 0; j < 8; ++j) { u.rmp.SetValue((uint32_t)j, (int32_t)(j * 8)); }\nPipeBarrier<PIPE_ALL>();                       // S 写坡道 → V 倍长 `Adds`\nfor (int32_t sp = 8; sp < RadiusCsrUB<DD>::rampL; sp <<= 1) {"
+  },
+  {
+   "idx": 14,
+   "a_range": [
+    4829,
+    4840
+   ],
+   "b_range": [
+    5019,
+    5035
+   ],
+   "a_func": "RadiusProbeHook",
+   "b_func": "RadiusProbeHook",
+   "net_lines": 5,
+   "net_bytes": 129,
+   "eff_a_lines": 5,
+   "eff_b_lines": 8,
+   "eff_net_lines": 3,
+   "eff_net_bytes": 146,
+   "added": 15,
+   "removed": 10,
+   "a_head": "// ===== [v2118 · 变量 2] fp16 档池装填：成组 DMA → 1 道 barrier → 成组 Cast/标量尾 =====\n//   父包逐格调 2 次 `RadiusCsrPoolLoadH`，每次自带 2 道 `PipeBarrier<PIPE_ALL>` + ≤15 lane 标量尾\n//   ⇒ c3 每格 4 道全排空，一核 ~26 格 = 104 道；且 MTE2 完全串行（下一条 DMA 要等上一次 Cast 落地）。\n//   本式把**同一面**所有格的 half 块先连续 DMA 进 `hPl`（容量 4096 半 lane，放不下才分组），\n//   1 道 barrier 后成组 Cast + 标量尾；两面各一轮 ⇒ 每格摊到的 drain 从 4 道降到 ~3/组。\n//   staging 偏移按 `roundup16(cnt)` 推进",
+   "b_head": "// ===== [v2221 · S4PACK] half2 面池装填：一个 4 B 面 DMA + 向量化解交错 =====\n//   阶段 4 已把 (x, y) 打包成一个 4 B 字，所以这里只搬**一个**面：\n//   `[sxOff, sxOff + 4n)` 恰好是旧 `hSX`/`hSY` 两个 `2n` 面的字节和\n//   ⇒ `o0` 布局 / `sjOff` 起点 / `workspace` 逐字节未变。\n//   解交错：`Cast` 成 `2*ch` 个**交错** fp32（落 `u.ppz` —— `DD==2` 全程死区，\n//   与 `cidA` 别名但阶段 2/4 已用完），再用预建坡道各 `Gather` 一次："
+  },
+  {
+   "idx": 15,
+   "a_range": [
+    4846,
+    4847
+   ],
+   "b_range": [
+    5041,
+    5042
+   ],
+   "a_func": "RadiusProbeHook",
+   "b_func": "RadiusProbeHook",
+   "net_lines": 0,
+   "net_bytes": -1,
+   "eff_a_lines": 2,
+   "eff_b_lines": 2,
+   "eff_net_lines": 0,
+   "eff_net_bytes": -1,
+   "added": 2,
+   "removed": 2,
+   "a_head": "const int32_t need = (sCnt[s1] + 15) & ~15;\nif (s1 > s0 && (tot + need) > hcap) { break; }",
+   "b_head": "const int32_t need = (sCnt[s1] + 7) & ~7;\nif (s1 > s0 && (tot + need) > hcap2) { break; }"
+  },
+  {
+   "idx": 16,
+   "a_range": [
+    4854,
+    4854
+   ],
+   "b_range": [
+    5049,
+    5049
+   ],
+   "a_func": "RadiusProbeHook",
+   "b_func": "RadiusProbeHook",
+   "net_lines": 0,
+   "net_bytes": -2,
+   "eff_a_lines": 1,
+   "eff_b_lines": 1,
+   "eff_net_lines": 0,
+   "eff_net_bytes": -2,
+   "added": 1,
+   "removed": 1,
+   "a_head": "acc += (sCnt[s] + 15) & ~15;",
+   "b_head": "acc += (sCnt[s] + 7) & ~7;"
+  },
+  {
+   "idx": 17,
+   "a_range": [
+    4859,
+    4882
+   ],
+   "b_range": [
+    5054,
+    5080
+   ],
+   "a_func": "RadiusProbeHook",
+   "b_func": "RadiusProbeHook",
+   "net_lines": 3,
+   "net_bytes": 289,
+   "eff_a_lines": 24,
+   "eff_b_lines": 27,
+   "eff_net_lines": 3,
+   "eff_net_bytes": 289,
+   "added": 24,
+   "removed": 21,
+   "a_head": "for (int32_t d2 = 0; d2 < 2; ++d2) {\nGlobalTensor<half> gmH;\ngmH.SetGlobalBuffer(reinterpret_cast<__gm__ half *>(b0 + ((d2 == 0) ? sxOff : syOff)));\nfor (int32_t s = s0; s < s1; ++s) {\nconst int32_t ccnt = sCnt[s];\nconst int32_t cstart = cst[s];",
+   "b_head": "for (int32_t s = s0; s < s1; ++s) {\nDataCopy(p32[so[s - s0]], gXY[(uint32_t)cst[s]],\n(uint32_t)((sCnt[s] + 7) & ~7));      // 长度恒 32 B 整数倍\n}\nPipeBarrier<PIPE_ALL>();             // MTE2 落地 -> V/S 读 staging\nfor (int32_t s = s0; s < s1; ++s) {"
+  },
+  {
+   "idx": 18,
+   "a_range": [
+    4919,
+    4919
+   ],
+   "b_range": [
+    5117,
+    5126
+   ],
+   "a_func": "RadiusProbeHook",
+   "b_func": "RadiusProbeHook",
+   "net_lines": 9,
+   "net_bytes": 883,
+   "eff_a_lines": 1,
+   "eff_b_lines": 3,
+   "eff_net_lines": 2,
+   "eff_net_bytes": 145,
+   "added": 10,
+   "removed": 1,
+   "a_head": "const int32_t as = (al > 0u) ? (int32_t)al : 256;   // [v2177] `as = al`（al64 恒 64 lane 对齐 ⇒ 仍 32 B 对齐）",
+   "b_head": "// ===== [v2220 · C3AS] c3（`DD == 2 && FP16`）的 `as` 还原闸 =====\n//   审计 #1（`build/v2220_dropped_wins/REPORT.md` §B2）：`v2188` 用 `as = ceil256(al)`\n//   （c3 的 `al64 = 576` ⇒ `as = 768`），`v2192` 随 `v2177` 改成 `as = al`（576）\n//   ⇒ `[PLAT]` c3 60.386 → 65.500 µs。本包只在该格（c3 的编译期签名）恢复旧写法，\n//   其余格一律保持 `as = al`（逐字节不动）。\n//   安全性：`al64 % 64 == 0` ⇒ `ceil256(al64) % 64 == 0` ⇒ 槽基址 `tq*as*4` 仍 256 B 对齐；"
+  },
+  {
+   "idx": 19,
+   "a_range": [
+    4954,
+    4953
+   ],
+   "b_range": [
+    5161,
+    5195
+   ],
+   "a_func": "RadiusProbeHook",
+   "b_func": "RadiusProbeHook",
+   "net_lines": 35,
+   "net_bytes": 3093,
+   "eff_a_lines": 0,
+   "eff_b_lines": 22,
+   "eff_net_lines": 22,
+   "eff_net_bytes": 1412,
+   "added": 35,
+   "removed": 0,
+   "a_head": "",
+   "b_head": "// ===== [v2217 · IGNLANE] `ignore_same_index`：距离域 13-op 罚链 → 标量单 lane 屏蔽 =====\n//   逐字移植 `v2167-c4-ignlane`；v2202 的 `as = al`（v2177）不改本式语义（槽宽 = al，精确对齐）。\n//   代数化（见 NOTES.md §2）：设 p = u.ppj[lane] 为整数、q = qi，\n//     t = (p-q)^2 属于 {0,1,4,...} ⇒ Mins(t,1) = [t==0 ? 0 : 1] ⇒ (t-1)*(-1e30) = [t==0 ? +1e30 : 0]\n//   ⇒ 整条 6-op 链的净效果**恰好**是 `dB[lane] += 1e30 当且仅当 u.ppj[lane] == qi`。\n//   `RadiusSortPool"
+  },
+  {
+   "idx": 20,
+   "a_range": [
+    4969,
+    4968
+   ],
+   "b_range": [
+    5211,
+    5211
+   ],
+   "a_func": "RadiusProbeHook",
+   "b_func": "RadiusProbeHook",
+   "net_lines": 1,
+   "net_bytes": 25,
+   "eff_a_lines": 0,
+   "eff_b_lines": 1,
+   "eff_net_lines": 1,
+   "eff_net_bytes": 25,
+   "added": 1,
+   "removed": 0,
+   "a_head": "",
+   "b_head": "}"
+  }
+ ],
+ "A->C": [
+  {
+   "idx": 1,
+   "a_range": [
+    2309,
+    2309
+   ],
+   "b_range": [
+    2309,
+    2315
+   ],
+   "a_func": "RadiusSmallDirect",
+   "b_func": "RadiusSmallDirect",
+   "net_lines": 6,
+   "net_bytes": 594,
+   "eff_a_lines": 1,
+   "eff_b_lines": 2,
+   "eff_net_lines": 1,
+   "eff_net_bytes": 128,
+   "added": 7,
+   "removed": 1,
+   "a_head": "const bool segA = a.seg && (a.bx > 1) && (a.by > 0) && (DD == 2) && (!FP16) && (kk < 64) && (!gate322);",
+   "b_head": "// ===== [v2323 · 唯一变量] `segA` 关闭：退回 `RadiusRunSegVec` =====\n// 依据（判题读数，非模型）：`v2266-c2-revert` 与 `v2320-c3stream-sega` 两次实测\n//   `segA=false` 时 c2 = 7.07 / 6.60 µs；而 `segA=true` 的 21 发 c2 读数全部 ≥ 7.10 µs。\n// `segA` 只被 L2311 的门与 c2 档的 `RadiusRunSegVec` 选路消费 ⇒ 关掉不影响任何其它格\n//   （c8 是 `bx == 1`，本来就进不了 `segA`）。\nconst bool segA = false;   // [v2323] v2136 夺路由致 c2 +0.45~0.65 µs；关掉即退回 RadiusRunSegVec"
+  },
+  {
+   "idx": 2,
+   "a_range": [
+    3180,
+    3181
+   ],
+   "b_range": [
+    3186,
+    3316
+   ],
+   "a_func": "RadiusUbDirect",
+   "b_func": "RadiusUbDirect",
+   "net_lines": 129,
+   "net_bytes": 7792,
+   "eff_a_lines": 2,
+   "eff_b_lines": 111,
+   "eff_net_lines": 109,
+   "eff_net_bytes": 5349,
+   "added": 131,
+   "removed": 2,
+   "a_head": "for (int64_t qq = 0; qq < gn; ++qq) {\nif (((fastMask >> (uint32_t)qq) & 1u) != 0u) { continue; }",
+   "b_head": "//   ======== [v2141 · VECSLOW] 慢路的**查询维批量**阶梯：T2 = 4×1024、T3 = 2×2048 ========\n//   父包（v2136）：`fastMask` 位上为 0 的查询被**逐条**重扫，且 `S` 的每一档都**从 0 重来**\n//   ⇒ 一条慢查询先白扫 512 lane（§`S=512` 那档），再扫 512/2048 ——— 而每一步都是\n//   「512-lane 的 6 条链 op **只为 1 条查询**服务」（快路同一条链服务 8 条）⇒ 每条慢查询\n//   按快路单价的 ~8 倍计价，且前 512 lane 是**重复扫描**（v2092 的「零重扫」证明与本包同源）。\n//   本包：把未凑满的查询按 4/2 条一组铺进**同一条 4096-lane 链**，窗口 [0,1024) / [0,2048"
+  },
+  {
+   "idx": 3,
+   "a_range": [
+    3186,
+    3189
+   ],
+   "b_range": [
+    3321,
+    3324
+   ],
+   "a_func": "RadiusUbDirect",
+   "b_func": "RadiusUbDirect",
+   "net_lines": 0,
+   "net_bytes": 14,
+   "eff_a_lines": 4,
+   "eff_b_lines": 4,
+   "eff_net_lines": 0,
+   "eff_net_bytes": 14,
+   "added": 2,
+   "removed": 2,
+   "a_head": "int32_t nmask = 0;\nint32_t fast  = 0;\nint64_t S = ((int64_t)alN < 512) ? (int64_t)alN : 512;\nfor (int32_t rg = 0; rg < 2; ++rg) {",
+   "b_head": "int32_t nmask = nm0;\nint32_t fast  = 0;\nint64_t S = ((int64_t)alN < 512) ? (int64_t)alN : 512;\nfor (int32_t rg = 0; rg < 2 && nm0 == 0; ++rg) {"
+  },
+  {
+   "idx": 4,
+   "a_range": [
+    3223,
+    3227
+   ],
+   "b_range": [
+    3358,
+    3369
+   ],
+   "a_func": "RadiusUbDirect",
+   "b_func": "RadiusUbDirect",
+   "net_lines": 7,
+   "net_bytes": 507,
+   "eff_a_lines": 5,
+   "eff_b_lines": 10,
+   "eff_net_lines": 5,
+   "eff_net_bytes": 267,
+   "added": 11,
+   "removed": 4,
+   "a_head": "Duplicate(rowI[rof], (int32_t)-1, (uint32_t)kpad);\nDuplicate(rowJ[rof], (int32_t)-1, (uint32_t)kpad);\nPipeBarrier<PIPE_V>();\nint32_t h = 0;\nfor (int32_t u0 = 0; u0 < nu && h < kk32; u0 += 4) {",
+   "b_head": "if (nm0 == 0) {\nDuplicate(rowI[rof], (int32_t)-1, (uint32_t)kpad);\nDuplicate(rowJ[rof], (int32_t)-1, (uint32_t)kpad);\n} else {\n//   [v2141] 阶梯已把前 `h0` 个命中写进 `rowJ[rof..]`（`rowI` 由 L3112 预填 `qi`）\n//           ⇒ 只清尾部空槽，不推翻已定的前缀（扫描序 ⇒ 前缀跨窗稳定）。"
+  },
+  {
+   "idx": 5,
+   "a_range": [
+    3495,
+    3494
+   ],
+   "b_range": [
+    3637,
+    3645
+   ],
+   "a_func": "RadiusRunSegs",
+   "b_func": "RadiusRunSegs",
+   "net_lines": 9,
+   "net_bytes": 885,
+   "eff_a_lines": 0,
+   "eff_b_lines": 4,
+   "eff_net_lines": 4,
+   "eff_net_bytes": 371,
+   "added": 9,
+   "removed": 0,
+   "a_head": "",
+   "b_head": "// ===== [v2221 · S4PACK] `half2` 打包面的解交错坡道（`Gather` 的索引是**字节**偏移）=====\n//   `rE[i] = 8i` 配 `base = 0 B` 取 x、配 `base = 4 B` 取 y —— 本文件既有写法\n//   （L518/L659/L1742 的「第 1 分量（基址 4 B）」）⇒ **只需要一条坡道**。\n//   `f16s` 的定义链是 `F16P = (DD == 2) && FP16` ⇒ 只有 `DD==2` 模板会建/读它；\n//   `DD==3` 档把 `oRM` 别名到 `ppx`、`ubEndR == ubEnd`（零 UB 增量、零新语义）。\nstatic constexpr int rampL  = 512;                       // 坡道长度 = 每次解交错的 "
+  },
+  {
+   "idx": 6,
+   "a_range": [
+    3537,
+    3536
+   ],
+   "b_range": [
+    3688,
+    3689
+   ],
+   "a_func": "RadiusRunSegs",
+   "b_func": "RadiusRunSegs",
+   "net_lines": 2,
+   "net_bytes": 207,
+   "eff_a_lines": 0,
+   "eff_b_lines": 2,
+   "eff_net_lines": 2,
+   "eff_net_bytes": 207,
+   "added": 2,
+   "removed": 0,
+   "a_head": "",
+   "b_head": "static_assert(RadiusCsrUB<2>::oRM == RadiusCsrUB<2>::ubEnd, \"v2221 ramp tail starts at the v2174 peak\");\nstatic_assert(RadiusCsrUB<2>::ubEndR <= 192512, \"v2221 ramp tail inside the 188 KB self-imposed line\");"
+  },
+  {
+   "idx": 7,
+   "a_range": [
+    4223,
+    4222
+   ],
+   "b_range": [
+    4376,
+    4379
+   ],
+   "a_func": "RadiusProbeHook",
+   "b_func": "RadiusProbeHook",
+   "net_lines": 4,
+   "net_bytes": 386,
+   "eff_a_lines": 0,
+   "eff_b_lines": 1,
+   "eff_net_lines": 1,
+   "eff_net_bytes": 75,
+   "added": 4,
+   "removed": 0,
+   "a_head": "",
+   "b_head": "// ===== [v2221 · S4PACK] fp16 档的 (x, y) 打包面：1 个 4 B 面替代两个 2 B 面 =====\n//   `[sxOff, sxOff + 4n)` 恰好等于旧 `hSX`(`[sxOff,+2n)`) + `hSY`(`[syOff,+2n)`) 的字节并集\n//   （`syOff == sxOff + 2n`）⇒ `o0` 的布局、`sjOff` 起点、`workspace` 逐字节未变。\n__gm__ uint32_t *pXY = reinterpret_cast<__gm__ uint32_t *>(b0 + sxOff);"
+  },
+  {
+   "idx": 8,
+   "a_range": [
+    4237,
+    4236
+   ],
+   "b_range": [
+    4394,
+    4395
+   ],
+   "a_func": "RadiusProbeHook",
+   "b_func": "RadiusProbeHook",
+   "net_lines": 2,
+   "net_bytes": 122,
+   "eff_a_lines": 0,
+   "eff_b_lines": 2,
+   "eff_net_lines": 2,
+   "eff_net_bytes": 122,
+   "added": 2,
+   "removed": 0,
+   "a_head": "",
+   "b_head": "GlobalTensor<uint32_t> gXY;                                     // [v2221] f16s 打包面\ngXY.SetGlobalBuffer(pXY);"
+  },
+  {
+   "idx": 9,
+   "a_range": [
+    4653,
+    4655
+   ],
+   "b_range": [
+    4812,
+    4816
+   ],
+   "a_func": "RadiusProbeHook",
+   "b_func": "RadiusProbeHook",
+   "net_lines": 2,
+   "net_bytes": 231,
+   "eff_a_lines": 3,
+   "eff_b_lines": 3,
+   "eff_net_lines": 0,
+   "eff_net_bytes": -2,
+   "added": 5,
+   "removed": 3,
+   "a_head": "if (f16s) {                               // [v2102] 半精度面（仅 D=2/fp16 档）；fp32 档一字未动\nhSX[(uint32_t)dst] = RadiusHalfFromFloat<half>(vx);\nhSY[(uint32_t)dst] = RadiusHalfFromFloat<half>(vy);",
+   "b_head": "if (f16s) {                               // [v2221 · S4PACK] (x, y) 打包成 1 个 4 B 字\n//   x 低 16 位 / y 高 16 位，与旧 `hSX`/`hSY` 两个 half 面**逐位同值**\n//   （同一个 `RadiusF32ToF16Bits`）⇒ 逐点 GM 标量存 3 次（x + y + j）降到 2 次（打包 + j）。\npXY[(uint32_t)dst] = (uint32_t)RadiusF32ToF16Bits(vx) |\n((uint32_t)RadiusF32ToF16Bits(vy) << 16);"
+  },
+  {
+   "idx": 10,
+   "a_range": [
+    4738,
+    4737
+   ],
+   "b_range": [
+    4899,
+    4909
+   ],
+   "a_func": "RadiusProbeHook",
+   "b_func": "RadiusProbeHook",
+   "net_lines": 11,
+   "net_bytes": 788,
+   "eff_a_lines": 0,
+   "eff_b_lines": 9,
+   "eff_net_lines": 9,
+   "eff_net_bytes": 545,
+   "added": 11,
+   "removed": 0,
+   "a_head": "",
+   "b_head": "// ===== [v2221 · S4PACK] 解交错字节坡道 `u.rmp[i] = 8i`（i < rampL），每核只建一次 =====\n//   只与下标有关、与数据无关 ⇒ 不能在格组循环里重建（c3 一组 ~26 格，重建会把收益吃光）。\nif (f16s) {\nfor (int32_t j = 0; j < 8; ++j) { u.rmp.SetValue((uint32_t)j, (int32_t)(j * 8)); }\nPipeBarrier<PIPE_ALL>();                       // S 写坡道 → V 倍长 `Adds`\nfor (int32_t sp = 8; sp < RadiusCsrUB<DD>::rampL; sp <<= 1) {"
+  },
+  {
+   "idx": 11,
+   "a_range": [
+    4829,
+    4840
+   ],
+   "b_range": [
+    5001,
+    5017
+   ],
+   "a_func": "RadiusProbeHook",
+   "b_func": "RadiusProbeHook",
+   "net_lines": 5,
+   "net_bytes": 129,
+   "eff_a_lines": 5,
+   "eff_b_lines": 8,
+   "eff_net_lines": 3,
+   "eff_net_bytes": 146,
+   "added": 15,
+   "removed": 10,
+   "a_head": "// ===== [v2118 · 变量 2] fp16 档池装填：成组 DMA → 1 道 barrier → 成组 Cast/标量尾 =====\n//   父包逐格调 2 次 `RadiusCsrPoolLoadH`，每次自带 2 道 `PipeBarrier<PIPE_ALL>` + ≤15 lane 标量尾\n//   ⇒ c3 每格 4 道全排空，一核 ~26 格 = 104 道；且 MTE2 完全串行（下一条 DMA 要等上一次 Cast 落地）。\n//   本式把**同一面**所有格的 half 块先连续 DMA 进 `hPl`（容量 4096 半 lane，放不下才分组），\n//   1 道 barrier 后成组 Cast + 标量尾；两面各一轮 ⇒ 每格摊到的 drain 从 4 道降到 ~3/组。\n//   staging 偏移按 `roundup16(cnt)` 推进",
+   "b_head": "// ===== [v2221 · S4PACK] half2 面池装填：一个 4 B 面 DMA + 向量化解交错 =====\n//   阶段 4 已把 (x, y) 打包成一个 4 B 字，所以这里只搬**一个**面：\n//   `[sxOff, sxOff + 4n)` 恰好是旧 `hSX`/`hSY` 两个 `2n` 面的字节和\n//   ⇒ `o0` 布局 / `sjOff` 起点 / `workspace` 逐字节未变。\n//   解交错：`Cast` 成 `2*ch` 个**交错** fp32（落 `u.ppz` —— `DD==2` 全程死区，\n//   与 `cidA` 别名但阶段 2/4 已用完），再用预建坡道各 `Gather` 一次："
+  },
+  {
+   "idx": 12,
+   "a_range": [
+    4846,
+    4847
+   ],
+   "b_range": [
+    5023,
+    5024
+   ],
+   "a_func": "RadiusProbeHook",
+   "b_func": "RadiusProbeHook",
+   "net_lines": 0,
+   "net_bytes": -1,
+   "eff_a_lines": 2,
+   "eff_b_lines": 2,
+   "eff_net_lines": 0,
+   "eff_net_bytes": -1,
+   "added": 2,
+   "removed": 2,
+   "a_head": "const int32_t need = (sCnt[s1] + 15) & ~15;\nif (s1 > s0 && (tot + need) > hcap) { break; }",
+   "b_head": "const int32_t need = (sCnt[s1] + 7) & ~7;\nif (s1 > s0 && (tot + need) > hcap2) { break; }"
+  },
+  {
+   "idx": 13,
+   "a_range": [
+    4854,
+    4854
+   ],
+   "b_range": [
+    5031,
+    5031
+   ],
+   "a_func": "RadiusProbeHook",
+   "b_func": "RadiusProbeHook",
+   "net_lines": 0,
+   "net_bytes": -2,
+   "eff_a_lines": 1,
+   "eff_b_lines": 1,
+   "eff_net_lines": 0,
+   "eff_net_bytes": -2,
+   "added": 1,
+   "removed": 1,
+   "a_head": "acc += (sCnt[s] + 15) & ~15;",
+   "b_head": "acc += (sCnt[s] + 7) & ~7;"
+  },
+  {
+   "idx": 14,
+   "a_range": [
+    4859,
+    4882
+   ],
+   "b_range": [
+    5036,
+    5062
+   ],
+   "a_func": "RadiusProbeHook",
+   "b_func": "RadiusProbeHook",
+   "net_lines": 3,
+   "net_bytes": 289,
+   "eff_a_lines": 24,
+   "eff_b_lines": 27,
+   "eff_net_lines": 3,
+   "eff_net_bytes": 289,
+   "added": 24,
+   "removed": 21,
+   "a_head": "for (int32_t d2 = 0; d2 < 2; ++d2) {\nGlobalTensor<half> gmH;\ngmH.SetGlobalBuffer(reinterpret_cast<__gm__ half *>(b0 + ((d2 == 0) ? sxOff : syOff)));\nfor (int32_t s = s0; s < s1; ++s) {\nconst int32_t ccnt = sCnt[s];\nconst int32_t cstart = cst[s];",
+   "b_head": "for (int32_t s = s0; s < s1; ++s) {\nDataCopy(p32[so[s - s0]], gXY[(uint32_t)cst[s]],\n(uint32_t)((sCnt[s] + 7) & ~7));      // 长度恒 32 B 整数倍\n}\nPipeBarrier<PIPE_ALL>();             // MTE2 落地 -> V/S 读 staging\nfor (int32_t s = s0; s < s1; ++s) {"
+  },
+  {
+   "idx": 15,
+   "a_range": [
+    4919,
+    4919
+   ],
+   "b_range": [
+    5099,
+    5108
+   ],
+   "a_func": "RadiusProbeHook",
+   "b_func": "RadiusProbeHook",
+   "net_lines": 9,
+   "net_bytes": 883,
+   "eff_a_lines": 1,
+   "eff_b_lines": 3,
+   "eff_net_lines": 2,
+   "eff_net_bytes": 145,
+   "added": 10,
+   "removed": 1,
+   "a_head": "const int32_t as = (al > 0u) ? (int32_t)al : 256;   // [v2177] `as = al`（al64 恒 64 lane 对齐 ⇒ 仍 32 B 对齐）",
+   "b_head": "// ===== [v2220 · C3AS] c3（`DD == 2 && FP16`）的 `as` 还原闸 =====\n//   审计 #1（`build/v2220_dropped_wins/REPORT.md` §B2）：`v2188` 用 `as = ceil256(al)`\n//   （c3 的 `al64 = 576` ⇒ `as = 768`），`v2192` 随 `v2177` 改成 `as = al`（576）\n//   ⇒ `[PLAT]` c3 60.386 → 65.500 µs。本包只在该格（c3 的编译期签名）恢复旧写法，\n//   其余格一律保持 `as = al`（逐字节不动）。\n//   安全性：`al64 % 64 == 0` ⇒ `ceil256(al64) % 64 == 0` ⇒ 槽基址 `tq*as*4` 仍 256 B 对齐；"
+  },
+  {
+   "idx": 16,
+   "a_range": [
+    4954,
+    4953
+   ],
+   "b_range": [
+    5143,
+    5177
+   ],
+   "a_func": "RadiusProbeHook",
+   "b_func": "RadiusProbeHook",
+   "net_lines": 35,
+   "net_bytes": 3093,
+   "eff_a_lines": 0,
+   "eff_b_lines": 22,
+   "eff_net_lines": 22,
+   "eff_net_bytes": 1412,
+   "added": 35,
+   "removed": 0,
+   "a_head": "",
+   "b_head": "// ===== [v2217 · IGNLANE] `ignore_same_index`：距离域 13-op 罚链 → 标量单 lane 屏蔽 =====\n//   逐字移植 `v2167-c4-ignlane`；v2202 的 `as = al`（v2177）不改本式语义（槽宽 = al，精确对齐）。\n//   代数化（见 NOTES.md §2）：设 p = u.ppj[lane] 为整数、q = qi，\n//     t = (p-q)^2 属于 {0,1,4,...} ⇒ Mins(t,1) = [t==0 ? 0 : 1] ⇒ (t-1)*(-1e30) = [t==0 ? +1e30 : 0]\n//   ⇒ 整条 6-op 链的净效果**恰好**是 `dB[lane] += 1e30 当且仅当 u.ppj[lane] == qi`。\n//   `RadiusSortPool"
+  },
+  {
+   "idx": 17,
+   "a_range": [
+    4969,
+    4968
+   ],
+   "b_range": [
+    5193,
+    5193
+   ],
+   "a_func": "RadiusProbeHook",
+   "b_func": "RadiusProbeHook",
+   "net_lines": 1,
+   "net_bytes": 25,
+   "eff_a_lines": 0,
+   "eff_b_lines": 1,
+   "eff_net_lines": 1,
+   "eff_net_bytes": 25,
+   "added": 1,
+   "removed": 0,
+   "a_head": "",
+   "b_head": "}"
+  }
+ ],
+ "C->B": [
+  {
+   "idx": 1,
+   "a_range": [
+    1246,
+    1245
+   ],
+   "b_range": [
+    1246,
+    1258
+   ],
+   "a_func": "RadiusGridScan",
+   "b_func": "RadiusGridScan",
+   "net_lines": 13,
+   "net_bytes": 808,
+   "eff_a_lines": 0,
+   "eff_b_lines": 8,
+   "eff_net_lines": 8,
+   "eff_net_bytes": 292,
+   "added": 13,
+   "removed": 0,
+   "a_head": "",
+   "b_head": "}\n// ===== [v2335-us4-fma] 本地门禁 shim：`MulAddDst` 的 count 重载 =====\n//   与上面 [v2063] 同一道 `FPGATE_LAND` 闸：**只对本地 g++ 门禁生效，真机编译不定义该宏**。\n//   ⚠️ 本 shim 故意用「先乘（舍）后加（舍）」两次舍入 = 与改前表达式逐位相同 ⇒\n//      本地门禁只证「公式等价 / µs TU 能编译执行」，**不建模单次舍入**；\n//      单次舍入的精度后果只在判题机 `precision_ratio` 上裁决（见 NOTES.md §5）。"
+  },
+  {
+   "idx": 2,
+   "a_range": [
+    2612,
+    2619
+   ],
+   "b_range": [
+    2625,
+    2639
+   ],
+   "a_func": "RadiusSmallDirect",
+   "b_func": "RadiusSmallDirect",
+   "net_lines": 7,
+   "net_bytes": 1080,
+   "eff_a_lines": 8,
+   "eff_b_lines": 6,
+   "eff_net_lines": -2,
+   "eff_net_bytes": -4,
+   "added": 11,
+   "removed": 4,
+   "a_head": "for (int32_t t = 0; t < rem; ++t) { Adds(d2[t * asw], c0, -yy0[t], al); }\nPipeBarrier<PIPE_V>();\nMul(d2, d2, d2, (uint32_t)tl);\nfor (int32_t t = 0; t < rem; ++t) { Adds(tt[t * asw], c1, -yy1[t], al); }\nPipeBarrier<PIPE_V>();\nMul(tt, tt, tt, (uint32_t)tl);",
+   "b_head": "//   ===== [v2335-us4-fma · 唯一变量] 平方距离链：`Mul + Add`（两次舍入）→ `MulAddDst`（单次舍入）=====\n//   改前：D=3 = `3 Adds(Sub) + 3 Mul + 2 Add` = 8 条向量 op；D=2 = `2 Adds + 2 Mul + 1 Add` = 5 条。\n//   改后：D=3 = `3 Adds + 1 Mul + 2 MulAddDst` = 6 条（−25%）；D=2 = `2 Adds + 1 Mul + 1 MulAddDst` = 4 条。\n//   语义：`MulAddDst(dst, s0, s1, n)` 逐字同 `dst = dst + s0*s1`（真机先例\n//   `refs/others/code/op_kernel/pinv_stable.h` L409 的 coun"
+  },
+  {
+   "idx": 3,
+   "a_range": [
+    2624,
+    2626
+   ],
+   "b_range": [
+    2644,
+    2644
+   ],
+   "a_func": "RadiusSmallDirect",
+   "b_func": "RadiusSmallDirect",
+   "net_lines": -2,
+   "net_bytes": -23,
+   "eff_a_lines": 3,
+   "eff_b_lines": 1,
+   "eff_net_lines": -2,
+   "eff_net_bytes": -23,
+   "added": 1,
+   "removed": 3,
+   "a_head": "Mul(tt, tt, tt, (uint32_t)tl);\nPipeBarrier<PIPE_V>();\nAdd(d2, d2, tt, (uint32_t)tl);",
+   "b_head": "MulAddDst(d2, tt, tt, (uint32_t)tl);      // d2 += dz*dz（融合，单次舍入）"
+  }
+ ]
+}

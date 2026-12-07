@@ -1,0 +1,101 @@
+### replace A[6:7]->B[6:9]
+  - if (!((!a.seg) || (a.bx == 1)) || n < 64 || n > 2048 || kk <= 0 || kk > 64 ||
+  + const bool gate322 = ((a.bx > 1) || (a.by > 1)) && (FP16 || kk >= 64 || DD >= 3) && (n < 131072);
+  + const bool segA = a.seg && (a.bx > 1) && (a.by > 0) && (DD == 2) && (!FP16) && (kk < 64) && (!gate322);
+  + if (!((!a.seg) || (a.bx == 1) || segA) || n < 64 || n > 2048 || kk <= 0 || kk > 64 ||
+### insert A[214:214]->B[216:226]
+  + int64_t scB = 0;
+  + if (segA) {
+  + int64_t lo2 = 0;
+  + int64_t hi2 = a.by - 1;
+  + while (lo2 < hi2) {
+  + const int64_t mid = (lo2 + hi2 + 1) >> 1;
+  + if (a.py[mid] <= qs0) { lo2 = mid; } else { hi2 = mid - 1; }
+  + }
+  + scB = lo2;
+  + }
+### insert A[281:281]->B[293:294]
+  + if (!segA) {
+### insert A[282:282]->B[295:297]
+  + } else {
+  + Duplicate(cS[(uint32_t)((q0 + (int64_t)t) * kk8)], -1.0f, kk8i);
+### insert A[283:283]->B[298:300]
+  + }
+  + if (!segA) {
+### insert A[297:297]->B[314:388]
+  + } else {
+  + int64_t selCnt[4] = {0, 0, 0, 0};
+  + for (int32_t t = 0; t < rem; ++t) {
+  + const uint32_t mOff = batchMask ? (uint32_t)((t * asw) >> 5u) : 0u;
+  + uint64_t selv = 0;
+  + GatherMask(d2[t * asw].template ReinterpretCast<int32_t>(),
+  + ixf.template ReinterpretCast<int32_t>(),
+  + mk8U[mOff], true, nvu, {1, 1, 0, 0}, selv);
+  + selCnt[t] = (int64_t)selv;
+  + PipeBarrier<PIPE_V>();
+  + }
+  + SetFlag<HardEvent::V_S>(0);
+  + WaitFlag<HardEvent::V_S>(0);                 // V(压实) → S(下面标量读表)
+  + for (int32_t t = 0; t < rem; ++t) {
+  + const int64_t qi = qs0 + q0 + (int64_t)t;
+  + while ((scB + 1) < a.by && a.py[scB + 1] <= qi) { ++scB; }   // 与标量支 L3263 同式
+  + int64_t xb = 0;
+  + int64_t xbe = 0;
+  + if (scB < a.bx) {
+  + xb  = a.px[scB];
+  + xbe = a.px[scB + 1];
+  + } else {
+  + scB = a.bx - 1;                      // 与标量支 L3276 同式（host 已保证 bx >= 1）
+  + xb  = a.px[scB];
+  + xbe = a.px[scB + 1];
+  + }
+  + const uint32_t base = (uint32_t)(t * asw);
+  + const uint32_t rowOff = (uint32_t)((q0 + (int64_t)t) * kk8);
+  + const int64_t H = selCnt[t];
+  + int64_t nA = 0;
+  + int64_t nAC = H;
+  + if (xb > 0) {                            // nA = #{F < xb}（F 升序 ⇒ 二分）
+  + int64_t lo2 = 0;
+  + int64_t hi2 = H;
+  + while (lo2 < hi2) {
+  + const int64_t mid = (lo2 + hi2) >> 1;
+  + if ((int64_t)d2.GetValue(base + (uint32_t)mid) < xb) { lo2 = mid + 1; } else { hi2 = mid; }
+  + }
+  + nA = lo2;
+  + }
+  + if (xbe < n) {                           // nAC = #{F < xbe}
+  + int64_t lo2 = nA;
+  + int64_t hi2 = H;
+  + while (lo2 < hi2) {
+  + const int64_t mid = (lo2 + hi2) >> 1;
+  + if ((int64_t)d2.GetValue(base + (uint32_t)mid) < xbe) { lo2 = mid + 1; } else { hi2 = mid; }
+  + }
+  + nAC = lo2;
+  + }
+  + int64_t nSl = 0;
+  + if (xbe > xb) {                          // 三区序（golden 的 probe 支）
+  + const int64_t cW = nAC - nA;         // c = 窗内命中数
+  + const int64_t ch = (cW < kk) ? cW : kk;
+  + for (int64_t s = 0; s < ch; ++s) {   // head = F[0, min(c,K))
+  + cS.SetValue(rowOff + (uint32_t)nSl, d2.GetValue(base + (uint32_t)s));
+  + ++nSl;
+  + }
+  + }
+  + int64_t s = (xbe > xb) ? nAC : nA;
+  + while (s < H && nSl < kk) {
+  + cS.SetValue(rowOff + (uint32_t)nSl, d2.GetValue(base + (uint32_t)s));
+  + ++s;
+  + ++nSl;
+  + }
+  + s = 0;
+  + while (s < nA && nSl < kk) {             // tail 第二段 = [0, xb) 升序 = F[0, nA)
+  + cS.SetValue(rowOff + (uint32_t)nSl, d2.GetValue(base + (uint32_t)s));
+  + ++s;
+  + ++nSl;
+  + }
+  + }
+  + SetFlag<HardEvent::S_V>(0);
+  + WaitFlag<HardEvent::S_V>(0);                 // S(标量写 cS) → V(下面魔数链读 cS)
+  + }
+
+净: 删 1 增 92

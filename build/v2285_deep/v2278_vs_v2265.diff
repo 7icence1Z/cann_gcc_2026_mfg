@@ -1,0 +1,93 @@
+=== insert  base[4207:4207]  v2278[4207:4211]  (-0 +4)
++     // [v2278] `k % 4 == 0` ⇒ o1 行首 `qi*kk*8` 是 32 B 的整数倍（任意乱序 qi）
++     //   ⇒ 整行 `DataCopyPad(kk*8)` 直写合法，**不需要 rst 步长的垫存区**（stB = 0）。
++     const bool kCanDirect = (((a.k & 3) == 0));
++ 
+=== replace  base[4308:4309]  v2278[4312:4313]  (-1 +1)
+-                         const uint64_t stBc = (kW && stg)
++                         const uint64_t stBc = (kW && stg && (!kCanDirect))
+=== replace  base[4312:4313]  v2278[4316:4317]  (-1 +1)
+-                         const int32_t qsMin = (kW && stg) ? 0 : (int32_t)nqA;
++                         const int32_t qsMin = (kW && stg && (!kCanDirect)) ? 0 : (int32_t)nqA;
+=== insert  base[4519:4519]  v2278[4523:4528]  (-0 +5)
++     // [v2278] 行直写档：k%4==0 使 o1 行首 `qi*kk*8` 恒 32 B 对齐 ⇒ 整行 `DataCopyPad(kk*8)` 合法；
++     //   四个查询/T 平面必须都在 o0（否则 o1 行区会与它们相撞）、H 组不在 o1、非 kScal、非光环路径。
++     //   形状标量构成 ⇒ 40 核一致。
++     const bool kDir = kCanDirect && (!cnInO1) && (!qxInO1)
++                       && (!qyInO1) && (!qjInO1) && (!kScal) && (!useHalo);
+=== insert  base[4776:4776]  v2278[4785:4789]  (-0 +4)
++             // [v2278] 诊断保留：`CidInt` 借用的 float 平面在 DD==2 下就是 `cOff/cMy`
++             //   （`srampOff = 5120`、`off8Off = 20480`）。**重算不可行**（实测 33/34）：
++             //   走到此处 `cAcc` 已不再是直方图 ⇒ 重算反而写坏。修法需给 CidInt 专供平面（超 UB 预算）。
++             PipeBarrier<PIPE_ALL>();
+=== insert  base[4840:4840]  v2278[4853:4855]  (-0 +2)
++             PipeBarrier<PIPE_ALL>();
++             // [v2278] 同点侧：`off8Off = 20480` ⇒ CidInt 的 float 平面就是 `qMy`（诊断保留，不重算）
+=== replace  base[5382:5383]  v2278[5397:5398]  (-1 +1)
+-                     if (!kW) {
++                     if ((!kW) || kDir) {
+=== replace  base[5390:5391]  v2278[5405:5406]  (-1 +1)
+-                         if (kW && kScal) {
++                         if (kW && kScal && (!kDir)) {
+=== replace  base[5392:5393]  v2278[5407:5408]  (-1 +1)
+-                         } else if (kW) {
++                         } else if (kW && (!kDir)) {
+=== replace  base[5398:5399]  v2278[5413:5414]  (-1 +1)
+-                                         {1u, (uint32_t)(kk8 * 8), 0u, 0u, 0u});
++                                         {1u, (uint32_t)((kDir ? kk : kk8) * 8), 0u, 0u, 0u});
+=== replace  base[5431:5432]  v2278[5446:5447]  (-1 +1)
+-                     if (kW && kScal) {
++                     if (kW && kScal && (!kDir)) {
+=== replace  base[5433:5434]  v2278[5448:5449]  (-1 +1)
+-                     } else if (kW) {
++                     } else if (kW && (!kDir)) {
+=== replace  base[5437:5438]  v2278[5452:5453]  (-1 +1)
+-                         Cast(u.row64(), u.row32, RoundMode::CAST_NONE, kk8);
++                         Cast(u.row64(), u.row32, RoundMode::CAST_NONE, kDir ? kk : kk8);
+=== replace  base[5441:5442]  v2278[5456:5457]  (-1 +1)
+-                         DataCopyPad(gO1[(uint32_t)slot], u.row64(), {1u, (uint32_t)(kk8 * 8), 0u, 0u, 0u});
++                         DataCopyPad(gO1[(uint32_t)slot], u.row64(), {1u, (uint32_t)((kDir ? kk : kk8) * 8), 0u, 0u, 0u});
+=== replace  base[5479:5480]  v2278[5494:5495]  (-1 +1)
+-                     if (kW && kScal) {
++                     if (kW && kScal && (!kDir)) {
+=== replace  base[5481:5482]  v2278[5496:5497]  (-1 +1)
+-                     } else if (kW) {
++                     } else if (kW && (!kDir)) {
+=== replace  base[5485:5486]  v2278[5500:5501]  (-1 +1)
+-                         Cast(u.row64(), u.row32, RoundMode::CAST_NONE, kk8);
++                         Cast(u.row64(), u.row32, RoundMode::CAST_NONE, kDir ? kk : kk8);
+=== replace  base[5489:5490]  v2278[5504:5505]  (-1 +1)
+-                         DataCopyPad(gO1[(uint32_t)slot], u.row64(), {1u, (uint32_t)(kk8 * 8), 0u, 0u, 0u});
++                         DataCopyPad(gO1[(uint32_t)slot], u.row64(), {1u, (uint32_t)((kDir ? kk : kk8) * 8), 0u, 0u, 0u});
+=== replace  base[5509:5510]  v2278[5524:5525]  (-1 +1)
+-                     if (!kW) {
++                     if ((!kW) || kDir) {
+=== replace  base[5517:5518]  v2278[5532:5533]  (-1 +1)
+-                         if (kW && kScal) {
++                         if (kW && kScal && (!kDir)) {
+=== replace  base[5519:5520]  v2278[5534:5535]  (-1 +1)
+-                         } else if (kW) {
++                         } else if (kW && (!kDir)) {
+=== replace  base[5525:5526]  v2278[5540:5541]  (-1 +1)
+-                                         {1u, (uint32_t)(kk8 * 8), 0u, 0u, 0u});
++                                         {1u, (uint32_t)((kDir ? kk : kk8) * 8), 0u, 0u, 0u});
+=== replace  base[5549:5550]  v2278[5564:5565]  (-1 +1)
+-     } else if (kW) {
++     } else if (kW && (!kDir)) {
+=== replace  base[5662:5663]  v2278[5677:5678]  (-1 +1)
+-         if (kW && kScal) {
++         if (kW && kScal && (!kDir)) {
+=== replace  base[5666:5667]  v2278[5681:5682]  (-1 +1)
+-         } else if (kW) {
++         } else if (kW && (!kDir)) {
+=== insert  base[5679:5679]  v2278[5694:5704]  (-0 +10)
++         } else if (kDir) {
++             // [v2278] 行在 UB 里是 `kk8` 步长、在 GM 里是 `kk` 步长 ⇒ **逐行**写（禁 2D 折叠）
++             Cast(u.row64(), u.row32, RoundMode::CAST_NONE, (uint32_t)(nb * kk8));
++             PipeBarrier<PIPE_V>();
++             SetFlag<HardEvent::V_MTE3>(0);
++             WaitFlag<HardEvent::V_MTE3>(0);
++             for (int32_t r2 = 0; r2 < nb; ++r2) {
++                 DataCopyPad(gO0[(uint32_t)((q0 + tb + r2) * kk)], u.row64()[(uint32_t)(r2 * kk8)],
++                             {1u, (uint32_t)(kk * 8), 0u, 0u, 0u});
++             }

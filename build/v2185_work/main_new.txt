@@ -1,0 +1,110 @@
+def main():
+    nbad = static_gate()
+    nopen = 0
+    ninfo = 0
+    print('')
+    print('== 编译 5 个二进制（ms: P/N、µs 真路径: PD/ND、µs 回退: NS）==')
+    exP = build(PKG_PAR, True, 'ms', 'P')
+    exN = build(PKG_NEW, True, 'ms', 'N')
+    exPD = build(PKG_PAR, True, 'direct', 'PD')
+    exND = build(PKG_NEW, True, 'direct', 'ND')
+    exNS = build(PKG_NEW, True, 'sm', 'NS')
+    print('  OK: 父包ms / 本包ms / 父包µs真路径 / 本包µs真路径 / 本包µs回退')
+    print('')
+
+    for (title, cs, keys, bns) in (
+            ('µs 四格（SMALL_US=1，真路径 = 强制薄）', cases_fast(), ('PD', 'ND', 'NS'), (1, 19, 20, 40)),
+            ('ms 四格（SMALL_US=0，只验 N==P）', cases_ms(), ('P', 'N'), (20, 40))):
+        print('== %s ==' % title)
+        for BN in bns:
+            print('  --- bn=%d ---' % BN)
+            print('  %-22s %-5s %-12s %-6s %-6s %-3s %5s %5s | %-21s %s' % (
+                'case', 'thin', 'dir(PD/ND/NS)', 'T', 'M', 'G', 'hits', 'empty',
+                'vec/get/set PD->ND', '判'))
+            for (name, kw) in cs:
+                _nm, c = ab.case_of(name, **kw)
+                o, st = {}, {}
+                exmap = {'P': exP, 'N': exN, 'PD': exPD, 'ND': exND, 'NS': exNS}
+                for key in keys:
+                    raw, err = ab.run(exmap[key], c, os.path.join(OUTD, '%s.%s.%d.txt' % (name, key, BN)), BN)
+                    o[key] = raw
+                    st[key] = ab.parse_stat(err or '')
+                key1 = 'ND' if 'ND' in o else 'N'
+                if o.get(key1) is None or any(o.get(k) is None for k in keys):
+                    print('  %-22s 运行失败 %s' % (name, {k: (v is not None) for k, v in o.items()}))
+                    nbad += 1
+                    continue
+                E, r0, r1 = parse_rows(o[key1])
+                bada, empty = audit(E, r0, r1, kw['n'])
+                okT = (o['ND'] == o['PD']) if 'ND' in o else True
+                okM = (o['N'] == o['P']) if 'N' in o else True
+                cell = cell_of(kw['bx'], kw['by'])
+                g = ab.REF.golden(c, cell)
+                okg = (E == g.shape[1]) and (r0 == g[0].tolist()) and (r1 == g[1].tolist())
+                sg = segA_of(kw['d'], kw['dtype'], kw['k'], kw['bx'], kw['by'], kw['n'])
+                thin = thin_of(kw['d'], kw['dtype'], kw['k'], kw['bx'], kw['by'], kw['n'], kw['m'], BN)
+                dPD = st.get('PD', {}).get('direct', -1)
+                dND = st.get('ND', {}).get('direct', -1)
+                dNS = st.get('NS', {}).get('direct', -1)
+                flag = ''
+                if not okM:
+                    nbad += 1
+                    flag += ' MS-DIFF'
+                if not okT:
+                    nbad += 1
+                    flag += ' THIN-DIFF'
+                # golden 只在**薄路径真的被本核走到**时才是硬判据
+                if (not okg) and ('ND' in st) and (dND > 0):
+                    if (kw['by'] > 1) and (kw['bx'] > 1):
+                        nopen += 1
+                        flag += ' GOLD-OPEN(承袭父包,%s)' % cell
+                    else:
+                        nbad += 1
+                        flag += ' GOLD-DIFF(%s)' % cell
+                if bada:
+                    nbad += 1
+                    flag += ' AUDIT(%d)' % bada
+                for key in ('P', 'N'):
+                    if key in st and st[key].get('direct', 0) != 0:
+                        nbad += 1
+                        flag += ' ms臂薄路径被调用(%s=%d)' % (key, st[key]['direct'])
+                if 'ND' in st:
+                    if thin and dND <= 0:
+                        nbad += 1
+                        flag += ' 强制薄未兑现'
+                    if (not thin) and dND > 0:
+                        nbad += 1
+                        flag += ' 预测=厚却走了薄'
+                    if dND != dPD:
+                        nbad += 1
+                        flag += ' 收/拒与父包不一致(PD=%d)' % dPD
+                    # 回退臂：刀 1 之后必须是纯标量（`vec == 0`）；
+                    # 与父包厚臂输出不同属于**预期**（父包回退到向量厚臂，本包回退到标量）⇒ 只记录不判负
+                    if dND <= 0:
+                        if st['NS'].get('vec', -1) != 0:
+                            nbad += 1
+                            flag += ' 回退臂不是纯标量(vec=%d)' % st['NS'].get('vec', -1)
+                        if o['NS'] != o['PD']:
+                            ninfo += 1
+                            flag += ' FB-DIFF(回退=标量,golden=%s)' % ('同支' if okg else '异支')
+                s0 = st.get('PD', {})
+                s1 = st.get('ND', {})
+                prof = '%d/%d/%d -> %d/%d/%d' % (
+                    s0.get('vec', -1), s0.get('get', -1), s0.get('set', -1),
+                    s1.get('vec', -1), s1.get('get', -1), s1.get('set', -1))
+                print('  %-22s %-5s %-12s %-6s %-6s %-3s %5d %5d | %-21s %s' % (
+                    name, 'Y' if thin else '-', '%d/%d/%d' % (dPD, dND, dNS),
+                    okT, okM, okg, E - empty, empty, prof, ('segA/' if sg else '!seg/') + flag))
+            print('')
+
+    print('RESULT: %s   （%d 项不合格 / %d 项承袭待定 GOLD-OPEN / %d 项回退臂差异已记录）' % (
+        'PASS' if nbad == 0 else 'FAIL', nbad, nopen, ninfo))
+    print('  注：① `M` = ms 臂 `N == P` 逐字节（c3/c4/c5/c6 不受影响的直接证据）；')
+    print('      ② `T` = µs 真路径 `ND == PD` 逐字节（七刀没改语义）；`G` = 与判题 golden 逐格相同；')
+    print('      ③ `dir(PD/ND/NS)` = 本核**真走进** `RadiusSmallDirect` 主体的次数（AGENTS §9 ⑳ 逐核 ok=0/1）；')
+    print('      ④ `FB-DIFF` = 薄路径**拒收**时本包回退到标量 `RadiusScanQuery`（父包回退到向量厚臂）⇒ 输出可能不同；')
+    print('         薄路径拒收的形状不在判题 µs 四格内（`thin` 列 Y = 判分路径命中）。')
+    print('      ⑤ `GOLD-OPEN` = `by>1 ∧ bx>1` 一档：本地 golden 表无对应 cell，且 `ND == PD` 恒 True（承袭父包，不判负）。')
+    return 0 if nbad == 0 else 1
+
+

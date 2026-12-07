@@ -1,0 +1,150 @@
+--- v2474-t4tab/op_kernel/radius.cpp
++++ v2499-c3off/op_kernel/radius.cpp
+@@ -73,6 +73,21 @@
+     static constexpr bool value = true;
+ };
+ 
++// ===== [v2495-c3pack] 能力自检：真机 CANN 的 `CompareScalar` 是否有 half 重载 =====
++//   本地 shim 只有 `CompareScalar(..., const LocalTensor<float>&, float, ...)` ⇒ 这里 deduces false ⇒
++//   整条半精度分支在本地**不实例化**（门禁不炸）；真机有 half 重载即 true ⇒ 分支启用。
++//   若真机也没有 half 重载 ⇒ 自动退回 fp32 老路（**不会编译失败**，只是零收益）。
++template <typename HT, typename = void> struct RadiusHalfCmp {
++    static constexpr bool value = false;
++};
++template <typename HT> struct RadiusHalfCmp<HT, decltype(void(CompareScalar(
++        LocalTensor<uint8_t>(), LocalTensor<HT>(), HT(), CMPMODE::LE, (int32_t)0)))> {
++    static constexpr bool value = true;
++};
++template <typename HT> struct RadiusHalfFast {
++    static constexpr bool value = false;   // [v2499 · 唯一变量] 关掉半精度前筛，只留 v2495 带来的其余改动
++};
++
+ __aicore__ inline uint16_t RadiusF32ToF16Bits(float f) {
+     union { float fv; uint32_t uv; } cv;
+     cv.fv = f;
+@@ -178,6 +193,34 @@
+     return d2;
+ }
+ 
++// ===== [v2495-c3pack] 半精度前筛的精确复核**复用** `RadiusBandHit`（L137，判题在跑的那一版）=====
++// 两个 half 算子壳：`if constexpr (RadiusHalfFast<half>::value)` 之外**不实例化任何 half 算术**
++//   （本地 shim 的 `half` 是 `struct{uint16_t bits;}`，没有 operator+；真机 CANN 的 `half` 有）
++template <typename HT>
++__aicore__ inline void RadiusHalfPlane(LocalTensor<HT> dh, LocalTensor<float> sf, uint32_t cnt) {
++    if constexpr (RadiusHalfFast<HT>::value) {
++        Cast(dh, sf, RoundMode::CAST_NONE, (int)cnt);
++        PipeBarrier<PIPE_V>();
++    } else {
++        (void)dh; (void)sf; (void)cnt;
++    }
++}
++template <typename HT>
++__aicore__ inline void RadiusHalfChain(LocalTensor<HT> d2h, LocalTensor<HT> tth,
++                                       LocalTensor<HT> c0h, LocalTensor<HT> c1h,
++                                       HT h0, HT h1, HT hR, uint32_t cnt,
++                                       LocalTensor<uint8_t> mk) {
++    if constexpr (RadiusHalfFast<HT>::value) {
++        Adds(d2h, c0h, h0, (int32_t)cnt);
++        Mul(d2h, d2h, d2h, (int32_t)cnt);
++        Adds(tth, c1h, h1, (int32_t)cnt);
++        Mul(tth, tth, tth, (int32_t)cnt);
++        Add(d2h, d2h, tth, (int32_t)cnt);
++        CompareScalar(mk, d2h, hR, CMPMODE::LE, (int32_t)cnt);
++    } else {
++        (void)d2h; (void)tth; (void)c0h; (void)c1h; (void)h0; (void)h1; (void)hR; (void)cnt; (void)mk;
++    }
++}
+ __aicore__ inline void RadiusPut(__gm__ int64_t *o0, __gm__ int64_t *o1, int64_t s,
+                                  int64_t vi, int64_t vj,
+                                  int64_t a0, int64_t b0, int64_t a1, int64_t b1) {
+@@ -822,6 +865,12 @@
+     const int64_t NB  = ((DD == 2) && (!FP16) && (a.k < 64)) ? (int64_t)512
+                                                            : (int64_t)GrdChunk<DD>::NB;
+     const bool segGate = ((qs1 - qs0) * a.k > (int64_t)4096);
++    // ===== [v2495-c3pack · 本包唯一变量] fp16 双点打包前筛的**开关**（纯 scalar 条件；非 fp16/非 D2 编译期折死）=====
++    // 只判"这条查询能不能用半精度前筛 + 精确 fp32 复核"；判据与依据见 NOTES.md §机制 §精度
++    const bool hpOK0 = FP16 && (DD == 2) && (!a.seg) && (!a.ignSame) && (!segGate) &&
++                       (a.r2 > 1.0e-4f) && (a.r2 <= 6.0e4f);
++    const float hpR2S = a.r2 * 1.01f + 1.0e-6f;   // 前筛阈值：比真 r² 宽 1%（半精度相对误差上界 ≈0.15%）
++    const uint32_t hpLoBits = RadiusF32ToF16Bits(a.r2 * 0.98f);  // "确定命中"带（与 Tile4 的 v2047 同值）
+     const int64_t QM  = GRID_QMAX;
+     const int64_t n   = a.n;
+     const int64_t kk  = a.k;
+@@ -869,6 +918,14 @@
+ #if !NRC_GM_PLANE
+     LocalTensor<float>    raw (TPosition::VECCALC, oRAW, (uint32_t)(NB * DD));
+     LocalTensor<half>     rawH(TPosition::VECCALC, oRAWH, (uint32_t)((FP16 && !NRC_GM_PLANE) ? (NB * DD) : 1));
++    // ===== [v2495-c3pack] fp16 半平面：**零新增 UB**，四块全部借"此刻已死"的区域 =====
++    //   c0h/c1h 借 rawH（L1031 Cast 之后 rawH 不再被读）；d2h 借 d2、tth 借 tt（hp 路上这两块 fp32 平面不写）
++    //   ⚠️ tth 与 sel 同址（oTT）：tth 在 CompareScalar 之前已被 Add 消费，GatherMask 才写 sel（见 NOTES §UB）
++    LocalTensor<half>     c0h (TPosition::VECCALC, oRAWH, (uint32_t)NB);
++    LocalTensor<half>     c1h (TPosition::VECCALC, (uint32_t)(oRAWH + (uint32_t)(NB * 2)), (uint32_t)NB);
++    LocalTensor<half>     d2h (TPosition::VECCALC, oD2, (uint32_t)NB);
++    LocalTensor<half>     tth (TPosition::VECCALC, oTT, (uint32_t)NB);
++    LocalTensor<int32_t>  d2i (TPosition::VECCALC, oD2, (uint32_t)NB);   // [v2495] d2h 的 32 位视图（RadiusBandHit 用）
+ #endif
+     LocalTensor<float>    qy0 (TPosition::VECCALC, oQY0, (uint32_t)QM);
+     LocalTensor<float>    qy1 (TPosition::VECCALC, oQY1, (uint32_t)QM);
+@@ -1082,6 +1139,15 @@
+                 }
+                 PipeBarrier<PIPE_ALL>();   // S(标量写 UB) → V(向量读 c0/c1)
+             }
++            // ===== [v2495-c3pack · 本包唯一变量] 半平面准备：c0/c1(fp32) → c0h/c1h(fp16) =====
++            //   每块一次、被 nq 条查询摊薄（c3: nq=9 ⇒ 2 条 Cast 摊到每条查询 ≈7 repeat）
++            //   ⚠️ `if constexpr (RadiusHalfFast<half>::value)`：本地 shim 的 `half` 没有 operator+（`struct half{uint16_t bits;}`），
++            //      真机 CANN 的 `half` 有 ⇒ 本地门禁不吃这条分支（见 NOTES §仪器盲点）
++            const bool hpOK = hpOK0 && RadiusHalfFast<half>::value && (al > 0u);
++            if (hpOK) {
++                RadiusHalfPlane<half>(c0h, c0, al);
++                RadiusHalfPlane<half>(c1h, c1, al);
++            }
+ #endif
+ 
+             for (int64_t q = 0; q < nq; ++q) {
+@@ -1093,6 +1159,13 @@
+                 const int64_t qi   = qbase + q;
+                 const int64_t qrow = qi * kk;
+ 
++                if (hpOK) {
++                    // ===== [v2495-c3pack] fp16 双点打包：一条向量指令算两个点（128 half/repeat，fp32 只 64）=====
++                    //   与前筛阈值一起构成"保守前筛 + 精确复核"：d2h 只决定**候选**，命中判定仍走 fp32（见下方复核）
++                    RadiusHalfChain<half>(d2h, tth, c0h, c1h,
++                                    RadiusHalfFromFloat<half>(-yy0), RadiusHalfFromFloat<half>(-yy1),
++                                    RadiusHalfFromFloat<half>(hpR2S), al, mk8);
++                } else {
+                 Adds(d2, c0, -yy0, al);
+                 Mul(d2, d2, d2, al);
+                 Adds(tt, c1, -yy1, al);
+@@ -1104,6 +1177,7 @@
+                     Add(d2, d2, tt, al);
+                 }
+                 CompareScalar(mk8, d2, a.r2, CMPMODE::LE, al);
++                }
+                 PipeBarrier<PIPE_V>();
+                 int64_t cntq = (int64_t)qct.GetValue((uint32_t)q);
+                 if (!segGate) {
+@@ -1136,14 +1210,20 @@
+                         for (; r + 1 < nh && cntq + 1 < kk; r += 2) {
+                             const int64_t pr = sel2.GetValue((uint32_t)(r >> 1));
+                             int64_t g = nbase + (int64_t)((int32_t)((uint32_t)((uint64_t)pr & 0xFFFFFFFFULL)) / (int32_t)(DD * 4));
+-                            RadiusPut2(sk, a, qrow + cntq, qi, g, a0, b0, a1, b1); ++cntq;
++                            if ((!hpOK) || RadiusBandHit<DD>(d2i, c0, c1, hpLoBits, (uint32_t)(g - nbase), (uint32_t)(g - nbase), a.r2, yy0, yy1)) {
++                                RadiusPut2(sk, a, qrow + cntq, qi, g, a0, b0, a1, b1); ++cntq;
++                            }
+                             g = nbase + (int64_t)((int32_t)((uint32_t)(((uint64_t)pr) >> 32)) / (int32_t)(DD * 4));
+-                            RadiusPut2(sk, a, qrow + cntq, qi, g, a0, b0, a1, b1); ++cntq;
++                            if ((!hpOK) || RadiusBandHit<DD>(d2i, c0, c1, hpLoBits, (uint32_t)(g - nbase), (uint32_t)(g - nbase), a.r2, yy0, yy1)) {
++                                RadiusPut2(sk, a, qrow + cntq, qi, g, a0, b0, a1, b1); ++cntq;
++                            }
+                         }
+                         for (; r < nh && cntq < kk; ++r) {
+                             const int64_t g = nbase + (int64_t)(sel.GetValue((uint32_t)r) / (int32_t)(DD * 4));
+-                            RadiusPut2(sk, a, qrow + cntq, qi, g, a0, b0, a1, b1);
+-                            ++cntq;
++                            if ((!hpOK) || RadiusBandHit<DD>(d2i, c0, c1, hpLoBits, (uint32_t)(g - nbase), (uint32_t)(g - nbase), a.r2, yy0, yy1)) {
++                                RadiusPut2(sk, a, qrow + cntq, qi, g, a0, b0, a1, b1);
++                                ++cntq;
++                            }
+                         }
+                     }
+                 } else {

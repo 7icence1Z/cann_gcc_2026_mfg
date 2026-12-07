@@ -1,0 +1,97 @@
+CMakeLists.txt                   bytes=390     md5=4b962bf68579a72538511404c5ee7ebf
+README.md                        bytes=391     md5=3c478c6942438c923034115991c73624
+op_host/CMakeLists.txt           bytes=599     md5=8fe847f485347a13c04f6faca721c014
+op_host/radius.cpp               bytes=3921    md5=d7e1a9bbf57daef89ea678e7abe5fc50
+op_kernel/CMakeLists.txt         bytes=293     md5=a24f638f4d4a7bcc75a0c6b287d9dc67
+op_kernel/radius.cpp             bytes=777     md5=2071ded1e1c8238fab06a5f57b5f0eac
+op_kernel/radius_tiling.h        bytes=120     md5=e79634ccec33d5a65c6577f71d9088b7
+op_kernel/tiling_key_radius.h    bytes=322     md5=617ecda0a215f355f7493123eb2fefc3
+
+===== TEMPLATE op_host/radius.cpp =====
+// Host侧Tiling实现
+#include "register/op_def_registry.h"
+#include "tiling/platform/platform_ascendc.h"
+
+#include "../op_kernel/radius_tiling.h"
+#include "../op_kernel/tiling_key_radius.h"
+
+namespace optiling {
+    static ge::graphStatus TilingFunc(gert::TilingContext *context) {
+        // 示例: 获取平台信息
+        auto platform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
+        int32_t num_cores_aiv = platform.GetCoreNumAiv();
+        uint64_t ub_size;
+        platform.GetCoreMemSize(platform_ascendc::CoreMemType::UB, ub_size);
+        // 示例: 获取算子输入数组信息
+        const gert::Tensor* tensor_x = context->GetRequiredInputTensor(0);
+        const gert::Tensor* tensor_y = context->GetRequiredInputTensor(1);
+        const gert::Tensor* tensor_ptr_x = context->GetRequiredInputTensor(2);
+        const gert::Tensor* tensor_ptr_y = context->GetRequiredInputTensor(3);
+        ge::DataType dtype_x = tensor_x->GetDataType(); // 获取数据类型
+        int dtype_size_x = ge::GetSizeByDataType(dtype_x); // 获取数据类型的字长
+        uint32_t length_x = tensor_x->GetShapeSize(); // 获取元素个数
+        uint32_t size_x = tensor_x->GetSize(); // 获取内存大小
+        // 示例: 获取算子输入属性
+        const gert::RuntimeAttrs *attrs = context->GetAttrs();
+        const float *attr_r = attrs->GetFloat(0);
+        const int64_t *attr_max_num_neighbors = attrs->GetInt(1);
+        const bool *attr_ignore_same_index = attrs->GetBool(2);
+        // 示例: 配置tiling key, 从而实现kernel侧不同数据类型/算法的区分
+        uint32_t DT_X = static_cast<uint32_t>(dtype_x);
+        ASCENDC_TPL_SEL_PARAM(context, DT_X);
+        // 示例: 计算tiling方案并填充tiling结构体
+        RadiusTilingData* tiling = context->GetTilingData<RadiusTilingData>();
+        tiling->length = length_x;
+        // 配置启动核数
+        context->SetBlockDim(num_cores_aiv);
+        // 配置workspace大小
+        size_t *currentWorkspace = context->GetWorkspaceSizes(1);
+        currentWorkspace[0] = 0;
+        return ge::GRAPH_SUCCESS;
+    }
+}  // namespace optiling
+
+namespace ge {
+    static graphStatus InferShape(gert::InferShapeContext *context) {
+        return GRAPH_SUCCESS;
+    }
+    static graphStatus InferDataType(gert::InferDataTypeContext *context) {
+        return ge::GRAPH_SUCCESS;
+    }
+}  // namespace ge
+
+namespace ops {
+    class Radius : public OpDef {
+    public:
+        explicit Radius(const char *name) : OpDef(name) {
+            this->Input("x")
+                .ParamType(REQUIRED)
+                .DataType({ge::DT_FLOAT, ge::DT_FLOAT16})
+                .Format({ge::FORMAT_ND, ge::FORMAT_ND});
+            this->Input("y")
+                .ParamType(REQUIRED)
+                .DataType({ge::DT_FLOAT, ge::DT_FLOAT16})
+                .Format({ge::FORMAT_ND, ge::FORMAT_ND});
+            this->Input("ptr_x")
+                .ParamType(REQUIRED)
+                .DataType({ge::DT_INT64, ge::DT_INT64})
+                .Format({ge::FORMAT_ND, ge::FORMAT_ND});
+            this->Input("ptr_y")
+                .ParamType(REQUIRED)
+                .DataType({ge::DT_INT64, ge::DT_INT64})
+                .Format({ge::FORMAT_ND, ge::FORMAT_ND});
+            this->Output("out")
+                .ParamType(REQUIRED)
+                .DataType({ge::DT_INT64, ge::DT_INT64})
+                .Format({ge::FORMAT_ND, ge::FORMAT_ND});
+            this->Attr("r").AttrType(OPTIONAL).Float(1.0);
+            this->Attr("max_num_neighbors").AttrType(OPTIONAL).Int(32);
+            this->Attr("ignore_same_index").AttrType(OPTIONAL).Bool();
+            this->SetInferShape(ge::InferShape).SetInferDataType(ge::InferDataType);
+            this->AICore()
+                .SetTiling(optiling::TilingFunc)
+                .AddConfig("ascend910b");
+        }
+    };
+    OP_ADD(Radius);
+}  // namespace ops

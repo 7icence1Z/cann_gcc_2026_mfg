@@ -1,0 +1,288 @@
+=== insert  A[3945:3944]  B[3945:3954]
+    3943| //     相位非 0 时整行标量（`kk <= 63` ⇒ 至多 63 次标量存，仍远快于整包回退）。
+    3944| //   探针一致性：DMA 分支必过 `RPAD`（`off%32==0 && len%32==0`），标量分支不过 DMA ⇒ 不产生 24 号读数。
+ +  3945| //   [v2172 · HARDEN-2] 本函数**不含任何 `SetFlag`/`WaitFlag`**。同步一律由调用点在写循环外包
+ +  3946| //   `PipeBarrier<PIPE_ALL>()`：进入前一道（等 `Cast`(V) 把 `row64` 写完，同时覆盖 V→MTE3 与
+ +  3947| //   V→S 两条跨队列依赖），出去后一道（等完本批全部 MTE3 写与 S 读，下一批 `Duplicate`/
+ +  3948| //   `Cast` 才动 `row32`/`row64`）。
+ +  3949| //   动机：原实现在内部用了 `MTE3_V(0)` / `V_S(0)` / `S_V(0)` 三个 **flag id 0**，与调用点的
+ +  3950| //   `V_MTE3(0)` / `MTE3_V(0)` **同 id 交替**，同 id 在不同阶段被不同队列复用 ⇒ 极易踩出悬空或
+ +  3951| //   错配 flag（真机表现为 `ACL error 507015`）。`PIPE_ALL` 是无 id 的全队列屏障，语义最强、
+ +  3952| //   无法错配，代价约 1~几十 cycle。
+ +  3953| //   标量尾改读 `src32`（`int32_t`）：`row32` 是 `Cast` 的**源**、标量通路可直接读，
+ +  3954| //   从而彻底避开 `LocalTensor<int64_t>::GetValue` 的历史风险面。
+    3945| __aicore__ inline void RadiusRow64Out(GlobalTensor<int64_t> gt, __gm__ int64_t *gp, int64_t off,
+    3946|                                       const LocalTensor<int64_t> &src, int32_t n) {
+
+=== replace  A[3946:3946]  B[3956:3957]
+    3944| //   探针一致性：DMA 分支必过 `RPAD`（`off%32==0 && len%32==0`），标量分支不过 DMA ⇒ 不产生 24 号读数。
+    3945| __aicore__ inline void RadiusRow64Out(GlobalTensor<int64_t> gt, __gm__ int64_t *gp, int64_t off,
+ -  3946|                                       const LocalTensor<int64_t> &src, int32_t n) {
+ +  3956|                                       const LocalTensor<int64_t> &src,
+ +  3957|                                       const LocalTensor<int32_t> &src32, int32_t n) {
+    3947|     const int32_t ph = (int32_t)((((uint64_t)gp + (uint64_t)off * 8ull) & 31ull) >> 3);
+    3948|     int32_t hd = 0;
+
+=== replace  A[3953:3954]  B[3964:3968]
+    3951|         RPAD(off * 8, (int64_t)hd * 8);
+    3952|         DataCopyPad(gt[(uint32_t)off], src, {1u, (uint32_t)(hd * 8), 0u, 0u, 0u});
+ -  3953|         SetFlag<HardEvent::MTE3_V>(0);
+ -  3954|         WaitFlag<HardEvent::MTE3_V>(0);
+ +  3964|         //   [v2172] 同一行内既有 DMA 前缀又有标量尾时，两者**共用同一个 32 B 块**
+ +  3965|         //   （`ph == 0` ⇒ 行首已 32 B 对齐，尾部 `[off+hd, off+n)` 落回同一 cacheline）⇒
+ +  3966|         //   必须等 MTE3 把 `[off, off+hd)` 落完再让标量存写尾部，否则是同址/同线写冲突。
+ +  3967|         //   成本：只在 `ph == 0`（1/4 行）且 `kk % 4 != 0` 时触发，全核合计 ≪ 1 µs。
+ +  3968|         if (hd < n) { PipeBarrier<PIPE_ALL>(); }
+    3955|     }
+    3956|     if (hd < n) {
+
+=== replace  A[3956:3963]  B[3970:3971]
+    3954|         WaitFlag<HardEvent::MTE3_V>(0);
+    3955|     }
+ -  3956|     if (hd < n) {
+ -  3957|         SetFlag<HardEvent::V_S>(0);
+ -  3958|         WaitFlag<HardEvent::V_S>(0);
+ -  3959|         for (int32_t e = hd; e < n; ++e) {
+ -  3960|             gp[off + (int64_t)e] = (int64_t)(int32_t)src.GetValue((uint32_t)e);
+ -  3961|         }
+ -  3962|         SetFlag<HardEvent::S_V>(0);
+ -  3963|         WaitFlag<HardEvent::S_V>(0);
+ +  3970|     for (int32_t e = hd; e < n; ++e) {
+ +  3971|         gp[off + (int64_t)e] = (int64_t)src32.GetValue((uint32_t)e);
+    3964|     }
+    3965| }
+
+=== replace  A[3992:3992]  B[4000:4000]
+    3990|     //   拿不到稳定 id（四个取法均失败）⇒ **宁可回退制量链，不拿错结果去判题**。
+    3991|     //   `kW` 形状仍由下面**逐字未改**的 `csr_legacy` 旧门决定（v2136 已判题 8/8 过）。
+ -  3992|     const bool kAny = ((DD == 2) && !FP16 && ((a.k & 7) == 0) && (a.k >= 1) && (a.k <= 63) &&
+ +  4000|     const bool kAny = ((DD == 2) && !FP16 && (a.k >= 1) && (a.k <= 63) &&
+    3993|                        (a.n >= 256) && (a.n <= 8192));
+    3994|     // [v2114] 两个判据必须分开（P4 验证 22 例 A==B 失败换来的）：
+
+=== replace  A[4133:4133]  B[4141:4141]
+    4131|                     //   取整顺序仍是 先零代价 `hi=0`(H 不搬) 再 `hi=1`、qs 从 nqA 递减 ——
+    4132|                     //   对 `!kW` 档 `stB==0` 且 `qsMin==nqA`，枚举值与父包**逐项相同**（c3/c4/c5 不动）。
+ -  4133|                     const int32_t qsMin = (kW && o1A) ? 0 : (int32_t)nqA;
+ +  4141|                     const int32_t qsMin = (int32_t)nqA;   // [v2166] `kW` 同样把查询面留在 o0：搬去 o1 会被阶段 5 的 o1 行写踩掉（阶段 5 内无屏障）
+    4134|                     for (int32_t qs = (int32_t)nqA; qs >= qsMin && !picked; --qs) {
+    4135|                         // [v2121 C6-2] kW 档允许把 4 个查询平面 (QX/QY/QJ/CN) 按 qs ∈ {4..0}
+
+=== insert  A[4917:4916]  B[4925:4925]
+    4915|                 int32_t rowBo = (int32_t)(((int32_t)RadiusCsrUB<DD>::pcap / 2) / kk8);
+    4916|                 if (rowBo < 1) { rowBo = 1; }
+ +  4925|                 if (rowBo >= 8) { rowBo &= ~7; }   // [v2172] 同律：批首址须让 `tb*4` 落 32 B
+    4917|                 LocalTensor<float> dB = u.dd;
+    4918|                 LocalTensor<float> tB = u.tmp;
+
+=== replace  A[4993:4993]  B[5002:5002]
+    4991|                             //   行为逐字节不变（它写 id，是父包既有口径，本包不动）。
+    4992|                             const int64_t ps = (int64_t)(qbase + q + tq);
+ -  4993|                             pCN[(uint32_t)(kW ? ps : qi)] = (float)(int32_t)cnt;
+ +  5002|                             pCN[(uint32_t)qi] = (float)(int32_t)cnt;      // [v2166] `gCN` 恒按查询 id 索引
+    4994|                             if (tq + 1 < nb) { PipeBarrier<PIPE_V>(); }
+    4995|                         }
+
+=== replace  A[5099:5099]  B[5108:5108]
+    5097|                     }
+    5098|                     }
+ -  5099|                     pCN[(uint32_t)(kW ? (int64_t)(qbase + q + tq) : qi)] = (float)(int32_t)cnt;
+ +  5108|                     pCN[(uint32_t)qi] = (float)(int32_t)cnt;      // [v2166] id 口径
+    5100|                     }   // tq
+    5101|                     }   // !spOK（qsArm / 标量路各自在批内补 -1，无需批尾二次 V→S）
+
+=== replace  A[5107:5111]  B[5116:5121]
+    5105|                     Cast(u.row64(), u.row32, RoundMode::CAST_NONE, (uint32_t)(nb * kk8));
+    5106|                     PipeBarrier<PIPE_V>();
+ -  5107|                     SetFlag<HardEvent::V_MTE3>(0);
+ -  5108|                     WaitFlag<HardEvent::V_MTE3>(0);
+ -  5109|                     for (int32_t tq = 0; tq < nb; ++tq) {
+ -  5110|                         const int64_t qi = (int64_t)(int32_t)u.qif.GetValue((uint32_t)(q + tq));
+ -  5111|                         if (kW) {
+ +  5116|                     if (kW) {
+ +  5117|                         //   [v2172 · HARDEN-2] `kW` 档：每批**进出各一道** `PIPE_ALL`，
+ +  5118|                         //   `RadiusRow64Out` 内部已无任何 flag（见其函数头注释）。
+ +  5119|                         PipeBarrier<PIPE_ALL>();          // Cast(V) -> MTE3 写 + S 读
+ +  5120|                         for (int32_t tq = 0; tq < nb; ++tq) {
+ +  5121|                             const int64_t qi = (int64_t)(int32_t)u.qif.GetValue((uint32_t)(q + tq));
+    5112|                             // [v2157 · KEYFIX2] 垫存区整个删除：`kW` 档直接逐行落盘到**全局查询 id**
+    5113|                             //   那一行（`qi` 就是 id，`u.qif` 只用来查 id，不再当槽位下标）。
+
+=== replace  A[5114:5115]  B[5124:5132]
+    5112|                             // [v2157 · KEYFIX2] 垫存区整个删除：`kW` 档直接逐行落盘到**全局查询 id**
+    5113|                             //   那一行（`qi` 就是 id，`u.qif` 只用来查 id，不再当槽位下标）。
+ -  5114|                             RadiusRow64Out(gO1, a.o1, qi * kk, u.row64()[(uint32_t)(tq * kk8)], (int32_t)kk);
+ -  5115|                         } else {
+ +  5124|                             RadiusRow64Out(gO1, a.o1, qi * kk, u.row64()[(uint32_t)(tq * kk8)],
+ +  5125|                                            u.row32[(uint32_t)(tq * kk8)], (int32_t)kk);
+ +  5126|                         }
+ +  5127|                         PipeBarrier<PIPE_ALL>();          // MTE3 写 + S 读 -> 下一批 V 写
+ +  5128|                     } else {
+ +  5129|                         SetFlag<HardEvent::V_MTE3>(0);
+ +  5130|                         WaitFlag<HardEvent::V_MTE3>(0);
+ +  5131|                         for (int32_t tq = 0; tq < nb; ++tq) {
+ +  5132|                             const int64_t qi = (int64_t)(int32_t)u.qif.GetValue((uint32_t)(q + tq));
+    5116|                             DataCopyPad(gO1[(uint32_t)(qi * kk)], u.row64()[(uint32_t)(tq * kk8)],
+    5117|                                         {1u, (uint32_t)(kk8 * 8), 0u, 0u, 0u});
+
+=== insert  A[5119:5118]  B[5136:5137]
+    5117|                                         {1u, (uint32_t)(kk8 * 8), 0u, 0u, 0u});
+    5118|                         }
+ +  5136|                         SetFlag<HardEvent::MTE3_V>(0);
+ +  5137|                         WaitFlag<HardEvent::MTE3_V>(0);
+    5119|                     }
+    5120|                     SetFlag<HardEvent::MTE3_V>(0);
+
+=== delete  A[5120:5121]  B[5139:5138]
+    5118|                         }
+    5119|                     }
+ -  5120|                     SetFlag<HardEvent::MTE3_V>(0);
+ -  5121|                     WaitFlag<HardEvent::MTE3_V>(0);
+    5122|                     q += nb;
+    5123|                 }       // while (q < qm)
+
+=== replace  A[5155:5155]  B[5172:5176]
+    5153|                     WaitFlag<HardEvent::V_MTE3>(0);
+    5154|                     if (kW) {
+ -  5155|                         RadiusRow64Out(gO1, a.o1, slot, u.row64(), (int32_t)kk);   // [v2157 · KEYFIX2]
+ +  5172|                         //   [v2172 · HARDEN-2] 单行写：本处即"写循环前后"，进出各一道 `PIPE_ALL`。
+ +  5173|                         //   外层 `V_MTE3`/`MTE3_V` 对**原位置保留**（两条臂都配平，不会悬空）。
+ +  5174|                         PipeBarrier<PIPE_ALL>();               // Cast(V) -> MTE3 写 + S 读
+ +  5175|                         RadiusRow64Out(gO1, a.o1, slot, u.row64(), u.row32, (int32_t)kk);   // [v2157 · KEYFIX2]
+ +  5176|                         PipeBarrier<PIPE_ALL>();               // MTE3 写 + S 读 -> 下一查询 V 写
+    5156|                     } else {
+    5157|                         DataCopyPad(gO1[(uint32_t)slot], u.row64(), {1u, (uint32_t)(kk8 * 8), 0u, 0u, 0u});
+
+=== replace  A[5159:5159]  B[5180:5180]
+    5157|                         DataCopyPad(gO1[(uint32_t)slot], u.row64(), {1u, (uint32_t)(kk8 * 8), 0u, 0u, 0u});
+    5158|                     }
+ -  5159|                     pCN[(uint32_t)(kW ? (int64_t)(qbase + q) : qi)] = (float)(int32_t)cnt;
+ +  5180|                     pCN[(uint32_t)qi] = (float)(int32_t)cnt;      // [v2166] id 口径
+    5160|                     SetFlag<HardEvent::MTE3_V>(0);
+    5161|                     WaitFlag<HardEvent::MTE3_V>(0);
+
+=== replace  A[5200:5200]  B[5221:5225]
+    5198|                     WaitFlag<HardEvent::V_MTE3>(0);
+    5199|                     if (kW) {
+ -  5200|                         RadiusRow64Out(gO1, a.o1, slot, u.row64(), (int32_t)kk);   // [v2157 · KEYFIX2]
+ +  5221|                         //   [v2172 · HARDEN-2] 单行写：本处即"写循环前后"，进出各一道 `PIPE_ALL`。
+ +  5222|                         //   外层 `V_MTE3`/`MTE3_V` 对**原位置保留**（两条臂都配平，不会悬空）。
+ +  5223|                         PipeBarrier<PIPE_ALL>();               // Cast(V) -> MTE3 写 + S 读
+ +  5224|                         RadiusRow64Out(gO1, a.o1, slot, u.row64(), u.row32, (int32_t)kk);   // [v2157 · KEYFIX2]
+ +  5225|                         PipeBarrier<PIPE_ALL>();               // MTE3 写 + S 读 -> 下一查询 V 写
+    5201|                     } else {
+    5202|                         DataCopyPad(gO1[(uint32_t)slot], u.row64(), {1u, (uint32_t)(kk8 * 8), 0u, 0u, 0u});
+
+=== replace  A[5204:5204]  B[5229:5229]
+    5202|                         DataCopyPad(gO1[(uint32_t)slot], u.row64(), {1u, (uint32_t)(kk8 * 8), 0u, 0u, 0u});
+    5203|                     }
+ -  5204|                     pCN[(uint32_t)(kW ? (int64_t)(qbase + q) : qi)] = (float)(int32_t)cnt;
+ +  5229|                     pCN[(uint32_t)qi] = (float)(int32_t)cnt;      // [v2166] id 口径
+    5205|                     SetFlag<HardEvent::MTE3_V>(0);
+    5206|                     WaitFlag<HardEvent::MTE3_V>(0);
+
+=== insert  A[5218:5217]  B[5243:5243]
+    5216|                 int32_t rowBe = (int32_t)(((int32_t)RadiusCsrUB<DD>::pcap / 2) / kk8);
+    5217|                 if (rowBe < 1) { rowBe = 1; }
+ +  5243|                 if (rowBe >= 8) { rowBe &= ~7; }   // [v2172] 同律：批首址须让 `tb*4` 落 32 B
+    5218|                 for (int32_t t0 = 0; t0 < qm; t0 += rowBe) {
+    5219|                     int32_t nb = qm - t0; if (nb > rowBe) { nb = rowBe; }
+
+=== insert  A[5226:5225]  B[5252:5252]
+    5224|                     SetFlag<HardEvent::V_MTE3>(0);
+    5225|                     WaitFlag<HardEvent::V_MTE3>(0);
+ +  5252|                     if (kW) { PipeBarrier<PIPE_ALL>(); }   // [v2172 · HARDEN-2] Cast(V) -> MTE3+S
+    5226|                     for (int32_t t = 0; t < nb; ++t) {
+    5227|                         const int64_t qi = (int64_t)(int32_t)u.qif.GetValue((uint32_t)(t0 + t));
+
+=== replace  A[5229:5229]  B[5256:5257]
+    5227|                         const int64_t qi = (int64_t)(int32_t)u.qif.GetValue((uint32_t)(t0 + t));
+    5228|                         if (kW) {
+ -  5229|                             RadiusRow64Out(gO1, a.o1, qi * kk, u.row64()[(uint32_t)(t * kk8)], (int32_t)kk);
+ +  5256|                             RadiusRow64Out(gO1, a.o1, qi * kk, u.row64()[(uint32_t)(t * kk8)],
+ +  5257|                                            u.row32[(uint32_t)(t * kk8)], (int32_t)kk);
+    5230|                         } else {
+    5231|                             DataCopyPad(gO1[(uint32_t)(qi * kk)], u.row64()[(uint32_t)(t * kk8)],
+
+=== replace  A[5234:5234]  B[5262:5262]
+    5232|                                         {1u, (uint32_t)(kk8 * 8), 0u, 0u, 0u});
+    5233|                         }
+ -  5234|                         pCN[(uint32_t)(kW ? (int64_t)(qbase + t0 + t) : qi)] = 0.0f;
+ +  5262|                         pCN[(uint32_t)qi] = 0.0f;                     // [v2166] id 口径
+    5235|                     }
+    5236|                     SetFlag<HardEvent::MTE3_V>(0);
+
+=== insert  A[5236:5235]  B[5264:5264]
+    5234|                         pCN[(uint32_t)(kW ? (int64_t)(qbase + t0 + t) : qi)] = 0.0f;
+    5235|                     }
+ +  5264|                     if (kW) { PipeBarrier<PIPE_ALL>(); }   // [v2172 · HARDEN-2] MTE3+S -> 下批 V
+    5236|                     SetFlag<HardEvent::MTE3_V>(0);
+    5237|                     WaitFlag<HardEvent::MTE3_V>(0);
+
+=== replace  A[5253:5254]  B[5282:5294]
+    5251|     if (rowB < 1) { rowB = 1; }
+    5252|     if (rowB > 64) { rowB = 64; }        // [v2051] 记账栈数组上界（`kk8 >= 32` ⇒ 实际上 <= 64，恒不触发）
+ -  5253|     //   [v2157 · KEYFIX3] 周期掩码 / `(rowB/qa)*qa` 量化 **都随 o0 批量写一起删除**：
+ -  5254|     //   `o0` 也改成逐行按 id 写（`RadiusRow64Out`），不再有「批首址要对齐」这回事。
+ +  5282|     //   [v2172 · 507015 KEYFIX] `rowB` 必须再向下对齐到 8 的倍数！！
+ +  5283|     //   理由：下面 L5295 `Gather(u.ppy, u.dd, rOffU, (uint32_t)(tb * 4), totN)` 的第 4 参数是
+ +  5284|     //   `u.dd` 的**字节基址**，Ascend 向量 `Gather` 要求 `srcBaseAddr` 是 32 B 整倍数。
+ +  5285|     //   `tb` 是 `rowB` 的整数倍 ⇒ 需要 `rowB * 4 % 32 == 0` ⇔ `rowB % 8 == 0`。
+ +  5286|     //   `pcap = 4096` 时 `rowB = 2048 / kk8`：`kk8 ∈ {8,16,24,32,64}` ⇒ 256/128/85/64/32 ⇒ 被 64 截断
+ +  5287|     //   后恒为 8 的倍数（且 `kk8=24` 的 85 也被截成 64）——**这正是 c3/c4/c5（kk8=64 ⇒ 32）从未炸的原因**；
+ +  5288|     //   而 `kk8 ∈ {40,48,56}`（k = 33..39 / 41..47 / 49..55）⇒ `rowB = 51 / 42 / 36`（**均非 8 的倍数**）
+ +  5289|     //   ⇒ `tb*4 = 204 / 168 / 144` ⇒ `Gather` 基址非 32 B 对齐 ⇒ 真机 `ACL error 507015`。
+ +  5290|     //   向下对齐只减少每批行数（51→48，−6 % 批数），零语义影响；顺带保证 `rb8 == rowB`
+ +  5291|     //   （L5282 的 `(rowB+7)&~7` 不再多铺 7 槽到 `u.raw`）。
+ +  5292|     if (rowB >= 8) { rowB &= ~7; }
+ +  5293|     //   [v2166] `kW` 的 `o0` 是**逐行按 id** 落盘（`RadiusRow64Out`），`!kW` 是整块按 id 落盘；
+ +  5294|     //   `qa` 量化仍保留，它只用于把批首址对齐到 32 B 以内的行相位（不是正确性前提）。
+    5255|     //   注：`kk8`（= `rst`，`!kW` 时 = `k`）恒为 8 的整数倍 ⇒ `kk8*8 % 64 == 0` ⇒ `o0` 每行基址天然
+    5256|     //   64 B 对齐，逐行写永远是纯 DMA（`hd == kk`，零标量尾巴）。
+
+=== replace  A[5269:5270]  B[5309:5310]
+    5267|    // [v2121 M2(a)] 阶段 6 向量化 out[0] 填充：预建 slot 坡道 u.ppx[r2*kk8 + s] = (float)s
+    5268|     //   与行号字节偏移表 u.ppj(int32)[r2*kk8 + s] = r2*4，批内 0 次标量 GetValue/SetValue/V_S。
+ -  5269|     //   [v2157 · KEYFIX3] `kW` 禁用 vecOut0：那条链把行号 `qifB` 取成「排序位置 `q0+tb+r2`」，
+ -  5270|     //   而 `out` 两个面都是**按查询 id** 索引的（见下面 A/B 差异）。`kW` 改走逐行标量构行 + 逐行写。
+ +  5309|     //   [v2166] `vecOut0` 对 `kW` 与 `!kW` **通用**：行号恒为 `q0+tb+r2`，`u.dd` 也恒按 id 取。
+ +  5310|     //   差异只剩落盘：`!kW` 整块 `DataCopyPad`，`kW` 逐行 `RadiusRow64Out`。
+    5271|     const bool vecOut0 = (rowB * kk8 <= 2048);
+    5272|     if (vecOut0) {
+
+=== replace  A[5326:5327]  B[5366:5368]
+    5324|             for (int32_t r2 = 0; r2 < nb; ++r2) {                    // 第一趟：只发向量写
+    5325|                 const int32_t cnt = (int32_t)(u.dd.GetValue((uint32_t)(tb + r2)) + 0.5f);
+ -  5326|                 const int64_t qi = kW ? (int64_t)(int32_t)u.qif.GetValue((uint32_t)r2)
+ -  5327|                                       : (q0 + tb + r2);
+ +  5366|                 //   [v2166] 本分支不可达（`rowB*kk8 <= 2048` 在 pcap=4096 下恒真，见 DESIGN §6.3）；
+ +  5367|                 //   此处 `u.qif` 是阶段 5 的残值（cell 局部窗口），任何情况下都不能当 id 读。
+ +  5368|                 const int64_t qi = q0 + tb + r2;
+    5328|                 int32_t c2 = cnt; if (c2 > kk8) { c2 = kk8; }
+    5329|                 const int32_t cntA = (c2 + 7) & ~7;                  // 向量写按 32 B 落盘 ⇒ 补到 8 的倍数
+
+=== replace  A[5346:5348]  B[5387:5402]
+    5344|             SetFlag<HardEvent::V_MTE3>(0);    // `Cast`(V) → `DataCopyPad`(MTE3) 跨队列，PIPE_V 管不到
+    5345|             WaitFlag<HardEvent::V_MTE3>(0);
+ -  5346|             RPAD((int64_t)(q0 + tb) * (int64_t)kk * 8, (int64_t)nb * (int64_t)kk8 * 8);
+ -  5347|             DataCopyPad(gO0[(uint32_t)((q0 + tb) * kk)], u.row64(),
+ -  5348|                         {1u, (uint32_t)(nb * kk8 * 8), 0u, 0u, 0u});
+ +  5387|             if (kW) {
+ +  5388|                 //   [v2166] `gCN` 已按 id 索引 ⇒ 本批就是 **id 连续块** [q0+tb, q0+tb+nb)，
+ +  5389|                 //   逐行落到 `o0 + id*kk`。行宽 `kk*8` 不是 32 B 整倍数（`kW` 的定义），
+ +  5390|                 //   整块 DMA 仅在相位 0 时合法 ⇒ 走 `RadiusRow64Out`（任意字节相位安全）。
+ +  5391|                 PipeBarrier<PIPE_ALL>();      // [v2172 · HARDEN-2] Cast(V) -> MTE3 写 + S 读
+ +  5392|                 for (int32_t r2 = 0; r2 < nb; ++r2) {
+ +  5393|                     RadiusRow64Out(gO0, a.o0, (int64_t)(q0 + tb + r2) * kk,
+ +  5394|                                    u.row64()[(uint32_t)(r2 * kk8)],
+ +  5395|                                    u.row32[(uint32_t)(r2 * kk8)], (int32_t)kk);
+ +  5396|                 }
+ +  5397|                 PipeBarrier<PIPE_ALL>();      // [v2172 · HARDEN-2] MTE3 写 + S 读 -> 下批 V 写
+ +  5398|             } else {
+ +  5399|                 RPAD((int64_t)(q0 + tb) * (int64_t)kk * 8, (int64_t)nb * (int64_t)kk8 * 8);
+ +  5400|                 DataCopyPad(gO0[(uint32_t)((q0 + tb) * kk)], u.row64(),
+ +  5401|                             {1u, (uint32_t)(nb * kk8 * 8), 0u, 0u, 0u});
+ +  5402|             }
+    5349|         }
+    5350|         SetFlag<HardEvent::MTE3_V>(0);        // 下一批 `Duplicate(row32)`/`Cast(row64)` 前必须等 MTE3 读完
+

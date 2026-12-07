@@ -1,0 +1,47 @@
+{
+ "kernel_md5": "D099E348DED4C0BFBE1AC078B6A677E3",
+ "ref_md5": "3FDCDA816CE866E4E122719D2524F237",
+ "rows": [],
+ "big": [
+  {
+   "tag": "big-c6like",
+   "n": 5120,
+   "m": 20480,
+   "d": 2,
+   "k": 16,
+   "bn": 40,
+   "dtype": "f32",
+   "okBP": true,
+   "okN": true,
+   "okGate": true,
+   "sumnq": 0,
+   "lch": 0,
+   "wsl": 8192,
+   "Lmax": 1,
+   "ubB": 24832,
+   "ubE": 24832,
+   "exp_wsl": 8192,
+   "exp_Lmax": 1
+  },
+  {
+   "tag": "big-c4like",
+   "n": 4096,
+   "m": 8192,
+   "d": 2,
+   "k": 64,
+   "bn": 40,
+   "dtype": "f32",
+   "okBP": true,
+   "okN": true,
+   "okGate": true,
+   "sumnq": 0,
+   "lch": 0,
+   "wsl": 4096,
+   "Lmax": 1,
+   "ubB": 74176,
+   "ubE": 74176,
+   "exp_wsl": 4096,
+   "exp_Lmax": 1
+  }
+ ]
+}

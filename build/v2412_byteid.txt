@@ -1,0 +1,7 @@
+[v2335-us4-fma] 用例 34/34 PASS | 排序链覆盖: Sort32>0 的用例 11 个；MrgSort>0 的用例 11 个；RadiusSortPoolG>0 的用例 11 个 | RESULT: PASS
+  父包 dump 已存 34 个 → build\v2412_base_out
+[v2412-c6scalrep] 用例 34/34 PASS | 排序链覆盖: Sort32>0 的用例 11 个；MrgSort>0 的用例 11 个；RadiusSortPoolG>0 的用例 11 个 | RESULT: PASS
+  本包 dump 34 个
+------------------------------------------------------------------------------------------------
+  逐字节比较：34 个 dump，不同 0 个
+RESULT: BYTE-IDENTICAL —— v2412-c6scalrep

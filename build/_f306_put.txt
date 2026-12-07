@@ -1,0 +1,6 @@
+ 154| __aicore__ inline void RadiusPut(__gm__ int64_t *o0, __gm__ int64_t *o1, int64_t s,
+ 155|                                  int64_t vi, int64_t vj,
+ 156|                                  int64_t a0, int64_t b0, int64_t a1, int64_t b1) {
+ 157|     if (s >= a0 && s < b0) { o0[s] = vi; }
+ 158|     if (s >= a1 && s < b1) { o1[s] = vj; }
+ 159| }

@@ -1,0 +1,28 @@
+{
+  "version": "1.0",
+  "generated": "2026-10-22",
+  "performance_snapshot": "2026-09-30",
+  "ge_supplement": "2026-10-21 / 2026-10-22",
+  "figures": 6,
+  "tables": 18,
+  "sources": {
+    "横向对比综合报告/README.md": "292a58f8442059c24a4eae6d70f773a15aca62274f69c03b88e8b50f0ede2752",
+    "横向对比综合报告/GE图模式验证结论.md": "c4d0155a64cb5eaa46455003778a3f07dafa186237a69720344abde387ec0ba6",
+    "横向对比综合报告/comparison_data.json": "52b2ea69f9452308cb3b821d08a8968a4d08f7b1247c7d0757ea71b8565c4f32",
+    "横向对比综合报告/01_performance_overview.png": "e5c12526468cf64448aa46cb413966e3f1b0f45020f339fa0d753defa0eb33a7",
+    "横向对比综合报告/02_efficiency_map.png": "fd7ce19e10f3b537e50a4dcbc434fcfdae51a92fc192fde97a80ae51710b4df7",
+    "横向对比综合报告/06_code_composition.png": "728ad1f35d2dd7335edfbf10df33ecaa5e55a7bfa6a532d183d442e141ff879a",
+    "横向对比综合报告/03_tuning_paths.png": "3be03aeae774df775d7255e6fc4f5c2f4decd97b879fa54e80b5ec4382ab47ae",
+    "横向对比综合报告/05_implementation_fidelity.png": "9d45ef148df7ce8c7b57a4f2a38065c9f8f6f7041cb81c0e07194a9d95b96fc2",
+    "横向对比综合报告/04_experience_heatmap.png": "5b9fc3af0af82b8ed5a1cdd17a473148a079f489948e1efd528d82385f8aeb24"
+  },
+  "outputs": {
+    "Ascend950_RMSNorm_七语言横向对比综合报告.docx": "b1aa5a5a5699b83ae0dd5b948d37f8949e1557821b084a69e4cda26fea8e3ae9",
+    "Ascend950_RMSNorm_七语言横向对比综合报告.pdf": "3e9e71f6b0c252ca57446980ca0968a2d463b6d10a4f2ac289e377d62e834b70"
+  },
+  "notes": [
+    "Word与PDF使用同一内容模型，独立排版，分页可能不同。",
+    "PDF嵌入中文字体；Word采用微软雅黑/Calibri。",
+    "原始README及XLSX未修改。"
+  ]
+}

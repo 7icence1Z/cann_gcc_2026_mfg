@@ -1,0 +1,32 @@
+﻿[build] D:\cann_gcc_2026_mfg\build\v2202_suite\_out\_csel_v2391-delB.exe  (433592 B)
+====================================================================================================
+c4-n24025-m7585-k64-f32      FAIL  lane=-1 vec=-1  (per-core: lane=-0 vec=-0.0)
+    [LOCAL] csrok=40 csrno=0 poolg=0 spok=0 gmsk=0
+    bar             21202   /核    530.0
+    fam:Adds         8040   /核    201.0
+    fam:Add          4920   /核    123.0
+    fam:Duplicate     2580   /核     64.5
+    gath              960   /核     24.0
+    fam:Sub           560   /核     14.0
+    fam:Maxs          480   /核     12.0
+    fam:Mins          480   /核     12.0
+    fam:Muls          240   /核      6.0
+    fam:Mul           240   /核      6.0
+    TRACKED         39702   (sum of tracked)
+    DIFF DIFF 247972 tok / q0..7584  q0[s0] got(-1,-1) gold(0,800); q0[s1] got(-1,-1) gold(0,934); q0[s2] got(-1,-1) gold(0,1429)
+====================================================================================================
+c6-n5184-m15232-k17-f32      FAIL  lane=-1 vec=-1  (per-core: lane=-0 vec=-0.0)
+    [LOCAL] csrok=40 csrno=0 poolg=0 spok=0 gmsk=478
+    bar             20327   /核    508.2
+    fam:Adds         9080   /核    227.0
+    fam:Add          4680   /核    117.0
+    fam:Duplicate     3943   /核     98.6
+    gath              880   /核     22.0
+    fam:Sub           560   /核     14.0
+    gmsk              480   /核     12.0
+    fam:Maxs          400   /核     10.0
+    fam:Mins          400   /核     10.0
+    fam:Mul           240   /核      6.0
+    fam:Muls          160   /核      4.0
+    TRACKED         41150   (sum of tracked)
+    DIFF DIFF 107612 tok / q0..15231  q0[s0] got(-1,-1) gold(0,893); q0[s1] got(-1,-1) gold(0,4478); q1[s0] got(-1,-1) gold(1,5182)

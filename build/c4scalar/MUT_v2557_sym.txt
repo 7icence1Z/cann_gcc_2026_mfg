@@ -1,0 +1,127 @@
+﻿[build] D:\cann_gcc_2026_mfg\build\v2202_suite\_out\_site_v2557mut2-c4scalar.exe (2443094 B)
+case c4-n24025-m7585-k64-f32  ok=PASS  ()
+SITEVEC vec=22591 bar=13278 dcc=558 gath=4341 dc=141379
+SITETOT get=158215 set=57835 getgm=0   站点数=68
+file:line                    kind    count   /query   func
+D:/cann_gcc_2026_mfg/radius.cpp:4565 SET     24025     3.17   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:4808 GET     24025     3.17   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:4839 GET     24025     3.17   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:4851 SET     24025     3.17   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:4567 GET     24025     3.17   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:4811 GET     24025     3.17   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:4567 GET     24025     3.17   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:4808 GET     24025     3.17   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/build/v2202_suite/_out/_tu_site_v2557mut2-c4scalar.cpp:256 GET     15170     2.00   void AscendC::Adds<float>(AscendC::LocalTensor<float>, Ascen
+D:/cann_gcc_2026_mfg/radius.cpp:3898 GET     10240     1.35   int RadiusSortCalib<2>(RadiusCsrUB<2>&, unsigned int&, Ascen
+D:/cann_gcc_2026_mfg/radius.cpp:4980 GET      9130     1.20   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:5200 GET      8778     1.16   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:4876 GET      7585     1.00   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:4873 GET      7585     1.00   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:4586 GET      7585     1.00   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:4887 SET      7585     1.00   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:4584 SET      7585     1.00   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:4873 GET      7585     1.00   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:5478 GET      7585     1.00   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:4586 GET      7585     1.00   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:4881 GET      7585     1.00   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:5355 GET      7574     1.00   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:3914 GET      5120     0.68   int RadiusSortCalib<2>(RadiusCsrUB<2>&, unsigned int&, Ascen
+D:/cann_gcc_2026_mfg/radius.cpp:3913 GET      5120     0.68   int RadiusSortCalib<2>(RadiusCsrUB<2>&, unsigned int&, Ascen
+D:/cann_gcc_2026_mfg/radius.cpp:4451 GET      5120     0.68   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:4453 GET      5120     0.68   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:4482 GET      3200     0.42   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:4483 GET      3200     0.42   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:5222 GET      2988     0.39   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:5684 SET      2560     0.34   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:5693 SET      1280     0.17   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:4948 GET      1059     0.14   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:4946 GET      1059     0.14   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:5181 GET      1018     0.13   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:5179 GET      1018     0.13   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:4125 SET       640     0.08   void RadiusCsrPrefixVec<2>(RadiusCsrUB<2>&, AscendC::LocalTe
+D:/cann_gcc_2026_mfg/radius.cpp:4135 SET       560     0.07   void RadiusCsrPrefixVec<2>(RadiusCsrUB<2>&, AscendC::LocalTe
+D:/cann_gcc_2026_mfg/radius.cpp:5457 GET       547     0.07   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:4909 GET       401     0.05   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:4915 GET       400     0.05   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:5457 SET       394     0.05   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:5458 GET       394     0.05   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:3976 SET       320     0.04   RadiusCsrGatherTab(int, AscendC::LocalTensor<int> const&, As
+D:/cann_gcc_2026_mfg/radius.cpp:3768 SET       320     0.04   RadiusSortTabs(AscendC::LocalTensor<int>&, AscendC::LocalTen
+D:/cann_gcc_2026_mfg/radius.cpp:3954 SET       225     0.03   void RadiusCsrLoadPts<2, false>(AscendC::LocalTensor<float> 
+D:/cann_gcc_2026_mfg/radius.cpp:3954 SET       225     0.03   void RadiusCsrLoadPts<2, false>(AscendC::LocalTensor<float> 
+D:/cann_gcc_2026_mfg/radius.cpp:3950 SET       225     0.03   void RadiusCsrLoadPts<2, false>(AscendC::LocalTensor<float> 
+D:/cann_gcc_2026_mfg/radius.cpp:3950 SET       225     0.03   void RadiusCsrLoadPts<2, false>(AscendC::LocalTensor<float> 
+D:/cann_gcc_2026_mfg/radius.cpp:5444 SET       173     0.02   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:5445 GET       173     0.02   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/build/v2202_suite/_out/_tu_site_v2557mut2-c4scalar.cpp:541 GET       120     0.02   void AscendC::DataCopyPad<float>(AscendC::LocalTensor<float>
+D:/cann_gcc_2026_mfg/radius.cpp:4159 SET        80     0.01   void RadiusCsrPrefixVec<2>(RadiusCsrUB<2>&, AscendC::LocalTe
+D:/cann_gcc_2026_mfg/radius.cpp:4159 GET        80     0.01   void RadiusCsrPrefixVec<2>(RadiusCsrUB<2>&, AscendC::LocalTe
+D:/cann_gcc_2026_mfg/radius.cpp:4470 SET        40     0.01   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:4466 SET        40     0.01   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:4467 SET        40     0.01   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:4466 SET        40     0.01   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:4468 SET        40     0.01   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:4465 SET        40     0.01   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:4467 SET        40     0.01   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:4468 SET        40     0.01   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+D:/cann_gcc_2026_mfg/radius.cpp:3893 GET        40     0.01   int RadiusSortCalib<2>(RadiusCsrUB<2>&, unsigned int&, Ascen
+D:/cann_gcc_2026_mfg/radius.cpp:3893 GET        40     0.01   int RadiusSortCalib<2>(RadiusCsrUB<2>&, unsigned int&, Ascen
+D:/cann_gcc_2026_mfg/radius.cpp:3954 SET        25     0.00   void RadiusCsrLoadPts<2, false>(AscendC::LocalTensor<float> 
+D:/cann_gcc_2026_mfg/radius.cpp:3954 SET        25     0.00   void RadiusCsrLoadPts<2, false>(AscendC::LocalTensor<float> 
+D:/cann_gcc_2026_mfg/radius.cpp:3950 SET        25     0.00   void RadiusCsrLoadPts<2, false>(AscendC::LocalTensor<float> 
+D:/cann_gcc_2026_mfg/radius.cpp:3950 SET        25     0.00   void RadiusCsrLoadPts<2, false>(AscendC::LocalTensor<float> 
+D:/cann_gcc_2026_mfg/radius.cpp:5365 GET        11     0.00   bool RadiusGlobalCSR<2, false, V2202Sync>(RadiusCoreArgs con
+---- 按行合并（次数降序）----
+D:/cann_gcc_2026_mfg/radius.cpp:4808    48050      6.33/query
+D:/cann_gcc_2026_mfg/radius.cpp:4567    48050      6.33/query
+D:/cann_gcc_2026_mfg/radius.cpp:4565    24025      3.17/query
+D:/cann_gcc_2026_mfg/radius.cpp:4839    24025      3.17/query
+D:/cann_gcc_2026_mfg/radius.cpp:4851    24025      3.17/query
+D:/cann_gcc_2026_mfg/radius.cpp:4811    24025      3.17/query
+D:/cann_gcc_2026_mfg/build/v2202_suite/_out/_tu_site_v2557mut2-c4scalar.cpp:256    15170      2.00/query
+D:/cann_gcc_2026_mfg/radius.cpp:4873    15170      2.00/query
+D:/cann_gcc_2026_mfg/radius.cpp:4586    15170      2.00/query
+D:/cann_gcc_2026_mfg/radius.cpp:3898    10240      1.35/query
+D:/cann_gcc_2026_mfg/radius.cpp:4980     9130      1.20/query
+D:/cann_gcc_2026_mfg/radius.cpp:5200     8778      1.16/query
+D:/cann_gcc_2026_mfg/radius.cpp:4876     7585      1.00/query
+D:/cann_gcc_2026_mfg/radius.cpp:4887     7585      1.00/query
+D:/cann_gcc_2026_mfg/radius.cpp:4584     7585      1.00/query
+D:/cann_gcc_2026_mfg/radius.cpp:5478     7585      1.00/query
+D:/cann_gcc_2026_mfg/radius.cpp:4881     7585      1.00/query
+D:/cann_gcc_2026_mfg/radius.cpp:5355     7574      1.00/query
+D:/cann_gcc_2026_mfg/radius.cpp:3914     5120      0.68/query
+D:/cann_gcc_2026_mfg/radius.cpp:3913     5120      0.68/query
+D:/cann_gcc_2026_mfg/radius.cpp:4451     5120      0.68/query
+D:/cann_gcc_2026_mfg/radius.cpp:4453     5120      0.68/query
+D:/cann_gcc_2026_mfg/radius.cpp:4482     3200      0.42/query
+D:/cann_gcc_2026_mfg/radius.cpp:4483     3200      0.42/query
+D:/cann_gcc_2026_mfg/radius.cpp:5222     2988      0.39/query
+D:/cann_gcc_2026_mfg/radius.cpp:5684     2560      0.34/query
+D:/cann_gcc_2026_mfg/radius.cpp:5693     1280      0.17/query
+D:/cann_gcc_2026_mfg/radius.cpp:4948     1059      0.14/query
+D:/cann_gcc_2026_mfg/radius.cpp:4946     1059      0.14/query
+D:/cann_gcc_2026_mfg/radius.cpp:5181     1018      0.13/query
+D:/cann_gcc_2026_mfg/radius.cpp:5179     1018      0.13/query
+D:/cann_gcc_2026_mfg/radius.cpp:5457      941      0.12/query
+D:/cann_gcc_2026_mfg/radius.cpp:4125      640      0.08/query
+D:/cann_gcc_2026_mfg/radius.cpp:4135      560      0.07/query
+D:/cann_gcc_2026_mfg/radius.cpp:3954      500      0.07/query
+D:/cann_gcc_2026_mfg/radius.cpp:3950      500      0.07/query
+D:/cann_gcc_2026_mfg/radius.cpp:4909      401      0.05/query
+D:/cann_gcc_2026_mfg/radius.cpp:4915      400      0.05/query
+D:/cann_gcc_2026_mfg/radius.cpp:5458      394      0.05/query
+D:/cann_gcc_2026_mfg/radius.cpp:3976      320      0.04/query
+D:/cann_gcc_2026_mfg/radius.cpp:3768      320      0.04/query
+D:/cann_gcc_2026_mfg/radius.cpp:5444      173      0.02/query
+D:/cann_gcc_2026_mfg/radius.cpp:5445      173      0.02/query
+D:/cann_gcc_2026_mfg/radius.cpp:4159      160      0.02/query
+D:/cann_gcc_2026_mfg/build/v2202_suite/_out/_tu_site_v2557mut2-c4scalar.cpp:541      120      0.02/query
+D:/cann_gcc_2026_mfg/radius.cpp:4466       80      0.01/query
+D:/cann_gcc_2026_mfg/radius.cpp:4467       80      0.01/query
+D:/cann_gcc_2026_mfg/radius.cpp:4468       80      0.01/query
+D:/cann_gcc_2026_mfg/radius.cpp:3893       80      0.01/query
+D:/cann_gcc_2026_mfg/radius.cpp:4470       40      0.01/query
+D:/cann_gcc_2026_mfg/radius.cpp:4465       40      0.01/query
+D:/cann_gcc_2026_mfg/radius.cpp:5365       11      0.00/query
+Σ站点 = 355232 = 46.83/query   (get+set 总量 216050 = 28.48/query)

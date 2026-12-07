@@ -1,0 +1,295 @@
+﻿diff --git a/ops/radius/v2058-t8-halo2d-ycast/op_kernel/radius.cpp b/ops/radius/v2062-csr-prefix/op_kernel/radius.cpp
+index 17bbdd09..dcc87200 100644
+--- a/ops/radius/v2058-t8-halo2d-ycast/op_kernel/radius.cpp
++++ b/ops/radius/v2062-csr-prefix/op_kernel/radius.cpp
+@@ -4373,4 +4373,113 @@ __aicore__ inline int32_t RadiusCsrCid(const float *mn, const float *iv, const i
+ }
+ 
++// [v2060] 每点 `DD` 列的**字节**偏移表：`tab[i] = i*DD*4`（`Gather` 的 `srcOffset` 是字节域）。
++//   `wk` 需 >= `3*nb` 个 int32 槽（坡道 / 2i / 4i 三段）。只用「8 个 `SetValue` + 倍长 `Adds<int32_t>`
++//   + `Add<int32_t>`」，与阶段 3 光环坡道（见 `RadiusGlobalCSR` 阶段 3）**同一个已在真机跑过的形态**
++//   ⇒ 不引入 `Muls<int32_t>`（v365 判题 RE）也不引入 int↔float `Cast`（v371 RE）。
++__aicore__ inline void RadiusCsrGatherTab(int32_t DDv, const LocalTensor<int32_t> &tab,
++                                          const LocalTensor<int32_t> &wk, int32_t nb) {
++    LocalTensor<int32_t> r = wk;
++    LocalTensor<int32_t> t2 = wk[nb];
++    LocalTensor<int32_t> t4 = wk[2 * nb];
++    for (int32_t j = 0; j < 8; ++j) { r.SetValue((uint32_t)j, j); }
++    PipeBarrier<PIPE_ALL>();                       // S 写坡道 -> V 倍长
++    for (int32_t sp = 8; sp < nb; sp <<= 1) {
++        Adds(r[sp], r[0], sp, (uint32_t)sp);       // r[sp..2sp) = r[0..sp) + sp
++        PipeBarrier<PIPE_V>();
++    }
++    Add(t2, r, r, (uint32_t)nb);                   PipeBarrier<PIPE_V>();   // 2i
++    Add(t4, t2, t2, (uint32_t)nb);                 PipeBarrier<PIPE_V>();   // 4i
++    Add(tab, t4, t4, (uint32_t)nb);                PipeBarrier<PIPE_V>();   // 8i
++    if (DDv == 3) { Add(tab, tab, t4, (uint32_t)nb); PipeBarrier<PIPE_V>(); }   // 12i
++}
++
++// [v2060] 三张**浮点**格号平面（`Gather` 3 次 + 每维 `Adds/Muls/Maxs/Mins` 各 4 条）。
++//   ⚠️ 与 v2048 的关键差别：**不做 `Cast(CAST_FLOOR)`** —— 本仓真机 0 次先例、v2060 明令禁用。
++//   ⇒ 平面停在「已夹到 [0, gn_d-1] 的浮点」，由调用方标量 `(int32_t)` 截断。值 >= 0 ⇒ 截断 == 向下取整；
++//   且 `Adds(px,px,-mn)`（等价于标量 `x-mn`）、`Muls`、`Maxs`、`Mins` 与 `RadiusCsrCid` 的标量算式**逐位同值**
++//   ⇒ 阶段 2 直方图与阶段 4 散布必然落在同一格（这是 cid 缓存方案的正确性前提）。
++__aicore__ inline void RadiusCsrCidPlanesF(int32_t DDv, const LocalTensor<float> &src,
++                                           const LocalTensor<uint32_t> &idxt,
++                                           const float *mn, const float *iv, const int32_t *gn,
++                                           int32_t len,
++                                           const LocalTensor<float> &px,
++                                           const LocalTensor<float> &py,
++                                           const LocalTensor<float> &pz) {
++    const uint32_t n = (uint32_t)len;
++    Gather(px, src, idxt, 0u, n);                        PipeBarrier<PIPE_V>();
++    Gather(py, src, idxt, 4u, n);                        PipeBarrier<PIPE_V>();
++    if (DDv == 3) { Gather(pz, src, idxt, 8u, n);        PipeBarrier<PIPE_V>(); }
++    Adds(px, px, -mn[0], n);                             PipeBarrier<PIPE_V>();
++    Muls(px, px, iv[0], n);                              PipeBarrier<PIPE_V>();
++    Maxs(px, px, 0.0f, n);                               PipeBarrier<PIPE_V>();
++    Mins(px, px, (float)(gn[0] - 1), n);                 PipeBarrier<PIPE_V>();
++    Adds(py, py, -mn[1], n);                             PipeBarrier<PIPE_V>();
++    Muls(py, py, iv[1], n);                              PipeBarrier<PIPE_V>();
++    Maxs(py, py, 0.0f, n);                               PipeBarrier<PIPE_V>();
++    Mins(py, py, (float)(gn[1] - 1), n);                 PipeBarrier<PIPE_V>();
++    if (DDv == 3) {
++        Adds(pz, pz, -mn[2], n);                         PipeBarrier<PIPE_V>();
++        Muls(pz, pz, iv[2], n);                          PipeBarrier<PIPE_V>();
++        Maxs(pz, pz, 0.0f, n);                           PipeBarrier<PIPE_V>();
++        Mins(pz, pz, (float)(gn[2] - 1), n);             PipeBarrier<PIPE_V>();
++    }
++}
++
++// [v2062] 阶段 3 的两条 O(C) 标量前缀循环 -> Hillis-Steele 偏移视图坐标扫描（`s=1,2,4` 走 `Gather`，`s>=8` 乒乓）。
++//   `src`/`pre` 是精确整数浮点（入场门收 `n <= 2^23`）⇒ `Cast(CAST_ROUND)` 与出厂 `(int32_t)(x+0.5f)` 逐位相同。
++template <int DD>
++__aicore__ inline void RadiusCsrPrefixVec(RadiusCsrUB<DD> &u, const LocalTensor<float> &src,
++                                          const LocalTensor<float> &pre,
++                                          LocalTensor<int32_t> offT,   // 按值传视图（S 侧要 SetValue）
++                                          const LocalTensor<int32_t> &myT,
++                                          const LocalTensor<int32_t> &totT, int32_t C) {
++    const int32_t c8 = (C + 7) & ~7;
++    const uint32_t n8 = (uint32_t)c8;
++    LocalTensor<float> A = u.ppx, B = u.ppy, E = u.ppz;   // 乒乓 + 中转
++    LocalTensor<int32_t> iA = u.ppj.template ReinterpretCast<int32_t>();   // 字节坡道 4p
++    LocalTensor<int32_t> iP = u.tmp.template ReinterpretCast<int32_t>();   // 平移下标
++#ifdef RADIUS_PROBE
++    RadiusProbeHook(10, 1);
++#endif
++    Duplicate(A, 0.0f, n8 + 8u);
++    PipeBarrier<PIPE_V>();
++    Adds(A, src, 0.0f, n8);
++    for (int32_t j = 0; j < 8; ++j) { iA.SetValue((uint32_t)j, j * 4); }
++    PipeBarrier<PIPE_ALL>();   // S 写坡道 -> V 读
++    for (int32_t sp = 8; sp < c8; sp <<= 1) {   // 倍长造坡道
++        const int32_t rn = ((c8 - sp) < sp) ? (c8 - sp) : sp;
++        Adds(iA[(uint32_t)sp], iA[0], (int32_t)(sp * 4), (uint32_t)rn);
++        PipeBarrier<PIPE_V>();
++    }
++    for (int32_t s = 1; s <= 4; s <<= 1) {   // 段内 8 lane
++        Adds(iP, iA, (int32_t)(-4 * s), n8);
++        PipeBarrier<PIPE_V>();
++        for (int32_t p = 0; p < s; ++p) { iP.SetValue((uint32_t)p, (int32_t)(c8 * 4)); }
++        PipeBarrier<PIPE_ALL>();   // S 改下标 -> V `Gather`
++        Gather(B, A, iP.template ReinterpretCast<uint32_t>(), 0u, n8);
++        PipeBarrier<PIPE_ALL>();
++        Add(A, A, B, n8);
++        PipeBarrier<PIPE_V>();
++    }
++    for (int32_t s = 8; s < c8; s <<= 1) {   // 段间：乒乓
++        Adds(B, A, 0.0f, (uint32_t)s);
++        PipeBarrier<PIPE_V>();
++        Add(B[(uint32_t)s], A[(uint32_t)s], A[0], (uint32_t)(c8 - s));
++        PipeBarrier<PIPE_V>();
++        Adds(A, B, 0.0f, n8);
++        PipeBarrier<PIPE_V>();
++    }
++    Sub(E, A, src, n8);
++    PipeBarrier<PIPE_V>();
++    Cast(offT, E, RoundMode::CAST_ROUND, C);
++    PipeBarrier<PIPE_V>();
++    Add(E, E, pre, n8);
++    PipeBarrier<PIPE_V>();
++    Cast(myT, E, RoundMode::CAST_ROUND, C);
++    Cast(totT, src, RoundMode::CAST_ROUND, C);
++    PipeBarrier<PIPE_ALL>();   // V 写 A -> S 读表尾
++    offT.SetValue((uint32_t)C, (int32_t)A.GetValue((uint32_t)(C - 1)));
++}
++
+ template <int DD, bool FP16, class SyncFn>
+ __aicore__ inline bool RadiusGlobalCSR(const RadiusCoreArgs &a, SyncFn syncAll) {
+@@ -4381,4 +4490,7 @@ __aicore__ inline bool RadiusGlobalCSR(const RadiusCoreArgs &a, SyncFn syncAll)
+     // [v2023] `pSJ` 把点号 j 存成 float（`(float)(int32_t)j`）⇒ 要求 `n <= 2^24`（超出交给通用臂）。
+     if (a.n > 16777216) { return false; }
++    // [v2062] 阶段 3 的前缀和改成 float32 向量扫描 ⇒ 要求「所有部分和都是精确整数」。
++    //   `count <= n`、`m <= 131072`（见上行门）⇒ 收 `n <= 2^23` 留 2× 余量（判定档 `n <= 65536` 不受影响）。
++    if (a.n > 8388608) { return false; }
+     if (a.k < 32 || (a.k & 7) != 0 || a.k > 2048) { return false; }
+     //   [v2045] DD==3 的整行写回缓冲 `row64` = `hits` 的 int64 视图，只有
+@@ -4470,11 +4582,17 @@ __aicore__ inline bool RadiusGlobalCSR(const RadiusCoreArgs &a, SyncFn syncAll)
+     DataCopyPadExtParams<float> padF = {false, 0, 0, 0.0f};
+ 
+-    // ================= 阶段 1：本核点集 bbox → bbox[bid] → sync#1 =================
++    // ================= 阶段 1：本核点集 bbox（**8 段 × 16 点抽样**）→ bbox[bid] → sync#1 =================
++    // [v2060] 从 v2048 移植（原为逐点全扫，n 大时是纯标量读）。为什么抽样安全：bbox 只决定
++    //   `cellSize_d = max(r, span_d/G)`，**语义**只靠两条 —— ① `RadiusCsrCid` 的夹取把任何界外点并进边格；
++    //   ② 两点距离 <= r ⇒ 坐标差/cs <= 1 ⇒ 取整后格号差 <= 1（夹取是 1-Lipschitz，仍 <= 1）
++    //   ⇒ 阶段 5 的 ±1 / 3×3 邻域**必然**覆盖全部命中。抽小了只是格子偏大（慢），不会漏。
++    //   若某维 span 抽到 gn<=2 或 <=0，`bad` 会让 40 核**一致**退回通用臂（正确但慢）。
++    //   口径：把 [p0,p1) 等分 8 段、每段起点相对 p0 对齐到 16 的倍数后连取 16 点 ⇒ 覆盖全区间（不是只扫前缀）。
+     float mnx = INF, mny = INF, mnz = INF, mxx = -INF, mxy = -INF, mxz = -INF;
+-    for (int64_t st = p0; st < p1; st += (int64_t)RadiusCsrUB<DD>::pblk) {
+-        const int64_t rem = p1 - st;
+-        const int32_t len = (int32_t)(rem < (int64_t)RadiusCsrUB<DD>::pblk ? rem : (int64_t)RadiusCsrUB<DD>::pblk);
+-        RadiusCsrLoadPts<DD, FP16>(u.raw, u.halves, a.x, st, len);
+-        for (int32_t t = 0; t < len; ++t) {
++    for (int32_t b8 = 0; b8 < 8; ++b8) {
++        const int64_t st = p0 + ((((int64_t)npt * (int64_t)b8) / 8LL) & ~(int64_t)15);
++        if (p1 - st < 16) { continue; }               // 尾段不足 16 点就跳过（绝不读 a.x 之外）
++        RadiusCsrLoadPts<DD, FP16>(u.raw, u.halves, a.x, st, 16);
++        for (int32_t t = 0; t < 16; ++t) {
+             const float vx = u.raw.GetValue((uint32_t)(t * DD + 0));
+             const float vy = u.raw.GetValue((uint32_t)(t * DD + 1));
+@@ -4553,4 +4671,29 @@ __aicore__ inline bool RadiusGlobalCSR(const RadiusCoreArgs &a, SyncFn syncAll)
+     }
+ 
++    // ===== [v2060] 阶段 2/4 的向量工作区（UB 零增长；逐条生命周期论证见 NOTES.md §3）=====
++    //   ① `cidP` = `u.dd` 的 int32 视图：点占前 `npt` 槽、查询接 `nq` 槽（阶段 2 写、阶段 4 读）。
++    //      ⚠️ 缓存基址**不能**从 0 起：DD==2 光环在阶段 3 把 `u.dd` 当**字节坡道** `4p` 写满 `[0, gpA)`
++    //      ⇒ 基址必须躲到 `gpA` 之后；非光环档阶段 3 完全不碰 `u.dd`，基址 = 0。
++    //      ⚠️ 也**不能**用 `u.ppy`：`hblk`（阶段 3 的 8 行直方图中转）铺在 `ppx..ppz` 上、DD==3 一直铺到
++    //      `ppj` ⇒ `ppy` 会被阶段 3 整个冲掉（这也是 v2048 把缓存放 `u.dd` 的原因，但 `u.dd` 在 v2058
++    //      的 DD==2 光环里被坡道占用 ⇒ 只能偏移基址，不能换 buffer）。
++    //   ② `cidTab` = `u.row32[3*pblk, 4*pblk)` 的 uint32 视图（512 条 * 4 B = 2 KB）。`u.row32` 只在阶段 5/6
++    //      用，阶段 2/3/4 全程无人碰 ⇒ 这里建一次就够用到阶段 4 的 fail-open 重算。
++    //   ③ 三张平面借 `u.tmp` / `u.hits` / `u.ppz` 的前 `pblk` 槽：都在本阶段**逐块**消费、不跨阶段。
++    //      阶段 3 的 `hblk` 会冲掉 `u.ppz`，但平面每块重算 ⇒ 无影响。
++    LocalTensor<int32_t> cidP = u.dd.template ReinterpretCast<int32_t>();
++    const int32_t cidBase = useHalo ? ((gp + 7) & ~7) : 0;      // 阶段 3 坡道占 [0, cidBase)
++    // 只在「点 + 查询的格号全装得下」时开缓存；装不下就整段回退成阶段 4 用平面重算（fail-open，语义不变）。
++    const bool cidCache = (npt + nq <= (int64_t)((int32_t)RadiusCsrUB<DD>::pcap - cidBase));
++    LocalTensor<int32_t> cidTabI = u.row32[3 * RadiusCsrUB<DD>::pblk];
++    LocalTensor<uint32_t> cidTab = cidTabI.template ReinterpretCast<uint32_t>();
++    RadiusCsrGatherTab(DD, cidTabI, u.row32, (int32_t)RadiusCsrUB<DD>::pblk);
++    LocalTensor<float> cidPX = u.tmp;
++    LocalTensor<float> cidPY = u.hits.template ReinterpretCast<float>();
++    LocalTensor<float> cidPZ = u.ppz;
++#ifdef RADIUS_PROBE
++    RadiusProbeHook(cidCache ? 8 : 9, 1);                      // 探针：本核走 cache / 走 fail-open 重算
++#endif
++
+     // ================= 阶段 2：点直方图 + 查询直方图 → sync#2 =================
+     Duplicate(u.cAcc, 0.0f, (uint32_t)C);
+@@ -4559,10 +4702,14 @@ __aicore__ inline bool RadiusGlobalCSR(const RadiusCoreArgs &a, SyncFn syncAll)
+         const int32_t len = (int32_t)(rem < (int64_t)RadiusCsrUB<DD>::pblk ? rem : (int64_t)RadiusCsrUB<DD>::pblk);
+         RadiusCsrLoadPts<DD, FP16>(u.raw, u.halves, a.x, st, len);
++        PipeBarrier<PIPE_V>();                      // DMA/Cast 写 raw -> V `Gather` 读
++        RadiusCsrCidPlanesF(DD, u.raw, cidTab, gmn, iv, gn, len, cidPX, cidPY, cidPZ);
++        PipeBarrier<PIPE_ALL>();                    // V 写三平面 -> S 读（下面逐点标量累计）
++        const int32_t pb0 = (int32_t)(st - p0);
+         for (int32_t t = 0; t < len; ++t) {
+-            const float vx = u.raw.GetValue((uint32_t)(t * DD + 0));
+-            const float vy = u.raw.GetValue((uint32_t)(t * DD + 1));
+-            const float vz = (DD == 3) ? u.raw.GetValue((uint32_t)(t * DD + 2)) : 0.0f;
+-            const int32_t cid = RadiusCsrCid(gmn, iv, gn, DD, vx, vy, vz);
++            const int32_t cid = (int32_t)cidPX.GetValue((uint32_t)t)
++                              + (int32_t)cidPY.GetValue((uint32_t)t) * gx
++                              + ((DD == 3) ? (int32_t)cidPZ.GetValue((uint32_t)t) * gxy : 0);
+             u.cAcc.SetValue((uint32_t)cid, u.cAcc.GetValue((uint32_t)cid) + 1.0f);
++            if (cidCache) { cidP.SetValue((uint32_t)(cidBase + pb0 + t), cid); }
+         }
+     }
+@@ -4574,4 +4721,5 @@ __aicore__ inline bool RadiusGlobalCSR(const RadiusCoreArgs &a, SyncFn syncAll)
+         const int32_t len = (int32_t)(rem < (int64_t)RadiusCsrUB<DD>::pblk ? rem : (int64_t)RadiusCsrUB<DD>::pblk);
+         RadiusCsrLoadPts<DD, FP16>(u.raw, u.halves, a.y, st, len);
++        const int32_t qb0 = (int32_t)(st - q0);
+         for (int32_t t = 0; t < len; ++t) {
+             const float vx = u.raw.GetValue((uint32_t)(t * DD + 0));
+@@ -4580,4 +4728,5 @@ __aicore__ inline bool RadiusGlobalCSR(const RadiusCoreArgs &a, SyncFn syncAll)
+             const int32_t cid = RadiusCsrCid(gmn, iv, gn, DD, vx, vy, vz);
+             u.qAcc.SetValue((uint32_t)cid, u.qAcc.GetValue((uint32_t)cid) + 1.0f);
++            if (cidCache) { cidP.SetValue((uint32_t)(cidBase + (int32_t)npt + qb0 + t), cid); }
+         }
+     }
+@@ -4600,16 +4749,6 @@ __aicore__ inline bool RadiusGlobalCSR(const RadiusCoreArgs &a, SyncFn syncAll)
+         }
+     }
+-    PipeBarrier<PIPE_ALL>();      // V 写 → S 读（下面逐格标量表）
+-    int32_t run = 0; int32_t mxTot = 0;
+-    for (int32_t c = 0; c < C; ++c) {
+-        const int32_t tot = (int32_t)(u.cAcc.GetValue((uint32_t)c) + 0.5f);
+-        const int32_t pre = (int32_t)(u.hrow.GetValue((uint32_t)c) + 0.5f);
+-        u.cOff.SetValue((uint32_t)c, run);
+-        u.cMy.SetValue((uint32_t)c, run + pre);
+-        u.cTot.SetValue((uint32_t)c, tot);
+-        if (tot > mxTot) { mxTot = tot; }
+-        run += tot;
+-    }
+-    u.cOff.SetValue((uint32_t)C, run);
++    PipeBarrier<PIPE_ALL>();      // V 写 `cAcc/hrow` → 向量前缀和读
++    RadiusCsrPrefixVec<DD>(u, u.cAcc, u.hrow, u.cOff, u.cMy, u.cTot, C);
+     // ===== [v2056 · 光环 1] 2D 3×3 邻域计数 `gHC` + 起始偏移 `gHO`（可分离 1D 卷积，无排序、无重复计数）=====
+     //   `H[c'] = Σ_{3×3} cnt = (cnt ** (1,1,1)_x) ** (1,1,1)_y`；实格摊在 padded (x+1,y+1)、守卫行列是 0
+@@ -4699,15 +4838,6 @@ __aicore__ inline bool RadiusGlobalCSR(const RadiusCoreArgs &a, SyncFn syncAll)
+         }
+     }
+-    PipeBarrier<PIPE_ALL>();      // V 写 → S 读（下面逐格标量表）
+-    run = 0;
+-    for (int32_t c = 0; c < C; ++c) {
+-        const int32_t tot = (int32_t)(u.qAcc.GetValue((uint32_t)c) + 0.5f);
+-        const int32_t pre = (int32_t)(u.hrow.GetValue((uint32_t)c) + 0.5f);
+-        u.qOff.SetValue((uint32_t)c, run);
+-        u.qMy.SetValue((uint32_t)c, run + pre);
+-        u.qTot.SetValue((uint32_t)c, tot);
+-        run += tot;
+-    }
+-    u.qOff.SetValue((uint32_t)C, run);
++    PipeBarrier<PIPE_ALL>();      // V 写 `qAcc/hrow` → 向量前缀和读
++    RadiusCsrPrefixVec<DD>(u, u.qAcc, u.hrow, u.qOff, u.qMy, u.qTot, C);
+ 
+     // ---- 池容量门（只读 sync#2 之后无人写过的全局直方图 ⇒ 40 核同值）+ 封口 #2b（无条件）----
+@@ -4715,5 +4845,5 @@ __aicore__ inline bool RadiusGlobalCSR(const RadiusCoreArgs &a, SyncFn syncAll)
+     const int32_t neig = (DD == 2) ? 9 : 27;
+     // ---- [v2020] 全局 `poolBad` 门已删除（拥挤格在阶段 5 逐格兜底）；屏障 #2b 保留 ⇒ 40 核一律 7 次 `SyncAll` ----
+-    (void)neig; (void)mxTot;
++    (void)neig;   // [v2062] `mxTot` 与 `run` 随两条标量前缀循环一起删除（原 `(void)mxTot` 也已成死名）
+     PipeBarrier<PIPE_ALL>();
+     // [v2038] **删掉 sync#2b**：阶段 3 之后到阶段 4 之前**没有任何 GM 写**，而阶段 3 的全部输入
+@@ -4739,9 +4869,18 @@ __aicore__ inline bool RadiusGlobalCSR(const RadiusCoreArgs &a, SyncFn syncAll)
+         const int32_t len = (int32_t)(rem < (int64_t)RadiusCsrUB<DD>::pblk ? rem : (int64_t)RadiusCsrUB<DD>::pblk);
+         RadiusCsrLoadPts<DD, FP16>(u.raw, u.halves, a.x, st, len);
++        if (!cidCache) {                            // fail-open：格号装不下 ⇒ 与阶段 2 同一条向量算式重算
++            PipeBarrier<PIPE_V>();
++            RadiusCsrCidPlanesF(DD, u.raw, cidTab, gmn, iv, gn, len, cidPX, cidPY, cidPZ);
++            PipeBarrier<PIPE_ALL>();
++        }
++        const int32_t pb0 = (int32_t)(st - p0);
+         for (int32_t t = 0; t < len; ++t) {
+             const float vx = u.raw.GetValue((uint32_t)(t * DD + 0));
+             const float vy = u.raw.GetValue((uint32_t)(t * DD + 1));
+             const float vz = (DD == 3) ? u.raw.GetValue((uint32_t)(t * DD + 2)) : 0.0f;
+-            const int32_t cid = RadiusCsrCid(gmn, iv, gn, DD, vx, vy, vz);
++            const int32_t cid = cidCache
++                ? cidP.GetValue((uint32_t)(cidBase + pb0 + t))
++                : ((int32_t)cidPX.GetValue((uint32_t)t) + (int32_t)cidPY.GetValue((uint32_t)t) * gx
++                   + ((DD == 3) ? (int32_t)cidPZ.GetValue((uint32_t)t) * gxy : 0));
+             const float fj = (float)(int32_t)(st + t);
+             // [v2056 · 光环 2] 每点写 9 个 padded 邻格（含守卫格）。本核 j 升序 × 核号升序 ⇒ 每格池严格 j 升序。
+@@ -4777,9 +4916,18 @@ __aicore__ inline bool RadiusGlobalCSR(const RadiusCoreArgs &a, SyncFn syncAll)
+         const int32_t len = (int32_t)(rem < (int64_t)RadiusCsrUB<DD>::pblk ? rem : (int64_t)RadiusCsrUB<DD>::pblk);
+         RadiusCsrLoadPts<DD, FP16>(u.raw, u.halves, a.y, st, len);
++        if (!cidCache) {                            // 同上：查询侧 fail-open
++            PipeBarrier<PIPE_V>();
++            RadiusCsrCidPlanesF(DD, u.raw, cidTab, gmn, iv, gn, len, cidPX, cidPY, cidPZ);
++            PipeBarrier<PIPE_ALL>();
++        }
++        const int32_t qb0 = (int32_t)(st - q0);
+         for (int32_t t = 0; t < len; ++t) {
+             const float vx = u.raw.GetValue((uint32_t)(t * DD + 0));
+             const float vy = u.raw.GetValue((uint32_t)(t * DD + 1));
+             const float vz = (DD == 3) ? u.raw.GetValue((uint32_t)(t * DD + 2)) : 0.0f;
+-            const int32_t cid = RadiusCsrCid(gmn, iv, gn, DD, vx, vy, vz);
++            const int32_t cid = cidCache
++                ? cidP.GetValue((uint32_t)(cidBase + (int32_t)npt + qb0 + t))
++                : ((int32_t)cidPX.GetValue((uint32_t)t) + (int32_t)cidPY.GetValue((uint32_t)t) * gx
++                   + ((DD == 3) ? (int32_t)cidPZ.GetValue((uint32_t)t) * gxy : 0));
+             const int32_t slot = (int32_t)u.qAcc.GetValue((uint32_t)cid);
+             u.qAcc.SetValue((uint32_t)cid, (float)(slot + 1));

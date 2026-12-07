@@ -1,0 +1,104 @@
+=== replace  base[2308:2309]  v2280[2308:2310]  (-1 +2)
+-     const bool segA = a.seg && (a.bx > 1) && (a.by > 0) && (DD == 2) && (!FP16) && (kk < 64) && (!gate322);
++     const bool segA = false;   // [v2266] v2136 夺路由致 c2 +0.45 us（21 读数 ≥7.10 vs 8 包 ≤6.90）；关掉即退回 RadiusRunSegVec
++     (void)gate322;            // [v2266] gate322 原本只被 segA 消费；segA 恒 false 后保留一次引用，防 -Wunused
+=== replace  base[2393:2395]  v2280[2394:2402]  (-2 +8)
+-     LocalTensor<uint32_t> ix   (TPosition::VECCALC, oIX,   NB);
+-     LocalTensor<int32_t>  ixs  (TPosition::VECCALC, oIX,   NB);
++     //   ===== [v2263 · 唯一变量] `ix`(uint32 字节偏移表) 与 `ixs`(int32 倍长源) 删除 =====
++     //   D=3 的解交错从 `Gather`（基址 0 B / 4 B / 8 B）改成三条三周期掩码 `GatherMask`：
++     //   掩码 p 只留交错流里 lane ≡ p (mod 3) 的位 ⇒ `GatherMask` 压实后就**按扫描序**抽出第 p 个分量，
++     //   与 `Gather` 的 `raw[3k + p]` 逐点相同，但不再需要偏移表（也不再需要它的倍长造表）。
++     //   落点复用原 `ix`/`ixs` 的 `oIX` 窗口（NB 字 = 8 KB / 16 KB，**零新增 UB**）：
++     //   三条一槽，槽距 MWUS 字（8 的倍数 ⇒ 32 B 对齐），最多 3 * MWUS <= 9 RetainNB/32 字，恒装得下。
++     constexpr uint32_t MWUS = ((((uint32_t)NB * 3u + 31u) >> 5) + 7u) & ~7u;   // 槽距（字）
++     LocalTensor<int32_t>  mk3  (TPosition::VECCALC, oIX,   NB);
+=== delete  base[2457:2458]  v2280[2464:2464]  (-1 +0)
+-     const int32_t st = (int32_t)(DD * 4);
+=== delete  base[2459:2460]  v2280[2465:2465]  (-1 +0)
+-         if constexpr (DD != 2) { ixs.SetValue((uint32_t)j, j * st); }
+=== insert  base[2461:2461]  v2280[2466:2486]  (-0 +20)
++     }
++     //   [v2263] 三条三周期掩码的 **3 字种子**（周期 = 3 字 = 96 lane，其余由下方倍长 `Adds` 铺开）：
++     //     lane L = 32w + b 置位 ⇔ (L - p) % 3 == 0。因 32 % 3 == 2，相位 p 的第 w 个字 = W[(w + p) % 3]，
++     //     W0 = 0x49249249 / W1 = 0x92492492 / W2 = 0x24924924。位序 LSB-first 由判题实证 `v653-bitscan` 钉死。
++     //   ⚠️ 种子不能更短、也不必更长：倍长是"把 [0,k) 平移到 [k,2k)"，只有 k % 3 == 0 时相位才对，
++     //     而 3 本身就是 3 的倍数 ⇒ **3 字就是最小自洽种子**。本段与 `RadiusBuildDeintMask<3>`
++     //     （L768-791，`v2015` 厚路径，判题 8/8 Pass）是同一构造，只把槽距换成 `MWUS`。
++     //     （第一版我曾用 8 字种子 ⇒ 8 % 3 == 2 ⇒ 从第 8 字起相位整错 ⇒ `c7-d3k8-f16` 红，本地门禁抓到；
++     //      随后用 24 字修好，但那是 8 与 3 的最小公倍数式的保守解，比本解贵 63 次 `SetValue` ≈ 0.25 µs。）
++     if constexpr (DD == 3) {
++         const uint32_t mwu = (nvu * 3u + 31u) >> 5;      // 每条掩码的字数（<= MWUS）
++         const uint32_t seed = (mwu < 24u) ? mwu : 24u;   // [v2276 audit] 24 字 = 96 B = 32 B 对齐且 3 的倍数（与 L778-787 同形，避免非 32 B 对齐的 Adds 目的地址 507035）
++         for (uint32_t j = 0; j < seed; ++j) {
++             for (uint32_t p = 0; p < 3u; ++p) {
++                 const uint32_t q = (j + p) % 3u;
++                 mk3.SetValue(p * MWUS + j,
++                              (q == 0u) ? (int32_t)0x49249249
++                                        : ((q == 1u) ? (int32_t)0x92492492 : (int32_t)0x24924924));
++             }
++         }
+=== delete  base[2483:2484]  v2280[2508:2508]  (-1 +0)
+-         if constexpr (DD != 2) { Adds(ixs[sp], ixs, (int32_t)sp * st, c8); }
+=== insert  base[2486:2486]  v2280[2510:2529]  (-0 +19)
++     }
++     //   [v2263] 三条掩码倍长铺开：3 字 → `mwu` 字，`nb = min(mwu - k, k)` 逐段翻倍。
++     //   循环形状**逐字照抄** `RadiusBuildDeintMask<3>`（L784-790，`v2015` 厚路径，判题 8/8 Pass）：
++     //   每个 k 都是 3 的倍数（3→6→12→24→48→…）⇒ 相位自洽。`Adds<int32_t>` 亦经判题证实
++     //   （`v719-tabdouble`：`Adds(ixi[L], ixi[0], L*st, m8)` 8/8 Pass）。
++     //   ⚠️ `nb` 不是 8 的倍数：向量写按 32 B 落盘、多写的尾部落在本槽 `[mwu, MWUS)` 死区（槽距 192 字、
++     //     32 B 对齐）⇒ 不会被下一条掩码读到。`v2015` 在厚路径上同样多写（那里落在相邻掩码头上，由下一张
++     //     的种子覆写）⇒ 这个"尾部溢出量"在真机上是已知行为，不是新风险。
++     if constexpr (DD == 3) {
++         const uint32_t mwu = (nvu * 3u + 31u) >> 5;      // 每条掩码的字数（<= MWUS）
++         uint32_t k = 24u;                                // 24 字 = 96 B (32 B 对齐)，倍长 24->48->96->192 恒 32 B 对齐
++         while (k < mwu) {
++             const uint32_t nb = ((mwu - k) < k) ? (mwu - k) : k;
++             Adds(mk3[k],             mk3,              (int32_t)0, (int32_t)nb);
++             Adds(mk3[MWUS + k],      mk3[MWUS],        (int32_t)0, (int32_t)nb);
++             Adds(mk3[MWUS * 2u + k], mk3[MWUS * 2u],   (int32_t)0, (int32_t)nb);
++             PipeBarrier<PIPE_V>();
++             k += nb;
++         }
+=== insert  base[2526:2526]  v2280[2569:2574]  (-0 +5)
++         //   ===== [v2263 · 唯一变量] 原 `Gather` x3（`ix` 字节偏移表 + `srcBaseAddr` 0/4/8）
++         //     -> 三周期掩码 `GatherMask` x3（压实 = 步长 3 抽取，按扫描序保序）=====
++         //   `GatherMask` 的形参表**没有** `srcBaseAddr`（这正是父包 D=3 当初用 `Gather` 的原因），
++         //   下面这 7 个实参逐字抄本文件里真机跑过的 D=2 三处（L2507/L2510 附近）：
++         //     7 个实参依次 = int32 dst / int32 src / uint32 掩码 / true / calCount / {1,1,0,0} / rsv
+=== replace  base[2531:2532]  v2280[2579:2580]  (-1 +1)
+-             if (DD == 3) { Duplicate(c2[pf], GRID_FAR, pfl); }
++             Duplicate(c2[pf], GRID_FAR, pfl);
+=== replace  base[2534:2537]  v2280[2582:2607]  (-3 +25)
+-         Gather(c0, raw, ix, 0u, nvu);
+-         Gather(c1, raw, ix, 4u, nvu);
+-         if (DD == 3) { Gather(c2, raw, ix, 8u, nvu); }
++         const uint32_t nacnt = nvu * (uint32_t)DD;       // 交错流 lane 数 = 3n（<= 3 * NB）
++         //   尾字清零：`nacnt` 不是 32 的倍数时，三条掩码最后一个字里 [lb, 32) 的位必须为 0。
++         //   否则若硬件按 256 B 块处理掩码，会把流外的 lane 也压进来（`rsvdCnt > nvu` ⇒ 越界写）。
++         //   `nvu` 为偶数时这条不触发（如 c8 的 n=2048），但 c7 的 n=1025 会 → 必须清。
++         const uint32_t mwu = (nacnt + 31u) >> 5;
++         const uint32_t lb  = nacnt & 31u;
++         if (lb != 0u) {
++             const int32_t keep = (int32_t)((1u << lb) - 1u);
++             PipeBarrier<PIPE_ALL>();                     // V(倍长铺掩码) -> S(改尾字)
++             for (uint32_t p = 0; p < 3u; ++p) {
++                 const int32_t wv = mk3.GetValue(p * MWUS + mwu - 1u) & keep;
++                 mk3.SetValue(p * MWUS + mwu - 1u, wv);
++             }
++             PipeBarrier<PIPE_ALL>();                     // S(改尾字) -> V(GatherMask 读掩码)
++         }
++         LocalTensor<int32_t> rawI = raw.template ReinterpretCast<int32_t>();
++         uint64_t rsv = 0;
++         GatherMask(c0.template ReinterpretCast<int32_t>(), rawI, mk3.template ReinterpretCast<uint32_t>(),
++                    true, nacnt, {1, 1, 0, 0}, rsv);
++         PipeBarrier<PIPE_V>();
++         GatherMask(c1.template ReinterpretCast<int32_t>(), rawI,
++                    mk3[MWUS].template ReinterpretCast<uint32_t>(), true, nacnt, {1, 1, 0, 0}, rsv);
++         PipeBarrier<PIPE_V>();
++         GatherMask(c2.template ReinterpretCast<int32_t>(), rawI,
++                    mk3[MWUS * 2u].template ReinterpretCast<uint32_t>(), true, nacnt, {1, 1, 0, 0}, rsv);
+=== replace  base[5098:5099]  v2280[5168:5170]  (-1 +2)
+-             const bool postS = spOK && (!useHalo) && (((DD) == 3) ? (qn <= 16) : (qn <= 8));
++             // [v2280] 仅对 c3（DD==2 && FP16）关掉 `postS`：c5 保留（qn<=16）、c4 保留（qn<=8）
++             const bool postS = spOK && (!useHalo) && (((DD) == 3 && qn <= 16u) || ((DD) == 2 && (!FP16) && qn <= 8u));

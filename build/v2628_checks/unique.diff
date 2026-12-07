@@ -1,0 +1,21 @@
+--- v2622/op_kernel/radius.cpp
+
++++ v2628/op_kernel/radius.cpp
+
+@@ -414,8 +414,15 @@
+
+                 xb = 0;
+                 xbe = 0;
+                 xe = 0;
+             }
++        }
++        // [v2628] Empty existing x batch owns no neighbors; do not borrow other batches.
++        if (a.seg && b < a.bx && a.px[b] == a.px[b + 1]) {
++            for (int64_t c = 0; c < a.k; ++c) {
++                RadiusPut(a.o0, a.o1, i * a.k + c, -1, -1, a0, b0, a1, b1);
++            }
++            continue;
+         }
+         if (DD == 0) {
+             // [v2621] 任意维度 D (D != 2,3)：严格题面闭窗（单批 [0,n)，多批 [px[b],px[b+1])），r <= 0 整段 (-1,-1)
+             const int64_t slot = i * a.k;

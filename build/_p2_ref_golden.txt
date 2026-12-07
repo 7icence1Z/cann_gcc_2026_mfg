@@ -1,0 +1,283 @@
+  564 def golden(case, cell):
+  565     """Reference output for one semantics cell.
+  566 
+  567     Returns an int64 array of shape (2, M*K).  ``cell`` is a MATRIX entry, a
+  568     MATRIX cell name, or an equivalent dict (missing keys fall back to
+  569     DEFAULT_CELL).
+  570     """
+  571     c = _norm_cell(cell)
+  572     x, y = _as_case_arrays(case)
+  573     n, dim = int(x.shape[0]), int(x.shape[1])
+  574     m = int(y.shape[0])
+  575     k = int(case.k)
+  576     if k < 0:
+  577         raise ValueError('k (max_num_neighbors) must be >= 0')
+  578     px = np.ascontiguousarray(case.ptr_x, dtype=np.int64).reshape(-1)
+  579     py = np.ascontiguousarray(case.ptr_y, dtype=np.int64).reshape(-1)
+  580     out = np.full((2, m * k), FILL, dtype=np.int64)
+  581     if out.shape[1] == 0:
+  582         return out
+  583     # degenerate pointer arrays: interpret as a single batch [0, len)
+  584     if px.size < 2:
+  585         px = np.array([0, n], dtype=np.int64)
+  586     if py.size < 2:
+  587         py = np.array([0, m], dtype=np.int64)
+  588     _check_ptr(px, n, 'ptr_x')
+  589     _check_ptr(py, m, 'ptr_y')
+  590     bx = int(px.size) - 1
+  591     by = int(py.size) - 1
+  592     if n == 0 or k == 0:
+  593         return out
+  594     with np.errstate(over='ignore', invalid='ignore', under='ignore'):
+  595         r32 = np.float32(case.r)
+  596         if not (float(r32) > 0.0):
+  597             # r <= 0 (or NaN, which is invalid input anyway) -> no hits at all
+  598             return out
+  599         r2 = np.float32(r32 * r32)
+  600 
+  601     window = c['window']
+  602     excl = c['excl']
+  603     if excl == 'attr':
+  604         excl = 'global' if case.ignore_same else 'none'
+  605     elif excl == 'attrlocal':
+  606         excl = 'local' if case.ignore_same else 'none'
+  607     jframe = c['jframe']
+  608     order = c['order']
+  609     beyond = c['beyond']
+  610     # [v225] boundary band: 'le' = d2 <= r*r (the statement's own wording, L256 /
+  611     # L279, and what every package built so far uses) / 'lt' = d2 < r*r (what
+  612     # gcw L83, ty1202 L308, zhouzirui L200 wrote).  Only reachable through a cell
+  613     # that sets band='lt'; every pre-existing cell keeps 'le' by default.
+  614     band = c.get('band', 'le')
+  615     px_last = bx - 1
+  616 
+  617     # Which y batch owns query i?
+  618     #   'py'    : empty y batches own no query at all; this is the natural
+  619     #             "last b with ptr_y[b] <= i" rule.
+  620     #   'equal' : the M queries are split into By equal chunks, b = i*By//M;
+  621     #             ptr_y is only the local-exclusion offset py[b].
+  622     if c['batch'] == 'equal':
+  623         b_of_i = (np.arange(m, dtype=np.int64) * by) // m
+  624     elif c['batch'] == 'px':
+  625         b_of_i = np.searchsorted(px, np.arange(m, dtype=np.int64),
+  626                                  side='right') - 1
+  627         np.clip(b_of_i, 0, bx - 1, out=b_of_i)
+  628     else:
+  629         b_of_i = np.searchsorted(py, np.arange(m, dtype=np.int64),
+  630                                  side='right') - 1
+  631         np.clip(b_of_i, 0, by - 1, out=b_of_i)
+  632 
+  633     for i in range(m):
+  634         b = int(b_of_i[i])
+  635         if b >= bx:
+  636             if beyond == 'empty':
+  637                 continue
+  638             # [v316] 'full' = the kernel's new TP1-path branch (xb = 0, xe = n,
+  639             # xbe = 0) => the whole array with origin ptr_x[0] = 0, i.e. b_eff = 0.
+  640             b_eff = 0 if beyond == 'full' else px_last
+  641         else:
+  642             b_eff = b
+  643         # [v200] scan start pointer: 'px' = ptr_x[b_eff] for every pre-existing
+  644         # cell; 'py' = ptr_y[b_eff] clamped to n (the pystart hypothesis);
+  645         # 'pxnext' = [v232] ptr_x[b_eff + 1] (one batch later; n when
+  646         # b_eff + 1 == bx, since ptr_x[Bx] = n per L267/L268).  The
+  647         # local exclusion / local row1 origins use the same pointer.
+  648         if c['start'] == 'py':
+  649             xf = int(py[b_eff])
+  650         elif c['start'] == 'pxnext':
+  651             # [v232] bx == 1 is the kernel's own gate (args_.seg = (bx > 1)):
+  652             # the xb block is skipped entirely, so the origin stays 0 -- with
+  653             # ptr_x = [0, N] that is the same scan order as pxnext (= N) but a
+  654             # different local-exclusion origin, and only this form is
+  655             # bit-identical to the v232 kernel.  See NOTES §1.
+  656             if bx > 1:
+  657                 xf = int(px[b_eff + 1]) if (b_eff + 1) < bx else int(n)
+  658             else:
+  659                 xf = 0
+  660         else:
+  661             xf = int(px[b_eff])
+  662         if xf > n:
+  663             xf = n
+  664         seq = None
+  665         if window == 'wrap':
+  666             # [v218] H_wrap: cover the WHOLE point array (coverage identical to
+  667             # 'full'), but open the scan at xf and wrap around:
+  668             #   xf, xf+1, ..., n-1, 0, 1, ..., xf-1
+  669             # Identical to 'full' whenever xf == 0, which is exactly the
+  670             # single-batch case (ptr_x = [0, N]).
+  671             s0 = xf if xf > 0 else 0
+  672             if s0 > n:
+  673                 s0 = n
+  674             seq = np.concatenate((np.arange(s0, n, dtype=np.int64),
+  675                                   np.arange(0, s0, dtype=np.int64)))
+  676             j0, j1 = 0, n
+  677         else:
+  678             if window == 'full':
+  679                 j0, j1 = 0, n
+  680             elif window == 'suffix':
+  681                 j0, j1 = xf, n
+  682             else:  # 'closed'
+  683                 j0, j1 = xf, int(px[b_eff + 1])
+  684             if j0 < 0:
+  685                 j0 = 0
+  686             if j1 > n:
+  687                 j1 = n
+  688             if j1 <= j0:
+  689                 continue
+  690         if seq is None:
+  691             seq = np.arange(j0, j1, dtype=np.int64)
+  692         xs = x[seq]
+  693         d2 = np.zeros(j1 - j0, dtype=np.float32)
+  694         yi = y[i]
+  695         for dd in range(dim):
+  696             t = xs[:, dd] - yi[dd]  # float32
+  697             d2 += t * t             # float32, sequential over dimensions
+  698         jj = np.flatnonzero((d2 < r2) if band == 'lt' else (d2 <= r2))
+  699         if jj.size == 0:
+  700             continue
+  701         if order in ('dist', 'distidx'):
+  702             jj = jj[np.argsort(d2[jj], kind='stable')]  # ties -> ascending j
+  703         abs_j = seq[jj]
+  704         if excl == 'global':
+  705             abs_j = abs_j[abs_j != i]
+  706         elif excl == 'local':
+  707             abs_j = abs_j[(abs_j - xf) != (i - py[b])]
+  708         if abs_j.size == 0:
+  709             continue
+  710         if abs_j.size > k:
+  711             # [v233] trunc: 'first' (default, every pre-existing cell) keeps the
+  712             # first K hits in scan order; 'last' keeps the tail (numpy hits[-k:]).
+  713             # <= k hits are unaffected, so the two agree on every sparse query.
+  714             if c.get('trunc', 'first') == 'last':
+  715                 abs_j = abs_j[-k:]
+  716             else:
+  717                 abs_j = abs_j[:k]
+  718         if order in ('distidx', 'scanidx'):
+  719             abs_j = np.sort(abs_j)  # emit the selected set in ascending j
+  720         vals = abs_j if jframe == 'global' else abs_j - xf
+  721         # [v234] 'local' slot base = batch-local query index (row0 still global i);
+  722         # yb mirrors the kernel's gated offset: ptr_y[b] only when Bx > 1.
+  723         if c.get('slots', 'global') == 'local':
+  724             yb_s = int(py[b]) if bx > 1 else 0
+  725             base = (i - yb_s) * k
+  726             if base < 0:
+  727                 base = 0    # out of contract (ptr_y[0] > 0); the kernel would
+  728                             # write before the buffer -- see NOTES §1.4
+  729         else:
+  730             base = i * k
+  731         out[0, base:base + abs_j.size] = i
+  732         out[1, base:base + abs_j.size] = vals
+  733     return out
+  734 
+  735 
+  736 def _golden_bruteforce(case, cell):
+  737     """Dead-simple scalar re-implementation, used only by --selftest.
+  738 
+  739     Written independently of golden() (python loops over every pair, no numpy
+  740     vectorisation of the distance) so that a vectorisation bug cannot hide.
+  741     """
+  742     c = _norm_cell(cell)
+  743     x, y = _as_case_arrays(case)
+  744     n, dim = int(x.shape[0]), int(x.shape[1])
+  745     m = int(y.shape[0])
+  746     k = int(case.k)
+  747     px = np.ascontiguousarray(case.ptr_x, dtype=np.int64).reshape(-1)
+  748     py = np.ascontiguousarray(case.ptr_y, dtype=np.int64).reshape(-1)
+  749     if px.size < 2:
+  750         px = np.array([0, n], dtype=np.int64)
+  751     if py.size < 2:
+  752         py = np.array([0, m], dtype=np.int64)
+  753     bx = int(px.size) - 1
+  754     by = int(py.size) - 1
+  755     out = np.full((2, m * k), FILL, dtype=np.int64)
+  756     if out.shape[1] == 0 or n == 0 or k == 0:
+  757         return out
+  758     with np.errstate(over='ignore', invalid='ignore', under='ignore'):
+  759         r32 = np.float32(case.r)
+  760         if not (float(r32) > 0.0):
+  761             return out
+  762         r2 = np.float32(r32 * r32)
+  763     excl = c['excl']
+  764     if excl == 'attr':
+  765         excl = 'global' if case.ignore_same else 'none'
+  766     elif excl == 'attrlocal':
+  767         excl = 'local' if case.ignore_same else 'none'
+  768     for i in range(m):
+  769         if c['batch'] == 'equal':
+  770             b = (i * by) // m                # equal split of the query range
+  771         elif c['batch'] == 'px':
+  772             b = int(np.searchsorted(px, i, side='right')) - 1   # L254 parenthesis
+  773             b = min(max(b, 0), bx - 1)
+  774         else:
+  775             b = int(np.searchsorted(py, i, side='right')) - 1
+  776             b = min(max(b, 0), by - 1)
+  777         if b >= bx:
+  778             if c['beyond'] == 'empty':
+  779                 continue
+  780             b_eff = 0 if c['beyond'] == 'full' else bx - 1   # [v316] see golden()
+  781         else:
+  782             b_eff = b
+  783         # [v200] scan start pointer; see golden() for the same three lines.
+  784         if c['start'] == 'py':
+  785             xf = int(py[b_eff])
+  786         elif c['start'] == 'pxnext':        # [v232], same bx == 1 gate as golden()
+  787             if bx > 1:
+  788                 xf = int(px[b_eff + 1]) if (b_eff + 1) < bx else int(n)
+  789             else:
+  790                 xf = 0
+  791         else:
+  792             xf = int(px[b_eff])
+  793         if xf > n:
+  794             xf = n
+  795         if c['window'] == 'wrap':
+  796             s0 = max(0, min(xf, n))
+  797             js = list(range(s0, n)) + list(range(0, s0))
+  798         else:
+  799             if c['window'] == 'full':
+  800                 j0, j1 = 0, n
+  801             elif c['window'] == 'suffix':
+  802                 j0, j1 = xf, n
+  803             else:
+  804                 j0, j1 = xf, int(px[b_eff + 1])
+  805             js = list(range(max(j0, 0), min(j1, n)))
+  806         hits = []
+  807         for j in js:
+  808             acc = np.float32(0.0)
+  809             for dd in range(dim):
+  810                 t = np.float32(x[j, dd]) - np.float32(y[i, dd])
+  811                 acc = np.float32(acc + np.float32(t * t))
+  812             if not bool((acc < r2) if c.get('band', 'le') == 'lt' else (acc <= r2)):
+  813                 continue
+  814             if excl == 'global' and j == i:
+  815                 continue
+  816             if excl == 'local' and (j - xf) == (i - int(py[b])):
+  817                 continue
+  818             hits.append((acc, j))
+  819         if c['order'] in ('dist', 'distidx'):
+  820             hits.sort(key=lambda p: (float(p[0]), p[1]))
+  821         # [v233] same trunc rule as golden(): 'first' = hits[:k] (default),
+  822         # 'last' = hits[-k:]; a query with <= k hits is identical either way.
+  823         if c.get('trunc', 'first') == 'last':
+  824             hits = hits[-k:] if k > 0 else []
+  825         else:
+  826             hits = hits[:k]
+  827         if c['order'] in ('distidx', 'scanidx'):
+  828             hits.sort(key=lambda p: p[1])       # emit in ascending j
+  829         # [v234] 'local' slot base: same rule as golden(), written out scalar so
+  830         # the two implementations stay independent (ascending i => later wins).
+  831         yb_s = int(py[b]) if bx > 1 else 0
+  832         slot0 = ((i - yb_s) * k) if c.get('slots', 'global') == 'local' else i * k
+  833         if slot0 < 0:
+  834             slot0 = 0    # same out-of-contract clamp as golden()
+  835         for s, (_, j) in enumerate(hits):
+  836             slot = slot0 + s
+  837             out[0, slot] = i
+  838             out[1, slot] = j if c['jframe'] == 'global' else j - xf
+  839     return out
+  840 
+  841 
+  842 # --------------------------------------------------------------------------
+  843 # deterministic case generation
+  844 # --------------------------------------------------------------------------
+  845 
+  846 def _equal_counts(n, b):

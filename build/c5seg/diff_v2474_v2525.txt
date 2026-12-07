@@ -1,0 +1,142 @@
+--- 
++++ 
+@@ -1257,12 +1257,24 @@
+         dst.SetValue(k, dst.GetValue(k) + v);
+     }
+ }
+ }
+ #endif
+ 
++#ifdef V2524_C6SEG_PROBE
++// ===== [v2524-c6seg] 活性证据计数器（与 v2007 C3AN 探针同款静态计数）=====
++static long long g_v2524_launch  = 0;   // 进入本臂次数（判题拓扑 bn=40 ⇒ 40）
++static long long g_v2524_seg     = 0;   // 段数 = 外层 `qoff` 迭代次数
++static long long g_v2524_prefill = 0;   // 段级 `-1` 预填次数（断言 == g_v2524_seg）
++static long long g_v2524_patch   = 0;   // 标量补丁次数（断言 == g_v2524_nh）
++static long long g_v2524_nh      = 0;   // Σ 压实命中数（= 写出的命中槽数）
++static long long g_v2524_trunc   = 0;   // 被 kk 截掉的槽数（>0 说明 first-K 截断真跑过）
++static long long g_v2524_dcp     = 0;   // `DataCopyPad` 发数（每段 = 2×ceil(cnslot/WSLOT4)）
++static long long g_v2524_queries = 0;   // 本臂处理查询总数
++static long long g_v2524_loopop  = 0;   // 查询循环内执行的向量 op 数（本包应为 1/查询 = GatherMask）
++#endif
+ template <int DD, bool FP16, typename HT = half>
+ __aicore__ __attribute__((noinline)) bool RadiusTile4Scan(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+                                      int64_t a0, int64_t b0, int64_t a1, int64_t b1) {
+     if constexpr (DD != 2) {
+         return false;   // D=3 一格不碰（c1/c5/c7 原样走父包路径）
+     } else {
+@@ -1604,38 +1616,71 @@
+                 }
+                 PipeBarrier<PIPE_V>();
+                 SetFlag<HardEvent::V_MTE2>(1);   // 本块向量读完 raw -> 下一块 MTE2 才可覆盖
+                 WaitFlag<HardEvent::V_MTE2>(1);
+             }
+ 
+-            // ================= [v2063 · 本包唯一变量] 段末整行装配：池 -> 压实 -> Cast(int64) -> 行 =========
+-            PipeBarrier<PIPE_ALL>();
++            // ================= [v2524 · 本包唯一机制变量] 段内只装一次行 =================
++            //  父包（v2063 起）：**每查询** 7 条向量 op 整行装配
++            //      （Duplicate×3 + GatherMask×2 + Cast×2，中间 6 道 PipeBarrier<PIPE_V>）
++            //      ⇒ `cnq = 32` 查询 × 7 = 224 条向量 op / 段（c6 每查询均摊 ≈ 7×73 = 511 cycle）。
++            //  本包：① 段级 `-1` 预填 **每段一次**（`cnslot ≤ 2048` 槽 × 2 列 ⇒ ≤4 条向量 op / 段，
++            //            每查询摊薄 ≤ 0.125 条）；
++            //        ② 命中槽改**标量补丁**（`h ≈ 1.23` ⇒ 2.5 次/查询，UB 标量 7.4 cycle/次）；
++            //        ③ 每查询只留 1 条 `GatherMask`（取压实下标）—— 这条是契约强制的，摊不掉。
++            //  契约逐条保持：
++            //    · first-K 按扫描序：池按扫描序累积、`GatherMask` 压实保序 ⇒ 前 `nh` 个即前 K；
++            //      `nh > kk` 时截断到 `kk`，被截掉的槽保持段级预填的 `-1`。
++            //    · 未命中槽 `(-1,-1)`：段级预填给的就是 `int64 -1`（int32 视图填 64 位全 1）。
++            //    · 行内 `i` 列 = 本查询号 `qi`，`j` 列 = 点号；`out` 仍是 int64（`sjr`/`sir` 是 int64 视图）。
++            //  与已闭线的划界（详见 NOTES.md）：`v649/v650` 是**逐查询**预填、`v838` 是**按序装 (i,id) 对**，
++            //    本条是**每 32 查询一次的段级预填 + 逐命中标量补丁**，两者都不是。
++            PipeBarrier<PIPE_ALL>();          // 段级唯一一道：等扫描阶段最后一次标量池写（S）落定
++            {
++                LocalTensor<int32_t> w0i(TPosition::VECCALC, oW0, (uint32_t)(cnslot * 2));
++                LocalTensor<int32_t> w1i(TPosition::VECCALC, oW1, (uint32_t)(cnslot * 2));
++                Duplicate(w0i, (int32_t)-1, (uint32_t)(cnslot * 2));   // 每 int64 -1 = 低/高 32 位全 1
++                Duplicate(w1i, (int32_t)-1, (uint32_t)(cnslot * 2));
++            }
++            PipeBarrier<PIPE_V>();
++#ifdef V2524_C6SEG_PROBE
++            ++g_v2524_seg;
++            ++g_v2524_prefill;
++#endif
+             for (int64_t q = 0; q < cnq; ++q) {
+                 const int64_t qi = cqs0 + q;
+                 LocalTensor<int32_t> poolq(TPosition::VECCALC,
+                     (uint32_t)(oPOOL + (uint32_t)q * PST * 4u), PST);
+                 LocalTensor<uint32_t> jmq(TPosition::VECCALC,
+                     (uint32_t)(oJM + (uint32_t)q * MST), nblk);
+                 LocalTensor<int64_t> sjr(TPosition::VECCALC,
+                     (uint32_t)(oW1 + (uint32_t)(q * kk) * 8u), (uint32_t)kk);
+                 LocalTensor<int64_t> sir(TPosition::VECCALC,
+                     (uint32_t)(oW0 + (uint32_t)(q * kk) * 8u), (uint32_t)kk);
+                 uint64_t rsv = 0ull;
+-                Duplicate(jseq, (int32_t)-1, PST);
+-                PipeBarrier<PIPE_V>();
++                if (q > 0) {
++                    SetFlag<HardEvent::S_V>(0);        // 上一轮标量补丁读完 `jseq` -> 本轮 GatherMask 才可覆写
++                    WaitFlag<HardEvent::S_V>(0);
++                }
+                 GatherMask(jseq, poolq, jmq, true, PST, {1, 1, 0, 0}, rsv);
+-                PipeBarrier<PIPE_V>();
+-                Cast(sjr, jseq, RoundMode::CAST_NONE, (int32_t)kk);
+-                PipeBarrier<PIPE_V>();
+-                Duplicate(iseq, (int32_t)-1, PST);
+-                Duplicate(jseq, (int32_t)qi, PST);          // jseq 已用完，复用成 i 列的源
+-                PipeBarrier<PIPE_V>();
+-                GatherMask(iseq, jseq, jmq, true, PST, {1, 1, 0, 0}, rsv);
+-                PipeBarrier<PIPE_V>();
+-                Cast(sir, iseq, RoundMode::CAST_NONE, (int32_t)kk);
+-                PipeBarrier<PIPE_V>();
++                SetFlag<HardEvent::V_S>(0);            // 压实结果 -> 标量可读
++                WaitFlag<HardEvent::V_S>(0);
++                int32_t nh = (int32_t)rsv;
++                if (nh > (int32_t)kk) { nh = (int32_t)kk; }          // 契约：first-K 按扫描序截断
++#ifdef V2524_C6SEG_PROBE
++                g_v2524_nh += (long long)rsv;
++                if ((int32_t)rsv > (int32_t)kk) { g_v2524_trunc += (long long)((int32_t)rsv - (int32_t)kk); }
++#endif
++                for (int32_t s = 0; s < nh; ++s) {
++                    const int32_t jv = jseq.GetValue((uint32_t)s);
++                    sjr.SetValue((uint32_t)s, (int64_t)jv);
++                    sir.SetValue((uint32_t)s, (int64_t)qi);
++                }
++#ifdef V2524_C6SEG_PROBE
++                g_v2524_patch += (long long)nh;
++#endif
+             }
+             SetFlag<HardEvent::V_S>(0);
+             WaitFlag<HardEvent::V_S>(0);
+ 
+             SetFlag<HardEvent::S_MTE3>(0);
+             WaitFlag<HardEvent::S_MTE3>(0);
+@@ -1653,21 +1698,28 @@
+                 cp.dstStride  = 0u;
+                 cp.rsv        = 0u;
+                 LocalTensor<int64_t> v0(TPosition::VECCALC, (uint32_t)(oW0 + (uint32_t)(f * 8)), (uint32_t)len);
+                 LocalTensor<int64_t> v1(TPosition::VECCALC, (uint32_t)(oW1 + (uint32_t)(f * 8)), (uint32_t)len);
+                 DataCopyPad(gw0[csbase + f], v0, cp);
+                 DataCopyPad(gw1[csbase + f], v1, cp);
++#ifdef V2524_C6SEG_PROBE
++                g_v2524_dcp += 2;   // 本迭代发 2 发（gw0 / gw1）
++#endif
+             }
+             SetFlag<HardEvent::MTE3_S>(0);
+             WaitFlag<HardEvent::MTE3_S>(0);
+             PipeBarrier<PIPE_ALL>();
+         }
+ 
+ #ifdef V2007_C3AN_PROBE
+         ++g_v2007_launch;
+         g_v2007_queries += (long long)nq;
++#endif
++#ifdef V2524_C6SEG_PROBE
++        ++g_v2524_launch;
++        g_v2524_queries += (long long)nq;
+ #endif
+         return true;
+     }
+ }
+ 
+ #endif  // RADIUS_HAVE_VEC

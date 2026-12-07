@@ -1,0 +1,77 @@
+﻿编译 OK 9.48 s  _v2335-us4-fma_armsprobe.exe
+case               csrok  csrno  cell   cellok ub     ubok   t4     t4ok   grid   gridok vg     blk    spok   poolg  vec    gmsk   dc     ok    
+c3 m100           0      40     0      0      40     0      40     0      40     40     0      0      0      0      7580   1620   1401600 OK
+c3 m200           0      40     0      0      40     0      40     0      40     40     0      0      0      0      13880  2520   1401600 OK
+c3 m346           0      40     0      0      40     0      40     0      40     40     0      0      0      0      23078  3834   1401600 OK
+c3 m400           0      40     0      0      40     0      40     0      40     40     0      0      0      0      26480  4320   1401600 OK
+c3 m480           0      40     0      0      40     0      40     0      40     40     0      0      0      0      31520  5040   1401600 OK
+c3 m500           0      40     0      0      40     0      40     0      40     40     0      0      0      0      32780  5220   1401600 OK
+c3 m510           0      40     0      0      40     0      40     0      40     40     0      0      0      0      33410  5310   1401600 OK
+c3 m511           0      40     0      0      40     0      40     0      40     40     0      0      0      0      33473  5319   1401600 OK
+c3 m512           40     0      0      0      0      0      0      0      0      0      0      0      222    222    13166  428    172314 OK
+c3 m520           40     0      0      0      0      0      0      0      0      0      0      0      214    214    14639  408    171694 OK
+c3 m600           40     0      0      0      0      0      0      0      0      0      0      0      243    243    14807  491    174293 OK
+c3 m1024          40     0      0      0      0      0      0      0      0      0      0      0      273    273    13104  706    188612 OK
+c3 m1500          40     0      0      0      0      0      0      0      0      0      0      0      281    281    15028  998    193039 OK
+c5 n61440 k64     0      40     40     40     0      0      0      0      0      0      0      0      0      0      46201  10178  7553280 OK
+c5 n61440 k72     0      40     40     40     0      0      0      0      0      0      0      0      0      0      43760  10081  7553280 OK
+c5 n61440 k96     0      40     40     40     0      0      0      0      0      0      0      0      0      0      43813  10134  7553280 OK
+c5 n61440 k120    40     0      0      0      0      0      0      0      0      0      0      0      770    770    23303  1215   379816 OK
+c5 n61440 k128    40     0      0      0      0      0      0      0      0      0      0      0      752    752    27908  1238   396728 OK
+c5 n61440 k160    40     0      0      0      0      0      0      0      0      0      0      0      976    976    27945  1286   400480 OK
+c5 n61440 k192    40     0      0      0      0      0      0      0      0      0      0      0      975    975    28485  1271   389707 OK
+c5 n61440 k256    40     0      0      0      0      0      0      0      0      0      0      0      972    972    28970  1291   381892 OK
+c5 n61440 k512    40     0      0      0      0      0      0      0      0      0      0      0      1005   1005   31581  1225   388279 OK
+c5 n57344 k64     0      40     40     40     0      0      0      0      0      0      0      0      0      0      41587  9516   7061760 OK
+c5 n57344 k72     0      40     40     40     0      0      0      0      0      0      0      0      0      0      41941  9542   7061760 OK
+c5 n57344 k96     0      40     40     40     0      0      0      0      0      0      0      0      0      0      41926  9527   7061760 OK
+c5 n57344 k120    40     0      0      0      0      0      0      0      0      0      0      0      799    799    28706  1266   343803 OK
+c5 n57344 k128    40     0      0      0      0      0      0      0      0      0      0      0      967    967    25280  1262   355612 OK
+c5 n57344 k160    40     0      0      0      0      0      0      0      0      0      0      0      947    947    28760  1311   362326 OK
+c5 n57344 k192    40     0      0      0      0      0      0      0      0      0      0      0      965    965    27049  1291   358008 OK
+c5 n57344 k256    40     0      0      0      0      0      0      0      0      0      0      0      951    951    29228  1279   374940 OK
+c5 n57344 k512    40     0      0      0      0      0      0      0      0      0      0      0      1000   1000   24790  1310   374029 OK
+c5 k64 m1515      0      40     40     40     0      0      0      0      0      0      0      0      0      0      44510  10103  7553280 OK
+c5 k64 m2000      0      40     40     40     0      0      0      0      0      0      0      0      0      0      50474  10616  7612800 OK
+c5 k64 m3000      40     0      0      0      0      0      0      0      0      0      0      0      901    901    24236  2174   391023 OK
+c5 k64 m6000      40     0      0      0      0      0      0      0      0      0      0      0      1698   1698   36335  4189   446224 OK
+c4 n24025 m7585   40     0      0      0      0      0      0      0      0      0      0      0      1037   1037   21472  3335   141596 OK
+c6 n5184 m15232   40     0      0      0      0      0      0      0      0      0      0      0      2      2      25098  5615   93419  OK
+---- 摘要：CSR 兑现核数 ----
+c3 m100            csrok=0   csrno=40   fallback: cells=0/0 ub=40 t4=40/0 grid=40/40 vg=0 blk=0  OK
+c3 m200            csrok=0   csrno=40   fallback: cells=0/0 ub=40 t4=40/0 grid=40/40 vg=0 blk=0  OK
+c3 m346            csrok=0   csrno=40   fallback: cells=0/0 ub=40 t4=40/0 grid=40/40 vg=0 blk=0  OK
+c3 m400            csrok=0   csrno=40   fallback: cells=0/0 ub=40 t4=40/0 grid=40/40 vg=0 blk=0  OK
+c3 m480            csrok=0   csrno=40   fallback: cells=0/0 ub=40 t4=40/0 grid=40/40 vg=0 blk=0  OK
+c3 m500            csrok=0   csrno=40   fallback: cells=0/0 ub=40 t4=40/0 grid=40/40 vg=0 blk=0  OK
+c3 m510            csrok=0   csrno=40   fallback: cells=0/0 ub=40 t4=40/0 grid=40/40 vg=0 blk=0  OK
+c3 m511            csrok=0   csrno=40   fallback: cells=0/0 ub=40 t4=40/0 grid=40/40 vg=0 blk=0  OK
+c3 m512            csrok=40  csrno=0    fallback: cells=0/0 ub=0 t4=0/0 grid=0/0 vg=0 blk=0  OK
+c3 m520            csrok=40  csrno=0    fallback: cells=0/0 ub=0 t4=0/0 grid=0/0 vg=0 blk=0  OK
+c3 m600            csrok=40  csrno=0    fallback: cells=0/0 ub=0 t4=0/0 grid=0/0 vg=0 blk=0  OK
+c3 m1024           csrok=40  csrno=0    fallback: cells=0/0 ub=0 t4=0/0 grid=0/0 vg=0 blk=0  OK
+c3 m1500           csrok=40  csrno=0    fallback: cells=0/0 ub=0 t4=0/0 grid=0/0 vg=0 blk=0  OK
+c5 n61440 k64      csrok=0   csrno=40   fallback: cells=40/40 ub=0 t4=0/0 grid=0/0 vg=0 blk=0  OK
+c5 n61440 k72      csrok=0   csrno=40   fallback: cells=40/40 ub=0 t4=0/0 grid=0/0 vg=0 blk=0  OK
+c5 n61440 k96      csrok=0   csrno=40   fallback: cells=40/40 ub=0 t4=0/0 grid=0/0 vg=0 blk=0  OK
+c5 n61440 k120     csrok=40  csrno=0    fallback: cells=0/0 ub=0 t4=0/0 grid=0/0 vg=0 blk=0  OK
+c5 n61440 k128     csrok=40  csrno=0    fallback: cells=0/0 ub=0 t4=0/0 grid=0/0 vg=0 blk=0  OK
+c5 n61440 k160     csrok=40  csrno=0    fallback: cells=0/0 ub=0 t4=0/0 grid=0/0 vg=0 blk=0  OK
+c5 n61440 k192     csrok=40  csrno=0    fallback: cells=0/0 ub=0 t4=0/0 grid=0/0 vg=0 blk=0  OK
+c5 n61440 k256     csrok=40  csrno=0    fallback: cells=0/0 ub=0 t4=0/0 grid=0/0 vg=0 blk=0  OK
+c5 n61440 k512     csrok=40  csrno=0    fallback: cells=0/0 ub=0 t4=0/0 grid=0/0 vg=0 blk=0  OK
+c5 n57344 k64      csrok=0   csrno=40   fallback: cells=40/40 ub=0 t4=0/0 grid=0/0 vg=0 blk=0  OK
+c5 n57344 k72      csrok=0   csrno=40   fallback: cells=40/40 ub=0 t4=0/0 grid=0/0 vg=0 blk=0  OK
+c5 n57344 k96      csrok=0   csrno=40   fallback: cells=40/40 ub=0 t4=0/0 grid=0/0 vg=0 blk=0  OK
+c5 n57344 k120     csrok=40  csrno=0    fallback: cells=0/0 ub=0 t4=0/0 grid=0/0 vg=0 blk=0  OK
+c5 n57344 k128     csrok=40  csrno=0    fallback: cells=0/0 ub=0 t4=0/0 grid=0/0 vg=0 blk=0  OK
+c5 n57344 k160     csrok=40  csrno=0    fallback: cells=0/0 ub=0 t4=0/0 grid=0/0 vg=0 blk=0  OK
+c5 n57344 k192     csrok=40  csrno=0    fallback: cells=0/0 ub=0 t4=0/0 grid=0/0 vg=0 blk=0  OK
+c5 n57344 k256     csrok=40  csrno=0    fallback: cells=0/0 ub=0 t4=0/0 grid=0/0 vg=0 blk=0  OK
+c5 n57344 k512     csrok=40  csrno=0    fallback: cells=0/0 ub=0 t4=0/0 grid=0/0 vg=0 blk=0  OK
+c5 k64 m1515       csrok=0   csrno=40   fallback: cells=40/40 ub=0 t4=0/0 grid=0/0 vg=0 blk=0  OK
+c5 k64 m2000       csrok=0   csrno=40   fallback: cells=40/40 ub=0 t4=0/0 grid=0/0 vg=0 blk=0  OK
+c5 k64 m3000       csrok=40  csrno=0    fallback: cells=0/0 ub=0 t4=0/0 grid=0/0 vg=0 blk=0  OK
+c5 k64 m6000       csrok=40  csrno=0    fallback: cells=0/0 ub=0 t4=0/0 grid=0/0 vg=0 blk=0  OK
+c4 n24025 m7585    csrok=40  csrno=0    fallback: cells=0/0 ub=0 t4=0/0 grid=0/0 vg=0 blk=0  OK
+c6 n5184 m15232    csrok=40  csrno=0    fallback: cells=0/0 ub=0 t4=0/0 grid=0/0 vg=0 blk=0  OK

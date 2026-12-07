@@ -1,0 +1,36 @@
+========================================================================================================
+[v2266 路由/语义插桩] 驱动已改为 `RadiusRunRange<DD, FP16, **true**>`（= 真机 µs 四格的实例化）
+  计数器：thin_ent（seg∧bx>1 进薄核）/ thin_rej（入口闸拒）/ runseg（进 RadiusRunSegVec）
+========================================================================================================
+---- 对照：v2265-c5-postS-ign（`segA` 原式 = v2136 起 T85 的机身）----
+  [v2265-c5-postS-ign] 编译 OK 8.06 s -> _v2265-c5-postS-ign_route.exe
+  c2thin-d2k32-f32-bx2by2 b1  RUN   thin_ent=1    rej=0    thin_ok=1    runseg=1    golden=OK
+  c2thin-d2k32-f32-bx2by2 b20 RUN   thin_ent=20   rej=0    thin_ok=20   runseg=20   golden=OK
+  c2thin-d2k32-f32-bx2by2 b40 RUN   thin_ent=40   rej=0    thin_ok=40   runseg=0    golden=DIFF unseg=0 SORT sort32=0 spairs=0 mrg=0 mpairs=0 calib=0 spcal=0 spok=0 poolg=0 qsarm=0 csrok=0 csrno=0
+  c1thin-d3k8-f32        b1  RUN   thin_ent=0    rej=0    thin_ok=1    runseg=0    golden=OK
+  c1thin-d3k8-f32        b20 RUN   thin_ent=0    rej=0    thin_ok=20   runseg=0    golden=OK
+  c1thin-d3k8-f32        b40 RUN   thin_ent=0    rej=0    thin_ok=40   runseg=0    golden=OK
+  c7thin-d3k8-f16        b1  RUN   thin_ent=0    rej=0    thin_ok=1    runseg=0    golden=OK
+  c7thin-d3k8-f16        b20 RUN   thin_ent=0    rej=0    thin_ok=20   runseg=0    golden=OK
+  c7thin-d3k8-f16        b40 RUN   thin_ent=0    rej=0    thin_ok=40   runseg=0    golden=OK
+  c8thin-d2k8-f16-by2    b1  RUN   thin_ent=0    rej=0    thin_ok=1    runseg=0    golden=OK
+  c8thin-d2k8-f16-by2    b20 RUN   thin_ent=0    rej=0    thin_ok=20   runseg=0    golden=OK
+  c8thin-d2k8-f16-by2    b40 RUN   thin_ent=0    rej=0    thin_ok=40   runseg=0    golden=OK
+---- 本包：v2266-c2-revert（`segA = false`）----
+  [v2266-c2-revert] 编译 OK 8.07 s -> _v2266-c2-revert_route.exe
+  c2thin-d2k32-f32-bx2by2 b1  RUN   thin_ent=1    rej=1    thin_ok=0    runseg=1    golden=OK
+  c2thin-d2k32-f32-bx2by2 b20 RUN   thin_ent=20   rej=20   thin_ok=0    runseg=20   golden=OK
+  c2thin-d2k32-f32-bx2by2 b40 RUN   thin_ent=40   rej=40   thin_ok=0    runseg=40   golden=OK
+  c1thin-d3k8-f32        b1  RUN   thin_ent=0    rej=0    thin_ok=1    runseg=0    golden=OK
+  c1thin-d3k8-f32        b20 RUN   thin_ent=0    rej=0    thin_ok=20   runseg=0    golden=OK
+  c1thin-d3k8-f32        b40 RUN   thin_ent=0    rej=0    thin_ok=40   runseg=0    golden=OK
+  c7thin-d3k8-f16        b1  RUN   thin_ent=0    rej=0    thin_ok=1    runseg=0    golden=OK
+  c7thin-d3k8-f16        b20 RUN   thin_ent=0    rej=0    thin_ok=20   runseg=0    golden=OK
+  c7thin-d3k8-f16        b40 RUN   thin_ent=0    rej=0    thin_ok=40   runseg=0    golden=OK
+  c8thin-d2k8-f16-by2    b1  RUN   thin_ent=0    rej=0    thin_ok=1    runseg=0    golden=OK
+  c8thin-d2k8-f16-by2    b20 RUN   thin_ent=0    rej=0    thin_ok=20   runseg=0    golden=OK
+  c8thin-d2k8-f16-by2    b40 RUN   thin_ent=0    rej=0    thin_ok=40   runseg=0    golden=OK
+--------------------------------------------------------------------------------------------------------
+  c2thin-d2k32-f32-bx2by2 b40  ✗ 两版输出不同（28673 vs 28673 tok）
+两版输出逐字节比对: 相同 11 / 不同 1（共 12 组）
+总编译 16.14 s

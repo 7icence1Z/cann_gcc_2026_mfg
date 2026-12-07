@@ -1,0 +1,50 @@
+== ① 文件存在 / 规模 ==
+  ok   存在 op_kernel/radius.cpp
+  ok   op_kernel/radius.cpp 344853 B
+  ok   存在 op_kernel/radius_tiling.h
+  ok   op_kernel/radius_tiling.h 1562 B
+  ok   存在 op_kernel/tiling_key_radius.h
+  ok   op_kernel/tiling_key_radius.h 3430 B
+  ok   存在 op_host/radius.cpp
+  ok   op_host/radius.cpp 22801 B
+  ok   4 文件合计 372646 B < 399 360 B
+== ② md5 ==
+  ok   op_kernel/radius.cpp md5 4ba70c9a991bf9ff6be5b10a12e4cb80
+  ok   op_kernel/radius_tiling.h md5 1036a15004028cf2b3069319c56a7618
+  ok   op_kernel/tiling_key_radius.h md5 afada4ae46bf3485043760dd0bd40bde
+  ok   op_host/radius.cpp md5 3a9117f4cbec71b55c9dc38203abcd38
+== ③ 编码卫生（kernel） ==
+  ok   CRLF = 0（0 处）
+  ok   BOM 无
+  ok   U+FFFD 无
+  ok   控制字符 0 个（[]）
+  ok   kernel 行数 6158（= 父 6102 + 56）
+  ok   op_kernel/radius_tiling.h 无 CRLF/BOM
+  ok   op_kernel/tiling_key_radius.h 无 CRLF/BOM
+  ok   op_host/radius.cpp 无 CRLF/BOM
+== ④ 其余 3 文件逐字节 = 父包 ==
+  ok   op_kernel/radius_tiling.h 逐字节相同（1562 B）
+  ok   op_kernel/tiling_key_radius.h 逐字节相同（3430 B）
+  ok   op_host/radius.cpp 逐字节相同（22801 B）
+== ⑤ 唯一变量 = 一处插入 ==
+  ok   父包里锚点出现 1 次（必须 1）
+  ok   本包锚点被插入块切开（0 次，符合预期）
+  ok   本包插入块出现 1 次（必须 1）
+  ok   本包去掉插入块 == 父包逐字节
+== ⑥ 提交面红线 ==
+  ok   无新增 FMA 原语（`MulAddDst` 8 次 = 父包 8 次）
+  ok   无 (float)(<无符号表达式>)：[]
+  ok   无 PRINTF
+  ok   无 getenv
+  ok   SyncAll 次数不变（8 = 8）
+  ok   host workspace = 0 原样（`currentWorkspace[0] = 0;`）
+  ok   PipeBarrier 增量 == 插入块里的数量（+3）
+== ⑦ 既有包没被动 ==
+  ok   v2403-recheckrep kernel md5 7063eb1ced004a81fafcb344262a9783
+  ok   v2411-c4hitrep kernel md5 845b5242bf2ade555e55a8dec0938a75
+  ok   v2335-us4-fma kernel md5 6c4387b2b496c7750af718932ce9b9d9
+== ⑧ git：ops/radius 下已跟踪文件无改动 ==
+  ok   git status 空
+  ok   v2412 包内全部是新文件（?? 开头）：1 行
+------------------------------------------------------------------------------
+RESULT: HYGIENE OK —— v2412-c6scalrep　（40 项通过 / 0 项失败）

@@ -1,0 +1,74 @@
+﻿1259                         int64_t r = 0;
+1260                         for (; r + 1 < nh && cntq + 1 < kk; r += 2) {
+1261                             const int64_t pr = sel2.GetValue((uint32_t)(r >> 1));
+1262                             int64_t g = nbase + (int64_t)((int32_t)((uint32_t)((uint64_t)pr & 0xFFFFFFFFULL)) / st);
+1263                             RadiusPut2(sk, a, qrow + cntq, qi, g, a0, b0, a1, b1); ++cntq;
+1264                             g = nbase + (int64_t)((int32_t)((uint32_t)(((uint64_t)pr) >> 32)) / st);
+1265                             RadiusPut2(sk, a, qrow + cntq, qi, g, a0, b0, a1, b1); ++cntq;
+1266                         }
+1267                         for (; r < nh && cntq < kk; ++r) {
+1268                             const int64_t g = nbase + (int64_t)(sel.GetValue((uint32_t)r) / st);
+1269                             RadiusPut2(sk, a, qrow + cntq, qi, g, a0, b0, a1, b1);
+1270                             ++cntq;
+1271                         }
+1272                     }
+1273                 } else {
+1274                     // ===== [v648 · 本发唯一变量] 分段压实：段粒度 32 lane（v647 是 64）=====
+1275                     LocalTensor<uint32_t> mkw(TPosition::VECCALC, oMK, (uint32_t)(NB >> 5));
+1276                     PipeBarrier<PIPE_ALL>();             // V(CompareScalar) 写完掩码 → 标量读掩码字
+1277                     const int32_t nseg = (int32_t)(al >> 5);
+1278                     for (int32_t s = 0; s < nseg && cntq < kk; ++s) {
+1279                         if (mkw.GetValue((uint32_t)s) == 0u) { continue; }
+1280                         LocalTensor<uint32_t> ixseg(TPosition::VECCALC, (uint32_t)(oIXB + (uint32_t)(s * 32) * 4u), 32u);
+1281                         LocalTensor<uint32_t> mkseg(TPosition::VECCALC, (uint32_t)(oMK + (uint32_t)(s * 4)), 1u);
+1282                         uint64_t selv = 0;
+1283                         GatherMask(sel, ixseg.template ReinterpretCast<int32_t>(), mkseg, true, 32,
+1284                                    {1, 1, 0, 0}, selv);
+1285                         PipeBarrier<PIPE_ALL>();             // V(GatherMask) 写完 → 标量读 sel
+1286                         int64_t nh = (int64_t)selv;
+1287                         if (nh > 32) { nh = 32; }            // 防御：出参异常时不许越读 UB
+1288                         if (a.ignSame) {
+1289                             for (int64_t r = 0; r < nh && cntq < kk; ++r) {
+1290                                 const int64_t g = nbase + (int64_t)(sel.GetValue((uint32_t)r) / st);
+1291                                 if (g == qi) { continue; }
+1292                                 RadiusPut2(sk, a, qrow + cntq, qi, g, a0, b0, a1, b1);
+1293                                 ++cntq;
+1294                             }
+1295                         } else {
+1296                             for (int64_t r = 0; r < nh && cntq < kk; ++r) {
+1297                                 const int64_t g = nbase + (int64_t)(sel.GetValue((uint32_t)r) / st);
+1298                                 RadiusPut2(sk, a, qrow + cntq, qi, g, a0, b0, a1, b1);
+1299                                 ++cntq;
+1300                             }
+1301                         }
+1302                     }
+1303                 }
+1304                 qct.SetValue((uint32_t)q, (uint32_t)cntq);
+1305                 if (cntq >= kk) { qfl.SetValue((uint32_t)q, 1u); --remain; }
+1306             }
+1307             PipeBarrier<PIPE_V>();
+1308             SetFlag<HardEvent::V_MTE2>(1);
+1309             WaitFlag<HardEvent::V_MTE2>(1);
+1310         }
+1311         }   // [v940] rot 循环闭合（head == 0 时段2 恒空 ⇒ 与原式同序）
+1312 
+1313         if (!bs) {
+1314             for (int64_t q = 0; q < nq; ++q) {
+1315                 const int64_t i = qbase + q;
+1316                 const int64_t cs = (int64_t)qct.GetValue((uint32_t)q);
+1317                 for (int64_t c = cs; c < kk; ++c) {
+1318                     RadiusPut2(sk, a, i * kk + c, -1, -1, a0, b0, a1, b1);
+1319                 }
+1320             }
+1321         }
+1322 
+1323         if (sk.burst) {
+1324             if (vecUBw) {                       // [v2597] 向量写过批缓冲 -> 先等 V 队列，再放 MTE3
+1325                 SetFlag<HardEvent::V_MTE3>(0);
+1326                 WaitFlag<HardEvent::V_MTE3>(0);
+1327             }
+1328             SetFlag<HardEvent::S_MTE3>(0);      // 标量写 UB 完成 -> MTE3 可读（v372 同位同形）
+1329             WaitFlag<HardEvent::S_MTE3>(0);
+1330             GlobalTensor<int64_t> gw0;
+1331             GlobalTensor<int64_t> gw1;
+1332             gw0.SetGlobalBuffer(a.o0);

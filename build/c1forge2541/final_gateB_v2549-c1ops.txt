@@ -1,0 +1,110 @@
+﻿==============================================================================================================================
+[uslean32][harness] v2549-c1ops —— 薄路径档 n∈{64..2048}：golden 整表 + 逐核 ok=B/B + 内核实测 Σnq
+  用例 102 × bn [40] = 102 次跑（golden = tools/radius_ref.py 朴素全量扫）
+==============================================================================================================================
+编译: OK  16.81 s  (_v2549-c1ops_us2.exe)
+sp-n64-m20-d2k8        b40 PASS ok=20/20 空核20 cov=OK    tok=OK   薄路:call=40  ok=20  Σnq=20/20 ==m  304 ms
+sp-n64-m20-d2k32       b40 PASS ok=20/20 空核20 cov=OK    tok=OK   薄路:call=40  ok=20  Σnq=20/20 ==m   28 ms
+sp-n64-m20-d3k8        b40 PASS ok=20/20 空核20 cov=OK    tok=OK   薄路:call=40  ok=20  Σnq=20/20 ==m   25 ms
+sp-n64-m20-d3k32       b40 PASS ok=20/20 空核20 cov=OK    tok=OK   薄路:call=40  ok=20  Σnq=20/20 ==m   27 ms
+sp-n64-m42-d2k8        b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=42/42 ==m   29 ms
+sp-n64-m42-d2k32       b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=42/42 ==m   26 ms
+sp-n64-m42-d3k8        b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=42/42 ==m   24 ms
+sp-n64-m42-d3k32       b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=42/42 ==m   29 ms
+sp-n64-m75-d2k8        b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=75/75 ==m   29 ms
+sp-n64-m75-d2k32       b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=75/75 ==m   32 ms
+sp-n64-m75-d3k8        b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=75/75 ==m   25 ms
+sp-n64-m75-d3k32       b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=75/75 ==m   37 ms
+sp-n128-m20-d2k8       b40 PASS ok=20/20 空核20 cov=OK    tok=OK   薄路:call=40  ok=20  Σnq=20/20 ==m   30 ms
+sp-n128-m20-d2k32      b40 PASS ok=20/20 空核20 cov=OK    tok=OK   薄路:call=40  ok=20  Σnq=20/20 ==m   29 ms
+sp-n128-m20-d3k8       b40 PASS ok=20/20 空核20 cov=OK    tok=OK   薄路:call=40  ok=20  Σnq=20/20 ==m   47 ms
+sp-n128-m20-d3k32      b40 PASS ok=20/20 空核20 cov=OK    tok=OK   薄路:call=40  ok=20  Σnq=20/20 ==m   26 ms
+sp-n128-m42-d2k8       b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=42/42 ==m   26 ms
+sp-n128-m42-d2k32      b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=42/42 ==m   34 ms
+sp-n128-m42-d3k8       b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=42/42 ==m   29 ms
+sp-n128-m42-d3k32      b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=42/42 ==m   31 ms
+sp-n128-m75-d2k8       b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=75/75 ==m   28 ms
+sp-n128-m75-d2k32      b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=75/75 ==m   31 ms
+sp-n128-m75-d3k8       b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=75/75 ==m   26 ms
+sp-n128-m75-d3k32      b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=75/75 ==m   33 ms
+sp-n200-m20-d2k8       b40 PASS ok=20/20 空核20 cov=OK    tok=OK   薄路:call=40  ok=20  Σnq=20/20 ==m   26 ms
+sp-n200-m20-d2k32      b40 PASS ok=20/20 空核20 cov=OK    tok=OK   薄路:call=40  ok=20  Σnq=20/20 ==m   26 ms
+sp-n200-m20-d3k8       b40 PASS ok=20/20 空核20 cov=OK    tok=OK   薄路:call=40  ok=20  Σnq=20/20 ==m   29 ms
+sp-n200-m20-d3k32      b40 PASS ok=20/20 空核20 cov=OK    tok=OK   薄路:call=40  ok=20  Σnq=20/20 ==m   25 ms
+sp-n200-m42-d2k8       b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=42/42 ==m   27 ms
+sp-n200-m42-d2k32      b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=42/42 ==m   28 ms
+sp-n200-m42-d3k8       b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=42/42 ==m   48 ms
+sp-n200-m42-d3k32      b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=42/42 ==m   27 ms
+sp-n200-m75-d2k8       b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=75/75 ==m   26 ms
+sp-n200-m75-d2k32      b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=75/75 ==m   35 ms
+sp-n200-m75-d3k8       b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=75/75 ==m   30 ms
+sp-n200-m75-d3k32      b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=75/75 ==m   32 ms
+sp-n512-m20-d2k8       b40 PASS ok=20/20 空核20 cov=OK    tok=OK   薄路:call=40  ok=20  Σnq=20/20 ==m   35 ms
+sp-n512-m20-d2k32      b40 PASS ok=20/20 空核20 cov=OK    tok=OK   薄路:call=40  ok=20  Σnq=20/20 ==m   35 ms
+sp-n512-m20-d3k8       b40 PASS ok=20/20 空核20 cov=OK    tok=OK   薄路:call=40  ok=20  Σnq=20/20 ==m   36 ms
+sp-n512-m20-d3k32      b40 PASS ok=20/20 空核20 cov=OK    tok=OK   薄路:call=40  ok=20  Σnq=20/20 ==m   32 ms
+sp-n512-m42-d2k8       b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=42/42 ==m   34 ms
+sp-n512-m42-d2k32      b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=42/42 ==m   36 ms
+sp-n512-m42-d3k8       b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=42/42 ==m   32 ms
+sp-n512-m42-d3k32      b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=42/42 ==m   32 ms
+sp-n512-m75-d2k8       b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=75/75 ==m   34 ms
+sp-n512-m75-d2k32      b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=75/75 ==m   38 ms
+sp-n512-m75-d3k8       b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=75/75 ==m   55 ms
+sp-n512-m75-d3k32      b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=75/75 ==m   39 ms
+sp-n1024-m20-d2k8      b40 PASS ok=20/20 空核20 cov=OK    tok=OK   薄路:call=40  ok=20  Σnq=20/20 ==m   40 ms
+sp-n1024-m20-d2k32     b40 PASS ok=20/20 空核20 cov=OK    tok=OK   薄路:call=40  ok=20  Σnq=20/20 ==m   33 ms
+sp-n1024-m20-d3k8      b40 PASS ok=20/20 空核20 cov=OK    tok=OK   薄路:call=40  ok=20  Σnq=20/20 ==m   33 ms
+sp-n1024-m20-d3k32     b40 PASS ok=20/20 空核20 cov=OK    tok=OK   薄路:call=40  ok=20  Σnq=20/20 ==m   39 ms
+sp-n1024-m42-d2k8      b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=42/42 ==m   36 ms
+sp-n1024-m42-d2k32     b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=42/42 ==m   50 ms
+sp-n1024-m42-d3k8      b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=42/42 ==m   45 ms
+sp-n1024-m42-d3k32     b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=42/42 ==m   33 ms
+sp-n1024-m75-d2k8      b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=75/75 ==m   34 ms
+sp-n1024-m75-d2k32     b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=75/75 ==m   42 ms
+sp-n1024-m75-d3k8      b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=75/75 ==m   47 ms
+sp-n1024-m75-d3k32     b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=75/75 ==m   44 ms
+sp-n2048-m20-d2k8      b40 PASS ok=20/20 空核20 cov=OK    tok=OK   薄路:call=40  ok=20  Σnq=20/20 ==m   33 ms
+sp-n2048-m20-d2k32     b40 PASS ok=20/20 空核20 cov=OK    tok=OK   薄路:call=40  ok=20  Σnq=20/20 ==m   32 ms
+sp-n2048-m20-d3k8      b40 PASS ok=20/20 空核20 cov=OK    tok=OK   薄路:call=40  ok=20  Σnq=20/20 ==m   55 ms
+sp-n2048-m20-d3k32     b40 PASS ok=20/20 空核20 cov=OK    tok=OK   薄路:call=40  ok=20  Σnq=20/20 ==m   34 ms
+sp-n2048-m42-d2k8      b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=42/42 ==m   32 ms
+sp-n2048-m42-d2k32     b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=42/42 ==m   32 ms
+sp-n2048-m42-d3k8      b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=42/42 ==m   42 ms
+sp-n2048-m42-d3k32     b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=42/42 ==m   35 ms
+sp-n2048-m75-d2k8      b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=75/75 ==m   37 ms
+sp-n2048-m75-d2k32     b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=75/75 ==m   41 ms
+sp-n2048-m75-d3k8      b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=75/75 ==m   35 ms
+sp-n2048-m75-d3k32     b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=75/75 ==m   40 ms
+full-n128              b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=75/75 ==m   49 ms
+full-n200              b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=42/42 ==m   31 ms
+full-n512              b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=75/75 ==m   42 ms
+ign-n128               b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=128/128 ==m   33 ms
+ign-n200               b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=200/200 ==m   33 ms
+f16-n128               b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=75/75 ==m   52 ms
+f16-n512               b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=42/42 ==m   31 ms
+f16-n2048              b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=75/75 ==m   39 ms
+f16-n1024              b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=75/75 ==m   33 ms
+r0-n128                b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=0   Σnq=0/75 --   39 ms
+edge-n64               b40 PASS ok=20/20 空核20 cov=OK    tok=OK   薄路:call=40  ok=20  Σnq=20/20 ==m   33 ms
+edge-n65               b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=42/42 ==m   38 ms
+edge-n2048             b40 PASS ok=20/20 空核20 cov=OK    tok=OK   薄路:call=40  ok=20  Σnq=20/20 ==m   40 ms
+edge-m1                b40 PASS ok= 1/ 1 空核39 cov=OK    tok=OK   薄路:call=40  ok=1   Σnq=1/1 ==m   27 ms
+k64-n128               b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=75/75 ==m   46 ms
+k64-n512               b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=42/42 ==m   45 ms
+bound-n2049            b40 PASS ok=20/20 空核20 cov=OK    tok=OK   薄路:call=40  ok=0   Σnq=0/20 --   33 ms
+bound-n4096            b40 PASS ok=20/20 空核20 cov=OK    tok=OK   薄路:call=40  ok=0   Σnq=0/20 --   40 ms
+seg-n128-bx3           b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=0   Σnq=0/60 --   23 ms
+seg-n128-bx3k32        b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=0   Σnq=0/60 --   28 ms
+seg-n200-bx2d3         b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=0   Σnq=0/42 --   23 ms
+seg-n128-by3           b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=40  Σnq=60/60 ==m   43 ms
+seg-n128-bx4f16        b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=0   Σnq=0/60 --   23 ms
+seg-n512-bx2           b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=0   Σnq=0/40 --   33 ms
+seg-n128-bx3ign        b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=0   Σnq=0/128 --   27 ms
+big-n4096              b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=0   Σnq=0/75 --   42 ms
+big-n8192              b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=0   Σnq=0/75 --   63 ms
+big-n8192k64           b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=0   Σnq=0/75 --   59 ms
+big-n8192f16           b40 PASS ok=40/40 空核 0 cov=OK    tok=OK   薄路:call=40  ok=0   Σnq=0/77 --   53 ms
+big-n4096m28           b40 PASS ok=28/28 空核12 cov=OK    tok=OK   薄路:call=40  ok=0   Σnq=0/28 --   40 ms
+------------------------------------------------------------------------------------------------------------------------------
+用例 102/102 PASS（golden 整表 == + 逐核 ok=B/B + 派生分区无缝 + 薄路 Σnq==m）  总运行 3.8 s
+RESULT: PASS  （4.0 s）

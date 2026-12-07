@@ -1,0 +1,173 @@
+﻿4 using namespace AscendC;
+14 struct RadiusCoreArgs {
+41 __aicore__ inline float RadiusBitsToFloat(uint32_t u) {
+47 __aicore__ inline float RadiusHalf2Float(uint16_t h) {
+69 template <typename HT, typename = void> struct RadiusHalfArith {
+72 template <typename HT> struct RadiusHalfArith<HT, decltype(void(HT() + HT()))> {
+76 __aicore__ inline uint16_t RadiusF32ToF16Bits(float f) {
+107 template <typename HT> __aicore__ inline HT RadiusHalfFromBits(uint16_t b) {
+112 template <typename HT> __aicore__ inline HT RadiusHalfFromFloat(float f) {
+116 template <typename HT>
+117 __aicore__ inline void RadiusChainBatch(LocalTensor<HT> d2, LocalTensor<HT> tt,
+137 template <int DD>
+138 __aicore__ inline bool RadiusBandHit(LocalTensor<int32_t> d2i, LocalTensor<float> c0,
+153 static thread_local long long g_c3dbg[64] = {0};   // 诊断用，判题不定义该宏
+154 static thread_local long long g_c3dbg_n = 0;
+157 template <int DD, bool FP16>
+158 __aicore__ inline float RadiusDist2(__gm__ uint8_t *base, int64_t j, float y0, float y1, float y2) {
+181 __aicore__ inline void RadiusPut(__gm__ int64_t *o0, __gm__ int64_t *o1, int64_t s,
+188 struct RadiusSeg {
+197 template <int DD, bool FP16>
+198 __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_t yb,
+303 template <int DD, bool FP16>
+304 __aicore__ inline void RadiusLoadPoint(__gm__ uint8_t *base, int64_t j,
+319 template <int DD, bool FP16, int QB>
+320 __aicore__ inline void RadiusScanBlock(const RadiusCoreArgs &a, int64_t i0, int64_t nq,
+422 template <int DD, bool FP16>
+423 __aicore__ inline void RadiusRunRangeBlocked(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+443 using namespace AscendC;
+445 constexpr int64_t VEC_CH  = 1024;              // 每块点数（64 的整数倍；与 v133 真机验证过的块宽一致）
+446 constexpr int64_t VEC_REP = VEC_CH / 64;       // 每块 64 点 gate 个数
+447 constexpr int64_t VEC_QB  = 16;                // 一批查询（共享一次解交错 + 一次跨流水排空）
+448 constexpr int64_t VEC_GSL = 256;               // 每条查询独占的 gate 槽：A 组 [0,128) + B 组 [128,256)
+449 constexpr float   VEC_FAR = 1.0e30f;           // 尾块未覆盖通道的填充（d2=inf ⇒ 指示=0 ⇒ 门关）
+451 template <int DD>
+452 __aicore__ inline void RadiusVecGateScan(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+586 template <int DD>
+587 __aicore__ inline void RadiusVecGateScanHalf(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+726 constexpr int64_t GRID_NB     = 2048;   // 每块点数（64 的整数倍）
+727 constexpr int64_t GRID_QMAX   = 512;    // 一次驻留 UB 的查询数（更多则分轮，逐轮重建网格）
+728 constexpr int64_t GRID_NS2    = 45;     // d=2 每轴格数 ⇒ 2025 格
+729 constexpr int64_t GRID_NS3    = 12;     // d=3 每轴格数 ⇒ 1728 格
+730 constexpr int64_t GRID_NC2    = GRID_NS2 * GRID_NS2;
+731 constexpr int64_t GRID_NC3    = GRID_NS3 * GRID_NS3 * GRID_NS3;
+732 constexpr int64_t GRID_CELMAX = 27;     // 邻域格上限（3×3×3）
+733 constexpr int64_t GRID_DEG_DIV = 4;     // 退化门限 = 块宽 / 4
+734 constexpr float   GRID_MAGIC  = 8388608.0f;   // 2^23：float32「加它再减它」= 取整（IEEE 精确）
+735 constexpr float   GRID_FAR    = 1.0e30f;
+737 template <int DD> struct GridDims {};
+738 template <> struct GridDims<2> { enum { NS = (int)GRID_NS2, NC = (int)GRID_NC2 }; };
+739 template <> struct GridDims<3> { enum { NS = (int)GRID_NS3, NC = (int)GRID_NC3 }; };
+749 template <int DD>
+750 struct GrdChunk {
+756 template <typename T>
+757 __aicore__ inline LocalTensor<T> &RadiusMutable(const LocalTensor<T> &t) {
+761 template <int DD>
+762 __aicore__ inline void RadiusBuildDeintMask(const LocalTensor<int32_t> &pm, uint32_t nwtot) {
+796 struct RadiusGridSink {
+808 template <typename ARGS>
+809 __aicore__ inline void RadiusPut2(RadiusGridSink &sk, const ARGS &a, int64_t s, int64_t vi, int64_t vj,
+821 inline void Cast(LocalTensor<int64_t> dst, const LocalTensor<int32_t> &src, RoundMode, int32_t count)
+825 inline void Cast(LocalTensor<int32_t> dst, const LocalTensor<float> &src, RoundMode, int32_t count)
+834 inline void MulAddDst(LocalTensor<float> dst, const LocalTensor<float> &s0,
+852 template <int DD, bool FP16>
+853 __aicore__ __attribute__((noinline)) bool RadiusGridScan(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+1357 static long long g_v2007_launch  = 0;   // 成功进入本臂的次数（判题拓扑 bn=40 ⇒ 应为 40）
+1358 static long long g_v2007_batches = 0;   // (批, 点块) 数 = 合并 op 的执行次数
+1359 static long long g_v2007_hits    = 0;   // 写出的命中槽数
+1360 static long long g_v2007_queries = 0;   // 本臂处理的查询总数
+1361 static long long g_v2007_chunks  = 0;   // 外层 `qoff` 段数（v2007 新增：证明分段真的跑了）
+1364 template <int DD, bool FP16, typename HT = half>
+1365 __aicore__ __attribute__((noinline)) bool RadiusTile4Scan(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+1780 struct RadiusCellUB {
+1814 static_assert(170*1024+6144+512*4 <= 192512, "query-cell UB end");
+1815 static_assert(16*1024+1024+2048+2048 <= 24*1024, "v809 row buffers inside the dead plane(0) slab");
+1816 static_assert(24*1024+4096+4096 <= 32*1024, "v1720 qtile tiles inside the dead plane(1) slab");
+1817 static_assert(182*1024+2048 <= 192512, "v1720 qtile tail buffers");
+1818 static_assert(184*1024+1024*4 <= 192512, "v1996 de-interleave mask in the free UB tail");
+1819 static_assert(3 * (2048 / 32 * 3) <= 1024, "v2015 DD=3 de-interleave masks (3 x 192 words) must fit dmsk");
+1821 template<int DD, bool FP16>
+1822 __aicore__ inline void RadiusCellLoad(RadiusCellUB &u, __gm__ uint8_t *base, int64_t start, int len) {
+1876 template<int DD, bool FP16>
+1877 __aicore__ inline int RadiusCellRows(const RadiusCoreArgs &a, RadiusCellUB &u, int64_t epoch,
+1909 template<int DD>
+1910 __aicore__ inline int RadiusCellExact(const RadiusCoreArgs &a, RadiusCellUB &u, int64_t epoch,
+2023 template<int DD>
+2024 __aicore__ inline void RadiusCellExactFast(const RadiusCoreArgs &a, RadiusCellUB &u, int64_t epoch,
+2179 template<int DD, bool FP16>
+2180 __aicore__ inline void RadiusCellGroup(const RadiusCoreArgs &a, RadiusCellUB &u, int64_t epoch,
+2286 template<int DD, bool FP16>
+2287 __aicore__ __attribute__((noinline)) bool RadiusQueryCells(const RadiusCoreArgs &a,int64_t qs0,int64_t qs1,
+2366 template <int DD>
+2367 __aicore__ inline bool RadiusRunSegVecF32(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+2394 static long long g_v2111_mb_enter = 0;   // 真正进 `multiB` 段的调用数（应为被放行的核数）
+2395 static long long g_v2111_mb_seg   = 0;   // 段循环总次数（每次 = 一个 x 批段）
+2396 static long long g_v2111_mb_rot   = 0;   // 其中 `rb != 0`（真做旋转）的段数
+2397 static long long g_v2111_mb_q     = 0;   // 各段覆盖的查询数之和（应 == `sum(nq)`）
+2402 static long long g_v2093_qv_batch = 0;   // 压实段发射轮数（每轮 `rem` 条查询）
+2403 static long long g_v2093_qv_multi = 0;   // 其中 `rem >= 2` 的轮数 = 真批处理轮数
+2404 static long long g_v2093_qv_query = 0;   // 压实段覆盖的查询数（应 == m）
+2405 static long long g_v2093_qv_save  = 0;   // 相对父包省下的 `PIPE_V` 道数 = 3*(rem-1)
+2409 template <int DD, bool FP16>
+2410 __aicore__ inline bool RadiusSmallDirect(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+3133 template <int DD, bool FP16>
+3134 __aicore__ inline bool RadiusRunSegVec(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+3160 template <int DD, bool FP16>
+3161 __aicore__ __attribute__((noinline)) bool RadiusUbDirect(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+3693 template <int DD, bool FP16, bool SMALL_US = false, bool USE_CSR = false>
+3694 __aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+3791 template <int DD, bool FP16, bool SMALL_US = false, bool USE_CSR = false>
+3792 __aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a) {
+3796 template <int DD, bool FP16, bool SMALL_US = false, bool USE_CSR = false>
+3797 __aicore__ inline void RadiusRunSegs(const RadiusCoreArgs &a,
+3809 struct RadiusCsrNoSync { __aicore__ inline void operator()() const {} };
+3812 template <int DD>
+3813 struct RadiusCsrUB {
+3901 static_assert(RadiusCsrUB<2>::oPX == 46080, "v2045 DD==2 ppx offset must equal v2043");
+3902 static_assert(RadiusCsrUB<2>::oHT == 144896, "v2045 DD==2 hits offset must equal v2043");
+3903 static_assert(RadiusCsrUB<2>::oHV == 169472, "v2045 DD==2 halves offset must equal v2043");
+3904 static_assert(RadiusCsrUB<2>::oR3 == 172544, "v2045 DD==2 row32 offset must equal v2043");
+3905 static_assert(RadiusCsrUB<2>::ubEnd == 188928, "v2045 DD==2 UB peak must equal v2043");
+3906 static_assert(RadiusCsrUB<2>::oRM == RadiusCsrUB<2>::ubEnd, "v2221 ramp tail starts at the v2174 peak");
+3907 static_assert(RadiusCsrUB<2>::ubEndR <= 192512, "v2221 ramp tail inside the 188 KB self-imposed line");
+3908 static_assert(RadiusCsrUB<2>::spBOff + 2048 * 4 <= 40960, "v2045 DD==2 spB aliases dead cAcc/qAcc");
+3909 static_assert(RadiusCsrUB<2>::ubEnd <= 192512, "v2045 DD==2 csr UB end");
+3910 static_assert(RadiusCsrUB<3>::ubEnd <= 188 * 1024, "v2045 RadiusCsrUB<3> peak must be <= 188 KB");
+3911 static_assert(RadiusCsrUB<3>::oSR >= RadiusCsrUB<3>::oR3 + 2048 * 4, "v2045 DD==3 sramp clear of row32");
+3912 static_assert(RadiusCsrUB<3>::oOF >= RadiusCsrUB<3>::oSR + RadiusCsrUB<3>::nmax * 4, "v2112 DD==3 off8 clear of sramp");
+3913 static_assert(RadiusCsrUB<3>::oSA >= RadiusCsrUB<3>::oOF + RadiusCsrUB<3>::nmax * 4, "v2112 DD==3 spA clear of off8");
+3914 static_assert(RadiusCsrUB<3>::oSB >= RadiusCsrUB<3>::oSA + RadiusCsrUB<3>::spcap * 4, "v2112 DD==3 spB clear of spA");
+3915 static_assert(RadiusCsrUB<3>::ccap >= 1729, "v2112 DD==3 C=1728 + offT[C] must fit the 9 ccap tables");
+3916 static_assert(4 * 1728 * 4 <= 8 * 1024 * 4, "v2112 DD==3 4-row hist staging must fit the hblk alias window");
+3917 static_assert(RadiusCsrUB<3>::oPX + 8 * 1024 * 4 <= RadiusCsrUB<3>::oPJ + RadiusCsrUB<3>::pcap * 4,
+3919 static_assert(RadiusCsrUB<2>::cidIOff == RadiusCsrUB<2>::oPZ,
+3921 static_assert(RadiusCsrUB<2>::cidIOff + 5 * RadiusCsrUB<2>::pblk * 4 <= RadiusCsrUB<2>::oPJ,
+3923 static_assert(RadiusCsrUB<3>::cidIOff >= RadiusCsrUB<3>::oSB + RadiusCsrUB<3>::spcap * 4,
+3925 static_assert(RadiusCsrUB<3>::ubEnd <= 192512, "v2174 DD==3 csr UB end");
+3929 template <int DD>
+3930 __aicore__ inline void RadiusSort256(RadiusCsrUB<DD> &u, const LocalTensor<float> &sf,
+3954 __aicore__ inline void RadiusSortTabs(LocalTensor<int32_t> &sramp,
+3973 template <int DD>
+3974 __aicore__ inline LocalTensor<float> RadiusSortGP(RadiusCsrUB<DD> &u, const LocalTensor<float> &sf,
+4032 template <int DD>
+4033 __aicore__ inline void RadiusSortPoolG(RadiusCsrUB<DD> &u, uint32_t pbase, uint32_t n,
+4068 template <int DD>
+4069 __aicore__ inline int32_t RadiusSortCalib(RadiusCsrUB<DD> &u, uint32_t &pbase,
+4115 template <int DD, bool FP16>
+4116 __aicore__ inline void RadiusCsrLoadPts(const LocalTensor<float> &raw, const LocalTensor<half> &halves,
+4147 __aicore__ inline int32_t RadiusCsrCid(const float *mn, const float *iv, const int32_t *gn,
+4158 __aicore__ inline void RadiusCsrGatherTab(int32_t DDv, const LocalTensor<int32_t> &tab,
+4175 __aicore__ inline void RadiusCsrCidPlanesF(int32_t DDv, const LocalTensor<float> &src,
+4219 __aicore__ inline void RadiusCsrIntMulScalar(const LocalTensor<int32_t> &dst,
+4246 template <int DD>
+4247 __aicore__ inline void RadiusCsrCidInt(const RadiusCsrUB<DD> &u,
+4289 template <int DD>
+4290 __aicore__ inline void RadiusCsrPrefixVec(RadiusCsrUB<DD> &u, const LocalTensor<float> &src,
+4350 __aicore__ inline void RadiusCsrPoolLoadH(LocalTensor<float> dst, LocalTensor<half> hbuf,
+4380 __aicore__ inline void RadiusAlnProbe(int64_t byteOff, int64_t byteLen) {
+4389 template <int DD, bool FP16, class SyncFn>
+4390 __aicore__ __attribute__((noinline)) bool RadiusGlobalCSR(const RadiusCoreArgs &a, SyncFn syncAll) {
+5901 template bool RadiusGlobalCSR<2, false, RadiusCsrNoSync>(const RadiusCoreArgs &, RadiusCsrNoSync);
+5902 template bool RadiusGlobalCSR<2, true,  RadiusCsrNoSync>(const RadiusCoreArgs &, RadiusCsrNoSync);
+5903 template bool RadiusGlobalCSR<3, false, RadiusCsrNoSync>(const RadiusCoreArgs &, RadiusCsrNoSync);
+5904 template bool RadiusGlobalCSR<3, true,  RadiusCsrNoSync>(const RadiusCoreArgs &, RadiusCsrNoSync);
+5911 struct DevSyncAll {
+5928 template <bool SMALLUS>
+5929 struct RadiusDivT {
+5932 template <>
+5933 struct RadiusDivT<true> {
+5939 template <class DT_X, bool SMALL_US = false, bool USE_CSR = false>
+5940 class KernelRadius {
+5976 template <class DT_X, bool SMALL_US, bool USE_CSR>
+5977 __aicore__ inline void KernelRadius<DT_X, SMALL_US, USE_CSR>::Process() {
+6124 template <typename DT_X, bool SMALL_US, bool USE_CSR>

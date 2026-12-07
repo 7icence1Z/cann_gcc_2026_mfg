@@ -1,0 +1,138 @@
+==== replace  旧 L2558..2558 (1) -> 新 L2558..2559 (2)
+  -     LocalTensor<float> tmpf(TPosition::VECCALC, oTT, NBB);   // 压实缓冲（容量 NBB >= nvu）
+  +     //   [v2209] 原 `tmpf`（`oTT`，压实缓冲）已无任何用户：`!segA` 改成把 `GatherMask` 直接压在
+  +     //   发布行 `cS` 上，`segA` 压在自己的 `d2` 切片上 ⇒ 这个 16 KB 的 `LocalTensor` 声明整条删除。
+==== replace  旧 L2560..2560 (1) -> 新 L2561..2578 (18)
+  -     LocalTensor<float> cS  (TPosition::VECCALC, oIX,         1024u);
+  +     //   ===== [v2209 · 唯一变量 A-①] 发布行 `cS` 迁入 `oRAW`（24 KB = 6144 float）=====
+  +     //   为什么必须迁：`GatherMask` 的写出长度 = 命中数 H（`rsvdCnt`，最多 `nvu` = **2048**），
+  +     //   而 `!segA` 的行步长只有 `kk8`（如 32）。父包让 `GatherMask` 落在 `tmpf`（`oTT`，16 KB），
+  +     //   再把**前 `kk8` 格**拷进 `cS`；v2207 删掉那次拷贝后 `GatherMask` 直接落 `cS[rowOff]`，
+  +     //   于是一条命中数 > `kk8` 的查询会写穿后面几行已预填的 `-1.0f`，甚至会越过 `cS` 的 8 KB
+  +     //   踩到 `oIXI` 的 `ixf`（那是 `GatherMask` 自己的源表）。
+  +     //   容量证明（入口已闸 `tot8 <= 1024`、`nuv <= n <= NB`）：
+  +     //     `max_write_end = (nq-1)*kk8 + nvu < tot8 + nvu <= 1024 + 2048 = 3072 <= 6144`
+  +     //   ⇒ 留足 12 KB 安全带，**最后一行的溢出也只落在 `oRAW` 内部**。
+  +     //   `oRAW` 的生命周期：点 DMA 落 `raw`（fp16 时 `Cast(raw, rawH)` 也写 `raw`），
+  +     //   最后一次读是解交错（`DD==2` `GatherMask` / `DD==3` `Gather`）及其后那道
+  +     //   `PipeBarrier<PIPE_V>()`；此后到本函数 `return` **再无任何代码读写 `oRAW`**
+  +     //   （y 的落点是 `oYDC`，fp32 的 y 在 `oRAWH`）⇒ 本处接管是 WAR 安全的。
+  +     //   对齐：`oRAW` 是 512 B 的倍数，`rowOff = (q0+t)*kk8` 且 `kk8 % 8 == 0`
+  +     //   ⇒ 行基址恒 32 B 对齐（`Duplicate` / `GatherMask` 的全宽写要求）。
+  +     static_assert(1024u + NB <= NB * 3u,
+  +                   "v2209: cS 在 oRAW 里必须装得下 `tot8 + nvu`（<= 1024 + 2048 = 3072 float）");
+  +     LocalTensor<float> cS  (TPosition::VECCALC, oRAW,       NB * 3u);
+==== insert  旧 L2563..2562 (0) -> 新 L2581..2589 (9)
+  +     //   ===== [v2209 · 唯一变量 A-②] `segA` 的发布行 `-1` 预填：每查询 1 次 → **每核 1 次** =====
+  +     //   `segA`（`bx > 1 ∧ DD == 2 ∧ !FP16 ∧ kk < 64 ∧ !gate322`，判题 c2）只由**标量**循环
+  +     //   `SetValue(rowOff + nSl, …)` 写 `cS`，`nSl < kk <= kk8` ⇒ 绝不越过行尾 ⇒ 一行洗一次就够
+  +     //   （父包在批次循环里每查询洗一次 `kk8` 格，删掉的是那 `rem` 条 32-lane 的向量 op）。
+  +     //   `!segA` 不在这里预填：它**逐查询**洗本行（见下面 A-③），因为压实会往高地址溢出。
+  +     if (segA) {
+  +         Duplicate(cS, -1.0f, tot8i);
+  +         PipeBarrier<PIPE_V>();                       // 预填 → 首个 GatherMask / 首个 SetValue
+  +     }
+==== insert  旧 L2571..2570 (0) -> 新 L2598..2602 (5)
+  +     //   ===== [v2209 · 唯一变量 B] 段指针缓存（与 v2207 逐字相同，已验安全）=====
+  +     //   `a.px`/`a.py` 是 `__gm__ int64_t *`（本文件 L27-28）⇒ 每次下标都是 **GM 标量读（≈73 cycle）**。
+  +     //   父包在每查询里读 3 次（`py[scB+1]` 判据 + `px[scB]` + `px[scB+1]`）。而这两张表都是**常量**，
+  +     //   `scB` 单调不减、段内不变 ⇒ 三次读的值在段内恒同，只需**换段时**重读一次。
+  +     int64_t cSeg = -1, cXb = 0, cXbe = 0, cPyN = 0;
+==== replace  旧 L2644..2649 (6) -> 新 L2676..2697 (22)
+  -         //   ===== [v2093 · q-vs] 压实段三段发射：屏障 3*rem → 3 =====
+  -         //   父包每查询 Duplicate→GatherMask→Adds 各夹一道 `PIPE_V`（3 道/查询）；
+  -         //   本包把 `rem` 条查询的同类 op 排成三段，段内落点互不相交（步长 `asw >= as >= al >= nvu`），
+  -         //   于是只剩「预填→GatherMask」「GatherMask→Adds」「Adds→下一轮预填」三道。
+  -         //   ⚠️ 与 v2068（T10 判题负结果）的区别：v2068 把预填长度取成 `tl`（lane ×rem 白做）；
+  -         //   本包每条查询仍只预填 `kk8` 格 —— **只合并屏障，不放大 lane**。
+  +         //   ===== [v2209 · 发布段的屏障账（A-③ 的代价项）] =====
+  +         //   父包（承 v2093）把 `rem` 条查询的同类 op 排成三段，一批只付 3 道 `PIPE_V`；
+  +         //   本包必须**逐查询**交错「洗行 → 压实」，于是 2 道/查询 = 2·rem/批。
+  +         //   净账：删掉 `rem` 条 32-lane 的 `Adds` 纯拷贝（每查询 1 条向量 op），
+  +         //         多付 `2·rem - 3` 道屏障（`rem = 2` ⇒ +1、`rem = 4` ⇒ +5；一道 ≈ 1.04 cycle）。
+  +         //   ⇒ 这一项是**正确性买来的**，不是回归：只有逐查询交错，压实的跨行溢出才会被
+  +         //     下一行自己的洗行清掉（详见下面 A-③ 那段）。
+  +         //   ⚠️ 「先洗 rem 行、再统一压实」省屏障但是**错的**（v2207 的 bug 就是这个形态）。
+  +         if (!segA) {
+  +         //   ===== [v2209 · 唯一变量 A-③] `!segA`：**逐查询**「洗本行 → 压实直写本行」=====
+  +         //   为什么必须交错、不能"先把 rem 行全洗成 -1、再按 t 升序统一压实"：
+  +         //     `GatherMask` 的写出长度是 `rsvdCnt` = 本查询命中数 H，而一行的容量只有 `kk8`。
+  +         //     H > kk8 时它的写出会越到**后面若干行**（最多 `nvu` = 2048 个 float）。
+  +         //     先洗后压 ⇒ 第 t 行的溢出留在第 t+1 行里，而第 t+1 行已经洗过、不会再洗
+  +         //     ⇒ 发布出去的就是被踩坏的值（v2207 的 bug 正是这个形态，见 NOTES §2）。
+  +         //   交错（正序 t = 0..rem-1）为什么对：
+  +         //     ① 第 t 行在被压实**之前**刚被 `Duplicate(cS[rowOff], -1, kk8i)` 洗过；
+  +         //     ② 压实只往**高地址**写（`dst.p[w]`，w >= 0）⇒ 第 t 行不会碰它前面任何一行；
+  +         //     ③ 于是第 t 行被洗之后，唯一还能改它的只有它自己的压实与它自己的 -1 尾巴
+  +         //     ⇒ 循环结束时 `cS[0, tot8)` 与父包（压实到 `tmpf` 再拷前 `kk8` 格）**逐位一致**：
+  +         //        H <= kk8 时 = H 个命中 ++ (kk8-H) 个 -1；H > kk8 时 = 前 kk8 个命中（父包也是截断）。
+  +         //   越界上界：见 A-①，`tot8 + nvu <= 3072 <= 6144`（`cS` 在 `oRAW` 里）。
+==== replace  旧 L2652..2652 (1) -> 新 L2700..2700 (1)
+  -                 PipeBarrier<PIPE_V>();
+  +                 PipeBarrier<PIPE_V>();               // 上一批 GatherMask 读 mk8 → 本查询覆写 mk8
+==== replace  旧 L2654..2654 (1) -> 新 L2702..2702 (1)
+  -                 PipeBarrier<PIPE_V>();
+  +                 PipeBarrier<PIPE_V>();               // CompareScalar → 下面 GatherMask 读掩码
+==== replace  旧 L2656..2660 (5) -> 新 L2704..2722 (19)
+  -             if (!segA) {
+  -                 Duplicate(tmpf[t * asw], -1.0f, kk8i);   // 尾部空槽 -1（只 kk8 格，1 repeat/查询）
+  -             } else {
+  -                 // [v2136] 三区序要重排，-1 的预填必须落在**发布行** `cS` 上（`tmpf` 在这一支不用）
+  -                 Duplicate(cS[(uint32_t)((q0 + (int64_t)t) * kk8)], -1.0f, kk8i);
+  +             const uint32_t rowOff = (uint32_t)((q0 + (int64_t)t) * kk8);
+  +             const uint32_t mOff   = batchMask ? (uint32_t)((t * asw) >> 5u) : 0u;
+  +             uint64_t selv = 0;                       // 只作 GatherMask 的引用左值，**永不读**
+  +             Duplicate(cS[rowOff], -1.0f, kk8i);      // 洗本行（父包洗的是 tmpf，同样 1 条/查询）
+  +             PipeBarrier<PIPE_V>();                   // 洗本行 → 压实本行
+  +             GatherMask(cS[rowOff].template ReinterpretCast<int32_t>(),
+  +                        ixf.template ReinterpretCast<int32_t>(),
+  +                        mk8U[mOff], true, nvu, {1, 1, 0, 0}, selv);
+  +             PipeBarrier<PIPE_V>();                   // 压实本行 → 洗下一行（溢出只往高地址）
+  +         }
+  +         } else {
+  +         //   ===== [v2209 · 唯一变量 A-②] `segA` 的 `-1` 预填已在批次循环之前**每核一次**做过 =====
+  +         //   ⚠️ `!batchMask`（`rem == 1`）那条**每查询**的 `CompareScalar` 必须留在 `t` 循环里：
+  +         //     此时 `mk8` 每条查询复用偏移 0（`mOff = 0`），掩码是"本查询的"，不能提前算。
+  +         if (!batchMask) {
+  +             for (int32_t t = 0; t < rem; ++t) {
+  +                 PipeBarrier<PIPE_V>();               // 上一批 GatherMask 读 mk8 → 本查询覆写 mk8
+  +                 CompareScalar(mk8, d2[t * asw], a.r2, CMPMODE::LE, al);
+  +                 PipeBarrier<PIPE_V>();               // CompareScalar → 下面 GatherMask 读掩码
+==== delete  旧 L2663..2678 (16) -> 新 L2725..2724 (0)
+  -         if (!segA) {
+  -         PipeBarrier<PIPE_V>();                       // 预填 → GatherMask
+  -         for (int32_t t = 0; t < rem; ++t) {
+  -             const uint32_t mOff = batchMask ? (uint32_t)((t * asw) >> 5u) : 0u;
+  -             uint64_t selv = 0;                       // 只作 GatherMask 的引用左值，**永不读**
+  -             GatherMask(tmpf[t * asw].template ReinterpretCast<int32_t>(),
+  -                        ixf.template ReinterpretCast<int32_t>(),
+  -                        mk8U[mOff], true, nvu, {1, 1, 0, 0}, selv);
+  -         }
+  -         PipeBarrier<PIPE_V>();                       // GatherMask → Adds
+  -         for (int32_t t = 0; t < rem; ++t) {
+  -             const uint32_t rowOff = (uint32_t)((q0 + (int64_t)t) * kk8);
+  -             Adds(cS[rowOff], tmpf[t * asw], 0.0f, kk8i);      // 发布前 kk8 个浮点点号（纯拷贝）
+  -         }
+  -         PipeBarrier<PIPE_V>();                       // 读 tmpf ⇒ 下一轮 Duplicate 覆写它（WAR）
+  -         } else {
+==== replace  旧 L2711..2711 (1) -> 新 L2757..2768 (12)
+  -             while ((scB + 1) < a.by && a.py[scB + 1] <= qi) { ++scB; }   // 与标量支 L3263 同式
+  +             //   ===== [v2209 · 唯一变量 B] 段指针 GM 读 3/查询 → 每个段一次 =====
+  +             if (cSeg < 0) {                          // 本核第一查询（或刚被钳位复位）：三笔读全做一次
+  +                 if ((scB + 1) < a.by) { cPyN = a.py[scB + 1]; }
+  +                 if (scB < a.bx) { cXb = a.px[scB]; cXbe = a.px[scB + 1]; }
+  +                 cSeg = scB;
+  +             }
+  +             while ((scB + 1) < a.by && cPyN <= qi) {  // 判据用缓存（与 L3263 同式，只是不重读）
+  +                 ++scB;
+  +                 if (scB < a.bx) { cXb = a.px[scB]; cXbe = a.px[scB + 1]; }
+  +                 cPyN = ((scB + 1) < a.by) ? a.py[scB + 1] : cPyN;
+  +                 cSeg = scB;
+  +             }
+==== replace  旧 L2715..2716 (2) -> 新 L2772..2773 (2)
+  -                 xb  = a.px[scB];
+  -                 xbe = a.px[scB + 1];
+  +                 xb  = cXb;
+  +                 xbe = cXbe;
+==== insert  旧 L2719..2718 (0) -> 新 L2776..2776 (1)
+  +                 cSeg = -1;                           // 钳位支极罕见（by == bx 且走到末段外）：退回直读

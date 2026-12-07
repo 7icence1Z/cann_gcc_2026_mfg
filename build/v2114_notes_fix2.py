@@ -1,0 +1,7 @@
+# -*- coding: utf-8 -*-
+import io
+P = 'D:/cann_gcc_2026_mfg/ops/radius/v2114-c6-csr-true/NOTES.md'
+t = io.open(P, encoding='utf-8').read()
+t = t.replace('107 行差分', '110 行差分')
+io.open(P, 'w', encoding='utf-8', newline=chr(10)).write(t)
+print('107 left:', t.count('107'))

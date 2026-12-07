@@ -1,0 +1,122 @@
+### v2221-s4pack-c4dma -> v2225-us4-lowb   hunks=10  +36/-25  bytes 338009 -> 339732 (+1723)
+
+--- hunk replace  基准 L2309..L2309  ->  新 L2309..L2317
+      2307|     //   ⇒ 下面这个 `gate322` 在 `segA` 成立时恒为 false ⇒ golden 恒走 probe 支（三区序）。
+      2308|     const bool gate322 = ((a.bx > 1) || (a.by > 1)) && (FP16 || kk >= 64 || DD >= 3) && (n < 131072);
+  -   2309|     const bool segA = a.seg && (a.bx > 1) && (a.by > 0) && (DD == 2) && (!FP16) && (kk < 64) && (!gate322);
+      2310|     // ===== [v2031 · µs4 止血] 撤销 v2030 的 `uniWin`（`by == 1 ∧ px[0] == 0`）放宽 =====
+      2311|     if (!((!a.seg) || (a.bx == 1) || segA) || n < 64 || n > 2048 || kk <= 0 || kk > 64 ||
+  +       |     // [v2225 · H7] **正确性止血**：`segA` 原来只认 `a.by > 0`（恒真），但它在 `by > 1` 时是错的。
+  +       |     //   证据（`build/v2225_c2matrix.py`，父包 `v2221` 逐字节同源，`SMALL_US=true` 门禁）：
+  +       |     //     `bx=2,by=1` → PASS；`bx=1,by=2` → PASS（走下面 `a.bx == 1` 那条放行，**不进 segA**）；
+  +       |     //     **`bx=2,by=2` → 必错**：`got(26,957) vs gold(26,1982)`，差值恰为一个 batch（1025 点）
+  +       |     //     ⇒ `segA` 的分段窗只沿 y 轴走 `a.py`，x 轴偏移丢失。
+  +       |     //   与 `bn`（4/8）、`m`（8/28/75）无关；`k>=64` 因 `gate322` 已被排除 ⇒ 只有 `D=2 ∧ k<=32` 中招。
+  +       |     //   ⇒ fail-closed：真二维 seg（bx>1 ∧ by>1）退回厚路径。判题 c2 走的就是 `segA` 且 8/8 Pass
+  +       |     //     ⇒ 它必然 `by == 1`（否则今天就是 WA）⇒ 本改动对判题**零行为变化、零成本**。
+  +       |     const bool segA = a.seg && (a.bx > 1) && (a.by == 1) && (DD == 2) && (!FP16) && (kk < 64) && (!gate322);
+
+--- hunk replace  基准 L2322..L2322  ->  新 L2330..L2336
+      2320|     const int64_t  tot8 = nq * kk8;
+      2321|     if (kk8 == kk) {
+  -   2322|         if (nq > 16) { return false; }
+      2323|     } else {
+      2324|         if (tot8 > 1024) { return false; }
+  +       |         // [v2225 · H6] 16 → **32**：`nq` 的物理上界从来不是 16，而是 UB 里的 `tot8 = nq*kk8`
+  +       |         //   （下一行 `tot8 > 1024` 才是真闸）。16 只在 `B >= ceil(m/16)` 时恰好等价，
+  +       |         //   低 B（`m=75, B<5`；`m=80, B=4 ⇒ nq=20`）会被它一脚打回厚路径 —— `v1943` 当年
+  +       |         //   正是为此外扩了输出槽（其 NOTES L50-55）。放宽到 32 后**仍受 `tot8 <= 1024` 约束**
+  +       |         //   （`kk8 >= 8 ⇒ nq <= 128` 也不会越 UB），且本函数内**没有任何以 nq 定长的栈数组**
+  +       |         //   （只有与 `Tb = 4` 同长的 `yy0/yy1/yy2[4]`、`selCnt[4]`）⇒ 无栈越界风险。
+  +       |         if (nq > 32) { return false; }
+
+--- hunk insert  基准 L2570..L2569  ->  新 L2584..L2587
+      2568|     //   本核的查询区间 `[qs0, qs1)` 连续，故只需**一次**二分定初值 + 每查询至多一次推进。
+      2569|     //   `px`/`py` 的读是 GM 标量读（≈73 cycle/次）；每查询只多读 1 次 `py[b+1]`。
+      2570|     int64_t scB = 0;
+      2571|     if (segA) {
+  +       |     // [v2222 · H4] `segA` 的 `px` 两个端点按 `scB` 缓存：`scB` 单调不减 ⇒ 整核只在跨段时读 GM
+  +       |     int64_t scRd = -1;
+  +       |     int64_t scXb = 0;
+  +       |     int64_t scXbe = 0;
+
+--- hunk replace  基准 L2656..L2661  ->  新 L2674..L2675
+      2654|                 PipeBarrier<PIPE_V>();
+      2655|             }
+  -   2656|             if (!segA) {
+  -   2657|                 Duplicate(tmpf[t * asw], -1.0f, kk8i);   // 尾部空槽 -1（只 kk8 格，1 repeat/查询）
+  -   2658|             } else {
+  -   2659|                 // [v2136] 三区序要重排，-1 的预填必须落在**发布行** `cS` 上（`tmpf` 在这一支不用）
+  -   2660|                 Duplicate(cS[(uint32_t)((q0 + (int64_t)t) * kk8)], -1.0f, kk8i);
+  -   2661|             }
+      2662|         }
+      2663|         if (!segA) {
+  +       |             // [v2222 · H3] 预填**直接落发布行 `cS`**（与 `segA` 支原有形态一致），`tmpf` 在本段退役
+  +       |             Duplicate(cS[(uint32_t)((q0 + (int64_t)t) * kk8)], -1.0f, kk8i);
+
+--- hunk insert  基准 L2667..L2666  ->  新 L2681..L2681
+      2665|         for (int32_t t = 0; t < rem; ++t) {
+      2666|             const uint32_t mOff = batchMask ? (uint32_t)((t * asw) >> 5u) : 0u;
+      2667|             uint64_t selv = 0;                       // 只作 GatherMask 的引用左值，**永不读**
+      2668|             GatherMask(tmpf[t * asw].template ReinterpretCast<int32_t>(),
+  +       |             const uint32_t rowOff = (uint32_t)((q0 + (int64_t)t) * kk8);
+
+--- hunk replace  基准 L2668..L2668  ->  新 L2683..L2684
+      2666|             const uint32_t mOff = batchMask ? (uint32_t)((t * asw) >> 5u) : 0u;
+      2667|             uint64_t selv = 0;                       // 只作 GatherMask 的引用左值，**永不读**
+  -   2668|             GatherMask(tmpf[t * asw].template ReinterpretCast<int32_t>(),
+      2669|                        ixf.template ReinterpretCast<int32_t>(),
+      2670|                        mk8U[mOff], true, nvu, {1, 1, 0, 0}, selv);
+  +       |             // [v2222 · H3] 压实结果直接落发布行 ⇒ 删掉原 `Adds(cS,tmpf,0,kk8)` 纯拷贝
+  +       |             GatherMask(cS[rowOff].template ReinterpretCast<int32_t>(),
+
+--- hunk replace  基准 L2672..L2677  ->  新 L2688..L2688
+      2670|                        mk8U[mOff], true, nvu, {1, 1, 0, 0}, selv);
+      2671|         }
+  -   2672|         PipeBarrier<PIPE_V>();                       // GatherMask → Adds
+  -   2673|         for (int32_t t = 0; t < rem; ++t) {
+  -   2674|             const uint32_t rowOff = (uint32_t)((q0 + (int64_t)t) * kk8);
+  -   2675|             Adds(cS[rowOff], tmpf[t * asw], 0.0f, kk8i);      // 发布前 kk8 个浮点点号（纯拷贝）
+  -   2676|         }
+  -   2677|         PipeBarrier<PIPE_V>();                       // 读 tmpf ⇒ 下一轮 Duplicate 覆写它（WAR）
+      2678|         } else {
+      2679|         //   ===== [v2136 · 唯一变量③] `segA`：golden「三区序」的向量-标量混合实现 =====
+  +       |         PipeBarrier<PIPE_V>();                       // GatherMask → 下一轮预填（WAR：同一批 `cS` 行）
+
+--- hunk replace  基准 L2712..L2720  ->  新 L2723..L2727
+      2710|             const int64_t qi = qs0 + q0 + (int64_t)t;
+      2711|             while ((scB + 1) < a.by && a.py[scB + 1] <= qi) { ++scB; }   // 与标量支 L3263 同式
+  -   2712|             int64_t xb = 0;
+  -   2713|             int64_t xbe = 0;
+  -   2714|             if (scB < a.bx) {
+  -   2715|                 xb  = a.px[scB];
+  -   2716|                 xbe = a.px[scB + 1];
+  -   2717|             } else {
+  -   2718|                 scB = a.bx - 1;                      // 与标量支 L3276 同式（host 已保证 bx >= 1）
+  -   2719|                 xb  = a.px[scB];
+  -   2720|                 xbe = a.px[scB + 1];
+      2721|             }
+      2722|             const uint32_t base = (uint32_t)(t * asw);
+  +       |             if (scB >= a.bx) { scB = a.bx - 1; }     // 与标量支 L3276 同式（host 已保证 bx >= 1）
+  +       |             if (scB != scRd) {                       // [v2222 · H4] 只在跨段时付两次 GM 标量读
+  +       |                 scRd = scB;
+  +       |                 scXb  = a.px[scB];
+  +       |                 scXbe = a.px[scB + 1];
+
+--- hunk insert  基准 L2722..L2721  ->  新 L2729..L2730
+      2720|                 xbe = a.px[scB + 1];
+      2721|             }
+      2722|             const uint32_t base = (uint32_t)(t * asw);
+      2723|             const uint32_t rowOff = (uint32_t)((q0 + (int64_t)t) * kk8);
+  +       |             const int64_t xb  = scXb;
+  +       |             const int64_t xbe = scXbe;
+
+--- hunk replace  基准 L6016..L6016  ->  新 L6025..L6027
+      6014|                     return;   // 与 Process() 快路 q0>=q1 的 return 同义：本核零槽可写
+      6015|                 }
+  -   6016|                 if (okEnt && (kAli || (nq <= 16 && nq * fk <= 1024))) {
+      6017|                     RadiusCoreArgs fa;
+      6018|                     fa.m = fm;
+  +       |                 // [v2225 · H6b] 与 `RadiusSmallDirect` L2322 同步 16 → 32（`nq*fk<=1024` 不动，
+  +       |                 //   它是 `cS`/输出槽的真实容量闸）。两处不同步 ⇒ 低 B 时快路根本不进来。
+  +       |                 if (okEnt && (kAli || (nq <= 32 && nq * fk <= 1024))) {

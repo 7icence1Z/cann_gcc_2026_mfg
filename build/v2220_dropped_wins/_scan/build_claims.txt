@@ -1,0 +1,137 @@
+v2036_c6_ubxband/NOTES_v2036_backup.md:L8: > sid：**未发**（本包只做过本机门禁，未上判题平台）。台账里请勿借用别人的 sid。
+v2036_c6_ubxband/NOTES_v2036_backup.md:L63: - **不是 `v1932-c6-sort32-fix` 那类 2D 网格**（真机判负 403.665 µs）：本臂**不建二维格、不排序整个点集**，只在桶内保持 `j` 升序（在加载阶段顺手完成），
+v2036_c6_ubxband/NOTES_v2036_backup.md:L183: | 提交前体检（差分 vs 血统包） | `python -X utf8 -B build/_prefire_check.py ops/radius/v2036-c6-ubxband --parent=ops/radius/v2032b-csr-sortpool-fix` | **`RESULT: PASS（可发）`**，0 err / 14 warn；14 条全是 **B2 误报**（脚本的 `pid` 字符串 `MTE2_V(0)` 永远匹配不上 `SetFlag<HardEvent::MTE2_V>(0)`，见 §12） |
+v2036_c6_ubxband/NOTES_v2036_backup.md:L242: **反证条件（预登记，任一成立即判本臂在 c6 上无效并回滚）**：
+v2036_c6_ubxband/NOTES_v2036_backup.md:L247: 4. 出现 **Runtime Error** 或 `diff != 0` ⇒ 立即回滚（本地 40 核 A/B 只证语义，不证 32 B 写粒度真机行为）。
+v2132_us4_body/REPORT.md:L4: > sid：**未发**。本文件内**全部时间数字都是判题机历史读数**（标明出处）或 `[DERIVED]` 推算；
+v2132_us4_body/REPORT.md:L100: | c4 / c5 / c6 | — | — | −0.23 / +0.04 / +0.54 |
+v2132_us4_body/REPORT.md:L153: 要重排查询循环，**低于 +0.5 均分发炮线** ⇒ 不做。
+v2132_us4_body/REPORT.md:L164: 3. **想做 `bx>1` 快路必须先放弃题面的严格窗口**：判题 golden 的多批配对**跨 x 批边界**
+v2132_us4_body/REPORT.md:L218: *方向性证据*）；**反证条件**：c1 或 c7 任一格 **> +1 %** ⇒ 立刻回滚（说明掩码生成不是瓶颈，
+v2135_us4_audit/REPORT.md:L35: 0.30×⌈m/B⌉ 是查询机身。**唯一还没被排除的、量级够 +0.5 均分的杠杆只有发射侧（§1 末）和 c2 厚路（§3 末）。**
+v2135_us4_audit/REPORT.md:L56: ⇒ 唯一有效通道 = `tiling_key_*.h` 里 `ASCENDC_TPL_KERNEL_TYPE_SEL(AIV_ONLY)`，**`v970-tplkt` 已建、五门绿、从未发炮**
+v2135_us4_audit/REPORT.md:L205: | 判负反证 | c8 > `7.06`，或 c1/c7 任一变动 > ±0.05（那说明"没碰的路径"也被动了 ⇒ 立刻回滚） |
+v2135_us4_audit/REPORT.md:L206: | 预期均分 | **+0.0 ~ +0.15** ⇒ **低于 +0.5 发炮门槛 ⇒ 不建议单独发** |
+v2135_us4_audit/REPORT.md:L217: 通道 = `v970-tplkt`（已建未发）。**它是"零读数过一次"的杠杆，值不值一发是额度判断** `[UNVERIFIED]`。
+v2137_verify_out/kernel_diff.txt:L9: +    //   ① `cTot` 恒等式：CSR 打包使 `cOff[c+1] == cOff[c] + cTot[c]`（`RadiusCsrPrefixVec` 的
+v2137_verify_out/log_full.txt:L170: RESULT: PASS（四文件身份 / 14 条锚点 / 红线 / UB 台账 / CSR 密度+溢出守卫矩阵 / 58 用例 / 过采样 A/B）
+v2138_us4_tbest/REPORT.md:L79: ⇒ **本线一次真突破（≥0.5 µs）值 +0.5~0.7 均分，刚过发炮门；≥1 µs 才值得认真打。**
+v2138_us4_tbest/REPORT.md:L160: ⇒ **B 轴：`B=19/14` 已是 `nq` 不变意义下的最优；`B=15` 是唯一未发的一张牌，值 `−0.18 µs`（模型），且用了被撤销的斜率。**
+v2138_us4_tbest/REPORT.md:L170: | Δ | −0.010 | −0.140 | −1.20% | **+0.56%** | **+0.88%** | +0.35% | +0.07 | +0.09 |
+v2138_us4_tbest/REPORT.md:L208: - 全门读数（`python -B build\v2138_verify.py` ⇒ `RESULT: PASS`）：
+v2138_us4_tbest/REPORT.md:L231: 而 µs 四格的地板**高于**其 `tbest`。⇒ µs 四格是**能力缺口不是调参缺口**，继续投它的期望是 `+0.5/发`，ms 是 `+2/发` 级。
+v2138_us4_tbest/REPORT.md:L232: 2. **【本包】发 `v2138`（唯一未测的地板切片）。** 预期 `0 ~ +0.4 均分`〔`[UNVERIFIED]`〕，**低于 §0.6 的 +0.5 发炮门**——
+v2150_compare/REPORT.md:L201: 这正是 AGENTS §0.7 9(d) 记的**已判负形态**（`v838` = c4 667.473 µs，+8.4 µs）：
+v2150_compare/REPORT.md:L258: | 2 分块 CSR / 零排序池 | 1.07× | 1.46× | **否** | 是（但 §0.7 9(d) 已判负形态） | 排池只占 c4 7.0% |
+v2150_compare/REPORT.md:L298: 且必须复现 `v838` 的反证条件：`c4 > 570 µs ∨ c5 > 260 µs` 任一成立即回滚。
+v2160_census/ACCOUNT.md:L19: 把 48 条压成 2 条 `Gather` + 2 条 `Sub`。**乐观 419.4 → 296 µs（−29 %，均分 +0.52）；保守（`Gather` 只能 512 lane）→ 330 µs（−21 %，+0.37）。**
+v2160_census/ACCOUNT.md:L150: - 净变化：`-48 + (2 Gather + 2 Sub)` = **−44 条/批（−35 % 指令数）** ⇒ **419.4 → 296 µs（−29 %）⇒ 均分 +0.52**
+v2172_c6_fix/DESIGN.md:L11: 建议改用**①单点二分**（§5）在真机上定位，而不是再改 18 处索引。
+v2172_c6_fix/DESIGN.md:L73: ## 5. 建议：真机**单点二分**（每发只改一件事，52 发/天足够）
+v2172_c6_fix/DESIGN.md:L77: | `v2170-bis1` | `v2157`（T50 8/8，c6 `193.617`） | **只**改 ①（`kAny` 去 `k%8`） | c6 **Pass** ⇒ 缺陷在 ③④⑤⑥ 之一 ⇒ 进 v2171；c6 **仍 RE** ⇒ 缺陷在 v2157 已有的 kW 臂里 ⇒ 立刻用 v2158 的 `!kW` 强制门回滚 |
+v2173_c6_bisect/DESIGN.md:L12: | `v2173-c6-bisect`（本包） | `4fdbbaff301f` | 未发 | 未发 |
+v2173_c6_bisect/DESIGN.md:L298: | `build/v2173_verify.py` 总判 | **RESULT: PASS**（全量日志 `build/v2173_verify_out/full_run2.log（首轮同结果）`） |
+v2185_work/d_2136_2158.txt:L199: +        //   tile 把**上一个 tile 已发布的行**重新刷成 `-1`（本包第一稿的真 bug，实测 bn=20
+v2185_work/lead_diff.txt:L340: +    //   全都服务于 ms 四格（`SMALL_US == 0`，`n >= 8192 ∨ m*k >= 65536`）与"大 shape 但没进薄路径"的档。
+v2185_work/main_new.txt:L82: # 与父包厚臂输出不同属于**预期**（父包回退到向量厚臂，本包回退到标量）⇒ 只记录不判负
+v2185_work/main_new.txt:L107: print('      ⑤ `GOLD-OPEN` = `by>1 ∧ bx>1` 一档：本地 golden 表无对应 cell，且 `ND == PD` 恒 True（承袭父包，不判负）。')
+v2187_verify/full_utf8.txt:L1013: RESULT: PASS   （0 项不合格 / 121 项承袭待定 GOLD-OPEN / 0 项回退臂差异已记录）
+v2187_verify/full_utf8.txt:L1019: ⑥ `GOLD-OPEN` = `by>1 ∧ bx>1` 一档：本地 golden 表无对应 cell，且 `ND == PD` 恒 True（承袭父包，不判负）。
+v2203_c6_fix/REPORT.md:L191: 本地 6 例 `fb-*/fc-*` 已验证：`ok=0`（40 核都没进 CSR 臂）且输出与 `G` **逐字节相同**。
+v2204_c4_arch/DESIGN.md:L9: > [`build/v2204_verify.py`](../v2204_verify.py)。**未提交平台**（`sid = 未发`）。
+v2204_c4_arch/DESIGN.md:L39: > 而 c4 的 KWIN 是**正交**的（不碰排序、不碰重排、不碰写端）。详见 §5.1。
+v2204_c4_arch/DESIGN.md:L362: | FMA 融进 `d2` / fp16 打包 | 累加顺序与类型**逐位不变**（§2.5 第 4 条） |
+v2204_c4_arch/DESIGN.md:L399: 但它要**跨行重排 `(i, id)` 对**，而 `v838` 实测那个形态 **c4 +8.4 µs**（已判负）。
+v2204_c4_arch/DESIGN.md:L401: ⇒ **收益最大但"能走的路都被踩过"**，所以排第三，且需要先有一个"不靠 int64 打包"的新想法。
+v2204_c4_arch/DESIGN.md:L420: `w_c4c5_2x` §4.1–§4.3 已经把三种"让 `GatherMask` 变便宜"的路走完并判负：
+v2204_c4_arch/DESIGN.md:L462: ⇒ **押后到 c5 读数之后**，本包不与它冲突（正交）。
+v2204_c4_arch/DESIGN.md:L474: ### 5.4 逐 run 紧打包（`used 504 → 464`）
+v2204_c4_arch/DESIGN.md:L494: ### 6.1 必须成立（否则当负结果回滚）
+v2204_c4_arch/DESIGN.md:L523: 3. **QROW**（机会 #3）：等一个"不靠 int64 打包"的形态；在拿到之前**不要**再发 `v838` 同形的包。
+v2204_c4_arch/DESIGN.md:L530: - 本文件与候选包**均未提交平台**（`sid = 未发`）。
+v2205_c6c3_newarch/REPORT.md:L8: > 本机**无 NPU、无 CANN**；本轮**未提交任何包**（`cannjudge.py submit` 全程未调用）。
+v2205_c6c3_newarch/REPORT.md:L67: | 2 | `v1783-ub-finegrid32` | **未发**（自标"作废·不要再发"） | 同上加密到 32×32 | — | 预测更慢 | 实测候选数只降到 **0.758×**（不是 ÷4）⇒ 加密无效 |
+v2205_c6c3_newarch/REPORT.md:L73: | 8 | `v2036-c6-ubxband` | **未发** | 1D x 桶 + 三段窄带 + 三路归并 | — | 本地剪枝 66.3~89.1% | **零真机读数**；v2133 就是它逐字节移植 |
+v2205_c6c3_newarch/REPORT.md:L74: | 9 | `v2061-c6-sort32` | **未发** | `Sort32`+两级 `MrgSort` 取代 512-lane `GatherMask` 压实 | — | — | 不是索引，是**压实换排序** |
+v2205_c6c3_newarch/REPORT.md:L75: | 10 | `v2066-c6-2dgrid` | **未发** | 把 c6 塞进 `RadiusGlobalCSR<2,false>` | — | 预期 55~85 | **CSR 路线**（Route 1 禁区）；c6 在 CSR 里 12 发全 RE（`v2203`） |
+v2205_c6c3_newarch/REPORT.md:L78: | 13 | `v2147-c6-ub2d` | **未发** | 行带 `gy=64` + 单 float 阈值表 | — | — | 审出 2 个必炸 bug（游标复用、32 B 对齐） |
+v2205_c6c3_newarch/REPORT.md:L80: | 15 | `v2153-c6-true2d` | **未发** | 真 2D 网格臂 v2 | — | — | 修 3 个 bug 后仍未发 |
+v2205_c6c3_newarch/REPORT.md:L85: **c3 侧同族**（全部 `未发` 或非本族）：`v1850-c3vec`（`6b0a928885ad43bbe09db023` Pass，c3 **72.731**，向量化非索引）、
+v2205_c6c3_newarch/REPORT.md:L86: `v1984-c3-zero-vs`（**未发**，两相零 V→S 掩码矩阵，P1≤120 KB / P2≤185.75 KB）、`v2007-c3-anynq`（**未发**，T=4 query-tile）、
+v2205_c6c3_newarch/REPORT.md:L87: `v2037/v2039/v2047/v2063-c3-fast`（**全部未发**）、`v2086-c3-roww`（**内核零变更**，自标"预期收益 0、不发"）。
+v2205_c6c3_newarch/REPORT.md:L148: | `v2066-c6-2dgrid` | **包在、未发** | 它把 c6 塞进 `RadiusGlobalCSR<2,false>` —— **Route 1 明令禁止的路线**；且 c6 在 CSR 里 12 发（`v2166…v2193`）**全 Runtime Error**，`v2203` 已定位到"布局搜索落进真机从未执行过的四态"（`stg` / `H→o1` / `qInO0<4` / `C<1024`） | c6 想快不能靠"换 40 核 CSR"直接跳，得先把 kW 档的准入 + 布局钉死 |
+v2205_c6c3_newarch/REPORT.md:L150: | `v2036-c6-ubxband` | **包在、未发** | 1D x 桶（`nb∈[5,32]`）+ 三段窄带 + 三路归并；本地 `bn=40` 剪枝率 66.3~89.1%，**零真机读数** | 它的臂被 `v2133` 逐字节移植上机 ⇒ **本族唯一的"设计→真机"传递链**：本地剪枝 66~89% ⇒ 真机 **+746%**。"剪枝率高"≠"更快"，已闭环 |
+v2205_c6c3_newarch/REPORT.md:L174: | H | 查询铺 lane（q-vs / query-tile） | 部分（`v2007` T=4 未发；`v1987` 零 V→S 真跑 **+16%**） | **唯一量级对的方向**，但它**不是索引**，核心动作是逐 lane scatter（全仓 `Scatter` 用法 **0 处**） |
+v2206_cube_aic/REPORT.md:L59: ### §1.2 判题机上的 AIC/Cube 台账（全部，无遗漏）
+v2206_cube_aic/REPORT.md:L79: | `build/cube/REPORT.md`（27 792 B） | 用 Cube 替 `d²` 的天花板测算 | 天花板 **+0.68 均分**（假设"复核免费 + 输出免费 + MIX 零税"，三条全假）；真天花板 **+0.03~+0.16**，门是 +0.50 | 结论方向对；**它自己声明的"输出落在 L2、比算术贵 1.42×"已被判定作废**（见 §3.3 的 L2 争议） |
+v2206_cube_aic/REPORT.md:L286: ### §3.5 折算成分：乐观上界能不能过 +0.5 的门？
+v2206_cube_aic/REPORT.md:L292: | 要有 +0.5 均分 | **≤300** | 23.96 | +4.00 | +0.50 |
+v2206_cube_aic/REPORT.md:L296: **门是"预期均分增益 > +0.5"，而 c4 的乐观上界是 +0.42 —— 连门都够不到**，
+v2206_cube_aic/REPORT.md:L365: 2. **分数否决**：c4 乐观上界 +0.42 < 门 +0.50（§3.5）；开 MIX 的实测税 −5.35~−7.36（§3.6）⇒ 净 −4.7~−6.7。
+v2206_cube_aic/REPORT.md:L403: - 分数：c4 乐观上界 `421 → 314 µs` = **+0.42 均分**（门 +0.50）；MIX 实测税 **−5.35~−7.36** ⇒ **净 −4.7 ~ −6.7**。
+v2207_us4_newarch/REPORT.md:L13: > **一切时间/收益声明都是 `[UNVERIFIED]`**（本机无 NPU/无 CANN，见 AGENTS §7）。本包**未发**。
+v2207_us4_newarch/REPORT.md:L21: | 任务书点名的「新机身」（丢 `ix` 表 + 丢 `Gather` 解交错 + 极简 body + 专用 tiling key + B=4..8） | **已闭线，不能建**。三条独立证据见 §3：① 无表跨步 DMA 2.5–3.5× 慢（`v380-notab`）② 低 B 实测三次全负、最惨 −2.2×（`v617`/`v1943`/`v1998`）③ `c2/c8` 的 `tbest` **低于我们 1 核空核的地板**，换更便宜机身也救不了 —— 这三条都与「机身内怎么排 op」正交 |
+v2207_us4_newarch/REPORT.md:L47: **没有落到本地台账**（全部 `未发`）。所以下表最后一行 `v2202` 的三个读数来自 `lead` 的转述，其余全部是 `[REAL PLATFORM]`。
+v2207_us4_newarch/REPORT.md:L54: | `v1862-us4-qpack` | 8.745 | 7.191 | 8.958 | 8.294 | — | 查询打包进 lane |
+v2207_us4_newarch/REPORT.md:L62: | `v2064-us4-bd8-cap2k` | **未发** | | | | cap 20→8 + slot 2048 | 见 §1.3 |
+v2207_us4_newarch/REPORT.md:L63: | `v2185-us4-tu-pipe` | **未发** | | | | 8 处正交 hunk | 父包 `v2136` 自己编不过（`MrgSort` 未声明） |
+v2207_us4_newarch/REPORT.md:L64: | `v2189-host-qabstar` | **未发** | | | | host-only 对齐 `nq0` | 见 §1.3（结构上不可能有效） |
+v2207_us4_newarch/REPORT.md:L65: | `v2196-c2c8-bcastsub` | **未发** | 转述 **7.1→7.4** | | | 广播 `Sub` + `PairReduceSum` | 见 §1.3 |
+v2207_us4_newarch/REPORT.md:L202: `[UNVERIFIED]`。**预登记反证条件**（任一成立 ⇒ 本包价值为 0，回滚）：
+v2207_us4_newarch/REPORT.md:L206: 4. 任何一格 WA/RE 或 `ok=0` 核 ⇒ 立即回滚。
+v2210_audit/REPORT.md:L227: `405 < c4 ≤ 415` 兑现不足，`> 415` 判负；**c5 同包不得回归**（P0 对 c5 同构，模型 −5.4 µs）。
+v2210_audit/REPORT.md:L242: **本机无 NPU，一个数都没测**；只有判题机能给 `[REAL]`，而本次未发。
+v2211_audit/PLATFORM_LEDGER_1202.md:L4: > "全部未发、没落进本地台账"，`build/overnight/LEDGER_1130.md` 也停在 18:07。
+v2212_c6_cost/REPORT.md:L197: ⇒ **即使把「点铺 lane」族做到理论极值 143.8 µs，也只值 +0.35 均分，仍低于项目自己的 +0.5 发炮门。**
+v2212_c6_cost/REPORT.md:L213: 低于项目自己的发炮门 **+0.5**。
+v2212_c6_cost/REPORT.md:L229: 4. 未改动任何既有文件；新增仅 `build/v2212_c6_cost/REPORT.md`（本文件）。**未发炮。**
+v2213_us4_arch/REPORT.md:L42: > 这两条**正交**，任何"换铺法 / 换批大小 / 换 tiling_key / 减 op 数"的方案都**不改动**这两个量中的任何一个。
+v2213_us4_arch/REPORT.md:L55: 3. 单 Gather 大表（`prep −0.13` 上限）—— 不值一发（< +0.5 均分闸）。
+v2213_us4_arch/REPORT.md:L117: > 判据：**"这个坑到底被踩过没有"**。只认判题 sid + 逐格 µs；`未发` 的一律记 `未发`，不许算作"已闭"。
+v2213_us4_arch/REPORT.md:L121: | `v1774-us4-slim` | ① | `SMALL_US` 编译期瘦身（`segGate` 常量折叠、`WSLOT/QM` 缩小、`qy[64]` 栈数组） | **未发** | — | **从未实测**。机制 = 常量折叠，**不改变 lane 计数与串行 op 数** ⇒ 与本文结论正交 |
+v2213_us4_arch/REPORT.md:L123: | `v1862-us4-qpack` | ② | **查询维 4 路宽向量打包**：一条 2048-lane op 替代 4 条 448-lane op，op `40→22`、lane `448→2048` | 见 `FACTS.md §66`/`build/shape_catalog` | c1 **8.745** / c7 8.958 / c8 8.294；均分 **33.18** | **"查询铺进 lane"确实被真做过一次**。对 8.320 基线 c1 **+0.425 µs** ⇒ 预登记的"反证成立"分支命中（`NOTES.md` L124）：**lane 计价主导，op 数账在 2048 lane 上不成立** |
+v2213_us4_arch/REPORT.md:L124: | `v1937-c4-tlane` | ② | c4 臂 `Mul/Mul/Add` 摊成 `T·al` 宽（`op 6→3+3/T`，`T≤4`） | **未发** | — | 只做在 **c4** 臂、从未实测。且它是"op 数摊薄"，**不是**真正的 QIL（外层仍逐查询） |
+v2213_us4_arch/REPORT.md:L126: | `v1952-us4-1gmask` | ②③ | 每查询收尾「2 满宽 `GatherMask` + 1 `Adds`」→「1 满宽 `GatherMask` + 5 条 ≤64 lane 魔数链」；int32 表→float 表 | **未发** | — | 从未实测。**`v2209-us4-pubmin2` 的 A-①/A-③ 就是它的后代** ⇒ 这条线还活着，但值 `−0.15~−0.40 µs` |
+v2213_us4_arch/REPORT.md:L138: 批处理 + 低 B（`v1998` ❌）、`AIV_ONLY`（`v983` 零）、单枚举（`v385` −0.70）、`SetScheduleMode(1)`（`v2029` 回滚）、
+v2213_us4_arch/REPORT.md:L141: **从未落地（`未发`）**：`v1774` 编译期瘦身、`v1937` c4 T-lane、`v1952` 1-GatherMask 收尾（= `v2209` 前身）。
+v2213_us4_arch/REPORT.md:L289: 1. 模型的极小点在 `B=14~15`（`6.68`，比现行好 0.21 µs —— **本来就不够 +0.5 均分闸**）。
+v2213_us4_arch/REPORT.md:L330: > 单枚举编译（`v385`，`−0.70`）、`SetScheduleMode(1)`（`v2029` 回滚）、`GET_TILING_DATA→GDUT`（`v1923` 已落袋）。
+v2213_us4_arch/REPORT.md:L333: > 但它**本地零校验力**（`§4(d)`），且 `v970-tplkt` 从未发过 ⇒ 属"未验通道"，不构成本报告的反证。
+v2213_us4_arch/REPORT.md:L348: | **(H1) 他们的发射路径更便宜**（`t0 ≈ 3.5~4.0`） | 存在一条我们没找到的 `t0` 通道（kernel type / 更小 binary / 不同模板实例化） | `v983`/`v385`/`p00entry` 都是"包内"实验，**没有一次是"跨包换发射路径"**；`§4(f)` 的混合启动浪费是官方点名的、而我们从未修过（`v970-tplkt` 未发） |
+v2213_us4_arch/REPORT.md:L372: | 4 | 把 `prep` 的 0.132 压到 0 | ≤ `−0.13 µs`（**< +0.5 均分闸，不发**） | `design_us4_notab_prep §2.2` | — |
+v2213_us4_arch/REPORT.md:L375: | ✗ | 放弃 `ix` 表 + 跨步 DMA 解交错 | `2.5~3.5×` 慢 | `v380-notab` | 已闭 |
+v2213_us4_arch/REPORT.md:L387: | ① 审计 `build/` + `ops/radius/` 里全部历史 `tiling_key`/低 B/查询铺 lane 实验 | §3（12 行，含 6 个点名 + 6 个我补的，全部带 sid 或"未发"） | ✅ |
+v2213_us4_arch/REPORT.md:L408: 3. **§8 的 (H1)/(H2)/(H3) 是假设，不是结论**。`tbest` 的窗口归属从未被记录，`v970` 的通道从未发过
+v2213_us4_arch/TABLES.md:L36: ⚠️ `n=448` 行 `t=6.89` 与判题机 `6.890` 是**定义自洽**（body 由该式反解），不是独立验证；`F` 是单点拟合、DMA 未建模 ⇒ **只读斜率，不读绝对值的第三位**。
+v2214_arch/DESIGN.md:L3: > 结论先行 —— **不建议落地任何 ≥80 µs 的单点架构改动，因为精算后不存在。**
+v2214_arch/DESIGN.md:L19: | 2 | 把同格查询打包成 2D `Q_tile × P` 长向量（2048–4096 lane）能破墙 | **已经是现行实现**：`w = nb·as = 8×512 = 4096 = pcap`（L4919/L4940 `[STATIC]`）。且**打包本身不可变现**：摊薄到每查询只省 73、而建广播 tile 要 ≥1 op/查询 ⇒ 净 ≤0 | **关闭**（§4，ISA 级证明） |
+v2214_arch/DESIGN.md:L24: > ⚠️ **本文件与既有裁决的关系（先读，免得当成新结论）**：`v2150-c4c5-newfam`（从未发炮）已经单独得出
+v2214_arch/DESIGN.md:L148: > **判定：`Q_tile × P` 长向量 = 现行 `nb·al` 结构；"再打包"的净收益 ≤0 且被 `pcap`/`Brcb(×8)`/`GatherMask`
+v2214_arch/DESIGN.md:L209: | **A** | `ignSame` 13-op 罚链 → 标量单 lane 掩码 | v2202 L4953–4969 | **−9 … −46**（按 §3 重算该块总量 38–52 µs ⇒ 现实上界 ≈ −26…−46） | 逐 bit 等价已机证：`v2167` P2 **15 840 例 0 失败**（含 `al=512/nb=8` 144 例、写入位置 29 225 次全对）；`V_S`/`S_V` 各 1 对，无新 `LocalTensor`、无新 `Duplicate`、UB 常量逐字不变 | **已建、已过门、从未发**；需按 v2202 行号**重贴**（`v2167` 的基线是 `v2177` 之前，`as=768/nb=5`） |
+v2214_arch/DESIGN.md:L214: **没有一样能到 250，也没有任何单一改动到 80。** 这就是"不存在 ≥80 µs 合法单点"的账。
+v2214_arch/DESIGN.md:L221: - 净 ≥80：最大的单点 A 上界 −46（且那是"搜索完全藏进 V 影子"的理想值，自己的预登记写的保守值是 −9）；
+v2214_arch/DESIGN.md:L279: **三件现成的东西都"从未发炮"**，这是本次审计最意外的一处：
+v2214_arch/DESIGN.md:L290: ② 读数若 `c4 ≤ 380` ⇒ 采纳并考虑叠加 `Brcb`(§6)；若 `> 405` ⇒ 记"ignSame 不可删"，回滚（判据照抄 `v2167` §5）。
+v2215_c6qil/REPORT.md:L113: > **注意均分的分母**：`score` 是**单格**分，总分 = 8 格等权平均 ⇒ **单格 Δscore 要 ÷8**。`+0.5` 均分闸 = 单格 +4.0 = **t ≤ 130.4 µs**。
+v2215_c6qil/REPORT.md:L171: | `T=46`，`p=0.15`，`P=96` | 131.1 µs | 否（连 +0.5 闸都不过） |
+v2215_c6qil/REPORT.md:L205: ⇒ **签的是"标称 +0.76"**：过 `+0.5` 闸，但**过不了任务书的 `<90`**；而 +0.76 与 +0.27 之间只隔着一个**从未测过的 `Gather` 价**。
+v2215_c6qil/REPORT.md:L218: **替代（安全、已可发但过不了闸）**：`v2212` §5.1 的 V1（`512u→256u`、`4096u→2048u`，P=256）≈170 µs / +0.13；V2（`Tb=16,P=128`）≈174 µs（含 2.6% 慢路）/ +0.10。两者都**低于 +0.5 闸**，不建议花额度。
+v2215_c6qil/REPORT.md:L229: | 基线 | `ops/radius/v2202-c5-cidfold`，4 文件 md5 见 `v2212` §7；**本次未复制、未提交、未打包** |
+v2215_c6qil/ledger.txt:L156: 125.0      22.95   +4.465  +0.558   3.90
+v2215_c6qil/ledger.txt:L167: gate +0.5 avg  => 1 cell delta >= +4.0  =>  t <= 130.4 us
+v2216_c3_arch/DESIGN.md:L110: | L1 | **S4 三个 GM 标量存 → 2 个**（x,y 打包成 `half2` 一个 4 B 存，j 独立） | **−3.4** | 410×20 cyc = 8.2 k = 4.6 raw；S5 解包 +1.2 |
+v2216_c3_arch/DESIGN.md:L111: | L2 | **S4 → 1 个 8 B 打包存**（`x16|y16|j32` 进 `int64`） | **−4~−6** | 410×40 = 16.4 k = 9.1 raw；S5 拆包 +1.2~2.5。⚠️ `__gm__ int64_t` 标量存**无真机先例**（`v658-mk64` 只证了 **UB** 侧 `GetValue`） |
+v2216_c3_arch/DESIGN.md:L122: **要 42 µs，per-point 必须从 105 cycle 降到 ≈38**：意味着 3 个 GM 存变 1 个、5 个 UB 标量访问变 2 个 —— 这已经不是打包能解决的，而是"点根本不该被重排"。
+v2216_c3_arch/DESIGN.md:L138: ## 7. c3 与 c4/c5 的正交性判决：**几乎不正交**
+v2216_c3_arch/DESIGN.md:L149: **最高收益的独立改动 = L1（S4 `half2` 打包，3 GM 存 → 2）**：
+v2216_c3_arch/DESIGN.md:L153: - 预登记判据：`vXXXX` 与 `v2202` **同一窗口**发（跨窗口同码漂 +3~5 %，`v2211` 台账 §3）；判定 `c3 < 60.5 且 c4 < 419`；反证 `c3 ≥ 62 或 c4 ≥ 424` ⇒ 打包/解包净负，回滚。
+v2216_c3_arch/DESIGN.md:L171: - **未修改任何既有文件**；**未建算子包**；**未提交平台**（无 sid）。
+v2219_cube_mmad/DESIGN.md:L8: > 但修正之后**判决不变**：这一族仍然**过不了 +0.50 均分的门**，只是死因换了一个 ——
+v2219_cube_mmad/DESIGN.md:L266: **c4 的 −26% 即使全部兑现也只有 +0.42 均分**（与 `v2206 §3.3b` 的 314 µs / +0.42 一致），**门是 +0.50**。
+v2219_cube_mmad/DESIGN.md:L291: （`v2206 §3.3b` 的 314 µs 口径），**门是 +0.50**。
+v2219_cube_mmad/DESIGN.md:L318: 跑通之后 c3 也只值 **+0.30 均分** ⇒ 一发 probe 换一个"确认拿不到 +0.5"的结论，**负期望**。
+v2219_cube_mmad/DESIGN.md:L347: | `Fixpipe` 能落 **< 1 B/点对**（1 bit 打包） | 落盘宽度只有 int8/f16/f32 三种；打包只能 AIV 做 ⇒ 净增 1.125 B/点对（`v2206 §2.4`） |
+v2219_cube_mmad/capacity.txt:L44: ② 无路：Fixpipe 落 GM 的最小宽度是 int8=1 B/pair；1 bit/pair 需要打包，
+v2219_cube_mmad/capacity.txt:L45: 而打包只能由 AIV 做 ⇒ 又要把 int8 掩码读一遍 + 写回 1/8 ⇒ 净增 1.125 B/pair。
+v2219_cube_mmad/capacity.txt:L59: 格            t       t-算术         降幅       Δ分   门槛+0.5
+v2219_cube_mmad/capacity.txt:L68: ⇒ 判据是「预期均分增益 > +0.5」⇒ 上界 -4.70 本身就在门下。

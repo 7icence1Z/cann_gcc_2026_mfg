@@ -1,0 +1,82 @@
+﻿116 template <typename HT>
+117 __aicore__ inline void RadiusChainBatch(LocalTensor<HT> d2, LocalTensor<HT> tt,
+118                                         LocalTensor<HT> c0, LocalTensor<HT> c1,
+119                                         const HT *neg0, const HT *neg1, uint32_t na, uint32_t al,
+120                                         uint32_t mcnt, HT thr, LocalTensor<uint8_t> mk) {
+121     for (uint32_t t = 0; t < na; ++t) {
+122         const uint32_t off = t * al;
+123         Adds(d2[off], c0, neg0[t], (int32_t)al);
+124         Adds(tt[off], c1, neg1[t], (int32_t)al);
+125         PipeBarrier<PIPE_V>();
+126     }
+127     Mul(d2, d2, d2, (int32_t)mcnt);
+128     PipeBarrier<PIPE_V>();
+129     Mul(tt, tt, tt, (int32_t)mcnt);
+130     PipeBarrier<PIPE_V>();
+131     Add(d2, d2, tt, (int32_t)mcnt);
+132     PipeBarrier<PIPE_V>();
+133     CompareScalar(mk, d2, thr, CMPMODE::LE, (int32_t)mcnt);
+134     PipeBarrier<PIPE_V>();
+135 }
+136 
+137 template <int DD>
+138 __aicore__ inline bool RadiusBandHit(LocalTensor<int32_t> d2i, LocalTensor<float> c0,
+139                                      LocalTensor<float> c1, uint32_t loBits, uint32_t li,
+140                                      uint32_t liD2, float r2, float y0, float y1) {
+141     const uint32_t w = (uint32_t)d2i.GetValue(liD2 >> 1u);
+142     const uint32_t db = (((liD2 & 1u) == 0u) ? (w & 0xFFFFu) : (w >> 16));
+143     if (db <= loBits) { return true; }
+144     const float a0 = c0.GetValue(li) - y0;
+145     const float a1 = c1.GetValue(li) - y1;
+146     const float s0 = a0 * a0;
+147     const float s1 = a1 * a1;
+148     (void)DD;
+149     return ((s0 + s1) <= r2);
+150 }
+151 
+152 #ifdef V2047_C3_BAND_PROBE
+153 static thread_local long long g_c3dbg[64] = {0};   // 诊断用，判题不定义该宏
+154 static thread_local long long g_c3dbg_n = 0;
+155 #endif
+156 
+157 template <int DD, bool FP16>
+158 __aicore__ inline float RadiusDist2(__gm__ uint8_t *base, int64_t j, float y0, float y1, float y2) {
+159     if (FP16) {
+160         __gm__ uint16_t *p = reinterpret_cast<__gm__ uint16_t *>(base) + j * DD;
+161         float a0 = RadiusHalf2Float(p[0]) - y0;
+162         float a1 = RadiusHalf2Float(p[1]) - y1;
+163         float d2 = a0 * a0 + a1 * a1;
+164         if (DD == 3) {
+165             float a2 = RadiusHalf2Float(p[2]) - y2;
+166             d2 = d2 + a2 * a2;
+167         }
+168         return d2;
+169     }
+170     __gm__ float *p = reinterpret_cast<__gm__ float *>(base) + j * DD;
+171     float a0 = p[0] - y0;
+172     float a1 = p[1] - y1;
+173     float d2 = a0 * a0 + a1 * a1;
+174     if (DD == 3) {
+175         float a2 = p[2] - y2;
+176         d2 = d2 + a2 * a2;
+177     }
+178     return d2;
+179 }
+180 
+181 __aicore__ inline void RadiusPut(__gm__ int64_t *o0, __gm__ int64_t *o1, int64_t s,
+182                                  int64_t vi, int64_t vj,
+183                                  int64_t a0, int64_t b0, int64_t a1, int64_t b1) {
+184     if (s >= a0 && s < b0) { o0[s] = vi; }
+185     if (s >= a1 && s < b1) { o1[s] = vj; }
+186 }
+187 
+188 struct RadiusSeg {
+189     int64_t q0;
+190     int64_t q1;
+191     int64_t a0;
+192     int64_t b0;
+193     int64_t a1;
+194     int64_t b1;
+195 };
+196 
+197 template <int DD, bool FP16>

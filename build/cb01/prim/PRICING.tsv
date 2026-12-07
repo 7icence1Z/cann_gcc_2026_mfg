@@ -1,0 +1,51 @@
+id	category	item	support_910B	price_value	price_unit	evidence	source_url	verbatim_or_note
+P01	vector	64-lane fp32 矢量指令硬件地板	√	0.125	cycle/lane	MATH(DOC)	https://asc.gitcode.com/guide/operator_practice/simd_operator_optimization/memory_access/avoid_ub_bank_conflict/avoid_bank_conflict_npu_arch_2201.html	UB=48bank*128行*32B/16bankgroup;每拍每组读一行;64 fp32=8行=>8拍/Repeat=>8/64=0.125
+P02	vector	64-lane fp32 矢量指令本仓实测价	√	0.156	cycle/lane	REAL(AGENTS 0.1)	AGENTS.md#0.1	本仓口径 0.156 cycle/元素 => 64-lane 指令约 10 cycle;= 地板的 80%
+P03	vector	bank 冲突最坏惩罚	√	8	拍/Repeat(相对 1 拍)	DOC	https://asc.gitcode.com/guide/operator_practice/simd_operator_optimization/memory_access/avoid_ub_bank_conflict/avoid_bank_conflict_npu_arch_2201.html	8 个 DataBlock 均在一个 bank group 下,故全部冲突,8 拍完成一个 Repeat 的写入
+P04	mask	SetMaskCount / SetVectorMask / ResetMask / SetMaskNorm 单次调用	√	1	cycle/调用	DOC	https://asc.gitcode.com/guide/operator_practice/simd_operator_optimization/vector_compute/mask_reuse_optimization.html	四个接口每个耗时 1 cycle;连续 180 次 Adds 共节省 4*180=720 cycles
+P05	mask	掩码配置整套(4 接口)每矢量调用可省	√	4	cycle/调用	DOC	同 P04	同上;=> 我们每 64 对 6 条指令 => 省 24 cycle/64 对
+P06	reduce	ReduceRepeat 相对 Add 的延迟	√	2~5	x Add 延迟	DOC	https://asc.gitcode.com/guide/operator_practice/simd_operator_optimization/vector_compute/low_latency_instruction.html	ReduceRepeat 等归约指令的延迟时间约为 Add 指令的 2-5 倍
+P07	reduce	shape=30000 float 二分累加	√	172	cycle	DOC(口径未对上)	https://asc.gitcode.com/guide/operator_practice/simd_operator_optimization/vector_compute/low_latency_instruction.html	官方表;但 30000/172=174 el/cycle 与我们 6.4 lane/cycle 差 27 倍 => 只取相对关系
+P08	reduce	shape=30000 float ReduceRepeat 单指令	√	242	cycle	DOC(口径未对上)	同上	同上
+P09	reduce	shape=256 float 两次 ReduceRepeat(循环100次)	√	13	us	DOC	同上	官方表
+P10	reduce	shape=256 float 三次 ReduceDataBlock(循环100次)	√	13.94	us	DOC	同上	官方表
+P11	reduce	shape=256 float 一次 ReduceDataBlock+一次 ReduceRepeat(循环100次)	√	8.44	us	DOC	同上	官方最优组合
+P12	reduce	官方归约方案排序	√	na	序	DOC	同上	二分累加方案 > ReduceRepeat 单指令 > ReduceSum 接口;ReduceDataBlock 优于 ReduceRepeat
+P13	cube	Mmad fp16(half->float) 每对距离(含 K 补到 16)	√	0.0039	cycle/对	MATH	https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/910beta3/API/ascendcopapi/atlasascendc_api_07_0249.html	K 按分形 16 付费 => 16 MAC/对;4096 MAC/cycle(推导)=16/4096
+P14	cube	Mmad fp32(float->float) 每对距离	√	0.0156	cycle/对	MATH	同上	1024 MAC/cycle(推导)=16/1024;= c4 预算 0.0153 的 102%
+P15	cube	Mmad 64^3 f32 实测单次	√	149	ns/次	REAL(AGENTS 4.5)	AGENTS.md#4	上届实测;=> 262144 MAC/149ns/1.8GHz = 977 MAC/cycle(推导峰值 1024 的 95%)
+P16	cube	Mmad 分形占位 A/B/C	√	na	—	DOC	https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/910beta3/API/ascendcopapi/atlasascendc_api_07_0249.html	A 16x(32B/sizeof)=512B;B (32B/sizeof)x16=512B;C 16x16=256 元素;M/K/N 按 16 上取整占位
+P17	cube	Mmad 对齐	dst 256 元素 / fm,filter 512B / bias 128B	—	字节	DOC	同上	dst 只支持 CO1,fm 只支持 A2,filter 只支持 B2
+P18	cube	Fixpipe 在 Atlas A2 的通路数	仅 CO1->GM	1	条	DOC	https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/910beta3/API/ascendcopapi/atlasascendc_api_07_0251.html	A2/A3 仅支持包含 FixpipeParamsV220 参数的接口;CO1->UB 属 M300(200I/500),CO1->L1 属 Arch3510(Atlas350)
+P19	cube	Cube 结果回摆强制流量	∝ m*n	8*m*n	字节	MATH	同 P18	L0C->GM 写 m*n*4B + AIV 读回 m*n*4B;c4(4e8 对)=3.2GB
+P20	cube	Fixpipe 有效带宽	NOT GIVEN IN DOC	na	—	—	https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/910beta3/API/ascendcopapi/atlasascendc_api_07_0251.html	只有参数语义,无 GB/s
+P21	sort	Sort32 每次迭代排序元素数	√	32	个	DOC	https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/910beta3/API/ascendcopapi/atlasascendc_api_07_0231.html	一次迭代可以完成 32 个数的排序;repeatTime∈[0,255];不同迭代间不排序
+P22	sort	Sort32 输出结构宽度	√	8	字节/元素	DOC	同上	不论 half 还是 float,(score,index) 结构总是占据 8Bytes;index 高 4B,score 低 4B
+P23	sort	Sort32 吞吐	NOT GIVEN IN DOC	na	—	—	同上	只有语义与对齐,无 el/cycle
+P24	sort	MrgSort 4 路归并队列长上限	√	4095	元素/队列	DOC	https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/910beta3/API/ascendcopapi/atlasascendc_api_07_0232.html	elementLengths 理论上每个元素取值范围[0,4095];validBit∈{3,7,15};repeatTimes∈[1,255]
+P25	sort	MrgSort 吞吐	NOT GIVEN IN DOC	na	—	—	同上	只有语义与对齐,无 el/cycle
+P26	sort	排序压缩方案合计(64 查询)	待验	60~80	cycle/64查询	MATH	本报告 §2.4	CreateVecIndex+Sub+Maxs+Select+Sort32*2+MrgSort+Gather;= 1~2 cycle/查询
+P27	sort	排序压缩的 fp32 保序上限	√	16777216	点/批	MATH	本报告 §2.4	score=maxInt-idx 需 fp32 尾数 24bit 精确表示;fp16 路径(11bit)不可用
+P28	select	Scatter 在 A2 的支持	⛔ 不支持	na	—	DOC	https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/910beta3/API/ascendcopapi/atlasascendc_api_07_0235.html	该 API 不支持 Atlas A2 训练系列产品/Atlas A2 推理系列产品、Atlas A3
+P29	select	Gatherb 在 A2 支持的类型	√ 仅 uint16/uint32	2	种	DOC	https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/910beta3/API/ascendcopapi/atlasascendc_api_07_0234.html	Atlas A2 支持 uint16_t/uint32_t;粒度=DataBlock(32B);offset 单位字节且须 32B 对齐;每次迭代收 8 个 block
+P30	select	GetCmpMask dst 最小空间	√	128	字节	DOC	https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/910beta3/API/ascendcopapi/atlasascendc_api_07_0223.html	dst 空间大小不能少于 128 字节;16B 对齐;uint8_t 存储
+P31	select	GetReduceRepeatMaxMinSpr 索引可用性	⛔ 索引不可用	na	—	DOC	https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/910beta3/API/ascendcopapi/atlasascendc_api_07_0226.html	A2 由于内部实现原因直接调用无法获取准确的索引值,需改用 WholeReduceMax/Min
+P32	select	RpSort16 在 A2 的支持	⛔ 不支持	na	—	DOC	https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/910beta3/API/ascendcopapi/atlasascendc_api_07_0229.html	产品支持表 Atlas A2 训练/推理 = x
+P33	data	DataCopyPad blockLen 粒度	√	字节	—	DOC	https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/910beta3/API/ascendcopapi/atlasascendc_api_07_0265.html	示例 DataCopyExtParams copyParams{1, 20*sizeof(half), 0, 0, 0}
+P34	data	DataCopyPad 左右填充上限	√	32	字节/侧	DOC	同上	leftPadding、rightPadding 的字节数均不能超过 32 字节
+P35	data	DataCopyPad 总长约束	√	32B 对齐	—	DOC	同上	blockLen*blockCount+leftPadding+rightPadding 满足 32 字节对齐,isPad=false 时填充值为随机值
+P36	data	DataCopyPad VECOUT dstStride 单位	√	32(DataBlock)	字节	DOC	同上	dstStride 单位 DataBlock;各 block 之间紧密排布(stride 0)
+P37	data	逐标量 GM 存单价	√	24	cycle/次	REAL(DECOMP_1124)	2_roxy/qianyucloud/DECOMP_1124.md	≈128 次标量 GM 存/查询,≈24 cycle/次 => 3072 cycle/查询
+P38	data	GM 标量读单价	√	280	cycle/次	REAL(FACTS 22)	FACTS.md	AGENTS §0.7 第 5 条
+P39	data	UB 标量访问单价	√	8.5	cycle/次	REAL(FACTS 22)	FACTS.md	同上
+P40	data	掩码字扫描单价	√	15	cycle/次	REAL(FACTS 22)	FACTS.md	同上
+P41	mask	Counter 模式是否需手写尾块	√ 不需要	na	—	DOC	https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/910beta3/API/ascendcopapi/atlasascendc_api_07_0094.html	不需要感知迭代次数、处理非对齐尾块;直接传计算数据量,迭代次数由 Vector 单元自动推断
+P42	mask	SetVectorMask 生效条件	√ isSetMask=false	na	—	DOC	https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/910beta3/API/ascendcopapi/atlasascendc_api_07_0096.html	仅在矢量计算 API 的 isSetMask 模板参数为 false 时生效;用后需 ResetMask
+P43	mask	SetVectorMask 三种模式下 mask 语义	√	na	—	DOC	同上	Normal 连续:16位[1,128]/32位[1,64]/64位[1,32];Normal 逐bit:maskHigh/maskLow;Counter:整个计算参与的元素个数
+P44	arch	RegTensor/VF 全章	⛔ 仅 Atlas 350	na	—	DOC	https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/910beta3/API/ascendcopapi/atlasascendc_api_07_0314.html	支持的型号:Atlas 350 加速卡(VL=256B)
+P45	arch	Histograms	⛔ 仅 Atlas 350	na	—	DOC	https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/910beta3/API/ascendcopapi/atlasascendc_api_07_0425.html	产品支持表只有 Atlas 350;src uint8/dst uint16;FREQUENCY/ACCUMULATE
+P46	arch	Vreducev2	⛔ 910beta3 无此名	na	—	DOC	https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/910beta3/API/ascendcopapi/atlasascendc_api_07_11094.html	逐字核 SIMD API 列表全部 26 张表,无 Vreducev2
+P47	arch	AIC:AIV 配比	√	1:2	—	DOC	https://asc.gitcode.com/guide/operator_practice/simd_operator_optimization/overhead_optimization/core_count_kernel_type.html	无法区分 AIC 和 AIV 的配比,默认按照 AIC:AIV 为 1:2 的配比下发任务
+P48	arch	同地址访问冲突计入头开销	√	na	—	DOC	同上	多个核同时访问相同的内存地址时可能会发生冲突,导致额外的时延
+P49	bookkeeping	BRIEF 0.094 cycle/对 更正为	更正	0.94	cycle/对	MATH	本报告 §2.0.1	6 条指令*64lane*0.156=60 cycle/64 对;地板口径 0.75
+P50	bookkeeping	c4 所需剪枝倍数	更正	49~61	倍	MATH	本报告 §2.0.1	预算 0.0153 cycle/对;ceil(0.94/0.0153)=61;ceil(0.75/0.0153)=49

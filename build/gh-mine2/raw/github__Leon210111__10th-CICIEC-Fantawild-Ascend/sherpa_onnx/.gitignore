@@ -1,0 +1,18 @@
+# Large model files
+*.om
+*.onnx
+*.whl
+*.bin
+*.bz2
+
+# Model directories
+ascend-npu-sensevoicce/
+ascend-npu-paraformer/
+ascend-npu-zipformer/
+models_back/
+demo/sherpa-onnx-lib/
+
+# Logs and temp
+*.log
+__pycache__/
+*.pyc

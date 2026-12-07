@@ -1,0 +1,150 @@
+__aicore__ inline bool RadiusSmallLeanD3(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1) {
+    const int64_t n  = a.n;
+    const int64_t nq = qs1 - qs0;
+    if ((nq <= 0) || (a.m <= 0) || (a.k < 1) || (a.k > (int64_t)UL_KK) || (n < 1)) { return false; }
+    const int32_t  kk   = (int32_t)a.k;
+    const uint32_t kk32 = (uint32_t)kk;
+
+    LocalTensor<float>    raw  (TPosition::VECCALC, UL_RAW,  UL_CH * 3u);
+    LocalTensor<half>     rawH (TPosition::VECCALC, UL_RAWH, UL_CH * 3u);
+    LocalTensor<float>    c0   (TPosition::VECCALC, UL_C0,   UL_CH);
+    LocalTensor<float>    c1   (TPosition::VECCALC, UL_C1,   UL_CH);
+    LocalTensor<float>    c2   (TPosition::VECCALC, UL_C2,   UL_CH);
+    LocalTensor<float>    d2   (TPosition::VECCALC, UL_D2,   UL_CH);
+    LocalTensor<float>    tt   (TPosition::VECCALC, UL_TT,   UL_CH);
+    LocalTensor<uint8_t>  mkb  (TPosition::VECCALC, UL_MK,   64u);
+    LocalTensor<uint32_t> mkw  = mkb.template ReinterpretCast<uint32_t>();
+    LocalTensor<int32_t>  gidx (TPosition::VECCALC, UL_IDX,  UL_CH);
+    LocalTensor<uint32_t> gidxu = gidx.template ReinterpretCast<uint32_t>();   // `Gather` 的下标必须是 uint32
+    LocalTensor<int32_t>  ramp (TPosition::VECCALC, UL_RAMP, UL_CH);
+    LocalTensor<int32_t>  selI (TPosition::VECCALC, UL_SEL,  UL_CH);
+    LocalTensor<float>    yf   (TPosition::VECCALC, UL_YF,   64u);
+    LocalTensor<float>    qv   (TPosition::VECCALC, UL_QV,   UL_GQ * UL_KK);
+    LocalTensor<float>    ft   (TPosition::VECCALC, UL_FT,   UL_GQ * UL_KK);
+    LocalTensor<int32_t>  o0i  (TPosition::VECCALC, UL_O0I,  UL_GQ * UL_KK);
+    LocalTensor<int32_t>  o1i  (TPosition::VECCALC, UL_O1I,  UL_GQ * UL_KK);
+    LocalTensor<float>    o1f  (TPosition::VECCALC, UL_O1F,  UL_GQ * UL_KK);
+    LocalTensor<int64_t>  o0l  (TPosition::VECCALC, UL_O0L,  UL_GQ * UL_KK);
+    LocalTensor<int64_t>  o1l  (TPosition::VECCALC, UL_O1L,  UL_GQ * UL_KK);
+
+    //   ===== 常数下标表：每核一次，所有块 / 所有查询复用（`Arange` 的同一算法手写）=====
+    const int64_t  tnRaw = (n < (int64_t)UL_CH) ? n : (int64_t)UL_CH;
+    const uint32_t tn8   = (uint32_t)((tnRaw + 7) & ~(int64_t)7);
+    {
+        const int32_t st = (int32_t)(DD * 4);
+        for (int32_t j = 0; j < 8; ++j) {
+            gidx.SetValue((uint32_t)j, j * st);
+            ramp.SetValue((uint32_t)j, j);
+        }
+        SetFlag<HardEvent::S_V>(0);      // S(种子) → V(倍长 Adds)
+        WaitFlag<HardEvent::S_V>(0);
+        uint32_t sp = 8u;
+        while (sp < tn8) {
+            const uint32_t cnt = ((tn8 - sp) < sp) ? (tn8 - sp) : sp;
+            Adds(gidx[sp], gidx, (int32_t)((int32_t)sp * st), (int32_t)cnt);
+            Adds(ramp[sp], ramp, (int32_t)sp, (int32_t)cnt);
+            PipeBarrier<PIPE_V>();       // 下一轮的源包含本轮落点
+            sp <<= 1u;
+        }
+    }
+
+    for (int64_t gs = qs0; gs < qs1; gs += (int64_t)UL_GQ) {
+        const int32_t  ng   = (int32_t)(((qs1 - gs) < (int64_t)UL_GQ) ? (qs1 - gs) : (int64_t)UL_GQ);
+        const uint32_t tot  = (uint32_t)ng * kk32;
+        const uint32_t tot8 = (tot + 7u) & ~7u;
+
+        //   ===== 本组 y 一次 GM→UB（替代 3*nq 次 GM 标量读；v2025 同形）=====
+        {
+            const uint32_t ynd = (uint32_t)((int64_t)ng * (int64_t)DD);
+            const int64_t  ysrc = gs * (int64_t)DD;
+            DataCopyExtParams cpy;
+            cpy.blockCount = (uint16_t)1u;
+            cpy.blockLen   = ynd * (uint32_t)(FP16 ? 2 : 4);
+            cpy.srcStride  = 0u;
+            cpy.dstStride  = 0u;
+            cpy.rsv        = 0u;
+            if constexpr (FP16) {
+                LocalTensor<uint16_t> yd(TPosition::VECCALC, UL_YH, 64u);
+                GlobalTensor<uint16_t> gy;
+                gy.SetGlobalBuffer(reinterpret_cast<__gm__ uint16_t *>(a.y) + ysrc);
+                DataCopyPadExtParams<uint16_t> pdy;
+                pdy.isPad = false; pdy.leftPadding = 0u; pdy.rightPadding = 0u; pdy.paddingValue = 0u;
+                DataCopyPad(yd, gy, cpy, pdy);
+                SetFlag<HardEvent::MTE2_V>(0);
+                WaitFlag<HardEvent::MTE2_V>(0);
+                Cast(yf, yd.template ReinterpretCast<half>(), RoundMode::CAST_NONE, (int32_t)ynd);
+            } else {
+                GlobalTensor<float> gy;
+                gy.SetGlobalBuffer(reinterpret_cast<__gm__ float *>(a.y) + ysrc);
+                DataCopyPadExtParams<float> pdy;
+                pdy.isPad = false; pdy.leftPadding = 0u; pdy.rightPadding = 0u; pdy.paddingValue = 0.0f;
+                DataCopyPad(yf, gy, cpy, pdy);
+                SetFlag<HardEvent::MTE2_V>(0);
+                WaitFlag<HardEvent::MTE2_V>(0);
+            }
+        }
+
+        Duplicate(o0i, (int32_t)-1, tot8);      // 空槽 (-1,-1) 一次预填整组
+        Duplicate(o1i, (int32_t)-1, tot8);
+        PipeBarrier<PIPE_V>();
+        SetFlag<HardEvent::S_V>(0);
+        WaitFlag<HardEvent::S_V>(0);
+
+        int32_t cnt[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+        for (int64_t base = 0; base < n; base += (int64_t)UL_CH) {
+            const int64_t  valid = (((n - base) < (int64_t)UL_CH) ? (n - base) : (int64_t)UL_CH);
+            const uint32_t len   = (uint32_t)valid;
+            const uint32_t al    = (uint32_t)((valid + 63) & ~(int64_t)63);
+            const uint32_t nf    = len * (uint32_t)DD;
+            const uint32_t nf8   = (nf + 7u) & ~7u;
+            //   点数据：交错原样 DMA（1 描述符/块）
+            if constexpr (FP16) {
+                GlobalTensor<half> gx;
+                gx.SetGlobalBuffer(reinterpret_cast<__gm__ half *>(a.x), (uint64_t)(n * (int64_t)DD));
+                DataCopy(rawH, gx[(uint32_t)(base * (int64_t)DD)], nf8);
+                SetFlag<HardEvent::MTE2_V>(0);
+                WaitFlag<HardEvent::MTE2_V>(0);
+                Cast(raw, rawH, RoundMode::CAST_NONE, (int32_t)nf);
+            } else {
+                GlobalTensor<float> gx;
+                gx.SetGlobalBuffer(reinterpret_cast<__gm__ float *>(a.x), (uint64_t)(n * (int64_t)DD));
+                DataCopy(raw, gx[(uint32_t)(base * (int64_t)DD)], nf8);
+                SetFlag<HardEvent::MTE2_V>(0);
+                WaitFlag<HardEvent::MTE2_V>(0);
+            }
+            Duplicate(c0, GRID_FAR, al);           // 尾 lane 毒化：d2 = +inf > r2 ⇒ 永不算命中
+            Duplicate(c1, GRID_FAR, al);
+            Duplicate(c2, GRID_FAR, al);
+            PipeBarrier<PIPE_V>();
+            Gather(c0, raw, gidxu, 0u, len);        // 第 0 分量（基址 0 B）
+            Gather(c1, raw, gidxu, 4u, len);        // 第 1 分量（基址 4 B）
+            Gather(c2, raw, gidxu, 8u, len);        // 第 2 分量（基址 8 B）
+            PipeBarrier<PIPE_V>();
+
+            for (int32_t t = 0; t < ng; ++t) {
+                if (cnt[t] >= kk) { continue; }    // 本查询已满（first-K 截断，合法早退）
+                const int64_t qi = gs + (int64_t)t;
+                const float qx = yf.GetValue((uint32_t)(t * DD));
+                const float qy = yf.GetValue((uint32_t)(t * DD + 1));
+                const float qz = (DD == 3) ? yf.GetValue((uint32_t)(t * DD + 2)) : 0.0f;
+                Adds(d2, c0, -qx, al);
+                Mul(d2, d2, d2, al);
+                Adds(tt, c1, -qy, al);
+                Mul(tt, tt, tt, al);
+                Add(d2, d2, tt, al);
+                if (DD == 3) {
+                    Adds(tt, c2, -qz, al);
+                    Mul(tt, tt, tt, al);
+                    Add(d2, d2, tt, al);
+                }
+                //   ignore_same_index：只毒化**自身那条 lane**（全局号 qi），不做批内偏移
+                if (a.ignSame) {
+                    const int64_t lane = qi - base;
+                    if ((lane >= 0) && (lane < (int64_t)len)) {
+                        SetFlag<HardEvent::V_S>(0);
+                        WaitFlag<HardEvent::V_S>(0);
+                        d2.SetValue((uint32_t)lane, GRID_FAR);
+                        SetFlag<HardEvent::S_V>(0);
+                        WaitFlag<HardEvent::S_V>(0);
+                    }
+                }

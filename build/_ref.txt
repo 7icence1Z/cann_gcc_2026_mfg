@@ -1,0 +1,22 @@
+30 | import hashlib
+31 | import io
+32 | import importlib.util
+33 | import os
+34 | import subprocess
+35 | import sys
+41 | import numpy as np
+52 |     spec = importlib.util.spec_from_file_location(name, path)
+53 |     mod = importlib.util.module_from_spec(spec)
+58 | REF = _load(os.path.join(ROOT, 'tools', 'radius_ref.py'), 'radius_ref')
+71 | OUTD = os.path.join(HERE, '_out')
+72 | CASE = os.path.join(HERE, '_case.txt')
+96 |         SIM.PRELUDE, SIM.HELPER, SIM.HALF_REF,
+125 |     REF.dump_case(case, CASE)
+126 |     p = subprocess.run([exe, CASE, out, '1', str(bn), str(qblk), str(probe), str(bhead)],
+190 |     c = REF._mk_case(gx, gy, r, k, px, py, ignore_same=ign, dtype=dtype)
+195 |     os.makedirs(OUTD, exist_ok=True)
+266 |             rb, eb = run(ex_b, c, os.path.join(OUTD, '%s.b%d.base.txt' % (name, bn)), bn)
+267 |             rn, en = run(ex_n, c, os.path.join(OUTD, '%s.b%d.new.txt' % (name, bn)), bn)
+268 |             ro, eo = run(ex_o, c, os.path.join(OUTD, '%s.b%d.v327.txt' % (name, bn)), bn)
+340 |                 rb, _ = run(ex_b, c, os.path.join(OUTD, '%s.hedge.base.txt' % name), 1)
+341 |                 rn, en = run(ex, c, os.path.join(OUTD, '%s.hedge.new.txt' % name), 1)

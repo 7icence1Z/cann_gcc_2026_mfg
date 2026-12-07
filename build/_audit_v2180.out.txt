@@ -1,0 +1,272 @@
+== And(: 0
+
+== Select(: 0
+
+== CAST_FLOOR: 1
+   L4332  //      而 `CAST_FLOOR` 是禁项、`CAST_NONE`(float→int) 的取整语义本仓无真机证据 ⇒ 不做。
+
+== Duplicate<int64>: 1
+   L2660  Duplicate(cS[(uint32_t)((q0 + (int64_t)t) * kk8)], -1.0f, kk8i);
+
+== Muls<int32>: 5
+   L539   Muls(tt, d2, -1.0f, (uint32_t)VEC_CH);
+   L680   Muls(tt, d2, -1.0f, (uint32_t)VEC_CH);
+   L1961  Muls(tB, tB, -1.0e30f, (uint32_t)tt);
+   L4954  Muls(tB, tB, -1.0e30f, (uint32_t)w);
+   L5023  Muls(qkf, u.hits.template ReinterpretCast<float>(), -1.0f, (uint32_t)pad8);
+
+== PRINTF/getenv: 0
+
+== syncAll: 10
+   L4006  //     全在第 5 阶段；两者之间隔着 `syncAll() // #3` ⇒ 40 核都过了 #3 才可能有核写 o1 行。
+   L4179  syncAll();                                   // #1
+   L4249  syncAll();                                    // #1b
+   L4388  syncAll();                                   // #2
+   L4447  syncAll();                               // #2b（shHist 专属；shHist 与核号无关 ⇒ 40 核一致）
+   L4690  syncAll();                                   // #3
+   L5252  syncAll();                                   // #4
+   L5257  syncAll();                                   // #5（先把 cnt 读进 UB，避免与本阶段的 out0 覆写相撞）
+   L5304  syncAll();                       // #6（kW 专属；门是 tiling 标量 ⇒ 40 核一致）
+   L5422  __aicore__ inline void operator()() const { AscendC::SyncAll(); }
+
+== float-cast of paren expr: 21
+   L1932  Duplicate(iT1B[qq * kk], (float)(int32_t)(rowI[qq] + 1), (uint32_t)kk);
+   L1952  Adds(tB[t * stride], u.packed(3), -(float)(int32_t)(rowI[qq + t]), (uint32_t)al);
+   L2002  Adds(u.term, u.packed(3), -(float)(int32_t)i, al);
+   L2485  Adds(ixf[sp], ixf, (float)(int32_t)sp,    c8);   // AICore 禁 `(float)<unsigned>` ⇒ 必须过 int32_t 中转
+   L2781  Duplicate(qv[(uint32_t)(q * kk8)], (float)(int32_t)(qs0 + q + 1), (uint32_t)kk8i);
+   L3742  if (res.GetValue(2u * s + slo) != (float)(int32_t)(nn - 1u - s)) { bad = 1; break; }
+   L3747  if (res.GetValue(2u * s + slo) != (float)(int32_t)(nn - 1u - s)) { bad = 1; break; }
+   L3831  Mins(px, px, (float)(gn[0] - 1), n);                 PipeBarrier<PIPE_V>();
+   L3835  Mins(py, py, (float)(gn[1] - 1), n);                 PipeBarrier<PIPE_V>();
+   L3840  Mins(pz, pz, (float)(gn[2] - 1), n);             PipeBarrier<PIPE_V>();
+   L4610  const float fj = (float)(int32_t)(st + t);
+   L4639  u.cAcc.SetValue((uint32_t)cid, (float)(slot + 1));
+   L4680  u.qAcc.SetValue((uint32_t)cid, (float)(slot + 1));
+   L4686  pQJ[(uint32_t)dst] = (float)(int32_t)(st + t);
+   L4945  Adds(tB[ts * as], u.ppj, -(float)(int32_t)qi2, al);
+   L4987  pCN[(uint32_t)qi] = (float)(int32_t)cnt;
+   L5093  pCN[(uint32_t)qi] = (float)(int32_t)cnt;
+   L5158  pCN[(uint32_t)qi] = (float)(int32_t)cnt;
+   L5206  pCN[(uint32_t)qi] = (float)(int32_t)cnt;
+   L5333  // qif[r2] = (float)(q0 + tb) + r2 -> u.ppz[0..nb-1]，再 Gather 广播 -> u.tmp
+   L5335  Adds(u.ppz, u.raw, (float)(int32_t)(q0 + tb), nb8);
+
+== (float) of bare var: 14
+   L2097  Adds(u.work,u.serial,(float)st,al);
+   L2123  Adds(u.work,u.serial,(float)st,al);
+   L2216  for (int j=0; j<8; ++j) { u.serial.SetValue(j,(float)j); }
+   L2219  Adds(u.serial[span],u.serial,(float)span,span);
+   L2461  ixf.SetValue((uint32_t)j, (float)j);
+   L3340  bool armWorth = ((float)a.n * (0.156f - 6.0f / 128.0f) - 1400.0f
+   L3341  - (float)a.n * 128.0f / (float)a.m) > 0.0f;
+   L4235  float c = span / (float)G;
+   L4241  if ((float)gg < g) { ++gg; }
+   L4534  u.spA.SetValue((uint32_t)p, (float)acc);                    // gHOff（<= 9n <= 2^24 ⇒ 浮点精确）
+   L4537  u.spA.SetValue((uint32_t)gp, (float)acc);                       // 表尾 = 实格总点数
+   L5306  // [v2121 M2(a)] 阶段 6 向量化 out[0] 填充：预建 slot 坡道 u.ppx[r2*kk8 + s] = (float)s
+   L5311  for (int32_t s = 0; s < kk8; ++s) { u.ppx.SetValue((uint32_t)s, (float)s); }
+   L5320  for (int32_t r2 = 0; r2 < (int32_t)rb8; ++r2) { u.raw.SetValue((uint32_t)r2, (float)r2); }
+
+== uint32_t decls: 265
+   L48    uint32_t s = (static_cast<uint32_t>(h) & 0x8000u) << 16;   // 符号位
+   L49    uint32_t e = (static_cast<uint32_t>(h) >> 10) & 0x1Fu;     // 指数
+   L50    uint32_t m = static_cast<uint32_t>(h) & 0x3FFu;            // 尾数
+   L55    uint32_t shift = 0u;                                   // 次正规：左移到 bit10 归一
+   L79    const uint32_t u = cv.uv;
+   L80    const uint32_t s = (u >> 16) & 0x8000u;
+   L81    const uint32_t eu = (u >> 23) & 0xFFu;
+   L82    const uint32_t m = u & 0x7FFFFFu;
+   L88    const uint32_t keep = m >> 13;
+   L89    const uint32_t rest = m & 0x1FFFu;
+   L90    uint32_t bits = s | ((uint32_t)(e + 15) << 10) | keep;
+   L96    const uint32_t mm = m | 0x800000u;
+   L97    const uint32_t sh = (uint32_t)(-e - 1);
+   L98    uint32_t q = mm >> sh;
+   L99    const uint32_t drop = (1u << sh);
+   L100   const uint32_t rem = mm & (drop - 1u);
+   L101   const uint32_t hlf = drop >> 1;
+   L121   for (uint32_t t = 0; t < na; ++t) {
+   L122   const uint32_t off = t * al;
+   L141   const uint32_t w = (uint32_t)d2i.GetValue(liD2 >> 1u);
+   L142   const uint32_t db = (((liD2 & 1u) == 0u) ? (w & 0xFFFFu) : (w >> 16));
+   L459   uint32_t cur = 0u;
+   L460   const uint32_t oRaw = cur; cur += (uint32_t)(VEC_CH * DD * 4);
+   L461   const uint32_t oIdx = cur; cur += (uint32_t)(VEC_CH * 4);
+   L462   const uint32_t oC0  = cur; cur += (uint32_t)(VEC_CH * 4);
+   L463   const uint32_t oC1  = cur; cur += (uint32_t)(VEC_CH * 4);
+   L464   const uint32_t oC2  = cur; cur += (uint32_t)(VEC_CH * 4);
+   L465   const uint32_t oD2  = cur; cur += (uint32_t)(VEC_CH * 4);
+   L466   const uint32_t oTT  = cur; cur += (uint32_t)(VEC_CH * 4);
+   L467   const uint32_t oGG  = cur; cur += (uint32_t)(VEC_QB * VEC_GSL * 4);
+   L478   for (uint32_t e = 0; e < (uint32_t)VEC_CH; ++e) {
+   L508   const uint32_t nf    = (uint32_t)(valid * DD);
+   L509   const uint32_t nf8 = (nf + 7u) & ~7u;
+   L562   for (uint32_t e = 0; e < 64u; ++e) {
+   L595   uint32_t cur = 0u;
+   L596   const uint32_t oRawH = cur; cur += (uint32_t)(VEC_CH * DD * 2);   // fp16 原始交错平面
+   L597   const uint32_t oRawF = cur; cur += (uint32_t)(VEC_CH * DD * 4);   // 解成 fp32 的交错平面
+   L598   const uint32_t oIdx  = cur; cur += (uint32_t)(VEC_CH * 4);
+   L599   const uint32_t oC0   = cur; cur += (uint32_t)(VEC_CH * 4);
+   L600   const uint32_t oC1   = cur; cur += (uint32_t)(VEC_CH * 4);
+   L601   const uint32_t oC2   = cur; cur += (uint32_t)(VEC_CH * 4);
+   L602   const uint32_t oD2   = cur; cur += (uint32_t)(VEC_CH * 4);
+   L603   const uint32_t oTT   = cur; cur += (uint32_t)(VEC_CH * 4);
+   L604   const uint32_t oGG   = cur; cur += (uint32_t)(VEC_QB * VEC_GSL * 4);
+   L616   for (uint32_t e = 0; e < (uint32_t)VEC_CH; ++e) {
+   L646   const uint32_t nf    = (uint32_t)(valid * DD);
+   L647   const uint32_t nf16  = (nf + 15u) & ~15u;
+   L657   const uint32_t nG = ((uint32_t)valid + 7u) & ~7u;
+   L703   for (uint32_t e = 0; e < 64u; ++e) {
+   L774   const uint32_t off = (uint32_t)p * nwtot;
+   L778   const uint32_t seed = (nwtot < 24u) ? nwtot : 24u;
+   L779   for (uint32_t j = 0u; j < seed; ++j) {
+   L780   const uint32_t r = j % 3u;
+   L784   uint32_t k = 24u;
+   L786   const uint32_t nb = ((nwtot - k) < k) ? (nwtot - k) : k;
+   L802   const uint32_t t = (uint32_t)(s - ubase);
+   L830   uint32_t cur = 0u;
+   L831   const uint32_t LV_MK = (uint32_t)((((NB / 8) + 32) + 31) / 32 * 32);   // 掩码字节数（按 32 B 取整）
+   L832   const uint32_t oMK  = cur; cur = ((cur + LV_MK + 63u) & ~63u);
+   L833   const uint32_t oC0  = cur; cur = ((cur + (uint32_t)(NB * 4) + 63u) & ~63u);
+   L834   const uint32_t oC1  = cur; cur = ((cur + (uint32_t)(NB * 4) + 63u) & ~63u);
+   L835   const uint32_t oC2  = cur; cur = ((cur + (uint32_t)((DD == 3 ? NB : 1) * 4) + 63u) & ~63u);
+   L836   const uint32_t oD2  = cur; cur = ((cur + (uint32_t)(NB * 4) + 63u) & ~63u);
+   L837   const uint32_t oTT  = cur; cur = ((cur + (uint32_t)(NB * 4) + 63u) & ~63u);
+   L838   const uint32_t oIX  = cur; cur = ((cur + (uint32_t)(NB * 4) + 63u) & ~63u);   // [v427] 空槽（原恒等表 ixs）；[v1996] DD==2 拿它装解交错用户掩码 pmsk（零新增 UB、布局不变）
+   L839   const uint32_t oIXB = cur; cur = ((cur + (uint32_t)(NRC_GM_PLANE ? 0 : (NB * 4)) + 63u) & ~63u);  // 字节偏移表 ix（仅 B 路）
+   L840   const uint32_t oRAW = cur; cur = ((cur + (uint32_t)(NRC_GM_PLANE ? 0 : (NB * DD * 4)) + 63u) & ~63u);
+   L841   const uint32_t oRAWH = cur; cur = ((cur + (uint32_t)((FP16 && !NRC_GM_PLANE) ? (NB * DD * 2) : 0) + 63u) & ~63u);
+   L842   const uint32_t oQY0 = cur; cur = ((cur + (uint32_t)(QM * 4) + 63u) & ~63u);
+   L843   const uint32_t oQY1 = cur; cur = ((cur + (uint32_t)(QM * 4) + 63u) & ~63u);
+   L844   const uint32_t oQY2 = cur; cur = ((cur + (uint32_t)((DD == 3 ? QM : 1) * 4) + 63u) & ~63u);
+   L845   const uint32_t oQCT = cur; cur = ((cur + (uint32_t)(QM * 4) + 63u) & ~63u);
+   L846   const uint32_t oQFL = cur; cur = ((cur + (uint32_t)(QM * 4) + 63u) & ~63u);
+   L847   const uint32_t ubEnd = cur;
+   L850   const uint32_t oW0 = (ubEnd + 63u) & ~63u;
+   L851   const uint32_t oW1 = oW0 + (uint32_t)(WSLOT * 8);
+   L852   const uint32_t wEnd = oW1 + (uint32_t)(WSLOT * 8);
+   L899   for (uint32_t e = 0; e < 8u; ++e) {
+   L911   const uint32_t ntab = (uint32_t)((n < NB) ? n : NB);
+   L921   const uint32_t pnfh = (uint32_t)(((pvalid * DD) + 15) & ~((int64_t)15));
+   L924   const uint32_t pnf8 = (uint32_t)(((pvalid * DD) + 7) & ~((int64_t)7));
+   L938   const uint32_t seed = (ntab < 8u) ? ntab : 8u;
+   L939   for (uint32_t j = 0u; j < seed; ++j) {
+   L943   for (uint32_t sp = 8u; sp < ntab; sp <<= 1) {
+   L944   const uint32_t cnt = ((ntab - sp) < sp) ? (ntab - sp) : sp;
+   L953   const uint32_t nwtot = (uint32_t)((int64_t)DD * NB / 32);
+   L1008  const uint32_t nvu = (uint32_t)valid;
+   L1009  const uint32_t al  = (uint32_t)(((valid + 63) / 64) * 64);   // CompareScalar 要 64 对齐
+   L1025  const uint32_t nf8 = (uint32_t)(((valid * DD) + 7) & ~((int64_t)7));
+   L1027  const uint32_t nfh = (uint32_t)(((valid * DD) + 15) & ~((int64_t)15));
+   L1040  const uint32_t nacnt = (uint32_t)(nvu * (uint32_t)DD);
+   L1050  const uint32_t nvu8 = (uint32_t)((nvu + 7u) & ~7u);
+   L1052  for (uint32_t e = nvu; e < nvu8; ++e) {
+   L1064  const uint32_t pf  = (uint32_t)((nvu / 64u) * 64u);
+   L1065  const uint32_t pfl = (uint32_t)(al - pf);
+   L1293  uint32_t cur = 0u;
+   L1294  const uint32_t NBu = (uint32_t)NB;
+   L1295  const uint32_t nwtot = (uint32_t)((int64_t)DD * NB / 32);   // 128 字/张
+   L1296  const uint32_t oMKP  = cur; cur = ((cur + 2u * nwtot * 4u + 63u) & ~63u);
+   L1297  const uint32_t oIX   = cur; cur = ((cur + NBu * 4u + 63u) & ~63u);
+   L1298  const uint32_t oRAW  = cur; cur = ((cur + NBu * (uint32_t)DD * 4u + 63u) & ~63u);
+   L1299  const uint32_t oRAWH = cur; cur = ((cur + (FP16 ? (NBu * (uint32_t)DD * 2u) : 0u) + 63u) & ~63u);
+   L1300  const uint32_t oC0   = cur; cur = ((cur + NBu * 4u + 63u) & ~63u);
+   L1301  const uint32_t oC1   = cur; cur = ((cur + NBu * 4u + 63u) & ~63u);
+   L1302  const uint32_t oC0H  = cur; cur = ((cur + (FP16 ? NBu * 2u : 0u) + 63u) & ~63u);
+   L1303  const uint32_t oC1H  = cur; cur = ((cur + (FP16 ? NBu * 2u : 0u) + 63u) & ~63u);
+   L1304  const uint32_t oD2B  = cur; cur = ((cur + 2u * NBu * 4u + 63u) & ~63u);
+   L1305  const uint32_t oTTB  = cur; cur = ((cur + 2u * NBu * 4u + 63u) & ~63u);
+   L1306  const uint32_t oSEL  = cur; cur = ((cur + 2u * NBu * 4u + 63u) & ~63u);
+   L1307  const uint32_t oMK4  = cur; cur = ((cur + 576u + 63u) & ~63u);
+   L1308  const uint32_t oQY0  = cur; cur = ((cur + 32u * 4u + 63u) & ~63u);
+   L1309  const uint32_t oQY1  = cur; cur = ((cur + 32u * 4u + 63u) & ~63u);
+   L1310  const uint32_t ubEnd = cur;
+   L1312  const uint32_t WSLOT4 = 2048u;
+   L1313  const uint32_t nblk  = (uint32_t)(((int64_t)n + NB - 1) / NB);
+   L1314  const uint32_t PST   = 32u * nblk;
+   L1315  const uint32_t MST   = ((4u * nblk + 31u) & ~31u);
+   L1316  const uint32_t SEQB  = 2u * PST * 4u;
+   L1317  const uint32_t tailCap = (188u * 1024u) - 2u * WSLOT4 * 8u - ubEnd;
+   L1320  const uint32_t perQ = PST * 4u + MST;
+   L1325  const uint32_t oSEQ  = (ubEnd + 63u) & ~63u;
+   L1326  const uint32_t oJM   = (oSEQ + SEQB + 63u) & ~63u;
+   L1327  const uint32_t oPOOL = (oJM + (uint32_t)qchunk * MST + 63u) & ~63u;
+   L1328  const uint32_t oW0 = (oPOOL + (uint32_t)qchunk * PST * 4u + 63u) & ~63u;
+   L1329  const uint32_t oW1 = oW0 + WSLOT4 * 8u;
+   L1330  const uint32_t wEnd = oW1 + WSLOT4 * 8u;
+   L1364  uint32_t pnfh = (uint32_t)(((pvalid * DD) + 15) & ~((int64_t)15));
+   L1367  uint32_t pnf8 = (uint32_t)(((pvalid * DD) + 7) & ~((int64_t)7));
+   L1374  const uint32_t st = 1u;
+   L1375  uint32_t e = 0;
+   L1418  for (uint32_t z = 0; z < 32u; ++z) { cntA[z] = 0; }
+   L1423  const uint32_t nbi = (uint32_t)(nbase / NB);
+   L1424  const uint32_t nvu = (uint32_t)valid;
+   L1425  const uint32_t al  = (uint32_t)(((valid + 63) / 64) * 64);
+   L1430  uint32_t nfh = (uint32_t)(((valid * DD) + 15) & ~((int64_t)15));
+   L1437  uint32_t nf8 = (uint32_t)(((valid * DD) + 7) & ~((int64_t)7));
+   L1443  const uint32_t nacnt = (uint32_t)(nvu * (uint32_t)DD);
+   L1453  const uint32_t nvu8 = (uint32_t)((nvu + 7u) & ~7u);
+   L1455  for (uint32_t e = nvu; e < nvu8; ++e) {
+   L1475  const uint32_t tbc = (uint32_t)(4096u / al);
+   L1476  const uint32_t tbMax = (tbc < 1u) ? 1u : ((tbc < 2u) ? tbc : 2u);
+   L1481  uint32_t na = 0u;
+   L1492  const uint32_t mcnt = na * al;
+   L1493  const uint32_t mcntH = (uint32_t)((mcnt + 127u) & ~127u);
+   L1496  for (uint32_t t = 0; t < na; ++t) { ny0[t] = -y0v[t]; ny1[t] = -y1v[t]; }
+   L1501  for (uint32_t t = 0; t < na; ++t) {
+   L1516  for (uint32_t t0 = 0; t0 < 4u; ++t0) { selv4[t0] = 0ull; }
+   L1517  for (uint32_t t = 0; t < na; ++t) {
+   L1528  for (uint32_t t = 0; t < na; ++t) {
+   L1532  const uint32_t pch = (uint32_t)((uint32_t)qq * PST + nbi * 32u);
+   L1542  const uint32_t li = ((((uint32_t)r & 1u) == 0u)
+   L1718  const uint32_t nacnt = (uint32_t)bulk * (uint32_t)DD;
+   L1719  const uint32_t mstep = (uint32_t)(u.slab * DD / 32);   // 每张掩码的字数（slab=2048 ⇒ 128 字）
+   L1729  const uint32_t nacnt = (uint32_t)bulk * 3u;
+   L1730  const uint32_t mstep = (uint32_t)(u.slab * 3 / 32);   // 每张掩码的字数（slab=2048 ⇒ 192 字 = 768 B）
+   L1979  const uint32_t mOff = cmpB ? ((uint32_t)(t * stride) >> 5u) : 0u;
+   L2318  const uint32_t kk8u = (uint32_t)((kk + 7) & ~(int64_t)7);
+   L2354  constexpr uint32_t NB = 2048u;
+   L2355  constexpr uint32_t NBB = 4096u;                        // [v1998] 批处理 float/bit 容量
+   L2356  constexpr uint32_t oMK   = 0u;                         // [v1998] 512 B (4096 bit)
+   L2357  constexpr uint32_t oC0   = 512u;                       // 8 KB
+   L2358  constexpr uint32_t oC1   = oC0 + 8192u;                // 8 KB
+   L2359  constexpr uint32_t oC2   = oC1 + 8192u;                // 8 KB
+   L2360  constexpr uint32_t oD2   = oC2 + 8192u;                // [v1998] 16 KB (4096 float)
+   L2361  constexpr uint32_t oTT   = oD2 + 16384u;               // [v1998] 16 KB (4096 float)
+   L2362  constexpr uint32_t oIX   = oTT + 16384u;               // 8 KB (Gather 字节偏移表；之后复用)
+   L2363  constexpr uint32_t oIXI  = oIX + 8192u;                // 8 KB ([v1952] GatherMask 浮点恒等表 0.0f..)
+   L2364  constexpr uint32_t oRAW  = oIXI + 8192u;               // 24 KB (2048*3*4)
+   L2365  constexpr uint32_t oRAWH = oRAW + 24576u;              // 12 KB (fp16)
+   L2366  constexpr uint32_t oO0I  = oRAWH + 12288u;             // 4 KB (16*64 int32)
+   L2367  constexpr uint32_t oO1I  = oO0I + 4096u;               // 12 KB (12 KB 保持原尺寸，见上)
+   L2368  constexpr uint32_t oO0   = oO1I + 12288u;              // 8 KB (1024 int64)
+   L2369  constexpr uint32_t oO1   = oO0 + 8192u;                // 8 KB (1024 int64)
+   L2370  constexpr uint32_t oMKP  = oO1 + 8192u;                // 128 B (1024 bit)
+   L2371  constexpr uint32_t oPK32 = oMKP + 128u;                // 4 KB (1024 int32)
+   L2372  constexpr uint32_t oIXF  = oPK32 + 4096u;
+   L2373  constexpr uint32_t oIXB  = oIXF + 8192u;
+   L2375  constexpr uint32_t oYDC  = oIXB + 8192u;               // [v2025] 1536 B (YN * 4)
+   L2376  constexpr uint32_t uEnd  = oYDC + 1536u;               // [v2025] 166016 B = 162.1 KB
+   L2382  constexpr uint32_t YN = 384u;
+   L2413  const uint32_t nvu = (uint32_t)n;
+   L2414  const uint32_t al  = (nvu + 63u) & ~63u;
+   L2416  const uint32_t as  = (al + 255u) & ~255u;
+   L2422  const uint32_t nfh = (uint32_t)(((n * DD) + 15) & ~((int64_t)15));
+   L2427  const uint32_t nf8 = (uint32_t)(((n * DD) + 7) & ~((int64_t)7));
+   L2432  const uint32_t ynd = (uint32_t)(nq * (int64_t)DD);
+   L2433  const uint32_t yby = ynd * (uint32_t)(FP16 ? 2 : 4);      // 精确字节数
+   L2468  const uint32_t nwtot = 128u;                 // 与下方同名常量逐字一致
+   L2481  for (uint32_t sp = 8u; sp < nvu; sp <<= 1) {
+   L2482  const uint32_t cnt = (nvu - sp < sp) ? (nvu - sp) : sp;
+   L2502  const uint32_t nwtot = 128u;                     // 128 字 = 4096 lane >= n*DD <= 2048*2
+   L2504  const uint32_t nacnt = nvu * (uint32_t)DD;
+   L2513  const uint32_t nvu8 = (uint32_t)((nvu + 7u) & ~7u);
+   L2515  for (uint32_t e = nvu; e < nvu8; ++e) {      // 铺出来的垃圾段（<=7 lane）：标量补毒
+   L2527  const uint32_t pf  = (nvu / 64u) * 64u;
+   L2528  const uint32_t pfl = al - pf;
+   L2590  const uint32_t yb = (uint32_t)((q0 + (int64_t)t) * (int64_t)DD);
+   L2666  const uint32_t mOff = batchMask ? (uint32_t)((t * asw) >> 5u) : 0u;
+   L2674  const uint32_t rowOff = (uint32_t)((q0 + (int64_t)t) * kk8);
+   L2699  const uint32_t mOff = batchMask ? (uint32_t)((t * asw) >> 5u) : 0u;
+

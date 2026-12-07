@@ -1,0 +1,33 @@
+variant sid status judge_revision create c2_prec c2_st c8_prec c8_st
+v305 e025b318 'Wrong Answer' rev=0 ct='2026-11-19T10:22:03' c2p=0.5 c2s='Wrong Answer' c8p=0 c8s='Skipped'
+   prec8: 1 0.5 0 0 0 0 0 0
+   stat8: Pass Wrong Answer Skipped Skipped Skipped Skipped Skipped Skipped
+   time8: 47.702 10.993 - - - - - -
+v306 e029ceee 'Wrong Answer' rev=0 ct='2026-11-19T10:30:59' c2p=0.5 c2s='Wrong Answer' c8p=0 c8s='Skipped'
+   prec8: 1 0.5 0 0 0 0 0 0
+   stat8: Pass Wrong Answer Skipped Skipped Skipped Skipped Skipped Skipped
+   time8: 51.354 10.790 - - - - - -
+v307 e02c4505 'Wrong Answer' rev=0 ct='2026-11-19T10:36:34' c2p=0.81875 c2s='Wrong Answer' c8p=0 c8s='Skipped'
+   prec8: 1 0.81875 0 0 0 0 0 0
+   stat8: Pass Wrong Answer Skipped Skipped Skipped Skipped Skipped Skipped
+   time8: 46.865 11.010 - - - - - -
+v308 6afed3a985ad43bbe02dfab7 ERR HTTP 404 GET /api/submissions/6afed3a985ad43bbe02dfab7
+{"message":"submission not found"}
+v313 e045fad1 'Wrong Answer' rev=0 ct='2026-11-19T11:29:22' c2p=1 c2s='Pass' c8p=0 c8s='Skipped'
+   prec8: 1 1 1 0.996575 0 0 0 0
+   stat8: Pass Pass Pass Wrong Answer Skipped Skipped Skipped Skipped
+   time8: 47.592 11.600 4479.935 135753.644 - - - -
+v314 6afef0c385ad43bbe05a1b2b ERR HTTP 404 GET /api/submissions/6afef0c385ad43bbe05a1b2b
+{"message":"submission not found"}
+v321 6afefc0e85ad43bbe06daa0e ERR HTTP 404 GET /api/submissions/6afefc0e85ad43bbe06daa0e
+{"message":"submission not found"}
+v322 6aff03ba85ad43bbe0733e0d ERR HTTP 404 GET /api/submissions/6aff03ba85ad43bbe0733e0d
+{"message":"submission not found"}
+v323 e09c786f 'Wrong Answer' rev=0 ct='2026-11-19T14:20:31' c2p=1 c2s='Pass' c8p=1 c8s='Pass'
+   prec8: 1 1 1 1 1 1 1 1
+   stat8: Pass Pass Pass Pass Pass Pass Pass Pass
+   time8: 14671.120 9399.708 15604.418 145266.099 117487.547 14042.990 14987.699 9684.723
+v324 e0a0eea5 'Wrong Answer' rev=0 ct='2026-11-19T14:30:52' c2p=1 c2s='Pass' c8p=1 c8s='Pass'
+   prec8: 1 1 1 1 1 1 1 1
+   stat8: Pass Pass Pass Pass Pass Pass Pass Pass
+   time8: 55.725 13.403 4431.894 133527.361 106347.158 3503.390 85.966 19.167

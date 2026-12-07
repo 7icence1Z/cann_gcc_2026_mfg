@@ -1,0 +1,105 @@
+2296: static long long g_v2093_qv_query = 0;   // 压实段覆盖的查询数（应 == m）
+2297: static long long g_v2093_qv_save  = 0;   // 相对父包省下的 `PIPE_V` 道数 = 3*(rem-1)
+2298: #endif
+2299: 
+2300: #ifdef RADIUS_HAVE_VEC
+2301: template <int DD, bool FP16>
+2302: __aicore__ inline bool RadiusSmallDirect(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+2303:                                          int64_t a0, int64_t b0, int64_t a1, int64_t b1,
+2304:                                          bool entryFull = false) {
+2305:     const int64_t n  = a.n;
+2306:     const int64_t kk = a.k;
+2307:     const int64_t nq = qs1 - qs0;
+2308:     // ===== [v2136 · 唯一变量①] `seg ∧ bx > 1`（判题 c2）放行进薄路径 =====
+2309:     //   为什么正是这一档：`SetTiling`（本文件 L5240-5258）里
+2310:     //     `gate322 = (bx>1 || by>1) && (fp16 || k>=64 || d>=3) && n < 131072`
+2311:     //   而 golden 的扫描序**按 gate322 分两条互不相同的支**：
+2312:     //     `probe = !gate322`（三区序：head = 全数组升序前 min(c,K) 个命中，tail = [xbe,n) ++ [0,xb)）；
+2313:     //     `bhead = gate322`（批窗先行：B ++ [0,n)）。
+2314:     //   本包只放 `gate322 == false` 的那一档 ⇒ 条件就是 `DD == 2 ∧ !FP16 ∧ k < 64`
+2315:     //   （薄路径恒 `n <= 2048 < 131072`，所以 `n` 那一项恒真，不用再判）。
+2316:     //   `k == 64` 恰好落进 `k >= 64` ⇒ 那是 gate322 支（bhead）⇒ **故意排除**，fail-closed 退回厚路径。
+2317:     //   ⚠️ 这两支的判据由 `SetTiling`（本文件 L5240-5258）的 `gate322` 决定，而 `Process` 快路的
+2318:     //   `fa` 里**没有**给 `probe`/`bhead` 赋值（那两个字段在薄路径里从没用过）⇒ 这里按**同一式子复算**，
+2319:     //   不去读那两个字段。`segA` 已限定 `DD==2 ∧ !FP16 ∧ kk<64`、薄路径又恒 `n <= 2048 < 131072`
+2320:     //   ⇒ 下面这个 `gate322` 在 `segA` 成立时恒为 false ⇒ golden 恒走 probe 支（三区序）。
+2321:     const bool gate322 = ((a.bx > 1) || (a.by > 1)) && (FP16 || kk >= 64 || DD >= 3) && (n < 131072);
+2322:     // ===== [v2323 · 唯一变量] `segA` 关闭：退回 `RadiusRunSegVec` =====
+2323:     // 依据（判题读数，非模型）：`v2266-c2-revert` 与 `v2320-c3stream-sega` 两次实测
+2324:     //   `segA=false` 时 c2 = 7.07 / 6.60 µs；而 `segA=true` 的 21 发 c2 读数全部 ≥ 7.10 µs。
+2325:     // `segA` 只被 L2311 的门与 c2 档的 `RadiusRunSegVec` 选路消费 ⇒ 关掉不影响任何其它格
+2326:     //   （c8 是 `bx == 1`，本来就进不了 `segA`）。
+2327:     const bool segA = false;   // [v2323] v2136 夺路由致 c2 +0.45~0.65 µs；关掉即退回 RadiusRunSegVec
+2328:     (void)gate322;             // [v2323] gate322 原本只被 segA 消费；恒 false 后保留一次引用，防 -Wunused
+2329:     // ===== [v2031 · µs4 止血] 撤销 v2030 的 `uniWin`（`by == 1 ∧ px[0] == 0`）放宽 =====
+2330:     if (!((!a.seg) || (a.bx == 1) || segA) || n < 64 || n > 2048 || kk <= 0 || kk > 64 ||
+2331:         nq <= 0 || ((!entryFull) && ((kk & 7) != 0)) || !(a.r > 0.0f) || !(a.r2 <= 3.402823466e38f) ||
+2332:         a.m >= 16777215) {
+2333:         return false;
+2334:     }
+2335:     const int64_t sLo = qs0 * kk;
+2336:     const int64_t sHi = qs1 * kk;
+2337:     const uint32_t kk8u = (uint32_t)((kk + 7) & ~(int64_t)7);
+2338:     const int64_t  kk8  = (int64_t)kk8u;
+2339:     const int64_t  tot8 = nq * kk8;
+2340:     if (kk8 == kk) {
+2341:         if (nq > 16) { return false; }
+2342:     } else {
+2343:         if (tot8 > 1024) { return false; }
+2344:     }
+2345:     const bool fastW = ((kk & 7) == 0) && sLo >= a0 && sHi <= b0 && sLo >= a1 && sHi <= b1;
+2346:     __gm__ int64_t *p0 = &a.o0[sLo];
+2347:     __gm__ int64_t *p1 = &a.o1[sLo];
+2348:     if (((kk & 7) == 0) && !fastW) {
+2349:         return false;
+2350:     }
+2351:     if (fastW && ((((uint64_t)(uintptr_t)p0) & 31u) != 0u ||
+2352:                   ((((uint64_t)(uintptr_t)p1) & 31u) != 0u))) {
+2353:         return false;
+2354:     }
+2355:     //   ===== [v1990] `k % 8 != 0` 支（`entryFull == true`）：接缝复核 =====
+2356:     //   ===== [v2125 · L1] 64 B → **32 B**（硬件真实粒度）=====
+2357:     //   下面那两笔落盘的**长度**是 `blockLen = gdma * 8` B，其中
+2358:     //   `gdma = (gtot >> 2) << 2`（L2685）⇒ `gdma % 4 == 0` ⇒ `blockLen % 32 == 0`；
+2359:     //   所以 `DataCopyPad` 对**基址**只要求 32 B，`63u` 比实际需要严了整整一倍。
+2360:     //   父包自己的不变量注释（写回处）写的就是 32 B —— 这两处原本互相矛盾。
+2361:     //   ⚠️ 这条闸门是 c8（`bx==1 ∧ by>1 ∧ k%8!=0`）能否进薄路径的**唯一**卡点：
+2362:     //     `p0 = &o0[q0*kk]`，入口已把 `q0` 对齐到 `qa` 的倍数且 `qa*kk ≡ 0 (mod 4)`（见入口 `qa` 的推导）
+2363:     //     ⇒ `p0` 恒 32 B 对齐；真正有条件的只有 `p1 = p0 + 8*(m*k)` ⇒ 需要 `m*k ≡ 0 (mod 4)`。
+2364:     //   ⇒ 新判据（32 B）：`p0` 恒过；`p1` 需要 `4 | m*k`。判据由入口 `(ze & 3LL) != 0` 精确表达，
+2365:     //     这里仍保留地址自检作为第二道闸（两条独立判据同时成立才放行）。
+2366:     if ((kk8 != kk) &&
+2367:         ((((uint64_t)(uintptr_t)p0) & 31u) != 0u ||
+2368:          ((((uint64_t)(uintptr_t)p1) & 31u) != 0u))) {
+2369:         return false;
+2370:     }
+2371: 
+2372:     //   ===== [v1998 · 唯一 kernel 变量] 批处理容量 =====
+2373:     constexpr uint32_t NB = 2048u;
+2374:     constexpr uint32_t NBB = 4096u;                        // [v1998] 批处理 float/bit 容量
+2375:     constexpr uint32_t oMK   = 0u;                         // [v1998] 512 B (4096 bit)
+2376:     constexpr uint32_t oC0   = 512u;                       // 8 KB
+2377:     constexpr uint32_t oC1   = oC0 + 8192u;                // 8 KB
+2378:     constexpr uint32_t oC2   = oC1 + 8192u;                // 8 KB
+2379:     constexpr uint32_t oD2   = oC2 + 8192u;                // [v1998] 16 KB (4096 float)
+2380:     constexpr uint32_t oTT   = oD2 + 16384u;               // [v1998] 16 KB (4096 float)
+2381:     constexpr uint32_t oIX   = oTT + 16384u;               // 8 KB (Gather 字节偏移表；之后复用)
+2382:     constexpr uint32_t oIXI  = oIX + 8192u;                // 8 KB ([v1952] GatherMask 浮点恒等表 0.0f..)
+2383:     constexpr uint32_t oRAW  = oIXI + 8192u;               // 24 KB (2048*3*4)
+2384:     constexpr uint32_t oRAWH = oRAW + 24576u;              // 12 KB (fp16)
+2385:     constexpr uint32_t oO0I  = oRAWH + 12288u;             // 4 KB (16*64 int32)
+2386:     constexpr uint32_t oO1I  = oO0I + 4096u;               // 12 KB (12 KB 保持原尺寸，见上)
+2387:     constexpr uint32_t oO0   = oO1I + 12288u;              // 8 KB (1024 int64)
+2388:     constexpr uint32_t oO1   = oO0 + 8192u;                // 8 KB (1024 int64)
+2389:     constexpr uint32_t oMKP  = oO1 + 8192u;                // 128 B (1024 bit)
+2390:     constexpr uint32_t oPK32 = oMKP + 128u;                // 4 KB (1024 int32)
+2391:     constexpr uint32_t oIXF  = oPK32 + 4096u;
+2392:     constexpr uint32_t oIXB  = oIXF + 8192u;
+2393:     //   ===== [v2025 · 唯一变量] y 批量 DMA 的**独占**落点（1536 B = `YN*4`）=====
+2394:     constexpr uint32_t oYDC  = oIXB + 8192u;               // [v2025] 1536 B (YN * 4)
+2395:     constexpr uint32_t uEnd  = oYDC + 1536u;               // [v2025] 166016 B = 162.1 KB
+2396:     static_assert(uEnd <= 188u * 1024u, "RadiusSmallDirect UB overflow");
+2397:     static_assert(NBB * 4u == 16384u, "v1998: oD2/oTT 各 16 KB = 4096 float");
+2398:     static_assert((NBB >> 5u) * 4u == 512u, "v1998: oMK 512 B = 4096 bit 掩码");
+2399:     static_assert(NBB <= NB * 2u, "v1998: 批缓冲不得越过 4096");
+2400:     //   ===== [v2006 · 动作 B / v2025 改写] y 批量 DMA 的 UB 槽 =====

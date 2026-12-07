@@ -1,0 +1,103 @@
+{
+  "result": "PASS",
+  "legal_cases": 320,
+  "legal_runs": 7168,
+  "legal_equal_runs": 7168,
+  "legal_both_strict_oracle_pass": 7168,
+  "illegal_demonstration_cases": 8,
+  "illegal_runs": 128,
+  "illegal_different_runs": 128,
+  "backend": {
+    "v2625-batch-contract": {
+      "cases": 328,
+      "runs": 7296,
+      "guard_fail": 0,
+      "coverage_fail": 0,
+      "cacheline_conflict_runs": 0,
+      "Init_SetTiling_Process_calls_each": 122944,
+      "GetBlockIdx_calls": 122944,
+      "GetBlockNum_calls": 122944
+    },
+    "v2627-single-full": {
+      "cases": 328,
+      "runs": 7296,
+      "guard_fail": 0,
+      "coverage_fail": 0,
+      "cacheline_conflict_runs": 0,
+      "Init_SetTiling_Process_calls_each": 122944,
+      "GetBlockIdx_calls": 122944,
+      "GetBlockNum_calls": 122944
+    }
+  },
+  "sources": {
+    "v2625-batch-contract": {
+      "kernel_sha256": "227b1ed1261b733a99e268542e3199e3acca0079c87379f4c3c52dfe69db4fba",
+      "entry_functions_verbatim": true,
+      "compile_command": [
+        "C:\\mingw64\\bin\\g++.exe",
+        "-std=c++17",
+        "-O2",
+        "-ffp-contract=off",
+        "-fno-fast-math",
+        "-w",
+        "D:\\cann_gcc_2026_mfg\\build\\single_window_proof\\v2625-batch-contract.cpp",
+        "-o",
+        "D:\\cann_gcc_2026_mfg\\build\\single_window_proof\\v2625-batch-contract.exe"
+      ],
+      "original_files": {
+        "ops\\radius\\v2625-batch-contract\\op_kernel\\radius.cpp": {
+          "sha256": "227b1ed1261b733a99e268542e3199e3acca0079c87379f4c3c52dfe69db4fba",
+          "bytes": 28096
+        },
+        "ops\\radius\\v2625-batch-contract\\op_kernel\\radius_tiling.h": {
+          "sha256": "9876534ea1de9ec480adac5a4f269b370096c9d0b86dc3977c74cd6a70b01b78",
+          "bytes": 1181
+        },
+        "ops\\radius\\v2625-batch-contract\\op_kernel\\tiling_key_radius.h": {
+          "sha256": "3c07c40e723fb21f7e2d025489bb8c0c9d2c5efad521e4fe7ab2d49148e660cc",
+          "bytes": 322
+        },
+        "ops\\radius\\v2625-batch-contract\\op_host\\radius.cpp": {
+          "sha256": "180f6f2136b0342e804e81196b3cc102c909aeec67a72c1aad83e146b72d7b1f",
+          "bytes": 7898
+        }
+      }
+    },
+    "v2627-single-full": {
+      "kernel_sha256": "15a567699c02dc6b3c0ad5e065f3fda27a8bffd0fb326c8ac1356bc1c85b182a",
+      "entry_functions_verbatim": true,
+      "compile_command": [
+        "C:\\mingw64\\bin\\g++.exe",
+        "-std=c++17",
+        "-O2",
+        "-ffp-contract=off",
+        "-fno-fast-math",
+        "-w",
+        "D:\\cann_gcc_2026_mfg\\build\\single_window_proof\\v2627-single-full.cpp",
+        "-o",
+        "D:\\cann_gcc_2026_mfg\\build\\single_window_proof\\v2627-single-full.exe"
+      ],
+      "original_files": {
+        "ops\\radius\\v2627-single-full\\op_kernel\\radius.cpp": {
+          "sha256": "15a567699c02dc6b3c0ad5e065f3fda27a8bffd0fb326c8ac1356bc1c85b182a",
+          "bytes": 28205
+        },
+        "ops\\radius\\v2627-single-full\\op_kernel\\radius_tiling.h": {
+          "sha256": "9876534ea1de9ec480adac5a4f269b370096c9d0b86dc3977c74cd6a70b01b78",
+          "bytes": 1181
+        },
+        "ops\\radius\\v2627-single-full\\op_kernel\\tiling_key_radius.h": {
+          "sha256": "3c07c40e723fb21f7e2d025489bb8c0c9d2c5efad521e4fe7ab2d49148e660cc",
+          "bytes": 322
+        },
+        "ops\\radius\\v2627-single-full\\op_host\\radius.cpp": {
+          "sha256": "180f6f2136b0342e804e81196b3cc102c909aeec67a72c1aad83e146b72d7b1f",
+          "bytes": 7898
+        }
+      }
+    }
+  },
+  "legal_first_error": [],
+  "elapsed_seconds": 10.168080799994641,
+  "conclusion_scope": "CPU original Init/SetTiling/Process equality for tested legal input domain. Deliberately non-contract examples are local demonstrations only, not platform data or proof of platform ptr contents."
+}

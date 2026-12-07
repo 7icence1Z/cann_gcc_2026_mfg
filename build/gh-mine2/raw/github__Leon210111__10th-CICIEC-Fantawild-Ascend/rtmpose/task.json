@@ -1,0 +1,69 @@
+{
+  "project": "RTMPose Ascend NPU Deployment",
+  "hardware": "Orange Pi AIpro 20T (Ascend 310B)",
+  "baseline": {
+    "det_inference_ms": 11.0,
+    "pose_inference_ms": 6.7,
+    "total_ms": 25.8,
+    "fps": 38.7,
+    "note": "single person, test1_ref_frame00.jpg"
+  },
+  "tasks": [
+    {
+      "id": 0,
+      "name": "Harness Engineering",
+      "status": "done",
+      "deliverables": ["claude.md", "task.json", "run.sh", "git history"]
+    },
+    {
+      "id": 1,
+      "name": "RTMDet Ascend Integration",
+      "status": "done",
+      "deliverables": ["src/engines/object_detection/rtmdet.py"],
+      "notes": "fp16 om, score_thr=0.25 due to precision loss vs onnx"
+    },
+    {
+      "id": 2,
+      "name": "Performance Bottleneck & Multi-batch",
+      "status": "done",
+      "deliverables": [
+        "src/engines/pose_estimation/rtmpose_batch.py",
+        "test_batch_benchmark.py"
+      ],
+      "results": {
+        "scene": "7 persons, coco/000000197388.jpg",
+        "static_serial_e2e_ms": 82.0,
+        "dynamic_batch8_e2e_ms": 54.6,
+        "e2e_speedup": "1.50x",
+        "npu_speedup": "1.67x",
+        "preprocess_speedup": "1.33x (4-thread parallel warpAffine)"
+      },
+      "notes": "AIPP does not support affine transform. Parallel preprocess via ThreadPoolExecutor + dynamic batch NPU. Further gain requires C++ pipeline (Task 3). Model precision: dynamic1248-fp32 ≈ dynamic816-fp32 > dynamic1248(fp16)."
+    },
+    {
+      "id": 3,
+      "name": "C++ Preprocess Acceleration (Phase 1)",
+      "status": "done",
+      "deliverables": [
+        "src/cpp/preprocess.cpp",
+        "src/cpp/preprocess_wrapper.py",
+        "src/engines/pose_estimation/rtmpose_batch_cpp.py",
+        "test_cpp_benchmark.py"
+      ],
+      "results": {
+        "preprocess_only_speedup": "2.47x (32ms -> 13ms)",
+        "e2e_speedup": "1.20x (54.7ms -> 45.6ms)",
+        "bottleneck": "NPU inference (27ms) dominates, preprocess/NPU are serial"
+      },
+      "notes": "C++ OpenMP parallel warpAffine + pre-allocated buffers. E2E gain limited by serial preprocess/NPU. Pipeline overlap needed for further gain (Task 4)."
+    },
+    {
+      "id": 4,
+      "name": "C++ Full Pipeline (Phase 2)",
+      "status": "todo",
+      "deliverables": ["src/cpp/pipeline.so"],
+      "strategy": "Full C++ ACL pipeline with preprocess/NPU overlap (async)",
+      "expected_speedup": "E2E ~25ms (2.2x vs current Python)"
+    }
+  ]
+}

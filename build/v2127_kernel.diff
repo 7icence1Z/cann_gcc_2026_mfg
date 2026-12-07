@@ -1,0 +1,212 @@
+--- v2122-kernel
++++ v2127-kernel
+@@ -3749,12 +3749,34 @@
+ }
+ 
+-// ===== [v2114] 逐命中标量写回（k % 4 != 0 且垫存区装不下时的唯一通道）=====
+-//   a.o1 / a.o0 是 11 B 槽的 int64 输出；标量 GM 存**不受** 32 B 写粒度约束（AGENTS §4 第 1 条
+-//   管的是向量 / DMA 写），代价是每槽一次 GM 标量存（约 20~39 cycle/查询）。
+-#define RADIUS_ROWSCAL(_dst, _base, _src, _off, _n) \
++// ===== [v2127] 批量落盘原语：32 B 整倍数前缀走 `DataCopyPad`，剩余 ≤3 个 int64 走标量 GM 存 =====
++//   真机法则（FACTS §12.26 规则 1，`v861→v862→v863` 四次 RE 换来）：
++//     **`DataCopyPad` 的 `blockLen` 也必须是 32 B 的整倍数**，不只是基址 / 行跨步。
++//     实测：`v862` 的 `blockLen = (c1-b0)*8 ∈ {8,24,56,168} B`（全部非 32 B 倍数）⇒ c4 Runtime Error。
++//   本包为什么必须用它（这就是 v2121 T31 的 c6 507015 的**根因**）：
++//     `kW` 档（`k % 8 != 0`）两条批量写 `{1u, nb*kk*8}` 的长度 = `nb*kk*8`，
++//     `kk % 4 != 0` 时 `kk*8 % 32 != 0`，而末批 `nb = nq - tb` 不受 `qa` 整除
++//     ⇒ `nb*kk*8 % 32 != 0` 是**结构性**的（几乎所有 (m,k) 组合都会命中），与数据无关。
++//     `k % 4 == 0` 的 c3/c4/c5 因 `kk*8 ≡ 0 (mod 32)` 永远不触发 ⇒ 只有 c6 一类会炸。
++//   修法即 FACTS 原文给的那条：「长度不齐就把尾部 ≤3 个元素改标量写」——
++//     标量 GM 存**不受** 32 B 写粒度约束（AGENTS §4 第 1 条管的是向量 / DMA 写）。
++//   语义等价：前缀 + 尾部覆盖的行区间与原来逐字节相同，一个字节都不多写（因此也不会越界）。
++//   参数：`_gt` = 目的 GlobalTensor（int64），`_gp` = 同一块 GM 的裸指针（标量存用），
++//         `_dstOff` = 目的元素偏移，`_src` = 源 LocalTensor<int64_t>（压实后的紧行），`_n` = 元素数。
++#define RADIUS_TAILPAD(_gt, _gp, _dstOff, _src, _n) \
+     do { \
+-        for (int32_t _t = 0; _t < (int32_t)(_n); ++_t) { \
+-            (_dst)[(int64_t)(_base) + (int64_t)_t] = \
+-                (int64_t)(int32_t)(_src).GetValue((uint32_t)((_off) + (int64_t)_t)); \
++        const int32_t _np = (int32_t)(_n); \
++        const int32_t _hd = (((_np * 8) & ~31) >> 3); \
++        RPAD((int64_t)(_dstOff) * 8, (int64_t)_hd * 8); \
++        if (_hd > 0) { \
++            DataCopyPad((_gt)[(uint32_t)(_dstOff)], (_src), \
++                        {1u, (uint32_t)(_hd * 8), 0u, 0u, 0u}); \
++        } \
++        if (_hd < _np) { \
++            SetFlag<HardEvent::V_S>(0); \
++            WaitFlag<HardEvent::V_S>(0); \
++            for (int32_t _e = _hd; _e < _np; ++_e) { \
++                (_gp)[(int64_t)(_dstOff) + (int64_t)_e] = \
++                    (int64_t)(int32_t)(_src).GetValue((uint32_t)_e); \
++            } \
+         } \
+     } while (0)
+@@ -3764,7 +3786,10 @@
+ //   真机规则：向量 / DMA **写**的基址必须落在 32 B 边界，否则 507035。
+ //   这里只判**相对偏移**；GM 基址对齐由 host 门（o0/o1 & 63）＋本函数布局（每个平面 +31 & ~31）保证。
++//   [v2127] id 21 的**长度**判据只到 8 B（旧口径）；真机实测法则是 **32 B**（FACTS §12.26 规则 1）
++//     ⇒ 追加 id 24 = 「`blockLen % 32 != 0`」违例数。id 20/21 语义与旧读数保持可比，不改。
+ __aicore__ inline void RadiusAlnProbe(int64_t byteOff, int64_t byteLen) {
+     RadiusProbeHook(20, 1);
+     if (((byteOff & 31) != 0) || ((byteLen & 7) != 0)) { RadiusProbeHook(21, 1); }
++    if ((byteLen & 31) != 0) { RadiusProbeHook(24, 1); }
+ }
+ #define RPAD(off, len) RadiusAlnProbe((int64_t)(off), (int64_t)(len))
+@@ -3788,5 +3813,10 @@
+     //   先将 T31 已验证的 c3 (-12.8%) / c4 (-8.1%) / c5 (-2.9%) 8/8 Pass 落袋；
+     //   c6 kW / C6-2 的 507015 对齐越界问题在下一发单独修复。
+-    const bool kAny = false;
++    // [v2127 · 唯一变量] 那个 507015 **已修**（根因 = `DataCopyPad` 的 blockLen 必须 32 B 整倍数；
++    //   `kW` 档 `nb*kk*8` 在 `kk%4!=0` 时结构性违例 ⇒ 改用 `RADIUS_TAILPAD`，见 L3751 那段宏）。
++    //   ⇒ 重新放行 c6，且本谓词与 host `kAny_h`（op_host/radius.cpp L104）**逐字同形**，
++    //   避免 T31 之前那种「host 放行 / kernel 拦下」或反之的静默分叉。
++    const bool kAny = (DD == 2) && !FP16 && (a.k >= 1) && (a.k <= 63) &&
++                      (a.n >= 256) && (a.n <= 8192) && (a.m <= 163840);
+     // [v2114] 两个判据必须分开（P4 验证 22 例 A==B 失败换来的）：
+     //   kW  = (k&7)!=0 —— 父包语义，管的是 rst=roundup8(k) > k 的**补位/掩码**机器；
+@@ -3843,5 +3873,5 @@
+     uint64_t pSE = haloG ? pSH : pStep;
+     uint64_t stB = kW ? ((4ull * (uint64_t)rst * (uint64_t)m + 31ull) & ~31ull) : 0ull;
+-    bool kScal = false;        // [v2114] 无垫存区 => o1 行逐命中标量写（不受 32 B 规则约束）
++    // [v2127] 标量写回态已删除：垫存区装不下就 `return false`（退回 `RadiusUbDirect`）。
+     constexpr bool F16P = (DD == 2) && FP16;                      // c3 档：D=2 且 fp16
+     //   `&& !haloG`：halo 档的池装填/标量兜底按 fp32 面读（本包不搬那两条），两档互斥
+@@ -3852,10 +3882,10 @@
+     int32_t C = (DD == 2) ? 1024 : 1000;                          // 运行期（父包为 constexpr 1024 / 1000）
+     bool hInO1 = false;
+-    int32_t qInO0 = (DD == 2) ? 4 : 5;           // [v2121 C6-2] o0 中放置的查询平面数（仅 kW && !kScal 可拆分到 o1）                                           // H 组是否搬到 o1
++    int32_t qInO0 = (DD == 2) ? 4 : 5;   // [v2121 C6-2] o0 中放置的查询平面数（仅 `kW` 档可拆分到 o1）
+     {
+         const uint64_t gO = (uint64_t)m * (uint64_t)kk * 8ull;    // 每半输出区字节数
+         if ((DD == 2) && (kk <= 64)) {
+             //   [v2114] 三态搜索，顺序 = 先零代价（垫存区），再大网格，最后无垫存区：
+-            //     垫存区 stB（逐命中零代价，只对 kW 有意义） -> hInO1（H 组搬 o1）-> kScal（小 k 才现实）。
++            //     垫存区 stB（逐命中零代价，只对 kW 有意义） -> hInO1（H 组搬 o1）-> （旧标量写回态）（小 k 才现实）。
+             //   ⚠️ 顺序一旦改成先试 hO1，c3/c4 的选中值就会变 => 与父包不再逐位同形。
+             const int32_t gsC[5] = {32, 24, 16, 12, 8};
+@@ -3894,19 +3924,19 @@
+                 for (int32_t hi = 0; hi < hN && !picked; ++hi) {
+                     const bool hO1c = f16s ? true : (hi == 1);
+-                    const int32_t sN = kW ? 2 : 1;            // kW 才有垫存区 / 标量写两态
+-                    for (int32_t si = 0; si < sN && !picked; ++si) {
+-                        const bool stg = (si == 0);
+-                        const uint64_t stBc = (kW && stg)
+-                            ? ((4ull * (uint64_t)rst * (uint64_t)m + 31ull) & ~31ull) : 0ull;
+-                        // [v2121 C6-2] 当且仅当 kW && stg（S5 仅写 gST，绝不写 o1，o1 仅在 S6 sync#5 后回写）
+-                        // 允许将 4 个查询平面 (QX/QY/QJ/CN) 按 qs ∈ {4,3,2,1,0} 拆分到 o0 / o1（H 组之后）
+-                        const int32_t qsMin = (kW && stg) ? 0 : (int32_t)nqA;
+-                        for (int32_t qs = (int32_t)nqA; qs >= qsMin && !picked; --qs) {
+-                            const uint64_t a0 = (uint64_t)qs * qStep + plA + (hO1c ? 0ull : hB) + stBc;
+-                            const uint64_t a1 = (hO1c ? hB : 0ull) + (uint64_t)((int32_t)nqA - qs) * qStep;
+-                            if ((a0 + 32ull <= gO) && (a1 + 32ull <= gO)) {
+-                                G = gsC[ci]; C = cp; hInO1 = hO1c; qInO0 = qs;
+-                                stB = stBc; kScal = (kW && !stg); picked = true;
+-                            }
++                    // [v2127] `（旧标量写回态）`（无垫存区 ⇒ o1 逐命中标量写）整态删除：垫存区装不下就直接
++                    //   `return false` 退回 `RadiusUbDirect`（判题机上 c6 该档 = 218.7 us 的旧臂，
++                    //   比标量写回更稳，且彻底移走那条**无边界检查**的裸指针写路径）。
++                    //   ⇒ 只剩一种态：必须建垫存区，随后 S6 批量压实 + `RADIUS_TAILPAD` 落盘。
++                    const uint64_t stBc = kW
++                        ? ((4ull * (uint64_t)rst * (uint64_t)m + 31ull) & ~31ull) : 0ull;
++                    // [v2121 C6-2] `kW`（S5 仅写 gST，o1 仅在 S6 sync#5 后回写）
++                    // 允许将 4 个查询平面 (QX/QY/QJ/CN) 按 qs ∈ {4,3,2,1,0} 拆分到 o0 / o1（H 组之后）
++                    const int32_t qsMin = kW ? 0 : (int32_t)nqA;
++                    for (int32_t qs = (int32_t)nqA; qs >= qsMin && !picked; --qs) {
++                        const uint64_t a0 = (uint64_t)qs * qStep + plA + (hO1c ? 0ull : hB) + stBc;
++                        const uint64_t a1 = (hO1c ? hB : 0ull) + (uint64_t)((int32_t)nqA - qs) * qStep;
++                        if ((a0 + 32ull <= gO) && (a1 + 32ull <= gO)) {
++                            G = gsC[ci]; C = cp; hInO1 = hO1c; qInO0 = qs;
++                            stB = stBc; picked = true;
+                         }
+                     }
+@@ -3942,5 +3972,5 @@
+     const uint64_t szOff = o; if (DD == 3) { o += pSE; }
+     const uint64_t sjOff = o; o += pSE;
+-    uint64_t o1 = hInO1 ? (phOff + 2ull * histB) : 0ull;  // [v2121 C6-2] o1 溢出查询平面起点（仅 DD==2 && kW && !kScal）
++    uint64_t o1 = hInO1 ? (phOff + 2ull * histB) : 0ull;  // [v2121 C6-2] o1 溢出查询平面起点（仅 DD==2 && kW）
+     const bool qxInO1 = (DD == 2) && (qInO0 < 1);
+     const bool qyInO1 = (DD == 2) && (qInO0 < 2);
+@@ -3954,5 +3984,5 @@
+     const uint64_t hoOff = o; if (haloG) { o += htB; }
+     const uint64_t hcOff = o; if (haloG) { o += htB; }
+-    const uint64_t stOff = o; if (!kScal) { o += stB; }   // [v2114] kScal 不占垫存区（!kW 时 stB=0）
++    const uint64_t stOff = o; o += stB;   // [v2127] 标量写回态已删 ⇒ 垫存区恒占位（`!kW` 时 stB=0，等价旧式）
+ #ifdef RADIUS_PROBE
+     RadiusProbeHook(14, G);                       // [v2102] 本核选中的网格边 Gs
+@@ -4869,7 +4899,5 @@
+                     for (int32_t tq = 0; tq < nb; ++tq) {
+                         const int64_t qi = (int64_t)(int32_t)u.qif.GetValue((uint32_t)(q + tq));
+-                        if (kW && kScal) {
+-                            RADIUS_ROWSCAL(a.o1, (int64_t)qi * kk, u.row32, (int64_t)tq * kk8, kk);
+-                        } else if (kW) {
++                        if (kW) {
+                             RPAD((int64_t)qi * (int64_t)rst * 4, (int64_t)rst * 4);
+                             DataCopyPad(gST[(uint32_t)(qi * rst)], u.row32[(uint32_t)(tq * kk8)],
+@@ -4910,7 +4938,5 @@
+                     }
+                     PipeBarrier<PIPE_ALL>();
+-                    if (kW && kScal) {
+-                        RADIUS_ROWSCAL(a.o1, slot, u.row32, 0, kk);
+-                    } else if (kW) {
++                    if (kW) {
+                         RPAD((int64_t)qi * (int64_t)rst * 4, (int64_t)rst * 4);
+                         DataCopyPad(gST[(uint32_t)(qi * rst)], u.row32, {1u, (uint32_t)(rst * 4), 0u, 0u, 0u});
+@@ -4958,7 +4984,5 @@
+                     }
+                     PipeBarrier<PIPE_ALL>();      // S 写 row32 → 读
+-                    if (kW && kScal) {
+-                        RADIUS_ROWSCAL(a.o1, slot, u.row32, 0, kk);
+-                    } else if (kW) {
++                    if (kW) {
+                         RPAD((int64_t)qi * (int64_t)rst * 4, (int64_t)rst * 4);
+                         DataCopyPad(gST[(uint32_t)(qi * rst)], u.row32, {1u, (uint32_t)(rst * 4), 0u, 0u, 0u});
+@@ -4996,7 +5020,5 @@
+                     for (int32_t t = 0; t < nb; ++t) {
+                         const int64_t qi = (int64_t)(int32_t)u.qif.GetValue((uint32_t)(t0 + t));
+-                        if (kW && kScal) {
+-                            RADIUS_ROWSCAL(a.o1, (int64_t)qi * kk, u.row32, (int64_t)t * kk8, kk);
+-                        } else if (kW) {
++                        if (kW) {
+                             RPAD((int64_t)qi * (int64_t)rst * 4, (int64_t)rst * 4);
+                             DataCopyPad(gST[(uint32_t)(qi * rst)], u.row32[(uint32_t)(t * kk8)],
+@@ -5026,7 +5048,5 @@
+     if (rowB > 64) { rowB = 64; }        // [v2051] 记账栈数组上界（`kk8 >= 32` ⇒ 实际上 <= 64，恒不触发）
+     // ===== [v2066] kW 写回：把 staging / 行缓冲里 rst 槽的行按周期掩码压成 kk 槽紧行 =====
+-    if (kW && kScal) {
+-        // [v2114] kScal：o1 行已在阶段 5 逐命中标量写回，本阶段无批量可压实
+-    } else if (kW) {
++    if (kW) {
+         rowB = (rowB / qa) * qa; if (rowB < qa) { rowB = qa; }
+         //   [v2114] 周期数 = rst / gcd(rst, 32)；rst ∈ {16,24,32} 时与父包同值，rst ∈ {40,48,56,64} => 5/3/7/2
+@@ -5061,7 +5081,6 @@
+             SetFlag<HardEvent::V_MTE3>(0);
+             WaitFlag<HardEvent::V_MTE3>(0);
+-            RPAD((int64_t)(q0 + tb) * (int64_t)kk * 8, (int64_t)nb * (int64_t)kk8 * 8);
+-            DataCopyPad(gO1[(uint32_t)((q0 + tb) * kk)], u.row64(),
+-                        {1u, (uint32_t)(nb * (int32_t)kk * 8), 0u, 0u, 0u});
++            // [v2127] 507015 修复点：`blockLen` 必须 32 B 整倍数（FACTS 12.26 规则 1）
++            RADIUS_TAILPAD(gO1, a.o1, (int64_t)(q0 + tb) * (int64_t)kk, u.row64(), nb * (int32_t)kk);
+             SetFlag<HardEvent::MTE3_V>(0);
+             WaitFlag<HardEvent::MTE3_V>(0);
+@@ -5141,9 +5160,5 @@
+             PipeBarrier<PIPE_ALL>();              // S 补 -1 / V 铺 qi → 读 row32
+         }
+-        if (kW && kScal) {
+-            for (int32_t r2 = 0; r2 < nb; ++r2) {
+-            RADIUS_ROWSCAL(a.o0, (q0 + tb + r2) * kk, u.row32, (int64_t)r2 * kk8, kk);
+-            }
+-        } else if (kW) {
++        if (kW) {
+             uint64_t nh = 0;
+             GatherMask(u.spA.template ReinterpretCast<int32_t>(), u.row32,
+@@ -5155,7 +5170,6 @@
+             SetFlag<HardEvent::V_MTE3>(0);
+             WaitFlag<HardEvent::V_MTE3>(0);
+-            RPAD((int64_t)(q0 + tb) * (int64_t)kk * 8, (int64_t)nb * (int64_t)kk8 * 8);
+-            DataCopyPad(gO0[(uint32_t)((q0 + tb) * kk)], u.row64(),
+-                        {1u, (uint32_t)(nb * (int32_t)kk * 8), 0u, 0u, 0u});
++            // [v2127] 507015 修复点：`blockLen` 必须 32 B 整倍数（FACTS 12.26 规则 1）
++            RADIUS_TAILPAD(gO0, a.o0, (int64_t)(q0 + tb) * (int64_t)kk, u.row64(), nb * (int32_t)kk);
+         } else {
+             Cast(u.row64(), u.row32, RoundMode::CAST_NONE, (uint32_t)(nb * kk8));

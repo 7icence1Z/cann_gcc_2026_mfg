@@ -1,0 +1,108 @@
+﻿3693 template <int DD, bool FP16, bool SMALL_US = false, bool USE_CSR = false>
+3694 __aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+3695                                       int64_t a0, int64_t b0, int64_t a1, int64_t b1) {
+3696 #ifdef RADIUS_HAVE_VEC
+3697     if constexpr (SMALL_US) {
+3698         if (RadiusSmallDirect<DD, FP16>(a, qs0, qs1, a0, b0, a1, b1)) { return; }
+3699     }
+3700     if constexpr (!SMALL_US) {
+3701         bool armWorth = ((float)a.n * (0.156f - 6.0f / 128.0f) - 1400.0f
+3702                          - (float)a.n * 128.0f / (float)a.m) > 0.0f;
+3703         if (a.bx == 1 && a.by == 1 && armWorth &&
+3704             RadiusQueryCells<DD, FP16>(a, qs0, qs1, a0, b0, a1, b1)) { return; }
+3705     }
+3706     // ===== [v1982 · M3] c6 专用臂：全点 UB 驻留 + 命名 `bid/bn` 全局等分 =====
+3707     if constexpr (!SMALL_US && (!USE_CSR || (!FP16 && DD == 2))) {
+3708         if (RadiusUbDirect<DD, FP16>(a, qs0, qs1, a0, b0, a1, b1)) { return; }
+3709     }
+3710     if (a.seg && a.bx > 1 && a.by > 0 && a.n >= 256) {
+3711         if (RadiusRunSegVec<DD, FP16>(a, qs0, qs1, a0, b0, a1, b1)) { return; }
+3712     }
+3713     if constexpr (!FP16) {
+3714         if ((!a.seg || a.bx == 1) && a.n >= 256) {
+3715             if constexpr (!USE_CSR) {
+3716                 if (RadiusTile4Scan<DD, false>(a, qs0, qs1, a0, b0, a1, b1)) { return; }
+3717             }
+3718             if (RadiusGridScan<DD, false>(a, qs0, qs1, a0, b0, a1, b1)) { return; }
+3719             RadiusVecGateScan<DD>(a, qs0, qs1, a0, b0, a1, b1);
+3720             return;
+3721         }
+3722     } else {
+3723         if ((!a.seg || a.bx == 1) && a.n >= 256) {
+3724             if constexpr (!USE_CSR) {
+3725                 if (RadiusTile4Scan<DD, true>(a, qs0, qs1, a0, b0, a1, b1)) { return; }
+3726             }
+3727             if (RadiusGridScan<DD, true>(a, qs0, qs1, a0, b0, a1, b1)) { return; }
+3728             RadiusVecGateScanHalf<DD>(a, qs0, qs1, a0, b0, a1, b1);
+3729             return;
+3730         }
+3731     }
+3732 #endif  // RADIUS_HAVE_VEC
+3733     if (!a.seg && a.qblk > 0) {
+3734         RadiusRunRangeBlocked<DD, FP16>(a, qs0, qs1, a0, b0, a1, b1);
+3735         return;
+3736     }
+3737     int64_t b = 0;
+3738     if (a.by > 0) {
+3739         int64_t lo = 0;
+3740         int64_t hi = a.by - 1;
+3741         while (lo < hi) {
+3742             const int64_t mid = (lo + hi + 1) >> 1;
+3743             if (a.py[mid] <= qs0) {
+3744                 lo = mid;
+3745             } else {
+3746                 hi = mid - 1;
+3747             }
+3748         }
+3749         b = lo;
+3750     }
+3751     for (int64_t i = qs0; i < qs1; ++i) {
+3752         while ((b + 1) < a.by && a.py[b + 1] <= i) {
+3753             ++b;
+3754         }
+3755         const int64_t yb = a.seg ? a.py[b] : 0;
+3756         int64_t xb = 0;
+3757         int64_t xe = a.n;
+3758         int64_t xbe = 0;   // [v313] 本 x 批的右端 = px[b+1]（b < bx 时必然可读）
+3759         if (a.seg) {
+3760             if (b < a.bx) {
+3761                 xb = a.px[b];
+3762                 xbe = a.px[b + 1];
+3763                 xe = a.n;   // [v307] 第一段改成后缀 [px[b], n)，第二段由 pass 循环补 [0, px[b])
+3764             } else {
+3765                 b = a.bx - 1;          // host 已保证 bx >= 1
+3766                 xb = a.px[b];
+3767                 xbe = a.px[b + 1];
+3768                 xe = a.n;              // [v307] 第一段 = 后缀 [px[b], n)
+3769             }
+3770         }
+3771         float y0 = 0.0f;
+3772         float y1 = 0.0f;
+3773         float y2 = 0.0f;
+3774         if (FP16) {
+3775             __gm__ uint16_t *yh = reinterpret_cast<__gm__ uint16_t *>(a.y) + i * DD;
+3776             y0 = RadiusHalf2Float(yh[0]);
+3777             y1 = RadiusHalf2Float(yh[1]);
+3778             if (DD == 3) { y2 = RadiusHalf2Float(yh[2]); }
+3779         } else {
+3780             __gm__ float *yf = reinterpret_cast<__gm__ float *>(a.y) + i * DD;
+3781             y0 = yf[0];
+3782             y1 = yf[1];
+3783             if (DD == 3) { y2 = yf[2]; }
+3784         }
+3785         RadiusScanQuery<DD, FP16>(i, xb, xe, yb, a.x, y0, y1, y2, a.r, a.r2, a.k, a.ignSame, a.o0, a.o1,
+3786                                   a0, b0, a1, b1, a.probe, xbe, a.n, a.bhead);
+3787     }
+3788 }
+3789 
+3790 
+3791 template <int DD, bool FP16, bool SMALL_US = false, bool USE_CSR = false>
+3792 __aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a) {
+3793     RadiusRunRange<DD, FP16, SMALL_US, USE_CSR>(a, a.q0, a.q1, 0, 0x7FFFFFFFFFFFFFFFLL, 0, 0x7FFFFFFFFFFFFFFFLL);
+3794 }
+3795 
+3796 template <int DD, bool FP16, bool SMALL_US = false, bool USE_CSR = false>
+3797 __aicore__ inline void RadiusRunSegs(const RadiusCoreArgs &a,
+3798                                      const RadiusSeg &s0, const RadiusSeg &s1) {
+3799     if (s0.q0 < s0.q1) {
+3800         RadiusRunRange<DD, FP16, SMALL_US, USE_CSR>(a, s0.q0, s0.q1, s0.a0, s0.b0, s0.a1, s0.b1);

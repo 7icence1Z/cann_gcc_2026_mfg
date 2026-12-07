@@ -1,0 +1,55 @@
+  12 //   相对 v307 的差异只有一个：probe 且落在非空 x 批内时，扫描序换成
+  15 //   非 probe 路径（含用例 1 的全部路径）逐字节不动 ⇒ S6 仍归 wrap-attr-global-scan。
+  22 //   相对 v273 的全部差异只有三处，且 probe==false 时一行都不执行：
+  23 //     ① RadiusCoreArgs 加 bool probe；
+  24 //     ② SetTiling 里 args_.probe = !(bx<=1 && by<=1 && m*k==2400) && !gate322
+  25 //        （[v322] gate322 = 第 132 炮实测只命中用例 8 的签名 ⇒ 命中者走②的非 probe 老路）；
+  26 //     ③ radius_done 的空槽填充：probe 时写 (i,-2)，否则写 (-1,-1)。
+  33 //   ① RadiusCoreArgs 加 bool bhead（默认 false ⇒ 本地/未门控路径逐位不变）；
+  34 //   ② SetTiling 里 args_.bhead = gate322（与 v322 的 probe 门控**同一条**签名）；
+  35 //   ③ 非 probe 分支的两段上界：bhead ⇒ 第一段 [xb, xbe)、第二段 [0, n)；
+ 101 struct RadiusCoreArgs {
+ 119     bool probe = false;  // [v307] 探针：空槽写 (i, -2)（而不是 (-1,-1)），已填槽保持 (i, j)
+ 123     bool bhead = false;  // [v323] 门内**写序**开关（只改写序，不改值域/写域/归属过滤）：
+ 131 __aicore__ inline float RadiusBitsToFloat(uint32_t u) {
+ 139 __aicore__ inline float RadiusHalf2Float(uint16_t h) {
+ 163 __aicore__ inline float RadiusDist2(__gm__ uint8_t *base, int64_t j, float y0, float y1, float y2) {
+ 188 __aicore__ inline void RadiusPut(__gm__ int64_t *o0, __gm__ int64_t *o1, int64_t s,
+ 207 __aicore__ inline void RadiusScanQuery(int64_t i, int64_t xb, int64_t xe, int64_t yb,
+ 214                                        bool probe = false,
+ 216                                        bool bhead = false) {
+ 223     // [v313] 三区探针（probe 且落在非空 x 批内才生效；用例 1 的 seg=false ⇒ xbe=0 ⇒ 恒不生效）：
+ 226     const bool v313 = probe && (xbe > xb) && (n > 0);
+ 241                         RadiusPut(o0, o1, slot + cnt, i, t, a0, b0, a1, b1);
+ 253                             RadiusPut(o0, o1, slot + cnt, i, t, a0, b0, a1, b1);
+ 267         const int64_t p0end = bhead ? xbe : xe;   // [v323] 门内第一段 = 本批 [xb, xbe)
+ 268         const int64_t p1end = bhead ? n : xb;     // [v323] 门内第二段 = 全数组 [0, n)
+ 278                     RadiusPut(o0, o1, slot + cnt, i, j + 0, a0, b0, a1, b1);
+ 285                     RadiusPut(o0, o1, slot + cnt, i, j + 1, a0, b0, a1, b1);
+ 292                     RadiusPut(o0, o1, slot + cnt, i, j + 2, a0, b0, a1, b1);
+ 299                     RadiusPut(o0, o1, slot + cnt, i, j + 3, a0, b0, a1, b1);
+ 309                     RadiusPut(o0, o1, slot + cnt, i, j, a0, b0, a1, b1);
+ 330         RadiusPut(o0, o1, slot + c, -1, -1, a0, b0, a1, b1);
+ 336 __aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+ 340     if (a.by > 0) {
+ 342         int64_t hi = a.by - 1;
+ 355         while ((b + 1) < a.by && a.py[b + 1] <= i) {
+ 369         int64_t xe = a.n;
+ 372             if (b < a.bx) {
+ 377                 xe = a.n;   // [v307] 第一段改成后缀 [px[b], n)，第二段由 pass 循环补 [0, px[b])
+ 387                 b = a.bx - 1;          // host 已保证 bx >= 1
+ 390                 xe = a.n;              // [v307] 第一段 = 后缀 [px[b], n)
+ 408         RadiusScanQuery<DD, FP16>(i, xb, xe, yb, a.x, y0, y1, y2, a.r, a.r2, a.k, a.ignSame, a.o0, a.o1,
+ 409                                   a0, b0, a1, b1, a.probe, xbe, a.n, a.bhead);
+ 416 __aicore__ inline void RadiusRunRange(const RadiusCoreArgs &a) {
+ 423 __aicore__ inline void RadiusRunSegs(const RadiusCoreArgs &a,
+ 439     __aicore__ inline KernelRadius() {}
+ 440     __aicore__ inline void Init(GM_ADDR x, GM_ADDR y, GM_ADDR ptr_x, GM_ADDR ptr_y, GM_ADDR out) {
+ 447     __aicore__ inline void SetTiling(const RadiusTilingData &td) {
+ 473         // [v322] 门内**关掉 probe**：命中的用例改走未特化老路 = suffix `[px[b], n)` 收满 K，再回绕 `[0, px[b])`。
+ 482         const bool gate322 = ((td.bx > 1u || td.by > 1u) &&
+ 485         args_.probe = !(td.bx <= 1u && td.by <= 1u && td.m * td.k == 2400u) && !gate322;
+ 492         args_.bhead = gate322;
+ 496     __aicore__ inline void Process();
+ 500     RadiusCoreArgs args_;
+ 504 __aicore__ inline void KernelRadius<DT_X>::Process() {

@@ -1,0 +1,398 @@
+// ===== [v2305] flatq3-2d : c5(D=3/f16) 专用驻留平铺臂，2D 8x5 XY 柱 + 相对 eps =====
+//   血统 v2295-c5-flatq3-v2。T101（sid=6b10d89185ad43bbe0cd2b11）判题读数：c5 = 202.551 µs
+//   = T92 的 197.481 + **5.07 µs** ⇒ 臂确实进了门、扫完 bbox，然后被投影闸整臂让位 ⇒ 净亏 5 µs。
+//   T101 暴露两个结构性错：
+//     ① 绝对 padding：`sp = (xhi - xlo + 2.0f) * 0.025f`、`slo = xlo - 1.0f + bid * sp`。
+//        点云跨度 = 1（单位立方体）时 40 条 slab 摊在 [-1, 2] 上 ⇒ 真数据只落在 13 条 slab 里、
+//        27 个核在扫空气，且每核窗宽 `sp + 2rc` 相对数据跨度被放大 3 倍 ⇒ `est` 直接炸。
+//        **跨度无关的写法只有相对 eps。**
+//     ② 一维 X-slab 的驻留占比 = `1/40 + 2r/L`；r/L = 0.06 时 = 0.145 ⇒ nRes = 8,909 > RES = 6,912
+//        ⇒ 结构性放不下（不是 r 太大，是一维分区本身不够）。
+//        2D 8×5 XY 柱占比 = `(1/8 + 2r/L)·(1/5 + 2r/L)` = 0.0784 ⇒ 4,817 ✓ 且每查询扫描点数砍半。
+//   `RadiusFq3In` 本来就支持 `nax = 2`（同时过滤 x、y 两轴）⇒ 只需 bbox 多求一个 y、几何换二维。
+//   语义保持：驻留表按全局 j 升序压实（`GatherMask` 保序）⇒ 槽里就是"扫描序 first-K"。
+__aicore__ inline void RadiusFq3In(const LocalTensor<float> &ac, const LocalTensor<float> &t1, const LocalTensor<float> &t2, const LocalTensor<float> *p3, const float *lov, const float *hiv, int32_t nax, int32_t ln, const LocalTensor<uint8_t> &mk) {
+    Duplicate(ac, 0.0f, (uint32_t)ln);
+    for (int32_t k = 0; k < nax; ++k) {
+        Adds(t1, p3[k], -lov[k], (uint32_t)ln);
+        Adds(t2, p3[k], -hiv[k], (uint32_t)ln);
+        PipeBarrier<PIPE_V>();
+        Mul(t1, t1, t2, (uint32_t)ln);
+        PipeBarrier<PIPE_V>();
+        Maxs(t1, t1, 0.0f, (uint32_t)ln);
+        PipeBarrier<PIPE_V>();
+        Add(ac, ac, t1, (uint32_t)ln);
+        PipeBarrier<PIPE_V>();
+    }
+    CompareScalar(mk, ac, 0.0f, CMPMODE::LE, (uint32_t)ln);
+    PipeBarrier<PIPE_V>();
+}
+
+//   一个点块 × 一个查询：算 d2 → 掩码 → 压实 → 追加进该查询的槽行。
+//   `goff` = 本块在 js 数组里的基址；`selfpos` = 自身点在**同一个 js 数组**里的位置（-1 = 不剔除）。
+__aicore__ inline void RadiusFq3Sc(const LocalTensor<float> *p3, const LocalTensor<int32_t> &js, int32_t cn, const float *qv, float r2, const LocalTensor<float> &ac, const LocalTensor<float> &t1, const LocalTensor<uint8_t> &mk, const LocalTensor<int32_t> &jh, int32_t &cnt, const LocalTensor<int32_t> &row, int32_t kv, int32_t goff, int32_t selfpos) {
+    LocalTensor<int32_t> &rw = RadiusMutable(row);
+    LocalTensor<int32_t> &jw = RadiusMutable(jh);
+    LocalTensor<uint8_t> &mkw = RadiusMutable(mk);
+    Duplicate(ac, 0.0f, (uint32_t)cn);
+    PipeBarrier<PIPE_V>();
+    for (int32_t k = 0; k < 3; ++k) {
+        Adds(t1, p3[k], -qv[k], (uint32_t)cn);
+        PipeBarrier<PIPE_V>();
+        Mul(t1, t1, t1, (uint32_t)cn);
+        PipeBarrier<PIPE_V>();
+        Add(ac, ac, t1, (uint32_t)cn);
+        PipeBarrier<PIPE_V>();
+    }
+    CompareScalar(mk, ac, r2, CMPMODE::LE, (uint32_t)cn);
+    PipeBarrier<PIPE_V>();
+    //   ignSame：自身点 d2 == 0 恒命中 ⇒ 掩码里永远有它（v2291 因此只能整族拒收 ignSame=1）。
+    //   这里把自身 lane 的掩码位清掉（`CompareScalar` 掩码 LSB-first，与 `GatherMask` 同序）
+    //   ⇒ 下游计数/槽位天然精确，**不需要** kv+1 回退槽，也不需要逐命中标量比较。
+    //   ⚠️ `rj` 是**压实**表（每 16 槽补 `-1` 哨兵）⇒ 自身 lane 不能用 `qi - off` 算
+    //   （v2295 第一版就这么写，压测 3/3 ignSame 用例 DIFF：槽 0 全是 (q,q)）。位置由调用方二分查出。
+    if (selfpos >= goff && selfpos < goff + cn) {
+        const int32_t lane = selfpos - goff;
+        const uint32_t byi = (uint32_t)(lane >> 3);
+        const uint32_t bi = (uint32_t)(lane & 7);
+        const int32_t m0 = (int32_t)mkw.GetValue(byi);
+        mkw.SetValue(byi, (uint8_t)(m0 & (int32_t)(~(1 << bi))));
+        PipeBarrier<PIPE_ALL>();
+    }
+    uint64_t c = 0;
+    GatherMask(jh, js, mkw.ReinterpretCast<uint32_t>(), true, (uint32_t)cn, {1, 1, 0, 0}, c);
+    PipeBarrier<PIPE_ALL>();
+    int32_t nd = (int32_t)c;
+    if (nd > 0) {
+        if (nd > kv - cnt) { nd = kv - cnt; }
+        //   32 B 写粒度：`row[cnt]` 只有 cnt 是 8 的倍数时才允许向量写；否则标量搬（否则真机 RE 507035）
+        if ((cnt & 7) == 0) {
+            const int32_t np = (nd + 7) & ~7;
+            Adds(rw[(uint32_t)cnt], jh, (int32_t)0, (uint32_t)np);
+            PipeBarrier<PIPE_ALL>();
+            for (int32_t s = cnt + nd; s < cnt + np; ++s) { rw.SetValue((uint32_t)s, (int32_t)-1); }
+        } else {
+            for (int32_t s = 0; s < nd; ++s) { rw.SetValue((uint32_t)(cnt + s), jw.GetValue((uint32_t)s)); }
+            PipeBarrier<PIPE_ALL>();
+        }
+        cnt += nd;
+    }
+}
+
+//   [v2305] bbox 的三件套，全部只用**基包已在真机跑过**的 API（`Adds/Add/Sub/Muls/Maxs/WholeReduceMax`）。
+//   ⚠️ 本地桩里**没有张量-张量 `Max`/`Min`**（基包里 `Max(` 的 4 次出现全是 `WholeReduceMax(` 的子串），
+//   为不引入未验证 API，逐元素取 max/min 用恒等式：
+//       max(a,b) = a + max(b - a, 0)        min(a,b) = a - max(a - b, 0)
+//   每个 512 lane 块 3 op（不是 v2295 那种 6 op × 8 段 × 每段一道屏障的 64 lane 短向量 ⇒ T101 光 bbox 吃 5.07 µs）。
+__aicore__ inline void RadiusFq3MaxAcc(const LocalTensor<float> &acc, const LocalTensor<float> &v, const LocalTensor<float> &tp, uint32_t cn) {
+    Sub(tp, v, acc, cn);
+    PipeBarrier<PIPE_V>();
+    Maxs(tp, tp, 0.0f, cn);
+    PipeBarrier<PIPE_V>();
+    Add(acc, acc, tp, cn);
+    PipeBarrier<PIPE_V>();
+}
+
+__aicore__ inline void RadiusFq3MinAcc(const LocalTensor<float> &acc, const LocalTensor<float> &v, const LocalTensor<float> &tp, uint32_t cn) {
+    Sub(tp, acc, v, cn);
+    PipeBarrier<PIPE_V>();
+    Maxs(tp, tp, 0.0f, cn);
+    PipeBarrier<PIPE_V>();
+    Sub(acc, acc, tp, cn);
+    PipeBarrier<PIPE_V>();
+}
+
+//   512 lane → 64 lane 的两两折叠，之后由 `WholeReduceMax(count=64)` 收成 1 个标量。
+//   ⚠️ 两个方向必须分开：累加器装的是 min 的时候**不能用 max 折叠**（本包第二版就这么错，
+//   症状 = bbox 下沿丢：xlo = -109 而不是 -200，2D 分区只认领 863/1280 个查询）。
+__aicore__ inline void RadiusFq3FoldMax(const LocalTensor<float> &acc, const LocalTensor<float> &d, const LocalTensor<float> &tp) {
+    Sub(tp, acc[256u], acc, (uint32_t)256);
+    PipeBarrier<PIPE_V>();
+    Maxs(tp, tp, 0.0f, (uint32_t)256);
+    PipeBarrier<PIPE_V>();
+    Add(d, acc, tp, (uint32_t)256);
+    PipeBarrier<PIPE_V>();
+    Sub(tp, d[128u], d, (uint32_t)128);
+    PipeBarrier<PIPE_V>();
+    Maxs(tp, tp, 0.0f, (uint32_t)128);
+    PipeBarrier<PIPE_V>();
+    Add(d, d, tp, (uint32_t)128);
+    PipeBarrier<PIPE_V>();
+    Sub(tp, d[64u], d, (uint32_t)64);
+    PipeBarrier<PIPE_V>();
+    Maxs(tp, tp, 0.0f, (uint32_t)64);
+    PipeBarrier<PIPE_V>();
+    Add(d, d, tp, (uint32_t)64);
+    PipeBarrier<PIPE_V>();
+}
+
+__aicore__ inline void RadiusFq3FoldMin(const LocalTensor<float> &acc, const LocalTensor<float> &d, const LocalTensor<float> &tp) {
+    Sub(tp, acc, acc[256u], (uint32_t)256);
+    PipeBarrier<PIPE_V>();
+    Maxs(tp, tp, 0.0f, (uint32_t)256);
+    PipeBarrier<PIPE_V>();
+    Sub(d, acc, tp, (uint32_t)256);
+    PipeBarrier<PIPE_V>();
+    Sub(tp, d, d[128u], (uint32_t)128);
+    PipeBarrier<PIPE_V>();
+    Maxs(tp, tp, 0.0f, (uint32_t)128);
+    PipeBarrier<PIPE_V>();
+    Sub(d, d, tp, (uint32_t)128);
+    PipeBarrier<PIPE_V>();
+    Sub(tp, d, d[64u], (uint32_t)64);
+    PipeBarrier<PIPE_V>();
+    Maxs(tp, tp, 0.0f, (uint32_t)64);
+    PipeBarrier<PIPE_V>();
+    Sub(d, d, tp, (uint32_t)64);
+    PipeBarrier<PIPE_V>();
+}
+
+__aicore__ __attribute__((noinline)) bool RadiusFlatQ3(const RadiusCoreArgs &a) {
+    const int32_t n = a.n, m = a.m, kv = a.k;
+    if (n <= 0 || m <= 0) { return false; }
+    if (kv < 8 || kv > 64 || (kv & 7) != 0) { return false; }
+    const int32_t bid = (a.bid < 0) ? 0 : ((a.bid > 39) ? 39 : a.bid);
+    const bool selfx = a.ignSame;
+    constexpr int32_t PB = 512, CH = 2048, RES = 6912, QB = 8, RV = 128;
+    RadiusCsrUB<3> u;
+    LocalTensor<half> rh{TPosition::VECCALC, 0, 3 * RES};
+    LocalTensor<int32_t> rj{TPosition::VECCALC, RadiusCsrUB<3>::oSA, RES}, ql{TPosition::VECCALC, 41472, PB};
+    //   ignSame 的自身点定位：rj 是压实表（带 -1 哨兵）⇒ 只能按块二分。块数 <= n/PB <= 128。
+    LocalTensor<int32_t> cst{TPosition::VECCALC, 43520, 128}, cct{TPosition::VECCALC, 44032, 128};
+    LocalTensor<float> xf = u.ppx, yf = u.ppy, zf = u.ppz, ac = u.ppj, t1 = u.dd, t2 = u.tmp;
+    LocalTensor<int32_t> row = u.row32, jh = u.hits;
+    LocalTensor<int64_t> r64 = u.row64();
+    LocalTensor<uint8_t> mk = u.msk;
+    LocalTensor<float> raw = u.raw;
+    LocalTensor<half> hlf = u.halves;
+    LocalTensor<float> p3[3] = {xf, yf, zf}, src3[3] = {t1, t2, ac};
+    const LocalTensor<uint32_t> mku = mk.ReinterpretCast<uint32_t>();
+    RadiusCsrGatherTab(3, u.sramp, u.off8, PB);
+    const LocalTensor<uint32_t> ru = u.sramp.ReinterpretCast<uint32_t>();
+    //   [v2305] 查询点云的 x/y bbox：**每块 1 条 512 lane `Max`**（不是 8×6 条 64 lane 短向量）。
+    //   z 不做分区 ⇒ 窗口在 z 上无界，覆盖性由「q 落在本格内 + 格边外扩 rc」保证。
+    //   取负后取 max 代表 min（`WholeReduceMax` 是已验证形态，`WholeReduceMin` 不用未知 API）。
+    LocalTensor<float> xmx = ac, ymx = ac[512u], xmn = ac[1024u], ymn = ac[1536u];
+    LocalTensor<float> tpx = t2;
+    //   ⚠️ 累加器**不许**用 ±FLT_MAX 做初值：`max(a,b) = a + max(b-a,0)` 在 a = -FLT_MAX 时
+    //   `b - a` 会饱和成 FLT_MAX、再 `-FLT_MAX + FLT_MAX = 0` ⇒ 第一块的数据被吃掉（本包第一版就这么错，
+    //   表现是 bbox 塌成 0 ⇒ 2D 分区只认领 534/1280 个查询 ⇒ 大量行没人写）。
+    //   首块直接拷贝，之后才做恒等式累加。
+    int32_t firstb = 1;
+    for (int32_t qb = 0; qb < m; qb += PB) {
+        const int32_t ln = (m - qb < PB) ? (m - qb) : PB;
+        RadiusCsrLoadPts<3, true>(raw, hlf, a.y, (int64_t)qb, ln);
+        Gather(xf, raw, ru, 0u, (uint32_t)ln);
+        Gather(yf, raw, ru, 4u, (uint32_t)ln);
+        if (ln < PB) {
+            PipeBarrier<PIPE_ALL>();
+            const float x0 = xf.GetValue(0u), y0 = yf.GetValue(0u);
+            for (int32_t s = ln; s < PB; ++s) { xf.SetValue((uint32_t)s, x0); yf.SetValue((uint32_t)s, y0); }
+            PipeBarrier<PIPE_ALL>();
+        } else {
+            PipeBarrier<PIPE_V>();
+        }
+        if (firstb != 0) {
+            Adds(xmx, xf, 0.0f, (uint32_t)PB);
+            Adds(xmn, xf, 0.0f, (uint32_t)PB);
+            Adds(ymx, yf, 0.0f, (uint32_t)PB);
+            Adds(ymn, yf, 0.0f, (uint32_t)PB);
+            PipeBarrier<PIPE_V>();
+            firstb = 0;
+        } else {
+            RadiusFq3MaxAcc(xmx, xf, tpx, (uint32_t)PB);
+            RadiusFq3MinAcc(xmn, xf, tpx, (uint32_t)PB);
+            RadiusFq3MaxAcc(ymx, yf, tpx, (uint32_t)PB);
+            RadiusFq3MinAcc(ymn, yf, tpx, (uint32_t)PB);
+        }
+    }
+    LocalTensor<float> f64 = t1;
+    const LocalTensor<float> rd = t2[256u];
+    RadiusFq3FoldMax(xmx, f64, tpx);
+    WholeReduceMax(rd, f64, (uint64_t)64, (uint8_t)1, 1, 1, 8);
+    PipeBarrier<PIPE_ALL>();
+    const float xhi = rd.GetValue(0u);
+    RadiusFq3FoldMax(ymx, f64, tpx);
+    WholeReduceMax(rd, f64, (uint64_t)64, (uint8_t)1, 1, 1, 8);
+    PipeBarrier<PIPE_ALL>();
+    const float yhi = rd.GetValue(0u);
+    RadiusFq3FoldMin(xmn, f64, tpx);
+    Muls(f64, f64, -1.0f, (uint32_t)64);
+    PipeBarrier<PIPE_V>();
+    WholeReduceMax(rd, f64, (uint64_t)64, (uint8_t)1, 1, 1, 8);
+    PipeBarrier<PIPE_ALL>();
+    const float xlo = -rd.GetValue(0u);
+    RadiusFq3FoldMin(ymn, f64, tpx);
+    Muls(f64, f64, -1.0f, (uint32_t)64);
+    PipeBarrier<PIPE_V>();
+    WholeReduceMax(rd, f64, (uint64_t)64, (uint8_t)1, 1, 1, 8);
+    PipeBarrier<PIPE_ALL>();
+    const float ylo = -rd.GetValue(0u);
+    const float ex = xhi - xlo, ey = yhi - ylo;
+    if (!(ex > 0.0f) || !(ey > 0.0f) || !(ex < 3.402823466e38f) || !(ey < 3.402823466e38f)) { return false; }
+    //   **相对** eps：绝不写 `+ 1.0f` / `+ 2.0f`（T101 的 5.07 µs 就是绝对 padding 把 est 放大出来的）。
+    const float epsx = ex * 1e-4f + 1e-6f, epsy = ey * 1e-4f + 1e-6f;
+    const float ex1 = ex + 2.0f * epsx, ey1 = ey + 2.0f * epsy;
+    const float rc = 1.0009765625f * a.r;
+    //   投影闸（**与 bid 无关**，40 核同进同出）：两套分区各估一遍驻留占比，取更小的那套；
+    //   明显放不下就整臂让位给老 CSR 路径（= T92 的速度），而不是建表建到一半掉进逐查询流式回退。
+    //     1D 40×1 占比 = (ex1/40 + 2rc)/ex1
+    //     2D 8×5  占比 = (ex1/8 + 2rc)/ex1 × (ey1/5 + 2rc)/ey1
+    const float e1 = (ex1 * 0.025f + 2.0f * rc) / ex1;
+    const float e2 = ((ex1 * 0.125f + 2.0f * rc) / ex1) * ((ey1 * 0.2f + 2.0f * rc) / ey1);
+    const bool twod = (e2 < e1);
+    const int32_t nx = twod ? 8 : 40, ny = twod ? 5 : 1, nax = twod ? 2 : 1;
+    const float est = (twod ? e2 : e1) * (float)n * 1.15f + 256.0f;
+    if (!(est < (float)(RES - PB))) { return false; }
+    const float spx = ex1 / (float)nx, spy = ey1 / (float)ny;
+    const int32_t bx = bid % nx, by = bid / nx;
+    const float slox = xlo - epsx + (float)bx * spx, sloy = ylo - epsy + (float)by * spy;
+    const float nxtx = slox + spx, nxty = sloy + spy;
+    //   点窗：格内 ±rc（下沿的格再多放一个跨度的余量 ⇒ 点云比查询点云更宽时也不会漏点，且不用 ±FLT_MAX
+    //   那种会造出 `inf * 0` = NaN 的哨兵）；上沿的格开成 +FLT_MAX。
+    const float pl1[2] = {(bx == 0) ? (slox - rc - ex1) : (slox - rc), (by == 0) ? (sloy - rc - ey1) : (sloy - rc)};
+    const float ph1[2] = {(bx + 1 == nx) ? 3.402823466e38f : (nxtx + rc), (by + 1 == ny) ? 3.402823466e38f : (nxty + rc)};
+    //   查询窗：本格半开区间 [slo, nxt) ⇒ 每个查询恰好归一个核（不重不漏）。
+    const float ql1[2] = {slox, sloy};
+    const float qh1[2] = {(bx + 1 == nx) ? 3.402823466e38f : nxtx, (by + 1 == ny) ? 3.402823466e38f : nxty};
+    int32_t nRes = 0, fall = 0, nch = 0;
+    for (int32_t st = 0; st < n; st += PB) {
+        const int32_t ln = (n - st < PB) ? (n - st) : PB;
+        RadiusCsrLoadPts<3, true>(raw, hlf, a.x, (int64_t)st, ln);
+        for (int32_t k = 0; k < 3; ++k) { Gather(p3[k], raw, ru, (uint32_t)(4 * k), (uint32_t)ln); }
+        CreateVecIndex(row, (int32_t)st, (uint32_t)ln);
+        PipeBarrier<PIPE_V>();
+        RadiusFq3In(ac, t1, t2, p3, pl1, ph1, nax, ln, mk);
+        uint64_t ct = 0;
+        for (int32_t k = 0; k < 3; ++k) {
+            ct = 0; GatherMask(src3[k].ReinterpretCast<int32_t>(), p3[k].ReinterpretCast<int32_t>(), mku, true, (uint32_t)ln, {1, 1, 0, 0}, ct);
+        }
+        ct = 0; GatherMask(jh, row, mku, true, (uint32_t)ln, {1, 1, 0, 0}, ct);
+        PipeBarrier<PIPE_ALL>();
+        const int32_t got = (int32_t)ct;
+        //   32 B 写粒度：`rh` 是 half（32 B = 16 个）、`rj` 是 int32（32 B = 8 个）⇒ 步进必须 16 对齐，
+        //   否则 `Cast`/`Adds` 落在非 32 B 地址上真机必 RE 507035。尾部用"永不命中的哨兵点"补满。
+        const int32_t gt = (got + 15) & ~15;
+        if (nRes + gt > RES) { fall = 1; break; }
+        if (gt > 0) {
+            float sx = xlo - rc - 16.0f;
+            if (sx < -65000.0f) {
+                sx = xhi + rc + 16.0f;
+                if (sx > 65000.0f) { fall = 1; break; }
+            }
+            for (int32_t s = got; s < gt; ++s) {
+                src3[0].SetValue((uint32_t)s, sx); src3[1].SetValue((uint32_t)s, 0.0f); src3[2].SetValue((uint32_t)s, 0.0f);
+                jh.SetValue((uint32_t)s, (int32_t)-1);
+            }
+            PipeBarrier<PIPE_ALL>();
+            for (int32_t k = 0; k < 3; ++k) { Cast(rh[(uint32_t)(RES * k + nRes)], src3[k], RoundMode::CAST_NONE, gt); }
+            cst.SetValue((uint32_t)nch, nRes);
+            cct.SetValue((uint32_t)nch, got);
+            ++nch;
+            Adds(rj[(uint32_t)nRes], jh, (int32_t)0, (uint32_t)gt);
+            PipeBarrier<PIPE_V>();
+            nRes += gt;
+        }
+    }
+    PipeBarrier<PIPE_ALL>();          // 建表（向量写 rj）→ 查询阶段按块标量读 rj，必须 V→S
+    GlobalTensor<int64_t> g0, g1;
+    g0.SetGlobalBuffer(a.o0);
+    g1.SetGlobalBuffer(a.o1);
+    const int32_t nt = (fall != 0) ? n : nRes;
+    const int32_t cw = (fall != 0) ? PB : CH;
+    for (int32_t qb = 0; qb < m; qb += PB) {
+        const int32_t ln = (m - qb < PB) ? (m - qb) : PB;
+        RadiusCsrLoadPts<3, true>(raw, hlf, a.y, (int64_t)qb, ln);
+        for (int32_t k = 0; k < 3; ++k) { Gather(p3[k], raw, ru, (uint32_t)(4 * k), (uint32_t)ln); }
+        CreateVecIndex(row, (int32_t)qb, (uint32_t)ln);
+        PipeBarrier<PIPE_V>();
+        RadiusFq3In(ac, t1, t2, p3, ql1, qh1, nax, ln, mk);
+        uint64_t cq = 0;
+        GatherMask(ql, row, mku, true, (uint32_t)ln, {1, 1, 0, 0}, cq);
+        PipeBarrier<PIPE_ALL>();
+        const int32_t nq = (int32_t)cq;
+        //   查询批：Q = QB 个查询共享同一份点平面。
+        for (int32_t t0 = 0; t0 < nq; t0 += QB) {
+            const int32_t nb = (nq - t0 < QB) ? (nq - t0) : QB;
+            float qvv[QB][3];
+            int32_t qii[QB], cnt[QB], spos[QB];
+            for (int32_t q = 0; q < nb; ++q) {
+                const int32_t qj = ql.GetValue((uint32_t)(t0 + q));
+                qii[q] = qj;
+                cnt[q] = 0;
+                const uint32_t po = (uint32_t)(qj - qb) * 3u;
+                qvv[q][0] = raw.GetValue(po); qvv[q][1] = raw.GetValue(po + 1u); qvv[q][2] = raw.GetValue(po + 2u);
+                //   ignSame：自身点在 js 数组里的位置。回退路径 js 就是绝对点号（pos = qi）；
+                //   驻留路径按块二分（块内 rj 严格升序）。只在 a.ignSame 下付这份标量钱。
+                spos[q] = -1;
+                if (selfx) {
+                    if (fall != 0) {
+                        spos[q] = qj;
+                    } else {
+                        int32_t c = 0;
+                        for (; c < nch; ++c) {
+                            const int32_t s0 = cst.GetValue((uint32_t)c);
+                            const int32_t nc0 = cct.GetValue((uint32_t)c);
+                            if (qj >= rj.GetValue((uint32_t)s0) && qj <= rj.GetValue((uint32_t)(s0 + nc0 - 1))) { break; }
+                        }
+                        if (c < nch) {
+                            const int32_t s0 = cst.GetValue((uint32_t)c);
+                            const int32_t e0 = s0 + cct.GetValue((uint32_t)c);
+                            int32_t lo = s0, hi = e0;
+                            while (lo < hi) {
+                                const int32_t mid = (lo + hi) >> 1;
+                                if (rj.GetValue((uint32_t)mid) < qj) { lo = mid + 1; } else { hi = mid; }
+                            }
+                            if (lo < e0 && rj.GetValue((uint32_t)lo) == qj) { spos[q] = lo; }
+                        }
+                    }
+                }
+            }
+            for (int32_t q = 0; q < nb; ++q) { Duplicate(row[(uint32_t)(q * RV)], (int32_t)-1, (uint32_t)kv); }
+            PipeBarrier<PIPE_V>();
+            for (int32_t off = 0; off < nt; off += cw) {
+                bool any = false;
+                for (int32_t q = 0; q < nb; ++q) { if (cnt[q] < kv) { any = true; break; } }
+                if (!any) { break; }
+                const int32_t cn = (nt - off < cw) ? (nt - off) : cw;
+                if (fall != 0) {
+                    RadiusCsrLoadPts<3, true>(t2, hlf, a.x, (int64_t)off, cn);
+                    for (int32_t k = 0; k < 3; ++k) { Gather(p3[k], t2, ru, (uint32_t)(4 * k), (uint32_t)cn); }
+                    CreateVecIndex(rj, (int32_t)off, (uint32_t)cn);
+                    PipeBarrier<PIPE_V>();
+                } else {
+                    for (int32_t k = 0; k < 3; ++k) { Cast(p3[k], rh[(uint32_t)(RES * k + off)], RoundMode::CAST_NONE, cn); }
+                    PipeBarrier<PIPE_V>();
+                }
+                for (int32_t q = 0; q < nb; ++q) {
+                    if (cnt[q] >= kv) { continue; }
+                    RadiusFq3Sc(p3, (fall != 0) ? rj : rj[(uint32_t)off], cn, qvv[q], a.r2, ac, t1, mk, jh, cnt[q], row[(uint32_t)(q * RV)], kv, off, spos[q]);
+                }
+            }
+            for (int32_t q = 0; q < nb; ++q) {
+                LocalTensor<int32_t> rw = row[(uint32_t)(q * RV)];
+                LocalTensor<int32_t> &rww = RadiusMutable(rw);
+                const int32_t c0 = cnt[q];
+                const int32_t qj = qii[q];
+                //   32 B 写粒度：`kv + cnt` 不是 8 的倍数 ⇒ 向量写必 RE 507035。先整块填 -1，
+                //   再按 8 对齐填 qj，尾部 [cnt, cnt8) 用标量补回 -1（cnt8 <= kv ⇒ 不越过行缓冲）。
+                Duplicate(rww[kv], (int32_t)-1, (uint32_t)kv);
+                PipeBarrier<PIPE_V>();
+                if (c0 > 0) {
+                    const int32_t cnt8 = (c0 + 7) & ~7;
+                    Duplicate(rww[kv], (int32_t)qj, (uint32_t)cnt8);
+                    PipeBarrier<PIPE_ALL>();
+                    for (int32_t s = c0; s < cnt8; ++s) { rww.SetValue((uint32_t)(kv + s), (int32_t)-1); }
+                }
+                PipeBarrier<PIPE_ALL>();
+                Cast(r64, rww, RoundMode::CAST_NONE, (int32_t)(2 * kv));
+                PipeBarrier<PIPE_V>();
+                SetFlag<HardEvent::V_MTE3>(0); WaitFlag<HardEvent::V_MTE3>(0);
+                DataCopyPad(g1[(uint32_t)(qj * kv)], r64, {1u, (uint32_t)(kv * 8), 0u, 0u, 0u});
+                DataCopyPad(g0[(uint32_t)(qj * kv)], r64[kv], {1u, (uint32_t)(kv * 8), 0u, 0u, 0u});
+                SetFlag<HardEvent::MTE3_V>(0); WaitFlag<HardEvent::MTE3_V>(0);
+            }
+        }
+    }
+    return true;
+}

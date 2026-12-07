@@ -1,0 +1,37 @@
+from pathlib import Path
+import hashlib,json
+src=Path('ops/radius/v324-nospin'); dst=Path('ops/radius/v2613-hidden-bundle')
+assert not dst.exists()
+files=['op_host/radius.cpp','op_kernel/radius_tiling.h','op_kernel/radius.cpp','op_kernel/tiling_key_radius.h']
+for f in files:
+ p=dst/f;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes((src/f).read_bytes().replace(b'\r\n',b'\n').removeprefix(b'\xef\xbb\xbf'))
+p=dst/files[2];s=p.read_text(encoding='utf-8')
+def sub(a,b):
+ global s
+ assert s.count(a)==1,(a[:70],s.count(a))
+ s=s.replace(a,b)
+sub('    int64_t n;        // x 的点数','    int64_t n;        // x 的点数\n    int64_t d = 2;    // [v2613] dynamic DD == 0 dimension')
+sub('float y0, float y1, float y2) {','float y0, float y1, float y2,\n                                        __gm__ uint8_t *ybase = nullptr, int64_t i = 0, int64_t d = 2) {\n    if (DD == 0) {\n        float d2 = 0.0f;\n        for (int64_t c = 0; c < d; ++c) {\n            float delta;\n            if (FP16) {\n                __gm__ uint16_t *xp = reinterpret_cast<__gm__ uint16_t *>(base);\n                __gm__ uint16_t *yp = reinterpret_cast<__gm__ uint16_t *>(ybase);\n                delta = RadiusHalf2Float(xp[j*d+c]) - RadiusHalf2Float(yp[i*d+c]);\n            } else {\n                __gm__ float *xp = reinterpret_cast<__gm__ float *>(base);\n                __gm__ float *yp = reinterpret_cast<__gm__ float *>(ybase);\n                delta = xp[j*d+c] - yp[i*d+c];\n            }\n            d2 = d2 + delta * delta;\n        }\n        return d2;\n    }')
+sub('bool bhead = false) {','bool bhead = false,\n                                        __gm__ uint8_t *ybase = nullptr, int64_t d = 2) {')
+s=s.replace('y0, y1, y2) <= r2','y0, y1, y2, ybase, i, d) <= r2').replace('y0, y1, y2);','y0, y1, y2, ybase, i, d);')
+sub('                xe = a.n;   // [v307] 第一段改成后缀 [px[b], n)，第二段由 pass 循环补 [0, px[b])','                xe = a.n;   // [v307] suffix + wrap\n                if (xbe <= xb) { xb = 0; xbe = 0; xe = 0; }')
+a=s.index('                // [v318] 越界查询');b=s.index('\n            }',a)
+s=s[:a]+'                // [v2613] Missing x batch: do not clamp.\n                xb = 0; xbe = 0; xe = 0;'+s[b:]
+sub('        // 查询行 y[i, :]','        // [v2613] Segmented empty/missing x batch only.\n        if (a.seg && xbe <= xb) {\n            for (int64_t c = 0; c < a.k; ++c) {\n                RadiusPut(a.o0, a.o1, i*a.k+c, -1, -1, a0, b0, a1, b1);\n            }\n            continue;\n        }\n        // 查询行 y[i, :]')
+sub('        if (FP16) {\n            __gm__ uint16_t *yh','        if (DD != 0 && FP16) {\n            __gm__ uint16_t *yh')
+sub('        } else {\n            __gm__ float *yf','        } else if (DD != 0) {\n            __gm__ float *yf')
+sub('a0, b0, a1, b1, a.probe, xbe, a.n, a.bhead);','a0, b0, a1, b1, a.probe, xbe, a.n, a.bhead, a.y, a.d);')
+sub('        args_.n = static_cast<int64_t>(td.n);','        args_.n = static_cast<int64_t>(td.n);\n        args_.d = static_cast<int64_t>(td.d);')
+sub('        const bool gate322 = ((td.bx > 1u || td.by > 1u) &&\n                              (td.isFp16 != 0u || td.k >= 64u || td.d >= 3u) &&\n                              td.n < 131072u);','        const bool gate322 = (td.bx > 1u || td.by > 1u) && (td.isFp16 != 0u);')
+for fp in ['true','false']:
+ sub(f'        if (d3) {{ RadiusRunSegs<3, {fp}>(args_, s0, s1); }} else {{ RadiusRunSegs<2, {fp}>(args_, s0, s1); }}',f'        if (d3) {{ RadiusRunSegs<3, {fp}>(args_, s0, s1); }}\n        else if (td_.d == 2u) {{ RadiusRunSegs<2, {fp}>(args_, s0, s1); }}\n        else {{ RadiusRunSegs<0, {fp}>(args_, s0, s1); }}')
+p.write_bytes(s.encode())
+meta=[]
+for f in files:
+ data=(dst/f).read_bytes();assert b'\r' not in data and not data.startswith(b'\xef\xbb\xbf');meta.append(dict(file=f,bytes=len(data),baseline_md5=hashlib.md5((src/f).read_bytes()).hexdigest()))
+assert sum(x['bytes'] for x in meta)<55000
+assert 'currentWorkspace[0] = 0;' in (dst/files[0]).read_text(encoding='utf-8')
+for f in [files[0],files[1],files[3]]:assert (dst/f).read_bytes()==(src/f).read_bytes()
+notes='''# v2613-hidden-bundle\n\nBaseline: v324-nospin. Only op_kernel/radius.cpp changes.\n\nFour surgical fixes combined into one shot at explicit user request:\n1. SetTiling: segmented fp16-only gate322; probe and bhead assignments retained.\n2. RadiusRunRange: empty x batches normalize xb/xbe/xe to 0, then fill all owned slots (-1,-1) without scanning. seg=false unaffected.\n3. RadiusRunRange: b>=bx no longer clamps; same empty fill.\n4. RadiusDist2/RadiusRunRange/Process: DD=0 dynamic D fallback, args.d from td.d; D=2/3 retain specialized paths. Float32 accumulation, no unsigned/floating numeric casts.\n\nCorrectness repair, not a closed performance direction. Expected [UNVERIFIED]: Pass (15/15), public precision 1. Falsifier: any WA/RE/CE or public precision below 1.\n\nSubmission: not submitted yet.\n\nChecks: LF-only; BOM false; total source <55 KB; workspace[0]=0.\n\nBaseline MD5 and new sizes:\n'''+ '\n'.join(f"- {x['file']}: {x['baseline_md5']}; {x['bytes']} bytes" for x in meta)+'\n'
+(dst/'NOTES.md').write_bytes(notes.encode())
+print(json.dumps(dict(files=meta,total_bytes=sum(x['bytes'] for x in meta),CRLF=0,BOM=False,workspace=0),indent=2))

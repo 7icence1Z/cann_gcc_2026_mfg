@@ -1,0 +1,31 @@
+2306:     const int64_t kk = a.k;
+2307:     const int64_t nq = qs1 - qs0;
+2319:     //   不去读那两个字段。`segA` 已限定 `DD==2 ∧ !FP16 ∧ kk<64`、薄路径又恒 `n <= 2048 < 131072`
+2321:     const bool gate322 = ((a.bx > 1) || (a.by > 1)) && (FP16 || kk >= 64 || DD >= 3) && (n < 131072);
+2330:     if (!((!a.seg) || (a.bx == 1) || segA) || n < 64 || n > 2048 || kk <= 0 || kk > 64 ||
+2331:         nq <= 0 || ((!entryFull) && ((kk & 7) != 0)) || !(a.r > 0.0f) || !(a.r2 <= 3.402823466e38f) ||
+2335:     const int64_t sLo = qs0 * kk;
+2336:     const int64_t sHi = qs1 * kk;
+2337:     const uint32_t kk8u = (uint32_t)((kk + 7) & ~(int64_t)7);
+2338:     const int64_t  kk8  = (int64_t)kk8u;
+2339:     const int64_t  tot8 = nq * kk8;
+2340:     if (kk8 == kk) {
+2341:         if (nq > 16) { return false; }
+2345:     const bool fastW = ((kk & 7) == 0) && sLo >= a0 && sHi <= b0 && sLo >= a1 && sHi <= b1;
+2348:     if (((kk & 7) == 0) && !fastW) {
+2362:     //     `p0 = &o0[q0*kk]`，入口已把 `q0` 对齐到 `qa` 的倍数且 `qa*kk ≡ 0 (mod 4)`（见入口 `qa` 的推导）
+2366:     if ((kk8 != kk) &&
+2373:     constexpr uint32_t NB = 2048u;
+2374:     constexpr uint32_t NBB = 4096u;                        // [v1998] 批处理 float/bit 容量
+2395:     constexpr uint32_t uEnd  = oYDC + 1536u;               // [v2025] 166016 B = 162.1 KB
+2396:     static_assert(uEnd <= 188u * 1024u, "RadiusSmallDirect UB overflow");
+2397:     static_assert(NBB * 4u == 16384u, "v1998: oD2/oTT 各 16 KB = 4096 float");
+2398:     static_assert((NBB >> 5u) * 4u == 512u, "v1998: oMK 512 B = 4096 bit 掩码");
+2399:     static_assert(NBB <= NB * 2u, "v1998: 批缓冲不得越过 4096");
+2411:     LocalTensor<float>    d2   (TPosition::VECCALC, oD2,   NBB);
+2412:     LocalTensor<float>    tt   (TPosition::VECCALC, oTT,   NBB);
+2416:     LocalTensor<float>    raw  (TPosition::VECCALC, oRAW,  NB * 3u);
+2417:     LocalTensor<half>     rawH (TPosition::VECCALC, oRAWH, NB * 3u);
+2433:     const uint32_t al  = (nvu + 63u) & ~63u;
+2435:     const uint32_t as  = (al + 255u) & ~255u;
+2436:     const int32_t  tot8i = (int32_t)tot8;      // [v1963] = nq*kk8（父包是 nq*kk）

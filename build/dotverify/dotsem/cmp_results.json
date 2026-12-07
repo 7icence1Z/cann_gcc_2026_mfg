@@ -1,0 +1,3632 @@
+{
+ "cases": [
+  {
+   "name": "c01-single-bx1-d2-k4",
+   "note": "bx=1 by=1 D=2 K=4 r=3；命中 5 个，最近4 vs 扫描序前4 顺序不同",
+   "m": 3,
+   "k": 4,
+   "n": 10,
+   "bx": 1,
+   "by": 1,
+   "r": 3.0,
+   "ign": false,
+   "dtype": "f32",
+   "diff": {
+    "baseline": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      5
+     ],
+     "got": [
+      0,
+      8
+     ],
+     "bad_slots": 11
+    },
+    "tile_local_topk": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      5
+     ],
+     "got": [
+      0,
+      8
+     ],
+     "bad_slots": 11
+    },
+    "fused_insert": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      5
+     ],
+     "got": [
+      0,
+      8
+     ],
+     "bad_slots": 11
+    },
+    "fixed_network": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      5
+     ],
+     "got": [
+      0,
+      8
+     ],
+     "bad_slots": 11
+    },
+    "delayed_sqrt": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      5
+     ],
+     "got": [
+      0,
+      8
+     ],
+     "bad_slots": 11
+    },
+    "query_norm_reuse": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      5
+     ],
+     "got": [
+      0,
+      8
+     ],
+     "bad_slots": 11
+    },
+    "query_block_reuse": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      5
+     ],
+     "got": [
+      0,
+      8
+     ],
+     "bad_slots": 11
+    },
+    "tail_specialized": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      5
+     ],
+     "got": [
+      0,
+      8
+     ],
+     "bad_slots": 11
+    },
+    "pair_key": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      5
+     ],
+     "got": [
+      0,
+      8
+     ],
+     "bad_slots": 11
+    },
+    "shape_dispatch": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      5
+     ],
+     "got": [
+      0,
+      8
+     ],
+     "bad_slots": 11
+    },
+    "bbox_prune": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      5
+     ],
+     "got": [
+      0,
+      8
+     ],
+     "bad_slots": 11
+    },
+    "heap_tile_merge": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      5
+     ],
+     "got": [
+      0,
+      8
+     ],
+     "bad_slots": 11
+    },
+    "duplicate_query_cache": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      5
+     ],
+     "got": [
+      0,
+      8
+     ],
+     "bad_slots": 11
+    },
+    "two_phase_compact": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      5
+     ],
+     "got": [
+      0,
+      8
+     ],
+     "bad_slots": 11
+    }
+   },
+   "hypo": {
+    "baseline": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "tile_local_topk": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "fused_insert": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "fixed_network": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "delayed_sqrt": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "query_norm_reuse": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "query_block_reuse": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "tail_specialized": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "pair_key": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "shape_dispatch": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "bbox_prune": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "heap_tile_merge": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "duplicate_query_cache": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "two_phase_compact": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ]
+   },
+   "head_ambiguous": false,
+   "discriminating": [
+    "full/dist(nearest-K)",
+    "full/dist+beyondfull",
+    "wrap/dist"
+   ]
+  },
+  {
+   "name": "c02-single-bx1-d3-f16-k3",
+   "note": "bx=1 by=1 D=3 fp16 K=3 r=2；j=0 处 d2=4==r^2 闭区间边界",
+   "m": 2,
+   "k": 3,
+   "n": 8,
+   "bx": 1,
+   "by": 1,
+   "r": 2.0,
+   "ign": false,
+   "dtype": "f16",
+   "diff": {
+    "baseline": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      4
+     ],
+     "bad_slots": 5
+    },
+    "tile_local_topk": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      4
+     ],
+     "bad_slots": 5
+    },
+    "fused_insert": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      4
+     ],
+     "bad_slots": 5
+    },
+    "fixed_network": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      4
+     ],
+     "bad_slots": 5
+    },
+    "delayed_sqrt": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      4
+     ],
+     "bad_slots": 5
+    },
+    "query_norm_reuse": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      4
+     ],
+     "bad_slots": 5
+    },
+    "query_block_reuse": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      4
+     ],
+     "bad_slots": 5
+    },
+    "tail_specialized": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      4
+     ],
+     "bad_slots": 5
+    },
+    "pair_key": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      4
+     ],
+     "bad_slots": 5
+    },
+    "shape_dispatch": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      4
+     ],
+     "bad_slots": 5
+    },
+    "bbox_prune": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      4
+     ],
+     "bad_slots": 5
+    },
+    "heap_tile_merge": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      4
+     ],
+     "bad_slots": 5
+    },
+    "duplicate_query_cache": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      4
+     ],
+     "bad_slots": 5
+    },
+    "two_phase_compact": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      4
+     ],
+     "bad_slots": 5
+    }
+   },
+   "hypo": {
+    "baseline": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "tile_local_topk": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "fused_insert": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "fixed_network": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "delayed_sqrt": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "query_norm_reuse": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "query_block_reuse": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "tail_specialized": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "pair_key": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "shape_dispatch": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "bbox_prune": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "heap_tile_merge": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "duplicate_query_cache": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "two_phase_compact": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ]
+   },
+   "head_ambiguous": false,
+   "discriminating": [
+    "full/dist(nearest-K)",
+    "full/dist+beyondfull",
+    "wrap/dist"
+   ]
+  },
+  {
+   "name": "c03-boundary-le-d2-k8",
+   "note": "D=2 r=5：d2=[25,25,25,20,36,36]；<= 命中 4 个，K=8 ⇒ 4 空槽",
+   "m": 1,
+   "k": 8,
+   "n": 6,
+   "bx": 1,
+   "by": 1,
+   "r": 5.0,
+   "ign": false,
+   "dtype": "f32",
+   "diff": {
+    "baseline": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      3
+     ],
+     "bad_slots": 4
+    },
+    "tile_local_topk": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      3
+     ],
+     "bad_slots": 4
+    },
+    "fused_insert": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      3
+     ],
+     "bad_slots": 4
+    },
+    "fixed_network": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      3
+     ],
+     "bad_slots": 4
+    },
+    "delayed_sqrt": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      3
+     ],
+     "bad_slots": 4
+    },
+    "query_norm_reuse": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      3
+     ],
+     "bad_slots": 4
+    },
+    "query_block_reuse": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      3
+     ],
+     "bad_slots": 4
+    },
+    "tail_specialized": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      3
+     ],
+     "bad_slots": 4
+    },
+    "pair_key": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      3
+     ],
+     "bad_slots": 4
+    },
+    "shape_dispatch": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      3
+     ],
+     "bad_slots": 4
+    },
+    "bbox_prune": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      3
+     ],
+     "bad_slots": 4
+    },
+    "heap_tile_merge": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      3
+     ],
+     "bad_slots": 4
+    },
+    "duplicate_query_cache": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      3
+     ],
+     "bad_slots": 4
+    },
+    "two_phase_compact": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      3
+     ],
+     "bad_slots": 4
+    }
+   },
+   "hypo": {
+    "baseline": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "tile_local_topk": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "fused_insert": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "fixed_network": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "delayed_sqrt": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "query_norm_reuse": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "query_block_reuse": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "tail_specialized": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "pair_key": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "shape_dispatch": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "bbox_prune": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "heap_tile_merge": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "duplicate_query_cache": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "two_phase_compact": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ]
+   },
+   "head_ambiguous": false,
+   "discriminating": [
+    "full/dist(nearest-K)",
+    "full/dist+beyondfull",
+    "wrap/dist"
+   ]
+  },
+  {
+   "name": "c04-multibx3-lt-d3",
+   "note": "bx=3 by=3 py=[0,2,4,6] px=[0,4,8,12]；全部 b<bx，A_hits=0",
+   "m": 6,
+   "k": 4,
+   "n": 12,
+   "bx": 3,
+   "by": 3,
+   "r": 2.0,
+   "ign": false,
+   "dtype": "f32",
+   "diff": {
+    "baseline": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 11
+    },
+    "tile_local_topk": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 11
+    },
+    "fused_insert": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 11
+    },
+    "fixed_network": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 11
+    },
+    "delayed_sqrt": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 11
+    },
+    "query_norm_reuse": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 11
+    },
+    "query_block_reuse": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 11
+    },
+    "tail_specialized": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 11
+    },
+    "pair_key": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 11
+    },
+    "shape_dispatch": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 11
+    },
+    "bbox_prune": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 11
+    },
+    "heap_tile_merge": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 11
+    },
+    "duplicate_query_cache": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 11
+    },
+    "two_phase_compact": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 11
+    }
+   },
+   "hypo": {
+    "baseline": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "tile_local_topk": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "fused_insert": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "fixed_network": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "delayed_sqrt": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "query_norm_reuse": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "query_block_reuse": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "tail_specialized": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "pair_key": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "shape_dispatch": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "bbox_prune": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "heap_tile_merge": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "duplicate_query_cache": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "two_phase_compact": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ]
+   },
+   "head_ambiguous": false,
+   "discriminating": [
+    "full/dist(nearest-K)",
+    "full/dist+beyondfull",
+    "wrap/dist"
+   ]
+  },
+  {
+   "name": "c05-multibx2-by3-bge",
+   "note": "bx=2 by=3 px=[0,4,8] py=[0,2,4,6]；q4,q5 的 b>=bx ⇒ 应全空",
+   "m": 6,
+   "k": 4,
+   "n": 8,
+   "bx": 2,
+   "by": 3,
+   "r": 2.0,
+   "ign": false,
+   "dtype": "f32",
+   "diff": {
+    "baseline": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 16
+    },
+    "tile_local_topk": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 16
+    },
+    "fused_insert": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 16
+    },
+    "fixed_network": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 16
+    },
+    "delayed_sqrt": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 16
+    },
+    "query_norm_reuse": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 16
+    },
+    "query_block_reuse": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 16
+    },
+    "tail_specialized": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 16
+    },
+    "pair_key": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 16
+    },
+    "shape_dispatch": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 16
+    },
+    "bbox_prune": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 16
+    },
+    "heap_tile_merge": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 16
+    },
+    "duplicate_query_cache": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 16
+    },
+    "two_phase_compact": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 16
+    }
+   },
+   "hypo": {
+    "baseline": [
+     "full/dist+beyondfull"
+    ],
+    "tile_local_topk": [
+     "full/dist+beyondfull"
+    ],
+    "fused_insert": [
+     "full/dist+beyondfull"
+    ],
+    "fixed_network": [
+     "full/dist+beyondfull"
+    ],
+    "delayed_sqrt": [
+     "full/dist+beyondfull"
+    ],
+    "query_norm_reuse": [
+     "full/dist+beyondfull"
+    ],
+    "query_block_reuse": [
+     "full/dist+beyondfull"
+    ],
+    "tail_specialized": [
+     "full/dist+beyondfull"
+    ],
+    "pair_key": [
+     "full/dist+beyondfull"
+    ],
+    "shape_dispatch": [
+     "full/dist+beyondfull"
+    ],
+    "bbox_prune": [
+     "full/dist+beyondfull"
+    ],
+    "heap_tile_merge": [
+     "full/dist+beyondfull"
+    ],
+    "duplicate_query_cache": [
+     "full/dist+beyondfull"
+    ],
+    "two_phase_compact": [
+     "full/dist+beyondfull"
+    ]
+   },
+   "head_ambiguous": false,
+   "discriminating": [
+    "full/dist(nearest-K)",
+    "full/dist+beyondfull",
+    "wrap/dist"
+   ]
+  },
+  {
+   "name": "c06-bx1-by2",
+   "note": "bx=1 by=2 py=[0,2,4]；q2,q3 的 b=1>=bx=1 ⇒ 应全空",
+   "m": 4,
+   "k": 4,
+   "n": 10,
+   "bx": 1,
+   "by": 2,
+   "r": 2.5,
+   "ign": false,
+   "dtype": "f32",
+   "diff": {
+    "baseline": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      1
+     ],
+     "bad_slots": 15
+    },
+    "tile_local_topk": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      1
+     ],
+     "bad_slots": 15
+    },
+    "fused_insert": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      1
+     ],
+     "bad_slots": 15
+    },
+    "fixed_network": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      1
+     ],
+     "bad_slots": 15
+    },
+    "delayed_sqrt": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      1
+     ],
+     "bad_slots": 15
+    },
+    "query_norm_reuse": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      1
+     ],
+     "bad_slots": 15
+    },
+    "query_block_reuse": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      1
+     ],
+     "bad_slots": 15
+    },
+    "tail_specialized": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      1
+     ],
+     "bad_slots": 15
+    },
+    "pair_key": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      1
+     ],
+     "bad_slots": 15
+    },
+    "shape_dispatch": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      1
+     ],
+     "bad_slots": 15
+    },
+    "bbox_prune": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      1
+     ],
+     "bad_slots": 15
+    },
+    "heap_tile_merge": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      1
+     ],
+     "bad_slots": 15
+    },
+    "duplicate_query_cache": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      1
+     ],
+     "bad_slots": 15
+    },
+    "two_phase_compact": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      1
+     ],
+     "bad_slots": 15
+    }
+   },
+   "hypo": {
+    "baseline": [
+     "full/dist+beyondfull"
+    ],
+    "tile_local_topk": [
+     "full/dist+beyondfull"
+    ],
+    "fused_insert": [
+     "full/dist+beyondfull"
+    ],
+    "fixed_network": [
+     "full/dist+beyondfull"
+    ],
+    "delayed_sqrt": [
+     "full/dist+beyondfull"
+    ],
+    "query_norm_reuse": [
+     "full/dist+beyondfull"
+    ],
+    "query_block_reuse": [
+     "full/dist+beyondfull"
+    ],
+    "tail_specialized": [
+     "full/dist+beyondfull"
+    ],
+    "pair_key": [
+     "full/dist+beyondfull"
+    ],
+    "shape_dispatch": [
+     "full/dist+beyondfull"
+    ],
+    "bbox_prune": [
+     "full/dist+beyondfull"
+    ],
+    "heap_tile_merge": [
+     "full/dist+beyondfull"
+    ],
+    "duplicate_query_cache": [
+     "full/dist+beyondfull"
+    ],
+    "two_phase_compact": [
+     "full/dist+beyondfull"
+    ]
+   },
+   "head_ambiguous": false,
+   "discriminating": [
+    "full/dist(nearest-K)",
+    "full/dist+beyondfull",
+    "wrap/dist"
+   ]
+  },
+  {
+   "name": "c07-r0",
+   "note": "r=0 ⇒ 无命中，两端都应全 (-1,-1)",
+   "m": 4,
+   "k": 4,
+   "n": 10,
+   "bx": 1,
+   "by": 1,
+   "r": 0.0,
+   "ign": false,
+   "dtype": "f32",
+   "diff": {
+    "baseline": null,
+    "tile_local_topk": null,
+    "fused_insert": null,
+    "fixed_network": null,
+    "delayed_sqrt": null,
+    "query_norm_reuse": null,
+    "query_block_reuse": null,
+    "tail_specialized": null,
+    "pair_key": null,
+    "shape_dispatch": null,
+    "bbox_prune": null,
+    "heap_tile_merge": null,
+    "duplicate_query_cache": null,
+    "two_phase_compact": null
+   },
+   "hypo": {
+    "baseline": [
+     "TRUE wrap/scan",
+     "full/scan",
+     "closed/scan",
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "tile_local_topk": [
+     "TRUE wrap/scan",
+     "full/scan",
+     "closed/scan",
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "fused_insert": [
+     "TRUE wrap/scan",
+     "full/scan",
+     "closed/scan",
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "fixed_network": [
+     "TRUE wrap/scan",
+     "full/scan",
+     "closed/scan",
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "delayed_sqrt": [
+     "TRUE wrap/scan",
+     "full/scan",
+     "closed/scan",
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "query_norm_reuse": [
+     "TRUE wrap/scan",
+     "full/scan",
+     "closed/scan",
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "query_block_reuse": [
+     "TRUE wrap/scan",
+     "full/scan",
+     "closed/scan",
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "tail_specialized": [
+     "TRUE wrap/scan",
+     "full/scan",
+     "closed/scan",
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "pair_key": [
+     "TRUE wrap/scan",
+     "full/scan",
+     "closed/scan",
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "shape_dispatch": [
+     "TRUE wrap/scan",
+     "full/scan",
+     "closed/scan",
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "bbox_prune": [
+     "TRUE wrap/scan",
+     "full/scan",
+     "closed/scan",
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "heap_tile_merge": [
+     "TRUE wrap/scan",
+     "full/scan",
+     "closed/scan",
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "duplicate_query_cache": [
+     "TRUE wrap/scan",
+     "full/scan",
+     "closed/scan",
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "two_phase_compact": [
+     "TRUE wrap/scan",
+     "full/scan",
+     "closed/scan",
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ]
+   },
+   "head_ambiguous": false,
+   "discriminating": []
+  },
+  {
+   "name": "c08-rhuge-all-hit",
+   "note": "r=1e6 全命中；K=4 < n=7 ⇒ 序差暴露",
+   "m": 2,
+   "k": 4,
+   "n": 7,
+   "bx": 1,
+   "by": 1,
+   "r": 1000000.0,
+   "ign": false,
+   "dtype": "f32",
+   "diff": {
+    "baseline": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      4
+     ],
+     "bad_slots": 4
+    },
+    "tile_local_topk": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      4
+     ],
+     "bad_slots": 4
+    },
+    "fused_insert": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      4
+     ],
+     "bad_slots": 4
+    },
+    "fixed_network": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      4
+     ],
+     "bad_slots": 4
+    },
+    "delayed_sqrt": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      4
+     ],
+     "bad_slots": 4
+    },
+    "query_norm_reuse": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      4
+     ],
+     "bad_slots": 4
+    },
+    "query_block_reuse": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      4
+     ],
+     "bad_slots": 4
+    },
+    "tail_specialized": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      4
+     ],
+     "bad_slots": 4
+    },
+    "pair_key": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      4
+     ],
+     "bad_slots": 4
+    },
+    "shape_dispatch": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      4
+     ],
+     "bad_slots": 4
+    },
+    "bbox_prune": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      4
+     ],
+     "bad_slots": 4
+    },
+    "heap_tile_merge": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      4
+     ],
+     "bad_slots": 4
+    },
+    "duplicate_query_cache": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      4
+     ],
+     "bad_slots": 4
+    },
+    "two_phase_compact": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      4
+     ],
+     "bad_slots": 4
+    }
+   },
+   "hypo": {
+    "baseline": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "tile_local_topk": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "fused_insert": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "fixed_network": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "delayed_sqrt": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "query_norm_reuse": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "query_block_reuse": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "tail_specialized": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "pair_key": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "shape_dispatch": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "bbox_prune": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "heap_tile_merge": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "duplicate_query_cache": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "two_phase_compact": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ]
+   },
+   "head_ambiguous": false,
+   "discriminating": [
+    "full/dist(nearest-K)",
+    "full/dist+beyondfull",
+    "wrap/dist"
+   ]
+  },
+  {
+   "name": "c09-wrap-tail-bx2",
+   "note": "bx=2 by=2 px=[0,5,10] py=[0,2,4]；q0/q1 尾段应接 j=7,8（回绕段首）",
+   "m": 4,
+   "k": 6,
+   "n": 10,
+   "bx": 2,
+   "by": 2,
+   "r": 2.0,
+   "ign": false,
+   "dtype": "f32",
+   "diff": {
+    "baseline": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 14
+    },
+    "tile_local_topk": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 14
+    },
+    "fused_insert": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 14
+    },
+    "fixed_network": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 14
+    },
+    "delayed_sqrt": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 14
+    },
+    "query_norm_reuse": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 14
+    },
+    "query_block_reuse": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 14
+    },
+    "tail_specialized": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 14
+    },
+    "pair_key": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 14
+    },
+    "shape_dispatch": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 14
+    },
+    "bbox_prune": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 14
+    },
+    "heap_tile_merge": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 14
+    },
+    "duplicate_query_cache": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 14
+    },
+    "two_phase_compact": {
+     "slot": 0,
+     "offset": 1,
+     "row": 1,
+     "exp": [
+      0,
+      0
+     ],
+     "got": [
+      0,
+      2
+     ],
+     "bad_slots": 14
+    }
+   },
+   "hypo": {
+    "baseline": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "tile_local_topk": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "fused_insert": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "fixed_network": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "delayed_sqrt": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "query_norm_reuse": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "query_block_reuse": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "tail_specialized": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "pair_key": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "shape_dispatch": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "bbox_prune": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "heap_tile_merge": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "duplicate_query_cache": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "two_phase_compact": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ]
+   },
+   "head_ambiguous": false,
+   "discriminating": [
+    "closed/scan",
+    "full/dist(nearest-K)",
+    "full/dist+beyondfull",
+    "wrap/dist"
+   ]
+  },
+  {
+   "name": "c10-ign-on-bx1",
+   "note": "ign=True 同点集 bx=1：无剔除 = 5 命中，K=4",
+   "m": 6,
+   "k": 4,
+   "n": 6,
+   "bx": 1,
+   "by": 1,
+   "r": 100.0,
+   "ign": true,
+   "dtype": "f32",
+   "diff": {
+    "baseline": {
+     "slot": 8,
+     "offset": 17,
+     "row": 1,
+     "exp": [
+      2,
+      0
+     ],
+     "got": [
+      2,
+      1
+     ],
+     "bad_slots": 13
+    },
+    "tile_local_topk": {
+     "slot": 8,
+     "offset": 17,
+     "row": 1,
+     "exp": [
+      2,
+      0
+     ],
+     "got": [
+      2,
+      1
+     ],
+     "bad_slots": 13
+    },
+    "fused_insert": {
+     "slot": 8,
+     "offset": 17,
+     "row": 1,
+     "exp": [
+      2,
+      0
+     ],
+     "got": [
+      2,
+      1
+     ],
+     "bad_slots": 13
+    },
+    "fixed_network": {
+     "slot": 8,
+     "offset": 17,
+     "row": 1,
+     "exp": [
+      2,
+      0
+     ],
+     "got": [
+      2,
+      1
+     ],
+     "bad_slots": 13
+    },
+    "delayed_sqrt": {
+     "slot": 8,
+     "offset": 17,
+     "row": 1,
+     "exp": [
+      2,
+      0
+     ],
+     "got": [
+      2,
+      1
+     ],
+     "bad_slots": 13
+    },
+    "query_norm_reuse": {
+     "slot": 8,
+     "offset": 17,
+     "row": 1,
+     "exp": [
+      2,
+      0
+     ],
+     "got": [
+      2,
+      1
+     ],
+     "bad_slots": 13
+    },
+    "query_block_reuse": {
+     "slot": 8,
+     "offset": 17,
+     "row": 1,
+     "exp": [
+      2,
+      0
+     ],
+     "got": [
+      2,
+      1
+     ],
+     "bad_slots": 13
+    },
+    "tail_specialized": {
+     "slot": 8,
+     "offset": 17,
+     "row": 1,
+     "exp": [
+      2,
+      0
+     ],
+     "got": [
+      2,
+      1
+     ],
+     "bad_slots": 13
+    },
+    "pair_key": {
+     "slot": 8,
+     "offset": 17,
+     "row": 1,
+     "exp": [
+      2,
+      0
+     ],
+     "got": [
+      2,
+      1
+     ],
+     "bad_slots": 13
+    },
+    "shape_dispatch": {
+     "slot": 8,
+     "offset": 17,
+     "row": 1,
+     "exp": [
+      2,
+      0
+     ],
+     "got": [
+      2,
+      1
+     ],
+     "bad_slots": 13
+    },
+    "bbox_prune": {
+     "slot": 8,
+     "offset": 17,
+     "row": 1,
+     "exp": [
+      2,
+      0
+     ],
+     "got": [
+      2,
+      1
+     ],
+     "bad_slots": 13
+    },
+    "heap_tile_merge": {
+     "slot": 8,
+     "offset": 17,
+     "row": 1,
+     "exp": [
+      2,
+      0
+     ],
+     "got": [
+      2,
+      1
+     ],
+     "bad_slots": 13
+    },
+    "duplicate_query_cache": {
+     "slot": 8,
+     "offset": 17,
+     "row": 1,
+     "exp": [
+      2,
+      0
+     ],
+     "got": [
+      2,
+      1
+     ],
+     "bad_slots": 13
+    },
+    "two_phase_compact": {
+     "slot": 8,
+     "offset": 17,
+     "row": 1,
+     "exp": [
+      2,
+      0
+     ],
+     "got": [
+      2,
+      1
+     ],
+     "bad_slots": 13
+    }
+   },
+   "hypo": {
+    "baseline": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "tile_local_topk": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "fused_insert": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "fixed_network": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "delayed_sqrt": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "query_norm_reuse": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "query_block_reuse": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "tail_specialized": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "pair_key": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "shape_dispatch": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "bbox_prune": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "heap_tile_merge": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "duplicate_query_cache": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "two_phase_compact": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ]
+   },
+   "head_ambiguous": false,
+   "discriminating": [
+    "full/dist(nearest-K)",
+    "full/dist+beyondfull",
+    "wrap/dist"
+   ]
+  },
+  {
+   "name": "c11-ign-multibatch",
+   "note": "bx=2 by=2 px=[0,5,10] py=[0,4,8] ign=True；q=4 可分辨全局/批内剔除",
+   "m": 8,
+   "k": 4,
+   "n": 10,
+   "bx": 2,
+   "by": 2,
+   "r": 1.2,
+   "ign": true,
+   "dtype": "f32",
+   "diff": {
+    "baseline": {
+     "slot": 16,
+     "offset": 33,
+     "row": 1,
+     "exp": [
+      4,
+      5
+     ],
+     "got": [
+      4,
+      6
+     ],
+     "bad_slots": 8
+    },
+    "tile_local_topk": {
+     "slot": 16,
+     "offset": 33,
+     "row": 1,
+     "exp": [
+      4,
+      5
+     ],
+     "got": [
+      4,
+      6
+     ],
+     "bad_slots": 8
+    },
+    "fused_insert": {
+     "slot": 16,
+     "offset": 33,
+     "row": 1,
+     "exp": [
+      4,
+      5
+     ],
+     "got": [
+      4,
+      6
+     ],
+     "bad_slots": 8
+    },
+    "fixed_network": {
+     "slot": 16,
+     "offset": 33,
+     "row": 1,
+     "exp": [
+      4,
+      5
+     ],
+     "got": [
+      4,
+      6
+     ],
+     "bad_slots": 8
+    },
+    "delayed_sqrt": {
+     "slot": 16,
+     "offset": 33,
+     "row": 1,
+     "exp": [
+      4,
+      5
+     ],
+     "got": [
+      4,
+      6
+     ],
+     "bad_slots": 8
+    },
+    "query_norm_reuse": {
+     "slot": 16,
+     "offset": 33,
+     "row": 1,
+     "exp": [
+      4,
+      5
+     ],
+     "got": [
+      4,
+      6
+     ],
+     "bad_slots": 8
+    },
+    "query_block_reuse": {
+     "slot": 16,
+     "offset": 33,
+     "row": 1,
+     "exp": [
+      4,
+      5
+     ],
+     "got": [
+      4,
+      6
+     ],
+     "bad_slots": 8
+    },
+    "tail_specialized": {
+     "slot": 16,
+     "offset": 33,
+     "row": 1,
+     "exp": [
+      4,
+      5
+     ],
+     "got": [
+      4,
+      6
+     ],
+     "bad_slots": 8
+    },
+    "pair_key": {
+     "slot": 16,
+     "offset": 33,
+     "row": 1,
+     "exp": [
+      4,
+      5
+     ],
+     "got": [
+      4,
+      6
+     ],
+     "bad_slots": 8
+    },
+    "shape_dispatch": {
+     "slot": 16,
+     "offset": 33,
+     "row": 1,
+     "exp": [
+      4,
+      5
+     ],
+     "got": [
+      4,
+      6
+     ],
+     "bad_slots": 8
+    },
+    "bbox_prune": {
+     "slot": 16,
+     "offset": 33,
+     "row": 1,
+     "exp": [
+      4,
+      5
+     ],
+     "got": [
+      4,
+      6
+     ],
+     "bad_slots": 8
+    },
+    "heap_tile_merge": {
+     "slot": 16,
+     "offset": 33,
+     "row": 1,
+     "exp": [
+      4,
+      5
+     ],
+     "got": [
+      4,
+      6
+     ],
+     "bad_slots": 8
+    },
+    "duplicate_query_cache": {
+     "slot": 16,
+     "offset": 33,
+     "row": 1,
+     "exp": [
+      4,
+      5
+     ],
+     "got": [
+      4,
+      6
+     ],
+     "bad_slots": 8
+    },
+    "two_phase_compact": {
+     "slot": 16,
+     "offset": 33,
+     "row": 1,
+     "exp": [
+      4,
+      5
+     ],
+     "got": [
+      4,
+      6
+     ],
+     "bad_slots": 8
+    }
+   },
+   "hypo": {
+    "baseline": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "tile_local_topk": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "fused_insert": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "fixed_network": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "delayed_sqrt": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "query_norm_reuse": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "query_block_reuse": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "tail_specialized": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "pair_key": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "shape_dispatch": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "bbox_prune": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "heap_tile_merge": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "duplicate_query_cache": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ],
+    "two_phase_compact": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull",
+     "wrap/dist"
+    ]
+   },
+   "head_ambiguous": false,
+   "discriminating": [
+    "full/dist(nearest-K)",
+    "full/dist+beyondfull",
+    "wrap/dist"
+   ]
+  },
+  {
+   "name": "c12-head-ambiguity",
+   "note": "bx=3 by=2 px=[0,3,6,10] py=[0,1,2]；q1 的 A_hits={0,1,2}≠∅（歧义用例）",
+   "m": 2,
+   "k": 4,
+   "n": 10,
+   "bx": 3,
+   "by": 2,
+   "r": 1.2,
+   "ign": false,
+   "dtype": "f32",
+   "diff": {
+    "baseline": {
+     "slot": 4,
+     "offset": 9,
+     "row": 1,
+     "exp": [
+      1,
+      3
+     ],
+     "got": [
+      1,
+      2
+     ],
+     "bad_slots": 4
+    },
+    "tile_local_topk": {
+     "slot": 4,
+     "offset": 9,
+     "row": 1,
+     "exp": [
+      1,
+      3
+     ],
+     "got": [
+      1,
+      2
+     ],
+     "bad_slots": 4
+    },
+    "fused_insert": {
+     "slot": 4,
+     "offset": 9,
+     "row": 1,
+     "exp": [
+      1,
+      3
+     ],
+     "got": [
+      1,
+      2
+     ],
+     "bad_slots": 4
+    },
+    "fixed_network": {
+     "slot": 4,
+     "offset": 9,
+     "row": 1,
+     "exp": [
+      1,
+      3
+     ],
+     "got": [
+      1,
+      2
+     ],
+     "bad_slots": 4
+    },
+    "delayed_sqrt": {
+     "slot": 4,
+     "offset": 9,
+     "row": 1,
+     "exp": [
+      1,
+      3
+     ],
+     "got": [
+      1,
+      2
+     ],
+     "bad_slots": 4
+    },
+    "query_norm_reuse": {
+     "slot": 4,
+     "offset": 9,
+     "row": 1,
+     "exp": [
+      1,
+      3
+     ],
+     "got": [
+      1,
+      2
+     ],
+     "bad_slots": 4
+    },
+    "query_block_reuse": {
+     "slot": 4,
+     "offset": 9,
+     "row": 1,
+     "exp": [
+      1,
+      3
+     ],
+     "got": [
+      1,
+      2
+     ],
+     "bad_slots": 4
+    },
+    "tail_specialized": {
+     "slot": 4,
+     "offset": 9,
+     "row": 1,
+     "exp": [
+      1,
+      3
+     ],
+     "got": [
+      1,
+      2
+     ],
+     "bad_slots": 4
+    },
+    "pair_key": {
+     "slot": 4,
+     "offset": 9,
+     "row": 1,
+     "exp": [
+      1,
+      3
+     ],
+     "got": [
+      1,
+      2
+     ],
+     "bad_slots": 4
+    },
+    "shape_dispatch": {
+     "slot": 4,
+     "offset": 9,
+     "row": 1,
+     "exp": [
+      1,
+      3
+     ],
+     "got": [
+      1,
+      2
+     ],
+     "bad_slots": 4
+    },
+    "bbox_prune": {
+     "slot": 4,
+     "offset": 9,
+     "row": 1,
+     "exp": [
+      1,
+      3
+     ],
+     "got": [
+      1,
+      2
+     ],
+     "bad_slots": 4
+    },
+    "heap_tile_merge": {
+     "slot": 4,
+     "offset": 9,
+     "row": 1,
+     "exp": [
+      1,
+      3
+     ],
+     "got": [
+      1,
+      2
+     ],
+     "bad_slots": 4
+    },
+    "duplicate_query_cache": {
+     "slot": 4,
+     "offset": 9,
+     "row": 1,
+     "exp": [
+      1,
+      3
+     ],
+     "got": [
+      1,
+      2
+     ],
+     "bad_slots": 4
+    },
+    "two_phase_compact": {
+     "slot": 4,
+     "offset": 9,
+     "row": 1,
+     "exp": [
+      1,
+      3
+     ],
+     "got": [
+      1,
+      2
+     ],
+     "bad_slots": 4
+    }
+   },
+   "hypo": {
+    "baseline": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull"
+    ],
+    "tile_local_topk": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull"
+    ],
+    "fused_insert": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull"
+    ],
+    "fixed_network": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull"
+    ],
+    "delayed_sqrt": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull"
+    ],
+    "query_norm_reuse": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull"
+    ],
+    "query_block_reuse": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull"
+    ],
+    "tail_specialized": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull"
+    ],
+    "pair_key": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull"
+    ],
+    "shape_dispatch": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull"
+    ],
+    "bbox_prune": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull"
+    ],
+    "heap_tile_merge": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull"
+    ],
+    "duplicate_query_cache": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull"
+    ],
+    "two_phase_compact": [
+     "full/dist(nearest-K)",
+     "full/dist+beyondfull"
+    ]
+   },
+   "head_ambiguous": true,
+   "discriminating": [
+    "full/scan",
+    "closed/scan",
+    "full/dist(nearest-K)",
+    "full/dist+beyondfull",
+    "wrap/dist"
+   ]
+  }
+ ],
+ "matrix": {},
+ "hypo": {},
+ "classes": {
+  "1_ign_global_vs_local": {
+   "case": "c11",
+   "queries_resolving": 4,
+   "match_attr_or_local": {
+    "baseline": [
+     8,
+     4
+    ],
+    "tile_local_topk": [
+     8,
+     4
+    ],
+    "fused_insert": [
+     8,
+     4
+    ],
+    "fixed_network": [
+     8,
+     4
+    ],
+    "delayed_sqrt": [
+     8,
+     4
+    ],
+    "query_norm_reuse": [
+     8,
+     4
+    ],
+    "query_block_reuse": [
+     8,
+     4
+    ],
+    "tail_specialized": [
+     8,
+     4
+    ],
+    "pair_key": [
+     8,
+     4
+    ],
+    "shape_dispatch": [
+     8,
+     4
+    ],
+    "bbox_prune": [
+     8,
+     4
+    ],
+    "heap_tile_merge": [
+     8,
+     4
+    ],
+    "duplicate_query_cache": [
+     8,
+     4
+    ],
+    "two_phase_compact": [
+     8,
+     4
+    ]
+   }
+  },
+  "2_wrap": {
+   "case": "c09",
+   "golden_q0": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    7
+   ],
+   "variant_q0": [
+    2,
+    8,
+    7,
+    1,
+    3,
+    0
+   ],
+   "golden_q2": [
+    5,
+    6,
+    9,
+    -1,
+    -1,
+    -1
+   ],
+   "variant_q2": [
+    6,
+    5,
+    9,
+    -1,
+    -1,
+    -1
+   ],
+   "only_case_matching_true_cell": {
+    "TRUE wrap/scan": [
+     "c07-r0"
+    ]
+   }
+  },
+  "3_empty_slot": {
+   "r0_all_minus1": true,
+   "variants_all_minus1": {
+    "baseline": true,
+    "tile_local_topk": true,
+    "fused_insert": true,
+    "fixed_network": true,
+    "delayed_sqrt": true,
+    "query_norm_reuse": true,
+    "query_block_reuse": true,
+    "tail_specialized": true,
+    "pair_key": true,
+    "shape_dispatch": true,
+    "bbox_prune": true,
+    "heap_tile_merge": true,
+    "duplicate_query_cache": true,
+    "two_phase_compact": true
+   }
+  },
+  "4_band": {
+   "case": "c03",
+   "le_fills": 4,
+   "lt_fills": 1,
+   "variants_match_le": [],
+   "variants_match_lt": []
+  },
+  "5_scan_vs_nearest": [
+   [
+    "c01-single-bx1-d2-k4",
+    {
+     "m": 3,
+     "k": 4,
+     "filled_ref": 12,
+     "row0_ok": 3,
+     "set_ok": 1,
+     "order_only": 1
+    }
+   ],
+   [
+    "c02-single-bx1-d3-f16-k3",
+    {
+     "m": 2,
+     "k": 3,
+     "filled_ref": 6,
+     "row0_ok": 2,
+     "set_ok": 1,
+     "order_only": 1
+    }
+   ],
+   [
+    "c03-boundary-le-d2-k8",
+    {
+     "m": 1,
+     "k": 8,
+     "filled_ref": 4,
+     "row0_ok": 1,
+     "set_ok": 1,
+     "order_only": 1
+    }
+   ],
+   [
+    "c04-multibx3-lt-d3",
+    {
+     "m": 6,
+     "k": 4,
+     "filled_ref": 18,
+     "row0_ok": 6,
+     "set_ok": 6,
+     "order_only": 5
+    }
+   ],
+   [
+    "c05-multibx2-by3-bge",
+    {
+     "m": 6,
+     "k": 4,
+     "filled_ref": 13,
+     "row0_ok": 4,
+     "set_ok": 4,
+     "order_only": 4
+    }
+   ],
+   [
+    "c06-bx1-by2",
+    {
+     "m": 4,
+     "k": 4,
+     "filled_ref": 8,
+     "row0_ok": 2,
+     "set_ok": 1,
+     "order_only": 1
+    }
+   ],
+   [
+    "c09-wrap-tail-bx2",
+    {
+     "m": 4,
+     "k": 6,
+     "filled_ref": 18,
+     "row0_ok": 4,
+     "set_ok": 3,
+     "order_only": 3
+    }
+   ],
+   [
+    "c10-ign-on-bx1",
+    {
+     "m": 6,
+     "k": 4,
+     "filled_ref": 24,
+     "row0_ok": 6,
+     "set_ok": 3,
+     "order_only": 1
+    }
+   ],
+   [
+    "c11-ign-multibatch",
+    {
+     "m": 8,
+     "k": 4,
+     "filled_ref": 18,
+     "row0_ok": 8,
+     "set_ok": 8,
+     "order_only": 4
+    }
+   ]
+  ],
+  "6_r2_overflow": [
+   {
+    "r": 1e+19,
+    "equal": true,
+    "golden": [
+     0,
+     1,
+     2,
+     -1
+    ],
+    "variant": [
+     0,
+     1,
+     2,
+     -1
+    ]
+   },
+   {
+    "r": 1e+20,
+    "equal": false,
+    "golden": [
+     0,
+     1,
+     2,
+     -1
+    ],
+    "variant": [
+     -1,
+     -1,
+     -1,
+     -1
+    ]
+   },
+   {
+    "r": Infinity,
+    "equal": false,
+    "golden": [
+     0,
+     1,
+     2,
+     -1
+    ],
+    "variant": [
+     -1,
+     -1,
+     -1,
+     -1
+    ]
+   }
+  ]
+ },
+ "summary": {
+  "baseline": {
+   "pass_cases": 1,
+   "total": 12,
+   "pass_names": [
+    "c07-r0"
+   ]
+  },
+  "tile_local_topk": {
+   "pass_cases": 1,
+   "total": 12,
+   "pass_names": [
+    "c07-r0"
+   ]
+  },
+  "fused_insert": {
+   "pass_cases": 1,
+   "total": 12,
+   "pass_names": [
+    "c07-r0"
+   ]
+  },
+  "fixed_network": {
+   "pass_cases": 1,
+   "total": 12,
+   "pass_names": [
+    "c07-r0"
+   ]
+  },
+  "delayed_sqrt": {
+   "pass_cases": 1,
+   "total": 12,
+   "pass_names": [
+    "c07-r0"
+   ]
+  },
+  "query_norm_reuse": {
+   "pass_cases": 1,
+   "total": 12,
+   "pass_names": [
+    "c07-r0"
+   ]
+  },
+  "query_block_reuse": {
+   "pass_cases": 1,
+   "total": 12,
+   "pass_names": [
+    "c07-r0"
+   ]
+  },
+  "tail_specialized": {
+   "pass_cases": 1,
+   "total": 12,
+   "pass_names": [
+    "c07-r0"
+   ]
+  },
+  "pair_key": {
+   "pass_cases": 1,
+   "total": 12,
+   "pass_names": [
+    "c07-r0"
+   ]
+  },
+  "shape_dispatch": {
+   "pass_cases": 1,
+   "total": 12,
+   "pass_names": [
+    "c07-r0"
+   ]
+  },
+  "bbox_prune": {
+   "pass_cases": 1,
+   "total": 12,
+   "pass_names": [
+    "c07-r0"
+   ]
+  },
+  "heap_tile_merge": {
+   "pass_cases": 1,
+   "total": 12,
+   "pass_names": [
+    "c07-r0"
+   ]
+  },
+  "duplicate_query_cache": {
+   "pass_cases": 1,
+   "total": 12,
+   "pass_names": [
+    "c07-r0"
+   ]
+  },
+  "two_phase_compact": {
+   "pass_cases": 1,
+   "total": 12,
+   "pass_names": [
+    "c07-r0"
+   ]
+  }
+ }
+}

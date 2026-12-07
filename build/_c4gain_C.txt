@@ -1,0 +1,91 @@
+83: if (eu == 0xFFu) { return (uint16_t)(s | 0x7C00u | ((m != 0u) ? 0x200u : 0u)); }   // inf / nan
+86: if (e > 15) { return (uint16_t)(s | 0x7C00u); }         // 上溢 ⇒ inf
+92: return (uint16_t)bits;                             // 进位到 0x7C00 = inf，正是 RNE 的正确结果
+462: const uint32_t oC0  = cur; cur += (uint32_t)(VEC_CH * 4);
+471: LocalTensor<float>    c0 (TPosition::VECCALC, oC0,  (uint32_t)VEC_CH);
+599: const uint32_t oC0   = cur; cur += (uint32_t)(VEC_CH * 4);
+609: LocalTensor<float>    c0  (TPosition::VECCALC, oC0,   (uint32_t)VEC_CH);
+833: const uint32_t oC0  = cur; cur = ((cur + (uint32_t)(NB * 4) + 63u) & ~63u);
+858: LocalTensor<float>    c0  (TPosition::VECCALC, oC0,  (uint32_t)NB);
+1300: const uint32_t oC0   = cur; cur = ((cur + NBu * 4u + 63u) & ~63u);
+1302: const uint32_t oC0H  = cur; cur = ((cur + (FP16 ? NBu * 2u : 0u) + 63u) & ~63u);
+1339: LocalTensor<float>    c0   (TPosition::VECCALC, oC0,  NBu);
+1349: LocalTensor<HT>      c0h  (TPosition::VECCALC, oC0H, FP16 ? NBu : 1u);
+2318: const uint32_t kk8u = (uint32_t)((kk + 7) & ~(int64_t)7);
+2319: const int64_t  kk8  = (int64_t)kk8u;
+2320: const int64_t  tot8 = nq * kk8;
+2321: if (kk8 == kk) {
+2347: if ((kk8 != kk) &&
+2357: constexpr uint32_t oC0   = 512u;                       // 8 KB
+2358: constexpr uint32_t oC1   = oC0 + 8192u;                // 8 KB
+2389: LocalTensor<float>    c0   (TPosition::VECCALC, oC0,   NB);
+2417: const int32_t  tot8i = (int32_t)tot8;      // [v1963] = nq*kk8（父包是 nq*kk）
+2557: const int32_t kk8i = (int32_t)kk8;   // [v1963] 所有向量 op 的长度 = kk8（父包 = kk）
+2649: //   本包每条查询仍只预填 `kk8` 格 —— **只合并屏障，不放大 lane**。
+2657: Duplicate(tmpf[t * asw], -1.0f, kk8i);   // 尾部空槽 -1（只 kk8 格，1 repeat/查询）
+2660: Duplicate(cS[(uint32_t)((q0 + (int64_t)t) * kk8)], -1.0f, kk8i);
+2674: const uint32_t rowOff = (uint32_t)((q0 + (int64_t)t) * kk8);
+2675: Adds(cS[rowOff], tmpf[t * asw], 0.0f, kk8i);      // 发布前 kk8 个浮点点号（纯拷贝）
+2723: const uint32_t rowOff = (uint32_t)((q0 + (int64_t)t) * kk8);
+2781: Duplicate(qv[(uint32_t)(q * kk8)], (float)(int32_t)(qs0 + q + 1), (uint32_t)kk8i);
+2799: //   本支唯一的 V→S 消费者是 `kk8 != kk` 那条标量尾的 `o0i.GetValue`，它另有精确 `V_S`（见下）。
+2801: if (kk8 == kk) {
+2825: const uint32_t prow  = (uint32_t)(kk8 >> 3);                    // 每行掩码字节数 = kk8/8
+2886: p0[(int64_t)s] = (int64_t)o0i.GetValue(rr * (uint32_t)kk8 + tt2);
+2887: p1[(int64_t)s] = (int64_t)o1i.GetValue(rr * (uint32_t)kk8 + tt2);
+2968: const int32_t uC0   = 33920;    // 32768  x0
+2996: LocalTensor<float>   c0  (TPosition::VECCALC, uC0,  (uint32_t)alN);
+3454: //   [v2112] `D=3` 档 `1728 -> 1736`：`RadiusCsrPrefixVec` 末行写 `offT[C]`（= 下一段起点），`C = 1728`
+3957: const int32_t kk8 = rst;
+3992: int32_t C = (DD == 2) ? 1024 : 1000;                          // 运行期（父包为 constexpr 1024 / 1000）
+4048: G = gsC[ci]; C = cp; hInO1 = hO1c; qInO0 = qs;
+4057: // ===== [v2112 · 变量 2a] `D=3` 档格数容量自适应：先试 `C = 1728`（`G = 12`），
+4058: //   装不下再退回父包的 `C = 1000`（`G = 10`）；两条都装不下 ⇒ 与父包同式的 fail-closed。
+4066: if (a0 + 32ull <= gO) { C = cp; G = (cp == 1728) ? 12 : 10; picked = true; break; }
+4819: int32_t rowBo = (int32_t)(((int32_t)RadiusCsrUB<DD>::pcap / 2) / kk8);
+4867: Duplicate(u.row32, (int32_t)-1, (uint32_t)(nb * kk8));
+4886: LocalTensor<int32_t> rw = u.row32[(uint32_t)(tq * kk8)];
+4915: LocalTensor<int32_t> rw = u.row32[(uint32_t)(tq * kk8)];
+4964: //     ② nhx > kk 且 !kW ⇒ kk8 == kk ⇒ nc8 == cnt，**根本没有填充槽**；
+4965: //     ③ 仅 kW 且 kk8 > kk 会读到真实命中，才需标量补 —— 而 kW 档
+4966: //        （c6：n <= 8192、C = 1024）的池 al64 < 512，qsArm 门恒不成立。
+5004: Cast(u.row64(), u.row32, RoundMode::CAST_NONE, (uint32_t)(nb * kk8));
+5012: RADIUS_ROWSCAL(a.o1, (int64_t)qi * kk, u.row32, (int64_t)tq * kk8, kk);
+5015: DataCopyPad(gST[(uint32_t)(qi * rst)], u.row32[(uint32_t)(tq * kk8)],
+5018: DataCopyPad(gO1[(uint32_t)(qi * kk)], u.row64()[(uint32_t)(tq * kk8)],
+5019: {1u, (uint32_t)(kk8 * 8), 0u, 0u, 0u});
+5041: Duplicate(u.row32, (int32_t)-1, (uint32_t)kk8);
+5058: Cast(u.row64(), u.row32, RoundMode::CAST_NONE, kk8);
+5062: DataCopyPad(gO1[(uint32_t)slot], u.row64(), {1u, (uint32_t)(kk8 * 8), 0u, 0u, 0u});
+5087: Duplicate(u.row32, (int32_t)-1, (uint32_t)kk8);
+5106: Cast(u.row64(), u.row32, RoundMode::CAST_NONE, kk8);
+5110: DataCopyPad(gO1[(uint32_t)slot], u.row64(), {1u, (uint32_t)(kk8 * 8), 0u, 0u, 0u});
+5124: int32_t rowBe = (int32_t)(((int32_t)RadiusCsrUB<DD>::pcap / 2) / kk8);
+5128: Duplicate(u.row32, (int32_t)-1, (uint32_t)(nb * kk8));
+5131: Cast(u.row64(), u.row32, RoundMode::CAST_NONE, (uint32_t)(nb * kk8));
+5139: RADIUS_ROWSCAL(a.o1, (int64_t)qi * kk, u.row32, (int64_t)t * kk8, kk);
+5142: DataCopyPad(gST[(uint32_t)(qi * rst)], u.row32[(uint32_t)(t * kk8)],
+5145: DataCopyPad(gO1[(uint32_t)(qi * kk)], u.row64()[(uint32_t)(t * kk8)],
+5146: {1u, (uint32_t)(kk8 * 8), 0u, 0u, 0u});
+5164: int32_t rowB = (int32_t)(((int32_t)RadiusCsrUB<DD>::pcap / 2) / kk8);
+5165: if (rowB < 1) { rowB = 1; }
+5166: if (rowB > 64) { rowB = 64; }        // [v2051] 记账栈数组上界（`kk8 >= 32` ⇒ 实际上 <= 64，恒不触发）
+5171: rowB = (rowB / qa) * qa; if (rowB < qa) { rowB = qa; }
+5203: RPAD((int64_t)(q0 + tb) * (int64_t)kk * 8, (int64_t)nb * (int64_t)kk8 * 8);
+5212: // [v2121 M2(a)] 阶段 6 向量化 out[0] 填充：预建 slot 坡道 u.ppx[r2*kk8 + s] = (float)s
+5213: //   与行号字节偏移表 u.ppj(int32)[r2*kk8 + s] = r2*4，批内 0 次标量 GetValue/SetValue/V_S。
+5214: const bool vecOut0 = (rowB * kk8 <= 2048);
+5217: for (int32_t s = 0; s < kk8; ++s) { u.ppx.SetValue((uint32_t)s, (float)s); }
+5220: Adds(u.ppx[(uint32_t)(r2 * kk8)], u.ppx[0u], 0.0f, (uint32_t)kk8);
+5223: Duplicate(rOff[(uint32_t)(r2 * kk8)], (int32_t)(r2 * 4), (uint32_t)kk8);
+5235: const uint32_t totN = (uint32_t)(nb * kk8);
+5264: Duplicate(u.row32, (int32_t)-1, (uint32_t)(nb * kk8));       // 整批一次铺 -1
+5270: int32_t c2 = cnt; if (c2 > kk8) { c2 = kk8; }
+5273: if (cntA > 0) { Duplicate(u.row32[r2 * kk8], (int32_t)qi, (uint32_t)cntA); }
+5278: u.row32.SetValue((uint32_t)(r2 * kk8 + s), (int32_t)-1);
+5285: RADIUS_ROWSCAL(a.o0, (q0 + tb + r2) * kk, u.row32, (int64_t)r2 * kk8, kk);
+5297: RPAD((int64_t)(q0 + tb) * (int64_t)kk * 8, (int64_t)nb * (int64_t)kk8 * 8);
+5301: Cast(u.row64(), u.row32, RoundMode::CAST_NONE, (uint32_t)(nb * kk8));
+5305: RPAD((int64_t)(q0 + tb) * (int64_t)kk * 8, (int64_t)nb * (int64_t)kk8 * 8);
+5307: {1u, (uint32_t)(nb * kk8 * 8), 0u, 0u, 0u});
+5626: const int64_t kpad0 = (fk + 7LL) & ~7LL;     // = `RadiusSmallDirect` 里的 `kk8`（槽数）

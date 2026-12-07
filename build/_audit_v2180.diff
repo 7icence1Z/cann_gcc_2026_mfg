@@ -1,0 +1,445 @@
+--- v2136
++++ v2180
+@@ -3453,39 +3453,53 @@
+     // [v2112] `D=3` 档格数上限 1024 -> 1728（= G^3, G=12）；`pcap` 一字未动（保住 `TbB` 与 `rowB`）。
+     //   [v2112] `D=3` 档 `1728 -> 1736`：`RadiusCsrPrefixVec` 末行写 `offT[C]`（= 下一段起点），`C = 1728`
+     //   时本仓原来靠 `ccap (1280) > C (1000)` 的富余兜住；`ccap == C` 会把该写落进 `cMy[0]` ⇒ 必须留 8 lane
+     //   （1736 = 8*217，`9*ccap*4 = 62496` 仍是 32 B 的整数倍）。
+-    static constexpr int ccap = (DD == 2) ? 1280 : 1736;    // 格数上限（2D C=1024 / 3D C=1728 ⇒ 表容 1736）
++    // ===== [v2180 · 唯一变量] `D=2` 档 1280 -> 1608：`G = 40` ⇒ `C = G² = 1600` =====
++    //   同一套「`offT[C]` = 下一段起点」的约束 ⇒ 表容必须 >= C+1 且 8 lane / 32 B 对齐 ⇒ 1608
++    //   （1608*4 = 6432 B，6432/32 = 201 ⇒ 步长本身满足 32 B 写粒度）。
++    //   ⚠️ `C` 是**运行期**值 ⇒ 9 张表的步长只能用编译期常量 `ccap`，无法做「两张表 1608 + 七张表 1600」的
++    //   分层（那样省下的 224 B 抵不上复杂度）。表区因此从 46080 涨到 9*1608*4 = 57888（+11808 B），
++    //   预算从两处挤回，两处都是**已核过逐条用量**的（见 NOTES.md §2 的 ledger）：
++    //     ① `ppz` 4096 -> 2048 lane（DD==2 档；`pcapZ`）：阶段 6 的 `totN = nb*kk8 <= rowB*kk8 <= pcap/2`
++    //        就是它的真上限；投毒那一处 `al <= pcap` 会越界写进紧邻的 `ppj`，但 `ppj` 的投毒紧跟其后
++    //        且覆盖同一段（`ppj` 的投毒长度同为 `al`，而这两个平面都 >= 2048 lane ⇒ 完全覆盖）。
++    //     ② `raw` 3*pblk -> 2*pblk lane（DD==2 档；`rawL`）：`RadiusCsrLoadPts` 单次最多搬 `pblk*DD = 1024` lane。
++    static constexpr int ccap = (DD == 2) ? 1608 : 1736;    // 格数上限（2D C=1600 / 3D C=1728 ⇒ 表容 C+8）
+     static constexpr int pcap = (DD == 2) ? 4096 : 2048;    // 候选池 lane 上限（也是对比批的 lane 预算）
++    static constexpr int pcapZ = (DD == 2) ? 2048 : pcap;   // [v2180] `ppz` lane 上限（DD2 砍半，用量见上）
+     // [v2112] 排池自检可达的最大排序长度：`D=3` 2048 -> 1728（= 3D 格数上界，`RadiusSortCalib` 的
+     //   第三腿本来就是 `nn = 1728`）；`spA/spB` 各需 `2*nmax` 个 float ⇒ 与下面的 `spcap` 联立。
+     static constexpr int nmax = (DD == 2) ? 1024 : 1728;    // [v2045] 排池自检可达的最大排序长度
+     static constexpr int spcap = 2 * nmax;                  // [v2112] `spA/spB` 槽数（nmax 对 x 8 B）
+     static constexpr int qblk = 128;     // P5 每次处理的查询块
+     static constexpr int pblk = 512;     // 点块扫描块大小
+     static constexpr int mskB = 512;     // [v2045] 掩码字节：`w <= pcap <= 4096` lane ⇒ 512 B
++    static constexpr int rawL = (DD == 2) ? 2 * pblk : 3 * pblk;   // [v2180] `raw` lane 上限（见上 ②）
+     static constexpr int oPX = 9 * ccap * 4;                // 9 张 ccap 表之后
+     static constexpr int oPY = oPX + pcap * 4;
+     static constexpr int oPZ = oPY + pcap * 4;
+-    static constexpr int oPJ = oPZ + pcap * 4;
++    static constexpr int oPJ = oPZ + pcapZ * 4;             // [v2180] 紧随 `ppz`（DD2 收窄到 2048 lane）
+     static constexpr int oDD = oPJ + pcap * 4;
+     static constexpr int oTM = oDD + pcap * 4;
+     static constexpr int oMK = oTM + pcap * 4;
+     static constexpr int oHT = oMK + mskB;
+     static constexpr int oQC = oHT + pcap * 4;
+     static constexpr int oQI = oQC + 3 * qblk * 4;
+     static constexpr int oRW = oQI + qblk * 4;
+-    static constexpr int oHV = oRW + 3 * pblk * 4;
++    static constexpr int oHV = oRW + rawL * 4;              // [v2180] `raw` 收窄（DD2 到 2*pblk）
+     static constexpr int oR3 = oHV + 3 * pblk * 2;
+     static constexpr int oSR = oR3 + 2048 * 4;              // sramp（仍留 2048 的间距，`row32` 不缩）
+     static constexpr int oOF = oSR + nmax * 4;              // off8  nmax x int32
+     static constexpr int oSA = oOF + nmax * 4;              // spA   nmax 对 x 8 B
+     static constexpr int oSB = oSA + spcap * 4;             // spB   nmax 对 x 8 B
+-    static constexpr int srampOff = (DD == 2) ?  5120 : oSR;   // DD==2 沿用 `cMy`
+-    static constexpr int off8Off  = (DD == 2) ? 20480 : oOF;   // DD==2 沿用 `qMy`
+-    static constexpr int spAOff   = (DD == 2) ? 180736 : oSA;
+-    static constexpr int spBOff   = (DD == 2) ? 30720 : oSB;   // DD==2 沿用死掉的 cAcc+qAcc
+-    static constexpr int ubEnd    = (DD == 2) ? 188928 : (oSB + spcap * 4);
++    // [v2180] DD==2 的四个别名偏移改由 `ccap` **推导**（v2136 及以前是写死的 5120 / 20480 / 30720 / 180736，
++    //   只对 `ccap == 1280` 成立；`ccap` 一动就会静默指错平面）。
++    static constexpr int srampOff = (DD == 2) ? (1 * ccap * 4) : oSR;   // DD==2 沿用 `cMy`
++    static constexpr int off8Off  = (DD == 2) ? (4 * ccap * 4) : oOF;   // DD==2 沿用 `qMy`
++    static constexpr int spBOff   = (DD == 2) ? (6 * ccap * 4) : oSB;   // DD==2 沿用死掉的 cAcc+qAcc
++    static constexpr int spAOff   = (DD == 2) ? oSR : oSA;
++    static constexpr int ubEnd    = (DD == 2) ? (spAOff + spcap * 4) : (oSB + spcap * 4);
+     LocalTensor<int32_t>  cOff {TPosition::VECCALC, 0 * ccap * 4, ccap};   // 格全局起点（紧排）
+     LocalTensor<int32_t>  cMy  {TPosition::VECCALC, 1 * ccap * 4, ccap};   // 本核在格内起点
+     LocalTensor<int32_t>  cTot {TPosition::VECCALC, 2 * ccap * 4, ccap};   // 格内点数
+     LocalTensor<int32_t>  qOff {TPosition::VECCALC, 3 * ccap * 4, ccap};   // 查询格全局起点
+@@ -3495,17 +3509,17 @@
+     LocalTensor<float>    qAcc {TPosition::VECCALC, 7 * ccap * 4, ccap};   // 查询直方图 / 写指针
+     LocalTensor<float>    hrow {TPosition::VECCALC, 8 * ccap * 4, ccap};   // 本核之前各核计数前缀
+     LocalTensor<float>    ppx  {TPosition::VECCALC, oPX, pcap};            // 池（格主序）
+     LocalTensor<float>    ppy  {TPosition::VECCALC, oPY, pcap};
+-    LocalTensor<float>    ppz  {TPosition::VECCALC, oPZ, pcap};
++    LocalTensor<float>    ppz  {TPosition::VECCALC, oPZ, pcapZ};           // [v2180] DD2 2048 lane
+     LocalTensor<float>    ppj  {TPosition::VECCALC, oPJ, pcap};
+     LocalTensor<float>    dd   {TPosition::VECCALC, oDD, pcap};            // d^2 累加
+     LocalTensor<float>    tmp  {TPosition::VECCALC, oTM, pcap};            // 距离中转 / top-K 选择缓冲
+     LocalTensor<uint8_t>  msk  {TPosition::VECCALC, oMK, mskB};
+     LocalTensor<int32_t>  hits {TPosition::VECCALC, oHT, pcap};            // 命中 j（格主序）
+     LocalTensor<float>    qcb  {TPosition::VECCALC, oQC, 3 * qblk};
+     LocalTensor<float>    qif  {TPosition::VECCALC, oQI, qblk};            // 查询全局号
+-    LocalTensor<float>    raw  {TPosition::VECCALC, oRW, 3 * pblk};
++    LocalTensor<float>    raw  {TPosition::VECCALC, oRW, rawL};            // [v2180] DD2 2*pblk lane
+     LocalTensor<half>     halves{TPosition::VECCALC, oHV, 3 * pblk};
+     // ===== 整行写回缓冲：`row32` 落空闲尾；`row64` = `u.hits` 的 int64 视图 =====
+     LocalTensor<int32_t>  row32{TPosition::VECCALC, oR3, 2048};
+     // ===== 格首排池工作区（DD==2 沿用 cMy/qMy 与死掉的 cAcc+qAcc；DD==3 用下面的专用选址）=====
+@@ -3515,15 +3529,33 @@
+     LocalTensor<float>    spB  {TPosition::VECCALC, spBOff, spcap};
+     LocalTensor<float>    hblk {TPosition::VECCALC, oPX, 8 * 1024};
+     __aicore__ inline LocalTensor<int64_t> row64() const { return hits.template ReinterpretCast<int64_t>(); }
+ };
+-static_assert(RadiusCsrUB<2>::oPX == 46080, "v2045 DD==2 ppx offset must equal v2043");
+-static_assert(RadiusCsrUB<2>::oHT == 144896, "v2045 DD==2 hits offset must equal v2043");
+-static_assert(RadiusCsrUB<2>::oHV == 169472, "v2045 DD==2 halves offset must equal v2043");
+-static_assert(RadiusCsrUB<2>::oR3 == 172544, "v2045 DD==2 row32 offset must equal v2043");
+-static_assert(RadiusCsrUB<2>::ubEnd == 188928, "v2045 DD==2 UB peak must equal v2043");
+-static_assert(RadiusCsrUB<2>::spBOff + 2048 * 4 <= 40960, "v2045 DD==2 spB aliases dead cAcc/qAcc");
+-static_assert(RadiusCsrUB<2>::ubEnd <= 192512, "v2045 DD==2 csr UB end");
++static_assert(RadiusCsrUB<2>::oPX == 57888, "v2180 DD==2 ppx offset (= 9*1608*4)");
++static_assert(RadiusCsrUB<2>::oPJ == 98848, "v2180 DD==2 ppj offset (ppz 收窄到 2048 lane)");
++static_assert(RadiusCsrUB<2>::oHT == 148512, "v2180 DD==2 hits offset");
++static_assert(RadiusCsrUB<2>::oHV == 171040, "v2180 DD==2 halves offset (raw 收窄到 2*pblk)");
++static_assert(RadiusCsrUB<2>::oR3 == 174112, "v2180 DD==2 row32 offset");
++static_assert(RadiusCsrUB<2>::ubEnd == 190496, "v2180 DD==2 UB peak");
++static_assert(RadiusCsrUB<2>::ubEnd <= 192512, "v2180 DD==2 csr UB end (margin 2016 B)");
++static_assert(RadiusCsrUB<2>::ccap >= 1601, "v2180 DD==2 C=1600 + offT[C] must fit the 9 ccap tables");
++static_assert(RadiusCsrUB<2>::spBOff + RadiusCsrUB<2>::spcap * 4 <= 8 * RadiusCsrUB<2>::ccap * 4,
++              "v2180 DD==2 spB aliases dead cAcc/qAcc (both inside tables 6/7)");
++static_assert(RadiusCsrUB<2>::srampOff == 1 * RadiusCsrUB<2>::ccap * 4 &&
++              RadiusCsrUB<2>::off8Off == 4 * RadiusCsrUB<2>::ccap * 4 &&
++              RadiusCsrUB<2>::spBOff == 6 * RadiusCsrUB<2>::ccap * 4,
++              "v2180 DD==2 alias offsets must stay table-aligned");
++static_assert(RadiusCsrUB<2>::oPZ + RadiusCsrUB<2>::pcapZ * 4 == RadiusCsrUB<2>::oPJ,
++              "v2180 DD==2 ppz must sit immediately before ppj (poison cascade)");
++static_assert(RadiusCsrUB<2>::oPX + 8 * 1024 * 4 <= RadiusCsrUB<2>::oPZ,
++              "v2180 DD==2 hblk aliases ppx+ppy only");
++static_assert((RadiusCsrUB<2>::oPX % 32) == 0 && (RadiusCsrUB<2>::oPJ % 32) == 0 &&
++              (RadiusCsrUB<2>::oHT % 32) == 0 && (RadiusCsrUB<2>::oQC % 32) == 0 &&
++              (RadiusCsrUB<2>::oRW % 32) == 0 && (RadiusCsrUB<2>::oHV % 32) == 0 &&
++              (RadiusCsrUB<2>::oR3 % 32) == 0, "v2180 DD==2 plane bases 32 B aligned (AGENTS 4.1)");
++static_assert((RadiusCsrUB<2>::srampOff % 32) == 0 && (RadiusCsrUB<2>::off8Off % 32) == 0 &&
++              (RadiusCsrUB<2>::spBOff % 32) == 0 && (RadiusCsrUB<2>::spAOff % 32) == 0,
++              "v2180 DD==2 sort-workspace bases 32 B aligned");
+ static_assert(RadiusCsrUB<3>::ubEnd <= 188 * 1024, "v2045 RadiusCsrUB<3> peak must be <= 188 KB");
+ static_assert(RadiusCsrUB<3>::oSR >= RadiusCsrUB<3>::oR3 + 2048 * 4, "v2045 DD==3 sramp clear of row32");
+ static_assert(RadiusCsrUB<3>::oOF >= RadiusCsrUB<3>::oSR + RadiusCsrUB<3>::nmax * 4, "v2112 DD==3 off8 clear of sramp");
+ static_assert(RadiusCsrUB<3>::oSA >= RadiusCsrUB<3>::oOF + RadiusCsrUB<3>::nmax * 4, "v2112 DD==3 spA clear of off8");
+@@ -3991,8 +4023,10 @@
+     int32_t G = (DD == 2) ? 32 : 10;                              // 运行期（父包为 constexpr 32 / 10）
+     int32_t C = (DD == 2) ? 1024 : 1000;                          // 运行期（父包为 constexpr 1024 / 1000）
+     bool hInO1 = false;
+     int32_t qInO0 = (DD == 2) ? 4 : 5;           // [v2121 C6-2] o0 中放置的查询平面数（仅 kW && !kScal 可拆分到 o1）                                           // H 组是否搬到 o1
++    // [v2180] `G=40 / C=1600` 候选的**容量**预判（在下面 DD==2 分支里赋值；还要再过阶段-1.5 的 span 闸）
++    bool g40Fit = false;
+     {
+         const uint64_t gO = (uint64_t)m * (uint64_t)kk * 8ull;    // 每半输出区字节数
+         if ((DD == 2) && (kk <= 64)) {
+             //   [v2114] 三态搜索，顺序 = 先零代价（垫存区），再大网格，最后无垫存区：
+@@ -4052,8 +4086,21 @@
+                     }
+                 }
+             }
+             if (!picked) { return false; }                        // 判据与核号无关 ⇒ 40 核一致回退
++            // ===== [v2180 · 唯一变量] `G=40 / Cp=1600` 的**容量**账（不改上面已选中的任何值）=====
++            //   容量式与上面的内层循环逐字同形，只把 `cp` 固定成 1600、并**沿用**本核已选中的
++            //   `(hInO1, qInO0, stB)` 三元组 ⇒ 只要装得下，换 C=1600 就不必改动 o0/o1 的分区方式
++            //   （这正是「一个变体只改一件事」的要求：G 变了，输出两半的布局逻辑一个字没变）。
++            //   装不下就 `g40Fit=false` ⇒ 该形状走父包的 G/C，与 v2136 逐位相同。
++            {
++                const int32_t cp40 = 1600;
++                const uint64_t hB40 = 40ull * 8ull * 4ull + 2ull * 40ull * (uint64_t)cp40 * 4ull;
++                const uint64_t plA40 = f16s ? (2ull * pHB + pSE) : ((uint64_t)npA * pSE);
++                const uint64_t a0 = (uint64_t)qInO0 * qStep + plA40 + (hInO1 ? 0ull : hB40) + stB;
++                const uint64_t a1 = (hInO1 ? hB40 : 0ull) + (uint64_t)((int32_t)nqA - qInO0) * qStep;
++                g40Fit = (a0 + 32ull <= gO) && (a1 + 32ull <= gO);
++            }
+         } else if (DD == 3) {
+             // ===== [v2112 · 变量 2a] `D=3` 档格数容量自适应：先试 `C = 1728`（`G = 12`），
+             //   装不下再退回父包的 `C = 1000`（`G = 10`）；两条都装不下 ⇒ 与父包同式的 fail-closed。
+             //   **判据只读 n / m / k（与 `bid` 无关）⇒ 40 核必然一致**，退回档与父包逐位等价。
+@@ -4072,8 +4119,149 @@
+             if (a0 + 32ull > gO) { return false; }                // 与父包同式（k > 64 等兜底分支）
+         }
+     }
+     static_assert(((DD == 2) ? 1024 : 1000) <= RadiusCsrUB<DD>::ccap, "v2013 csr cell count fits");
++    static_assert(((DD == 2) ? 1600 : 1000) <= RadiusCsrUB<DD>::ccap, "v2180 csr cell count fits (C=1600)");
++    // ===== [v2180 · 唯一变量] 平面布局（`histB` / 各平面偏移 / `GlobalTensor` 绑定）**下移到阶段 1.5 之后** =====
++    //   原因：`G=40` 的采纳闸要读 40 核全局 bbox 的 span（阶段 1.5 才算得出来），而 `C` 同时决定
++    //   `histB` 与全部平面偏移 ⇒ 必须在最后一次改写 G/C 之后再算布局。
++    //   这一块**没有任何 GM 访存**（只有 `SetGlobalBuffer` 与常量算术）⇒ 下移不改变任何一次访存，
++    //   也不改变任何一条依赖链；阶段 1 只用到 `gBB`（偏移恒 0 = `bH+0`）与 `u.raw/u.halves/u.hrow`。
++    RadiusCsrUB<DD> u;
++    const float INF = 3.402823466e38f;
++    const float POISON = 1.0e30f;
++    __gm__ uint8_t *b0 = reinterpret_cast<__gm__ uint8_t *>(a.o0);
++    __gm__ uint8_t *b1 = reinterpret_cast<__gm__ uint8_t *>(a.o1);
++    // [v2102] H 组（bbox + 2 张直方图）的落点：fp16 档搬到 `o1`（第 3 阶段后即死；`sync#3` 保证 40 核
++    //   都读完它才可能有核写 `o1` 行），其余档仍在 `o0`（与父包逐字一致）。
++    //   [v2180] `hInO1` 在容量搜索里就定死了，`G=40` 的采纳**不改它**（容量账沿用同一三元组）⇒ 阶段 1 的落点安全。
++    __gm__ uint8_t *bH = hInO1 ? b1 : b0;
++    GlobalTensor<float> gBB, gPH, gQH, gSX, gSY, gSZ, gSJ, gQX, gQY, gQZ, gQJ, gCN;
++    GlobalTensor<float> gHO, gHC;
++    GlobalTensor<int64_t> gO0, gO1;
++    GlobalTensor<int32_t> gST;
++    gBB.SetGlobalBuffer(reinterpret_cast<__gm__ float *>(bH));
++    gO0.SetGlobalBuffer(a.o0);
++    gO1.SetGlobalBuffer(a.o1);
++    DataCopyPadExtParams<float> padF = {false, 0, 0, 0.0f};
++    DataCopyPadExtParams<int32_t> padI = {false, 0, 0, 0};   // [v2066] kW staging 回读（int32 域）
++
++    // ================= 阶段 1：本核点集 bbox（**8 段 × 16 点抽样**）→ bbox[bid] → sync#1 =================
++    float mnx = INF, mny = INF, mnz = INF, mxx = -INF, mxy = -INF, mxz = -INF;
++    for (int32_t b8 = 0; b8 < 8; ++b8) {
++        int64_t st = p0 + ((((int64_t)npt * (int64_t)b8) / 8LL) & ~(int64_t)15);
++        //   [v2114] n < 640 => npt < 16 时父包「尾段不足 16 点就跳过」会让 8 段全跳 => bbox 恒 ±INF
++        //   => 阶段 2 判 bad => 40 核一致回退 => c6 在 n in [256,640) 永远进不来。改成取全局尾部 16 点；
++        //   n >= 640 的形状上行为与父包逐位相同（那些核本来就不会被跳过）。
++        if (p1 - st < 16) { st = (n >= (int64_t)16) ? (n - (int64_t)16) : (int64_t)0; }
++        if (st + 16 > n || st < 0) { continue; }      // 仅 n < 16 的退化形状（判题不存在）仍跳过
++        RadiusCsrLoadPts<DD, FP16>(u.raw, u.halves, a.x, st, 16);
++        for (int32_t t = 0; t < 16; ++t) {
++            const float vx = u.raw.GetValue((uint32_t)(t * DD + 0));
++            const float vy = u.raw.GetValue((uint32_t)(t * DD + 1));
++            if (vx < mnx) { mnx = vx; }
++            if (vx > mxx) { mxx = vx; }
++            if (vy < mny) { mny = vy; }
++            if (vy > mxy) { mxy = vy; }
++            if (DD == 3) {
++                const float vz = u.raw.GetValue((uint32_t)(t * DD + 2));
++                if (vz < mnz) { mnz = vz; }
++                if (vz > mxz) { mxz = vz; }
++            }
++        }
++    }
++    u.raw.SetValue(0u, mnx); u.raw.SetValue(1u, mxx);
++    u.raw.SetValue(2u, mny); u.raw.SetValue(3u, mxy);
++    u.raw.SetValue(4u, mnz); u.raw.SetValue(5u, mxz);
++    u.raw.SetValue(6u, 0.0f); u.raw.SetValue(7u, 0.0f);
++    PipeBarrier<PIPE_ALL>();
++    DataCopyPad(gBB[(uint32_t)(a.bid * 8)], u.raw, {1u, 32u, 0u, 0u, 0u});
++    PipeBarrier<PIPE_ALL>();
++    syncAll();                                   // #1
++
++    DataCopyPad(u.hrow, gBB, {1u, (uint32_t)(40u * 32u), 0u, 0u, 0u}, padF);
++    PipeBarrier<PIPE_ALL>();
++    float gmn[3]; float gmx[3];
++    gmn[0] = INF; gmn[1] = INF; gmn[2] = INF;
++    gmx[0] = -INF; gmx[1] = -INF; gmx[2] = -INF;
++    for (int32_t r = 0; r < 40; ++r) {
++        for (int32_t d = 0; d < DD; ++d) {
++            const float lo = u.hrow.GetValue((uint32_t)(r * 8 + 2 * d));
++            const float hi = u.hrow.GetValue((uint32_t)(r * 8 + 2 * d + 1));
++            if (lo > hi) { continue; }               // 空核的哨兵行
++            if (lo < gmn[d]) { gmn[d] = lo; }
++            if (hi > gmx[d]) { gmx[d] = hi; }
++        }
++    }
++    if (DD == 2) { gmn[2] = 0.0f; gmx[2] = 0.0f; }   // D=2 的第 3 维不参与网格
++
++    // ===== [v2180 · 唯一变量] `G=40` 的采纳闸 = 形状闸 ∧ 收益闸 ∧ 容量闸，三条同时成立才换 G =====
++    //   ① 形状闸（c1/c2/c3/c5/c6/c7/c8 **结构性**碰不到，不靠读数、不靠白名单）：
++    //        `DD==2`    —— c5 是 D=3；
++    //        `!FP16`    —— c3/c7/c8 是 fp16；它们的 `Gs` 由 v2118「池水位 9n/Gs²≈9k」阶梯独立选
++    //                      （实测本 fixture 下落到 Gs=16），覆盖它等于改掉 c3 的唯一变量；
++    //        `!kW`      —— c6 是 k%8≠0（且 c6 的 n<8192，下面那条 n 闸也拦）；
++    //        `!a.seg`   —— c2/c8 是多批，本函数只服务单批 CSR 路径；
++    //        `m >= 4096`—— c1 的 m=75、c2/c8 的 m≈20：1600 格的**每格固定开销**会把它们摊爆
++    //                      （1.56× 格数 × 每格 0.05 条查询），这是收益序的粗闸；
++    //        `n >= 8192`—— 点太少时更细的格没有东西可分。
++    //   ② 收益闸（可证）：对每个维 d 都有 `span_d > 40*r`
++    //     ⇔ 下面那条 `c = max(span/G, r)` 在 G=40 与 G=32 两个档上**都没有被 r 夹住**
++    //     ⇒ 有效格边分别是 `span/40` 与 `span/32`，两档的 `gn` 都取满（40 / 32）
++    //     ⇒ 每格 3×3 邻域点数 `used ∝ 1/G²`，40 格必然是 32 格的 (32/40)² = 64%（模型 −36%）。
++    //     反过来 `span_d <= 40*r`（全是 r 夹住 ⇒ 两档格边都等于 r）时 40 格只是把每格的点切碎，
++    //     `used` 不变而格数 ×1.56 ⇒ 纯亏，本式**不采纳**。
++    //   ③ 容量闸 `g40Fit`：4 个查询平面 + 40 行直方图（40*8*4 B/核）+ 2 张 `40*C*4 B` 格表
++    //      在阶段 0 用**本次实际选中的** (hInO1,qInO0,stB) 探过仍放得下（见 L4029 起的探针）。
++    //   ⚠️ 三条闸只读 `gmn/gmx`（阶段 1.5 由 40 行 bbox 折出来的**全局**量）、`a.r`、形状常量
++    //     ⇒ 40 核必然一致，不会出现跨核 G 不同的撕裂。
++    //   ⚠️ 采纳与否只影响「格边/格数」，不影响任何判据语义：`c >= r` 是邻域正确性的唯一条件，两档都满足。
++    if (g40Fit && (DD == 2) && (!FP16) && (!kW) && (!a.seg) &&
++        (a.m >= 4096) && (a.n >= 8192)) {
++        bool ref40 = true;
++        for (int32_t d = 0; d < DD; ++d) {
++            const float spanD = gmx[d] - gmn[d];
++            if (!(spanD > 40.0f * a.r)) { ref40 = false; }
++        }
++        if (ref40) { G = 40; C = 1600; }
++    }
++#ifdef RADIUS_PROBE
++    RadiusProbeHook(24, G);              // [v2180] 采纳后的 G（32 = 未采纳 G=40）
++#endif
++
++    float cs[3]; float iv[3]; int32_t gn[3];
++    bool bad = false;
++    for (int32_t d = 0; d < DD; ++d) {
++        const float span = gmx[d] - gmn[d];
++        float c = span / (float)G;
++        if (!(c > a.r)) { c = a.r; }
++        cs[d] = c;
++        iv[d] = 1.0f / c;
++        const float g = span * iv[d];
++        int32_t gg = (int32_t)g;
++        if ((float)gg < g) { ++gg; }
++        if (gg > G) { gg = G; }
++        if (gg < 1) { gg = 1; }
++        gn[d] = gg;
++        if (!(span > 0.0f) || gg <= 2) { bad = true; }
++    }
++    if (DD == 2) { gn[2] = 1; cs[2] = 1.0f; iv[2] = 1.0f; }   // 只在 D=2 时占位，D=3 保留真网格
++    PipeBarrier<PIPE_ALL>();
++    syncAll();                                    // #1b
++    if (bad) { return false; }                    // 退化网格：40 核一致回退
++    const int32_t gx = gn[0], gy = gn[1], gz = gn[2];
++    const int32_t gxy = gx * gy;
++    bool useHalo = haloG;
++    int32_t gxa = 0, gyp = 0, gp = 0;
++    if (useHalo) {
++        gxa = (gx + 9) & ~7;                       // >= gx+2
++        gyp = gy + 2;
++        gp = gxa * gyp;
++        if (gp > HALO_GP) { useHalo = false; gxa = 0; gyp = 0; gp = 0; }
++    }
++
++    // ===== [v2180] 平面布局（原在容量搜索之后；因 G=40 采纳闸要等阶段 1.5 的 span ⇒ 下移到这里）=====
++    //   与 v2136 的公式逐字同形，只有 `C` 可能已经是 1600。
+     const uint64_t histB = 40ull * (uint64_t)C * 4ull;
+     const uint64_t phOff = 40ull * 8ull * 4ull;   // 40 行 bbox 缓冲之后（两种落点同偏移）
+     const uint64_t qhOff = phOff + histB;
+     uint64_t o = hInO1 ? 0ull : (phOff + 2ull * histB);   // H 组在 o1 ⇒ o0 平面从 0 起
+@@ -4097,17 +4285,8 @@
+ #ifdef RADIUS_PROBE
+     RadiusProbeHook(14, G);                       // [v2102] 本核选中的网格边 Gs
+     RadiusProbeHook(15, C);                       // [v2102] 本核选中的格数上界 Cp
+ #endif
+-
+-    RadiusCsrUB<DD> u;
+-    const float INF = 3.402823466e38f;
+-    const float POISON = 1.0e30f;
+-    __gm__ uint8_t *b0 = reinterpret_cast<__gm__ uint8_t *>(a.o0);
+-    __gm__ uint8_t *b1 = reinterpret_cast<__gm__ uint8_t *>(a.o1);
+-    // [v2102] H 组（bbox + 2 张直方图）的落点：fp16 档搬到 `o1`（第 3 阶段后即死；`sync#3` 保证 40 核
+-    //   都读完它才可能有核写 `o1` 行），其余档仍在 `o0`（与父包逐字一致）。
+-    __gm__ uint8_t *bH = hInO1 ? b1 : b0;
+     __gm__ half *hSX = reinterpret_cast<__gm__ half *>(b0 + sxOff);   // [v2102] fp16 档：X/Y 面按 half 存
+     __gm__ half *hSY = reinterpret_cast<__gm__ half *>(b0 + syOff);
+     __gm__ float *pSX = reinterpret_cast<__gm__ float *>(b0 + sxOff);
+     __gm__ float *pSY = reinterpret_cast<__gm__ float *>(b0 + syOff);
+@@ -4117,105 +4296,16 @@
+     __gm__ float *pQY = reinterpret_cast<__gm__ float *>((qyInO1 ? b1 : b0) + qyOff);
+     __gm__ float *pQZ = reinterpret_cast<__gm__ float *>(b0 + qzOff);
+     __gm__ float *pQJ = reinterpret_cast<__gm__ float *>((qjInO1 ? b1 : b0) + qjOff);
+     __gm__ float *pCN = reinterpret_cast<__gm__ float *>((cnInO1 ? b1 : b0) + cnOff);
+-    GlobalTensor<float> gBB, gPH, gQH, gSX, gSY, gSZ, gSJ, gQX, gQY, gQZ, gQJ, gCN;
+-    gBB.SetGlobalBuffer(reinterpret_cast<__gm__ float *>(bH));
+     gPH.SetGlobalBuffer(reinterpret_cast<__gm__ float *>(bH + phOff));
+     gQH.SetGlobalBuffer(reinterpret_cast<__gm__ float *>(bH + qhOff));
+     gSX.SetGlobalBuffer(pSX); gSY.SetGlobalBuffer(pSY); gSZ.SetGlobalBuffer(pSZ); gSJ.SetGlobalBuffer(pSJ);
+     gQX.SetGlobalBuffer(pQX); gQY.SetGlobalBuffer(pQY); gQZ.SetGlobalBuffer(pQZ); gQJ.SetGlobalBuffer(pQJ);
+     gCN.SetGlobalBuffer(pCN);
+-    GlobalTensor<float> gHO, gHC;
+     gHO.SetGlobalBuffer(reinterpret_cast<__gm__ float *>(b0 + hoOff));
+     gHC.SetGlobalBuffer(reinterpret_cast<__gm__ float *>(b0 + hcOff));
+-    GlobalTensor<int64_t> gO0, gO1;
+-    gO0.SetGlobalBuffer(a.o0);
+-    gO1.SetGlobalBuffer(a.o1);
+-    GlobalTensor<int32_t> gST;
+     gST.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t *>(b0 + stOff));
+-    DataCopyPadExtParams<float> padF = {false, 0, 0, 0.0f};
+-    DataCopyPadExtParams<int32_t> padI = {false, 0, 0, 0};   // [v2066] kW staging 回读（int32 域）
+-
+-    // ================= 阶段 1：本核点集 bbox（**8 段 × 16 点抽样**）→ bbox[bid] → sync#1 =================
+-    float mnx = INF, mny = INF, mnz = INF, mxx = -INF, mxy = -INF, mxz = -INF;
+-    for (int32_t b8 = 0; b8 < 8; ++b8) {
+-        int64_t st = p0 + ((((int64_t)npt * (int64_t)b8) / 8LL) & ~(int64_t)15);
+-        //   [v2114] n < 640 => npt < 16 时父包「尾段不足 16 点就跳过」会让 8 段全跳 => bbox 恒 ±INF
+-        //   => 阶段 2 判 bad => 40 核一致回退 => c6 在 n in [256,640) 永远进不来。改成取全局尾部 16 点；
+-        //   n >= 640 的形状上行为与父包逐位相同（那些核本来就不会被跳过）。
+-        if (p1 - st < 16) { st = (n >= (int64_t)16) ? (n - (int64_t)16) : (int64_t)0; }
+-        if (st + 16 > n || st < 0) { continue; }      // 仅 n < 16 的退化形状（判题不存在）仍跳过
+-        RadiusCsrLoadPts<DD, FP16>(u.raw, u.halves, a.x, st, 16);
+-        for (int32_t t = 0; t < 16; ++t) {
+-            const float vx = u.raw.GetValue((uint32_t)(t * DD + 0));
+-            const float vy = u.raw.GetValue((uint32_t)(t * DD + 1));
+-            if (vx < mnx) { mnx = vx; }
+-            if (vx > mxx) { mxx = vx; }
+-            if (vy < mny) { mny = vy; }
+-            if (vy > mxy) { mxy = vy; }
+-            if (DD == 3) {
+-                const float vz = u.raw.GetValue((uint32_t)(t * DD + 2));
+-                if (vz < mnz) { mnz = vz; }
+-                if (vz > mxz) { mxz = vz; }
+-            }
+-        }
+-    }
+-    u.raw.SetValue(0u, mnx); u.raw.SetValue(1u, mxx);
+-    u.raw.SetValue(2u, mny); u.raw.SetValue(3u, mxy);
+-    u.raw.SetValue(4u, mnz); u.raw.SetValue(5u, mxz);
+-    u.raw.SetValue(6u, 0.0f); u.raw.SetValue(7u, 0.0f);
+-    PipeBarrier<PIPE_ALL>();
+-    DataCopyPad(gBB[(uint32_t)(a.bid * 8)], u.raw, {1u, 32u, 0u, 0u, 0u});
+-    PipeBarrier<PIPE_ALL>();
+-    syncAll();                                   // #1
+-
+-    DataCopyPad(u.hrow, gBB, {1u, (uint32_t)(40u * 32u), 0u, 0u, 0u}, padF);
+-    PipeBarrier<PIPE_ALL>();
+-    float gmn[3]; float gmx[3];
+-    gmn[0] = INF; gmn[1] = INF; gmn[2] = INF;
+-    gmx[0] = -INF; gmx[1] = -INF; gmx[2] = -INF;
+-    for (int32_t r = 0; r < 40; ++r) {
+-        for (int32_t d = 0; d < DD; ++d) {
+-            const float lo = u.hrow.GetValue((uint32_t)(r * 8 + 2 * d));
+-            const float hi = u.hrow.GetValue((uint32_t)(r * 8 + 2 * d + 1));
+-            if (lo > hi) { continue; }               // 空核的哨兵行
+-            if (lo < gmn[d]) { gmn[d] = lo; }
+-            if (hi > gmx[d]) { gmx[d] = hi; }
+-        }
+-    }
+-    if (DD == 2) { gmn[2] = 0.0f; gmx[2] = 0.0f; }   // D=2 的第 3 维不参与网格
+-
+-    float cs[3]; float iv[3]; int32_t gn[3];
+-    bool bad = false;
+-    for (int32_t d = 0; d < DD; ++d) {
+-        const float span = gmx[d] - gmn[d];
+-        float c = span / (float)G;
+-        if (!(c > a.r)) { c = a.r; }
+-        cs[d] = c;
+-        iv[d] = 1.0f / c;
+-        const float g = span * iv[d];
+-        int32_t gg = (int32_t)g;
+-        if ((float)gg < g) { ++gg; }
+-        if (gg > G) { gg = G; }
+-        if (gg < 1) { gg = 1; }
+-        gn[d] = gg;
+-        if (!(span > 0.0f) || gg <= 2) { bad = true; }
+-    }
+-    if (DD == 2) { gn[2] = 1; cs[2] = 1.0f; iv[2] = 1.0f; }   // 只在 D=2 时占位，D=3 保留真网格
+-    PipeBarrier<PIPE_ALL>();
+-    syncAll();                                    // #1b
+-    if (bad) { return false; }                    // 退化网格：40 核一致回退
+-    const int32_t gx = gn[0], gy = gn[1], gz = gn[2];
+-    const int32_t gxy = gx * gy;
+-    bool useHalo = haloG;
+-    int32_t gxa = 0, gyp = 0, gp = 0;
+-    if (useHalo) {
+-        gxa = (gx + 9) & ~7;                       // >= gx+2
+-        gyp = gy + 2;
+-        gp = gxa * gyp;
+-        if (gp > HALO_GP) { useHalo = false; gxa = 0; gyp = 0; gp = 0; }
+-    }
+ 
+     // ===== [v2060] 阶段 2/4 的向量工作区（UB 零增长；逐条生命周期论证见 NOTES.md §3）=====
+     LocalTensor<int32_t> cidP = u.dd.template ReinterpretCast<int32_t>();
+     const int32_t cidBase = useHalo ? ((gp + 7) & ~7) : 0;      // 阶段 3 坡道占 [0, cidBase)
+@@ -4817,8 +4907,12 @@
+                 if (TbB > 16) { TbB = 16; }              // [v2091 · QBT] 4 → 16：`as=256` 时刚好填满 pcap=4096
+                 if (TbB < 1) { TbB = 1; }
+                 int32_t rowBo = (int32_t)(((int32_t)RadiusCsrUB<DD>::pcap / 2) / kk8);
+                 if (rowBo < 1) { rowBo = 1; }
++#ifdef RADIUS_PROBE
++                RadiusProbeHook(25, as);                 // [v2180] 本格池批步长 as = ceil256(al)
++                RadiusProbeHook(26, TbB);                // [v2180] 本格池批上界 TbB = pcap/as (<=16)
++#endif
+                 LocalTensor<float> dB = u.dd;
+                 LocalTensor<float> tB = u.tmp;
+                 int32_t q = 0;
+                 while (q < qm) {

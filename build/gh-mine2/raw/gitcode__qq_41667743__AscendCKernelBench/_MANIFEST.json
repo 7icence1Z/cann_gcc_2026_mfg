@@ -1,0 +1,1451 @@
+{
+ "ref": "main",
+ "kept": 361,
+ "bytes": 498693,
+ "items": [
+  {
+   "path": "ascend_op_projects/CppExtension/csrc/op.cpp",
+   "cached": 753
+  },
+  {
+   "path": "ascend_op_projects/CppExtension/csrc/pytorch_npu_helper.hpp",
+   "cached": 27523
+  },
+  {
+   "path": "ascend_op_projects/CppExtension/build_and_run.sh",
+   "cached": 844
+  },
+  {
+   "path": "ascend_op_projects/CppExtension/setup.py",
+   "cached": 897
+  },
+  {
+   "path": "backends/ascendc_backend.py",
+   "cached": 1704
+  },
+  {
+   "path": "backends/backend_registry.py",
+   "cached": 633
+  },
+  {
+   "path": "prompt_generators/__init__.py",
+   "cached": 657
+  },
+  {
+   "path": "prompt_generators/ascendc_anti_hack.py",
+   "cached": 1321
+  },
+  {
+   "path": "prompt_generators/ascendc_selected_shot.py",
+   "cached": 647
+  },
+  {
+   "path": "prompt_generators/prompt_registry.py",
+   "cached": 351
+  },
+  {
+   "path": "prompt_generators/prompt_utils.py",
+   "cached": 16256
+  },
+  {
+   "path": "prompts/ascendc_new_model_add.py",
+   "cached": 12234
+  },
+  {
+   "path": "prompts/ascendc_new_model_layer_norm.py",
+   "cached": 12640
+  },
+  {
+   "path": "prompts/ascendc_new_model_leaky_relu.py",
+   "cached": 8690
+  },
+  {
+   "path": "prompts/ascendc_new_model_matmul_add.py",
+   "cached": 10466
+  },
+  {
+   "path": "prompts/ascendc_new_model_mse_loss.py",
+   "cached": 10290
+  },
+  {
+   "path": "prompts/ascendc_new_model_reduce_sum.py",
+   "cached": 10061
+  },
+  {
+   "path": "prompts/cuda_model_add.py",
+   "cached": 510
+  },
+  {
+   "path": "prompts/cuda_model_layer_norm.py",
+   "cached": 1083
+  },
+  {
+   "path": "prompts/cuda_model_leaky_relu.py",
+   "cached": 490
+  },
+  {
+   "path": "prompts/cuda_model_matmul_add.py",
+   "cached": 455
+  },
+  {
+   "path": "prompts/cuda_model_mse_loss.py",
+   "cached": 558
+  },
+  {
+   "path": "prompts/cuda_model_reduce_sum.py",
+   "cached": 390
+  },
+  {
+   "path": "prompts/progress_template.md",
+   "cached": 6311
+  },
+  {
+   "path": "reference/activation/elu.py",
+   "cached": 969
+  },
+  {
+   "path": "reference/activation/gelu.py",
+   "cached": 721
+  },
+  {
+   "path": "reference/activation/hardsigmoid.py",
+   "cached": 749
+  },
+  {
+   "path": "reference/activation/hardtanh.py",
+   "cached": 776
+  },
+  {
+   "path": "reference/activation/leaky_relu.py",
+   "cached": 1045
+  },
+  {
+   "path": "reference/activation/log_softmax.py",
+   "cached": 797
+  },
+  {
+   "path": "reference/activation/min_gpt_new_gelu.py",
+   "cached": 716
+  },
+  {
+   "path": "reference/activation/relu.py",
+   "cached": 707
+  },
+  {
+   "path": "reference/activation/selu.py",
+   "cached": 711
+  },
+  {
+   "path": "reference/activation/sigmoid.py",
+   "cached": 719
+  },
+  {
+   "path": "reference/activation/softmax.py",
+   "cached": 749
+  },
+  {
+   "path": "reference/activation/softplus.py",
+   "cached": 737
+  },
+  {
+   "path": "reference/activation/softsign.py",
+   "cached": 728
+  },
+  {
+   "path": "reference/activation/swish.py",
+   "cached": 717
+  },
+  {
+   "path": "reference/activation/tanh.py",
+   "cached": 707
+  },
+  {
+   "path": "reference/arch/alexnet.py",
+   "cached": 2837
+  },
+  {
+   "path": "reference/arch/convolutional_vision_transformer.py",
+   "cached": 2755
+  },
+  {
+   "path": "reference/arch/deep_narrow_mlp.py",
+   "cached": 1339
+  },
+  {
+   "path": "reference/arch/densenet121.py",
+   "cached": 4838
+  },
+  {
+   "path": "reference/arch/densenet121_dense_block.py",
+   "cached": 1799
+  },
+  {
+   "path": "reference/arch/densenet121_transition_layer.py",
+   "cached": 1146
+  },
+  {
+   "path": "reference/arch/densenet201.py",
+   "cached": 4838
+  },
+  {
+   "path": "reference/arch/efficientnet_b0.py",
+   "cached": 4855
+  },
+  {
+   "path": "reference/arch/efficientnet_b1.py",
+   "cached": 3119
+  },
+  {
+   "path": "reference/arch/efficientnet_b2.py",
+   "cached": 3754
+  },
+  {
+   "path": "reference/arch/efficientnet_mb_conv.py",
+   "cached": 2303
+  },
+  {
+   "path": "reference/arch/googlenet_inception_module.py",
+   "cached": 2412
+  },
+  {
+   "path": "reference/arch/googlenet_inception_v1.py",
+   "cached": 4625
+  },
+  {
+   "path": "reference/arch/gru.py",
+   "cached": 1886
+  },
+  {
+   "path": "reference/arch/gru_bidirectional_hidden.py",
+   "cached": 1884
+  },
+  {
+   "path": "reference/arch/gru_birectional.py",
+   "cached": 1960
+  },
+  {
+   "path": "reference/arch/gru_hidden.py",
+   "cached": 1883
+  },
+  {
+   "path": "reference/arch/lenet5.py",
+   "cached": 1932
+  },
+  {
+   "path": "reference/arch/lstm.py",
+   "cached": 2119
+  },
+  {
+   "path": "reference/arch/lstm_bidirectional.py",
+   "cached": 1910
+  },
+  {
+   "path": "reference/arch/lstm_cn.py",
+   "cached": 1922
+  },
+  {
+   "path": "reference/arch/lstm_hn.py",
+   "cached": 1920
+  },
+  {
+   "path": "reference/arch/mamba_return_final_state.py",
+   "cached": 3474
+  },
+  {
+   "path": "reference/arch/mamba_return_y.py",
+   "cached": 3859
+  },
+  {
+   "path": "reference/arch/min_gpt_causal_attention.py",
+   "cached": 2614
+  },
+  {
+   "path": "reference/arch/mini_gpt_block.py",
+   "cached": 3887
+  },
+  {
+   "path": "reference/arch/mlp.py",
+   "cached": 1270
+  },
+  {
+   "path": "reference/arch/mobilenet_v1.py",
+   "cached": 2673
+  },
+  {
+   "path": "reference/arch/mobilenet_v2.py",
+   "cached": 4427
+  },
+  {
+   "path": "reference/arch/net_vlad_no_ghost_clusters.py",
+   "cached": 3483
+  },
+  {
+   "path": "reference/arch/net_vlad_with_ghost_clusters.py",
+   "cached": 3484
+  },
+  {
+   "path": "reference/arch/regnet.py",
+   "cached": 2688
+  },
+  {
+   "path": "reference/arch/relu_self_attention.py",
+   "cached": 2842
+  },
+  {
+   "path": "reference/arch/resnet101.py",
+   "cached": 4203
+  },
+  {
+   "path": "reference/arch/resnet18.py",
+   "cached": 3705
+  },
+  {
+   "path": "reference/arch/resnet_basic_block.py",
+   "cached": 1860
+  },
+  {
+   "path": "reference/arch/shallow_wide_mlp.py",
+   "cached": 1309
+  },
+  {
+   "path": "reference/arch/shufflenet.py",
+   "cached": 5946
+  },
+  {
+   "path": "reference/arch/shufflenet_unit.py",
+   "cached": 3352
+  },
+  {
+   "path": "reference/arch/squeeze_net.py",
+   "cached": 3082
+  },
+  {
+   "path": "reference/arch/squeeze_net_fire_module.py",
+   "cached": 1845
+  },
+  {
+   "path": "reference/arch/swin_mlp.py",
+   "cached": 15937
+  },
+  {
+   "path": "reference/arch/swintransformer_v2.py",
+   "cached": 23170
+  },
+  {
+   "path": "reference/arch/unet_softmax.py",
+   "cached": 3377
+  },
+  {
+   "path": "reference/arch/vanilla_rnn.py",
+   "cached": 2005
+  },
+  {
+   "path": "reference/arch/vanilla_rnn_hidden.py",
+   "cached": 2062
+  },
+  {
+   "path": "reference/arch/vgg16.py",
+   "cached": 2963
+  },
+  {
+   "path": "reference/arch/vgg19.py",
+   "cached": 3168
+  },
+  {
+   "path": "reference/arch/vision_attention.py",
+   "cached": 1256
+  },
+  {
+   "path": "reference/arch/vision_transformer.py",
+   "cached": 3086
+  },
+  {
+   "path": "reference/attention/causal_attention.py",
+   "cached": 1140
+  },
+  {
+   "path": "reference/attention/cross_attention.py",
+   "cached": 615
+  },
+  {
+   "path": "reference/attention/cross_modal_attention.py",
+   "cached": 823
+  },
+  {
+   "path": "reference/attention/group_query_attention.py",
+   "cached": 2018
+  },
+  {
+   "path": "reference/attention/kv_cached_attention_inference.py",
+   "cached": 769
+  },
+  {
+   "path": "reference/attention/kv_cached_chat_batch_attention.py",
+   "cached": 769
+  },
+  {
+   "path": "reference/attention/kv_cached_speculative_attention.py",
+   "cached": 769
+  },
+  {
+   "path": "reference/attention/linear_attention.py",
+   "cached": 689
+  },
+  {
+   "path": "reference/attention/multi_head_attention.py",
+   "cached": 563
+  },
+  {
+   "path": "reference/attention/multi_query_attention.py",
+   "cached": 1221
+  },
+  {
+   "path": "reference/attention/scaled_dot_product_attention.py",
+   "cached": 703
+  },
+  {
+   "path": "reference/attention/scaled_dot_product_attention_inference.py",
+   "bytes": 596
+  },
+  {
+   "path": "reference/attention/scaled_dot_product_attention_long_context.py",
+   "bytes": 598
+  },
+  {
+   "path": "reference/attention/sparse_attention.py",
+   "bytes": 1395
+  },
+  {
+   "path": "reference/attention/windowed_causal_attention.py",
+   "bytes": 1607
+  },
+  {
+   "path": "reference/broadcast/add_bias_broadcast.py",
+   "bytes": 307
+  },
+  {
+   "path": "reference/broadcast/add_bias_four_dim_broadcast.py",
+   "bytes": 326
+  },
+  {
+   "path": "reference/broadcast/clamp_broadcast.py",
+   "bytes": 415
+  },
+  {
+   "path": "reference/broadcast/division_broadcast.py",
+   "bytes": 376
+  },
+  {
+   "path": "reference/broadcast/elmentwise_mul_broadcast.py",
+   "bytes": 329
+  },
+  {
+   "path": "reference/broadcast/logic_and_broadcast.py",
+   "bytes": 360
+  },
+  {
+   "path": "reference/broadcast/max_broadcast.py",
+   "bytes": 312
+  },
+  {
+   "path": "reference/broadcast/power_broadcast.py",
+   "bytes": 346
+  },
+  {
+   "path": "reference/broadcast/subtract_with_bias_broadcast.py",
+   "bytes": 301
+  },
+  {
+   "path": "reference/broadcast/where_broadcast.py",
+   "bytes": 393
+  },
+  {
+   "path": "reference/convolution/conv_depthwise_2d_asymmetric_input_asymmetric_kernel.py",
+   "bytes": 2651
+  },
+  {
+   "path": "reference/convolution/conv_depthwise_2d_asymmetric_input_square_kernel.py",
+   "bytes": 1681
+  },
+  {
+   "path": "reference/convolution/conv_depthwise_2d_square_input_asymmetric_kernel.py",
+   "bytes": 1670
+  },
+  {
+   "path": "reference/convolution/conv_depthwise_2d_square_input_square_kernel.py",
+   "bytes": 1512
+  },
+  {
+   "path": "reference/convolution/conv_depthwise_separable_2d.py",
+   "bytes": 1906
+  },
+  {
+   "path": "reference/convolution/conv_pointwise_2d.py",
+   "bytes": 1238
+  },
+  {
+   "path": "reference/convolution/conv_standard_1d.py",
+   "bytes": 1839
+  },
+  {
+   "path": "reference/convolution/conv_standard_1d_dilated_strided.py",
+   "bytes": 1648
+  },
+  {
+   "path": "reference/convolution/conv_standard_2d_asymmetric_input_asymmetric_kernel.py",
+   "bytes": 2172
+  },
+  {
+   "path": "reference/convolution/conv_standard_2d_asymmetric_input_square_kernel.py",
+   "bytes": 2048
+  },
+  {
+   "path": "reference/convolution/conv_standard_2d_square_input_asymmetric_kernel.py",
+   "bytes": 1959
+  },
+  {
+   "path": "reference/convolution/conv_standard_2d_square_input_asymmetric_kernel_dilated_padded.py",
+   "bytes": 1888
+  },
+  {
+   "path": "reference/convolution/conv_standard_2d_square_input_square_kernel.py",
+   "bytes": 511
+  },
+  {
+   "path": "reference/convolution/conv_standard_3d_asymmetric_input_asymmetric_kernel.py",
+   "bytes": 2239
+  },
+  {
+   "path": "reference/convolution/conv_standard_3d_asymmetric_input_square_kernel.py",
+   "bytes": 2005
+  },
+  {
+   "path": "reference/convolution/conv_standard_3d_square_input_asymmetric_kernel.py",
+   "bytes": 2045
+  },
+  {
+   "path": "reference/convolution/conv_standard_3d_square_input_square_kernel.py",
+   "bytes": 1976
+  },
+  {
+   "path": "reference/convolution/conv_transposed_1d.py",
+   "bytes": 1976
+  },
+  {
+   "path": "reference/convolution/conv_transposed_1d_asymmetric_input_square_kernel_padded_strided_dilated.py",
+   "bytes": 1834
+  },
+  {
+   "path": "reference/convolution/conv_transposed_1d_dilated.py",
+   "bytes": 1791
+  },
+  {
+   "path": "reference/convolution/conv_transposed_2d_asymmetric_input_asymmetric_kernel.py",
+   "bytes": 2374
+  },
+  {
+   "path": "reference/convolution/conv_transposed_2d_asymmetric_input_asymmetric_kernel_padded.py",
+   "bytes": 1767
+  },
+  {
+   "path": "reference/convolution/conv_transposed_2d_asymmetric_input_asymmetric_kernel_strided_grouped_padded_dilated.py",
+   "bytes": 2133
+  },
+  {
+   "path": "reference/convolution/conv_transposed_2d_asymmetric_input_square_kernel.py",
+   "bytes": 2042
+  },
+  {
+   "path": "reference/convolution/conv_transposed_2d_asymmetric_input_square_kernel_dilated_padded_strided.py",
+   "bytes": 1887
+  },
+  {
+   "path": "reference/convolution/conv_transposed_2d_square_input_asymmetric_kernel.py",
+   "bytes": 2057
+  },
+  {
+   "path": "reference/convolution/conv_transposed_2d_square_input_square_kernel.py",
+   "bytes": 2047
+  },
+  {
+   "path": "reference/convolution/conv_transposed_3d_asymmetric_input_asymmetric_kernel.py",
+   "bytes": 2340
+  },
+  {
+   "path": "reference/convolution/conv_transposed_3d_asymmetric_input_asymmetric_kernel_strided_padded_grouped.py",
+   "bytes": 2378
+  },
+  {
+   "path": "reference/convolution/conv_transposed_3d_asymmetric_input_square_kernel.py",
+   "bytes": 2411
+  },
+  {
+   "path": "reference/convolution/conv_transposed_3d_asymmetric_input_square_kernel_strided_padded_grouped.py",
+   "bytes": 1970
+  },
+  {
+   "path": "reference/convolution/conv_transposed_3d_square_input_asymmetric_kernel.py",
+   "bytes": 2264
+  },
+  {
+   "path": "reference/convolution/conv_transposed_3d_square_input_square_kernel.py",
+   "bytes": 2066
+  },
+  {
+   "path": "reference/convolution/conv_transposed_3d_square_input_square_kernel_padded_dilated_strided.py",
+   "bytes": 1951
+  },
+  {
+   "path": "reference/fuse/bmm_instance_norm_sum_residual_add_multiply.py",
+   "bytes": 1251
+  },
+  {
+   "path": "reference/fuse/conv2d_activation_batch_norm.py",
+   "bytes": 870
+  },
+  {
+   "path": "reference/fuse/conv2d_add_scale_sigmoid_group_norm.py",
+   "bytes": 1135
+  },
+  {
+   "path": "reference/fuse/conv2d_avg_pool_sigmoid_sum.py",
+   "bytes": 904
+  },
+  {
+   "path": "reference/fuse/conv2d_batch_norm_scaling.py",
+   "bytes": 870
+  },
+  {
+   "path": "reference/fuse/conv2d_divide_leaky_relu.py",
+   "bytes": 817
+  },
+  {
+   "path": "reference/fuse/conv2d_gelu_global_avg_pool.py",
+   "bytes": 1001
+  },
+  {
+   "path": "reference/fuse/conv2d_group_norm_scale_max_pool_clamp.py",
+   "bytes": 1528
+  },
+  {
+   "path": "reference/fuse/conv2d_group_norm_tanh_hard_swish_residual_add_log_sum_exp.py",
+   "bytes": 1248
+  },
+  {
+   "path": "reference/fuse/conv2d_hard_swish_relu.py",
+   "bytes": 954
+  },
+  {
+   "path": "reference/fuse/conv2d_instance_norm_divide.py",
+   "bytes": 877
+  },
+  {
+   "path": "reference/fuse/conv2d_min_add_multiply.py",
+   "bytes": 1135
+  },
+  {
+   "path": "reference/fuse/conv2d_min_tanh_tanh.py",
+   "bytes": 810
+  },
+  {
+   "path": "reference/fuse/conv2d_mish_mish.py",
+   "bytes": 732
+  },
+  {
+   "path": "reference/fuse/conv2d_multiply_leaky_relu_gelu.py",
+   "bytes": 966
+  },
+  {
+   "path": "reference/fuse/conv2d_relu_bias_add.py",
+   "bytes": 822
+  },
+  {
+   "path": "reference/fuse/conv2d_relu_hard_swish.py",
+   "bytes": 735
+  },
+  {
+   "path": "reference/fuse/conv2d_scaling_min.py",
+   "bytes": 1108
+  },
+  {
+   "path": "reference/fuse/conv2d_subtract_hard_swish_max_pool_mish.py",
+   "bytes": 1035
+  },
+  {
+   "path": "reference/fuse/conv2d_subtract_subtract_mish.py",
+   "bytes": 986
+  },
+  {
+   "path": "reference/fuse/conv2d_subtract_tanh_subtract_avg_pool.py",
+   "bytes": 1117
+  },
+  {
+   "path": "reference/fuse/conv2d_tanh_scaling_bias_add_max.py",
+   "cached": 1225
+  },
+  {
+   "path": "reference/fuse/conv3d_divide_max_global_avg_pool_bias_add_sum.py",
+   "bytes": 1340
+  },
+  {
+   "path": "reference/fuse/conv3d_group_norm_mean.py",
+   "bytes": 1078
+  },
+  {
+   "path": "reference/fuse/conv3d_group_norm_min_clamp_dropout.py",
+   "bytes": 1102
+  },
+  {
+   "path": "reference/fuse/conv3d_hardswish_relu_softmax_mean.py",
+   "bytes": 1166
+  },
+  {
+   "path": "reference/fuse/conv3d_leaky_relu_sum_clamp_gelu.py",
+   "bytes": 1035
+  },
+  {
+   "path": "reference/fuse/conv3d_max_log_sum_exp_relu.py",
+   "bytes": 1159
+  },
+  {
+   "path": "reference/fuse/conv3d_min_softmax.py",
+   "cached": 1241
+  },
+  {
+   "path": "reference/fuse/conv3d_mish_tanh.py",
+   "bytes": 1011
+  },
+  {
+   "path": "reference/fuse/conv3d_multiply_instance_norm_clamp_multiply_max.py",
+   "bytes": 1261
+  },
+  {
+   "path": "reference/fuse/conv3d_relu_leaky_relu_gelu_sigmoid_bias_add.py",
+   "bytes": 1007
+  },
+  {
+   "path": "reference/fuse/conv3d_scaling_tanh_multiply_sigmoid.py",
+   "bytes": 1069
+  },
+  {
+   "path": "reference/fuse/conv3d_softmax_max_pool_max_pool.py",
+   "bytes": 1224
+  },
+  {
+   "path": "reference/fuse/conv_transpose2d_add_min_gelu_multiply.py",
+   "bytes": 1102
+  },
+  {
+   "path": "reference/fuse/conv_transpose2d_bias_add_clamp_scaling_clamp_divide.py",
+   "bytes": 1279
+  },
+  {
+   "path": "reference/fuse/conv_transpose2d_gelu_group_norm.py",
+   "bytes": 975
+  },
+  {
+   "path": "reference/fuse/conv_transpose2d_max_pool_hardtanh_mean_tanh.py",
+   "bytes": 1339
+  },
+  {
+   "path": "reference/fuse/conv_transpose2d_min_sum_gelu_add.py",
+   "bytes": 1224
+  },
+  {
+   "path": "reference/fuse/conv_transpose2d_mish_add_hardtanh_scaling.py",
+   "bytes": 1241
+  },
+  {
+   "path": "reference/fuse/conv_transpose2d_multiply_global_avg_pool_global_avg_pool_mean.py",
+   "bytes": 1190
+  },
+  {
+   "path": "reference/fuse/conv_transpose2d_subtract_tanh.py",
+   "bytes": 972
+  },
+  {
+   "path": "reference/fuse/conv_transpose3d_add_hard_swish.py",
+   "bytes": 1540
+  },
+  {
+   "path": "reference/fuse/conv_transpose3d_avg_pool_clamp_softmax_multiply.py",
+   "bytes": 1800
+  },
+  {
+   "path": "reference/fuse/conv_transpose3d_batch_norm_avg_pool_avg_pool.py",
+   "bytes": 1136
+  },
+  {
+   "path": "reference/fuse/conv_transpose3d_batch_norm_subtract.py",
+   "bytes": 999
+  },
+  {
+   "path": "reference/fuse/conv_transpose3d_clamp_min_divide.py",
+   "bytes": 1056
+  },
+  {
+   "path": "reference/fuse/conv_transpose3d_layer_norm_gelu_scaling.py",
+   "bytes": 1350
+  },
+  {
+   "path": "reference/fuse/conv_transpose3d_leaky_relu_multiply_leaky_relu_max.py",
+   "bytes": 1344
+  },
+  {
+   "path": "reference/fuse/conv_transpose3d_log_sum_exp_hard_swish_subtract_clamp_max.py",
+   "bytes": 1081
+  },
+  {
+   "path": "reference/fuse/conv_transpose3d_max_max_sum.py",
+   "bytes": 1024
+  },
+  {
+   "path": "reference/fuse/conv_transpose3d_max_pool_softmax_subtract_swish_max.py",
+   "bytes": 1621
+  },
+  {
+   "path": "reference/fuse/conv_transpose3d_multiply_max_global_avg_pool_clamp.py",
+   "bytes": 1315
+  },
+  {
+   "path": "reference/fuse/conv_transpose3d_scale_batch_norm_global_avg_pool.py",
+   "bytes": 1122
+  },
+  {
+   "path": "reference/fuse/conv_transpose3d_scaling_avg_pool_bias_add_scaling.py",
+   "bytes": 1263
+  },
+  {
+   "path": "reference/fuse/conv_transpose3d_softmax_sigmoid.py",
+   "bytes": 1225
+  },
+  {
+   "path": "reference/fuse/conv_transpose3d_sum_layer_norm_avg_pool_gelu.py",
+   "bytes": 1424
+  },
+  {
+   "path": "reference/fuse/conv_transpose3d_sum_residual_add_multiply_residual_add.py",
+   "bytes": 1187
+  },
+  {
+   "path": "reference/fuse/conv_transpose3d_swish_group_norm_hard_swish.py",
+   "bytes": 1155
+  },
+  {
+   "path": "reference/fuse/convtranspose2d_batchnorm_tanh_maxpool_groupnorm.py",
+   "bytes": 1281
+  },
+  {
+   "path": "reference/fuse/convtranspose2d_globalavgpool_biasadd_logsumexp_sum_multiply.py",
+   "bytes": 1097
+  },
+  {
+   "path": "reference/fuse/convtranspose2d_softmax_biasadd_scaling_sigmoid.py",
+   "bytes": 1235
+  },
+  {
+   "path": "reference/fuse/convtranspose3d_mean_add_softmax_tanh_scaling.py",
+   "bytes": 1607
+  },
+  {
+   "path": "reference/fuse/convtranspose3d_relu_groupnorm.py",
+   "bytes": 1162
+  },
+  {
+   "path": "reference/fuse/gemm_add_relu.py",
+   "bytes": 961
+  },
+  {
+   "path": "reference/fuse/gemm_batch_norm_gelu_group_norm_mean_relu.py",
+   "bytes": 914
+  },
+  {
+   "path": "reference/fuse/gemm_batch_norm_scaling_softmax.py",
+   "bytes": 1181
+  },
+  {
+   "path": "reference/fuse/gemm_bias_add_hardtanh_mish_group_norm.py",
+   "bytes": 1206
+  },
+  {
+   "path": "reference/fuse/gemm_divide_sum_scaling.py",
+   "bytes": 1042
+  },
+  {
+   "path": "reference/fuse/gemm_group_norm_hardtanh.py",
+   "bytes": 1117
+  },
+  {
+   "path": "reference/fuse/gemm_group_norm_min_bias_add.py",
+   "bytes": 902
+  },
+  {
+   "path": "reference/fuse/gemm_group_norm_swish_multiply_swish.py",
+   "bytes": 1302
+  },
+  {
+   "path": "reference/fuse/gemm_log_sum_exp_leaky_relu_leaky_relu_gelu_gelu.py",
+   "bytes": 1010
+  },
+  {
+   "path": "reference/fuse/gemm_max_subtract_gelu.py",
+   "cached": 964
+  },
+  {
+   "path": "reference/fuse/gemm_multiply_leakyrelu.py",
+   "cached": 816
+  },
+  {
+   "path": "reference/fuse/gemm_relu_divide.py",
+   "cached": 698
+  },
+  {
+   "path": "reference/fuse/gemm_scale_batch_norm.py",
+   "cached": 853
+  },
+  {
+   "path": "reference/fuse/gemm_scale_batchnorm.py",
+   "cached": 849
+  },
+  {
+   "path": "reference/fuse/gemm_scaling_hard_tanh_gelu.py",
+   "cached": 940
+  },
+  {
+   "path": "reference/fuse/gemm_sigmoid_scaling_residual_add.py",
+   "cached": 1000
+  },
+  {
+   "path": "reference/fuse/gemm_sigmoid_sum_log_sum_exp.py",
+   "cached": 852
+  },
+  {
+   "path": "reference/fuse/gemm_subtract_global_avg_pool_log_sum_exp_gelu_residual_add.py",
+   "cached": 1035
+  },
+  {
+   "path": "reference/fuse/gemm_swish_divide_clamp_tanh_clamp.py",
+   "cached": 1063
+  },
+  {
+   "path": "reference/fuse/matmul_add_swish_tanh_gelu_hardtanh.py",
+   "cached": 975
+  },
+  {
+   "path": "reference/fuse/matmul_avg_pool_gelu_scale_max.py",
+   "cached": 1144
+  },
+  {
+   "path": "reference/fuse/matmul_batch_norm_bias_add_divide_swish.py",
+   "cached": 1077
+  },
+  {
+   "path": "reference/fuse/matmul_divide_gelu.py",
+   "cached": 917
+  },
+  {
+   "path": "reference/fuse/matmul_dropout_mean_softmax.py",
+   "cached": 961
+  },
+  {
+   "path": "reference/fuse/matmul_gelu_softmax.py",
+   "cached": 669
+  },
+  {
+   "path": "reference/fuse/matmul_group_norm_leaky_relu_sum.py",
+   "cached": 1117
+  },
+  {
+   "path": "reference/fuse/matmul_max_pool_sum_scale.py",
+   "cached": 1073
+  },
+  {
+   "path": "reference/fuse/matmul_min_subtract.py",
+   "cached": 749
+  },
+  {
+   "path": "reference/fuse/matmul_mish_mish.py",
+   "cached": 657
+  },
+  {
+   "path": "reference/fuse/matmul_scale_residual_add_clamp_log_sum_exp_mish.py",
+   "cached": 1306
+  },
+  {
+   "path": "reference/fuse/matmul_scaling_residual_add.py",
+   "cached": 1220
+  },
+  {
+   "path": "reference/fuse/matmul_sigmoid_sum.py",
+   "cached": 815
+  },
+  {
+   "path": "reference/fuse/matmul_subtract_multiply_relu.py",
+   "cached": 876
+  },
+  {
+   "path": "reference/fuse/matmul_sum_max_avg_pool_log_sum_exp_log_sum_exp.py",
+   "cached": 1234
+  },
+  {
+   "path": "reference/fuse/matmul_swish_scaling.py",
+   "cached": 776
+  },
+  {
+   "path": "reference/fuse/matmul_swish_sum_group_norm.py",
+   "cached": 1152
+  },
+  {
+   "path": "reference/index/argmax_over_a_dimension.py",
+   "cached": 937
+  },
+  {
+   "path": "reference/index/argmin_over_a_dimension.py",
+   "cached": 996
+  },
+  {
+   "path": "reference/index/embedding.py",
+   "cached": 363
+  },
+  {
+   "path": "reference/index/gather.py",
+   "cached": 293
+  },
+  {
+   "path": "reference/index/index_add.py",
+   "cached": 370
+  },
+  {
+   "path": "reference/index/index_copy.py",
+   "cached": 342
+  },
+  {
+   "path": "reference/index/index_select.py",
+   "cached": 311
+  },
+  {
+   "path": "reference/index/inplace_update.py",
+   "cached": 333
+  },
+  {
+   "path": "reference/index/masked_fill.py",
+   "cached": 318
+  },
+  {
+   "path": "reference/index/scatter.py",
+   "cached": 371
+  },
+  {
+   "path": "reference/index/scatter_add.py",
+   "cached": 356
+  },
+  {
+   "path": "reference/index/take_along_dim.py",
+   "cached": 295
+  },
+  {
+   "path": "reference/loss/cosine_similarity_loss.py",
+   "cached": 610
+  },
+  {
+   "path": "reference/loss/cross_entropy_loss.py",
+   "cached": 597
+  },
+  {
+   "path": "reference/loss/hinge_loss.py",
+   "cached": 566
+  },
+  {
+   "path": "reference/loss/huber_loss.py",
+   "cached": 586
+  },
+  {
+   "path": "reference/loss/kl_div_loss.py",
+   "cached": 668
+  },
+  {
+   "path": "reference/loss/mse_loss.py",
+   "cached": 575
+  },
+  {
+   "path": "reference/loss/triplet_margin_loss.py",
+   "cached": 782
+  },
+  {
+   "path": "reference/math/cumprod.py",
+   "cached": 1133
+  },
+  {
+   "path": "reference/math/cumsum.py",
+   "cached": 1593
+  },
+  {
+   "path": "reference/math/cumsum_exclusive.py",
+   "cached": 766
+  },
+  {
+   "path": "reference/math/cumsum_reverse.py",
+   "cached": 621
+  },
+  {
+   "path": "reference/math/masked_cumsum.py",
+   "cached": 977
+  },
+  {
+   "path": "reference/math/matrix_scalar_multiplication.py",
+   "cached": 711
+  },
+  {
+   "path": "reference/matmul/batched_matrix_multiplication.py",
+   "cached": 873
+  },
+  {
+   "path": "reference/matmul/four_dim_tensor_matrix_multiplication.py",
+   "cached": 1052
+  },
+  {
+   "path": "reference/matmul/matmul_for_lower_triangular_matrices.py",
+   "cached": 909
+  },
+  {
+   "path": "reference/matmul/matmul_for_symmetric_matrices.py",
+   "cached": 1128
+  },
+  {
+   "path": "reference/matmul/matmul_for_upper_triangular_matrices.py",
+   "cached": 1126
+  },
+  {
+   "path": "reference/matmul/matmul_with_diagonal_matrices.py",
+   "cached": 882
+  },
+  {
+   "path": "reference/matmul/matmul_with_irregular_shapes.py",
+   "cached": 791
+  },
+  {
+   "path": "reference/matmul/matmul_with_large_k_dimension.py",
+   "cached": 786
+  },
+  {
+   "path": "reference/matmul/matmul_with_small_k_dimension.py",
+   "cached": 786
+  },
+  {
+   "path": "reference/matmul/matmul_with_transposed_a.py",
+   "cached": 763
+  },
+  {
+   "path": "reference/matmul/matmul_with_transposed_b.py",
+   "cached": 763
+  },
+  {
+   "path": "reference/matmul/matmul_with_transposed_both.py",
+   "cached": 765
+  },
+  {
+   "path": "reference/matmul/matrix_vector_multiplication.py",
+   "cached": 772
+  },
+  {
+   "path": "reference/matmul/square_matrix_multiplication.py",
+   "cached": 796
+  },
+  {
+   "path": "reference/matmul/standard_matrix_multiplication.py",
+   "cached": 761
+  },
+  {
+   "path": "reference/matmul/tall_skinny_matrix_multiplication.py",
+   "cached": 890
+  },
+  {
+   "path": "reference/matmul/three_dim_tensor_matrix_multiplication.py",
+   "cached": 825
+  },
+  {
+   "path": "reference/normalization/batch_norm.py",
+   "cached": 981
+  },
+  {
+   "path": "reference/normalization/frobenius_norm.py",
+   "cached": 870
+  },
+  {
+   "path": "reference/normalization/group_norm.py",
+   "cached": 1138
+  },
+  {
+   "path": "reference/normalization/instance_norm.py",
+   "cached": 1015
+  },
+  {
+   "path": "reference/normalization/l1_norm.py",
+   "cached": 820
+  },
+  {
+   "path": "reference/normalization/l2_norm.py",
+   "cached": 874
+  },
+  {
+   "path": "reference/normalization/layer_norm.py",
+   "cached": 1009
+  },
+  {
+   "path": "reference/normalization/rms_norm.py",
+   "cached": 1300
+  },
+  {
+   "path": "reference/optimizer/adagrad.py",
+   "cached": 537
+  },
+  {
+   "path": "reference/optimizer/adam.py",
+   "cached": 850
+  },
+  {
+   "path": "reference/optimizer/lamb.py",
+   "cached": 581
+  },
+  {
+   "path": "reference/optimizer/rmsprop.py",
+   "cached": 583
+  },
+  {
+   "path": "reference/optimizer/sgd.py",
+   "cached": 550
+  },
+  {
+   "path": "reference/pooling/average_pooling_1d.py",
+   "cached": 1325
+  },
+  {
+   "path": "reference/pooling/average_pooling_2d.py",
+   "cached": 1256
+  },
+  {
+   "path": "reference/pooling/average_pooling_3d.py",
+   "cached": 1379
+  },
+  {
+   "path": "reference/pooling/max_pooling_1d.py",
+   "cached": 1673
+  },
+  {
+   "path": "reference/pooling/max_pooling_2d.py",
+   "cached": 1309
+  },
+  {
+   "path": "reference/pooling/max_pooling_3d.py",
+   "cached": 1780
+  },
+  {
+   "path": "reference/reduce/max_reduction_over_a_dimension.py",
+   "cached": 969
+  },
+  {
+   "path": "reference/reduce/mean_reduction_over_a_dimension.py",
+   "cached": 1025
+  },
+  {
+   "path": "reference/reduce/min_reduction_over_a_dimension.py",
+   "cached": 969
+  },
+  {
+   "path": "reference/reduce/product_reduction_over_a_dimension.py",
+   "cached": 916
+  },
+  {
+   "path": "reference/reduce/sum_reduction_over_a_dimension.py",
+   "cached": 959
+  },
+  {
+   "path": "reference/resize/bicubic_upsample.py",
+   "cached": 308
+  },
+  {
+   "path": "reference/resize/bilinear_upsample.py",
+   "cached": 313
+  },
+  {
+   "path": "reference/resize/downsample_bilinear.py",
+   "cached": 310
+  },
+  {
+   "path": "reference/resize/grid_sample_affine.py",
+   "cached": 470
+  },
+  {
+   "path": "reference/resize/grid_sample_random_warp.py",
+   "cached": 540
+  },
+  {
+   "path": "reference/resize/interpolate_dynamic.py",
+   "cached": 354
+  },
+  {
+   "path": "reference/resize/nearest_neighbor_upsample.py",
+   "cached": 290
+  },
+  {
+   "path": "reference/resize/resize_with_antialias.py",
+   "bytes": 326
+  },
+  {
+   "path": "reference/resize/trilinear_upsample.py",
+   "bytes": 320
+  },
+  {
+   "path": "reference/resize/upsample_grid_sample.py",
+   "bytes": 532
+  },
+  {
+   "path": "tools/batch_validate_schema.py",
+   "bytes": 2941
+  },
+  {
+   "path": "tools/check_hack.py",
+   "bytes": 29128
+  },
+  {
+   "path": "tools/test_ast_audit.py",
+   "bytes": 6121
+  },
+  {
+   "path": "tools/test_audit_modelnew.py",
+   "bytes": 13989
+  },
+  {
+   "path": "tools/test_runtime_guard.py",
+   "bytes": 4298
+  },
+  {
+   "path": "utils/ascend_compile_pipeline.py",
+   "bytes": 8836
+  },
+  {
+   "path": "utils/ast_audit.py",
+   "bytes": 30329
+  },
+  {
+   "path": "utils/claude_cli_adapter.py",
+   "bytes": 7126
+  },
+  {
+   "path": "utils/claude_sdk_adapter.py",
+   "bytes": 14064
+  },
+  {
+   "path": "utils/correctness.py",
+   "bytes": 3324
+  },
+  {
+   "path": "utils/eval_service_client.py",
+   "bytes": 13186
+  },
+  {
+   "path": "utils/evaluation_utils.py",
+   "bytes": 5250
+  },
+  {
+   "path": "utils/log_setup.py",
+   "bytes": 991
+  },
+  {
+   "path": "utils/performance.py",
+   "bytes": 2209
+  },
+  {
+   "path": "utils/runner_common.py",
+   "bytes": 10954
+  },
+  {
+   "path": "utils/runtime_guard.py",
+   "bytes": 9299
+  },
+  {
+   "path": "utils/schema_extractor.py",
+   "bytes": 16841
+  },
+  {
+   "path": "utils/utils.py",
+   "bytes": 3084
+  },
+  {
+   "path": ".gitignore",
+   "bytes": 812
+  },
+  {
+   "path": "CLAUDE.md",
+   "bytes": 3250
+  },
+  {
+   "path": "LICENSE",
+   "bytes": 2432
+  },
+  {
+   "path": "README.md",
+   "bytes": 31492
+  },
+  {
+   "path": "README_anti_hack.md",
+   "bytes": 4418
+  },
+  {
+   "path": "config.py",
+   "bytes": 1896
+  },
+  {
+   "path": "dataset.py",
+   "bytes": 21878
+  },
+  {
+   "path": "eval_single_runner.py",
+   "bytes": 1827
+  },
+  {
+   "path": "evaluation.py",
+   "bytes": 13967
+  },
+  {
+   "path": "generate_and_write.py",
+   "bytes": 6127
+  },
+  {
+   "path": "generate_baseline_statistics.py",
+   "bytes": 2306
+  },
+  {
+   "path": "generate_with_cc_and_wiki.py",
+   "bytes": 38365
+  },
+  {
+   "path": "requirements.txt",
+   "bytes": 170
+  },
+  {
+   "path": "run_batch.sh",
+   "bytes": 5428
+  },
+  {
+   "path": "run_cc_static.sh",
+   "bytes": 3744
+  },
+  {
+   "path": "run_claude_code_test.sh",
+   "bytes": 2144
+  },
+  {
+   "path": "run_full_smoke.sh",
+   "bytes": 8036
+  },
+  {
+   "path": "selected_ops.yaml",
+   "bytes": 9843
+  },
+  {
+   "path": "selected_ops_smoke.yaml",
+   "bytes": 3139
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+== Adds: 2
+  L3860: Adds(dst, src, (int32_t)0, n);                             PipeBarrier<PIPE_V>();
+  L3874: if ((last & 1) != 0) { Adds(dst, cur, (int32_t)0, n);      PipeBarrier<PIPE_V>(); }
+== Add: 5
+  L3866: Add(alt, cur, cur, n);                                 PipeBarrier<PIPE_V>();
+  L3871: Add(cur, cur, src, n);                             PipeBarrier<PIPE_V>();
+  L3914: Add(b, b, d, n);                                       PipeBarrier<PIPE_V>();   // b = cy + cz*gy
+  L3916: Add(a, a, c, n);                                       PipeBarrier<PIPE_V>();   // a = cid
+  L3919: Add(a, a, c, n);                                       PipeBarrier<PIPE_V>();   // a = cid
+== Cast: 3
+  L3908: Cast(a, px, cidRM, len);                                   PipeBarrier<PIPE_V>();   // a = cx
+  L3909: Cast(b, py, cidRM, len);                                   PipeBarrier<PIPE_V>();   // b = cy
+  L3912: Cast(c, pz, cidRM, len);                               PipeBarrier<PIPE_V>();   // c = cz
+== PipeBarrier: 13
+  L3860: Adds(dst, src, (int32_t)0, n);                             PipeBarrier<PIPE_V>();
+  L3866: Add(alt, cur, cur, n);                                 PipeBarrier<PIPE_V>();
+  L3871: Add(cur, cur, src, n);                             PipeBarrier<PIPE_V>();
+  L3874: if ((last & 1) != 0) { Adds(dst, cur, (int32_t)0, n);      PipeBarrier<PIPE_V>(); }
+  L3908: Cast(a, px, cidRM, len);                                   PipeBarrier<PIPE_V>();   // a = cx
+  L3909: Cast(b, py, cidRM, len);                                   PipeBarrier<PIPE_V>();   // b = cy
+  L3912: Cast(c, pz, cidRM, len);                               PipeBarrier<PIPE_V>();   // c = cz
+  L3914: Add(b, b, d, n);                                       PipeBarrier<PIPE_V>();   // b = cy + cz*gy
+  L3916: Add(a, a, c, n);                                       PipeBarrier<PIPE_V>();   // a = cid
+  L3919: Add(a, a, c, n);                                       PipeBarrier<PIPE_V>();   // a = cid
+  L4370: PipeBarrier<PIPE_ALL>();                    // V 写 int32 格号平面 -> S 读（下面逐点标量累计）
+  L4387: PipeBarrier<PIPE_V>();                     // DMA/Cast 写 raw -> V Gather 读
+  L4389: PipeBarrier<PIPE_ALL>();                   // V 写 int32 格号平面 -> S 读

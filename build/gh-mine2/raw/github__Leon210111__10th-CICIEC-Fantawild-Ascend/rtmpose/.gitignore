@@ -1,0 +1,28 @@
+# Reference examples (not project code)
+deeplabv3_multi_thread_one_device/
+
+# Temp / scratch
+test_tmp/
+outputs/
+
+# Ignored source files
+client.py
+src/engines/solution/hand.py
+src/server/tcp_server.py
+test_cpp_image.py
+tests/task3_cpp/test_aipp_mvp.py
+tests/task3_cpp/test_aipp_pipeline.py
+
+# Benchmark data
+models/om/ais_bench/
+models/om/ais_bench.sh
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Build artifacts
+src/cpp/*.so
+src/cpp/*.o

@@ -1,0 +1,202 @@
+﻿1276 if (nq < 1) { return false; }                   // [v2007] 上界 32 已去掉（改用 qchunk 分段）
+1292 int64_t qchunk = (int64_t)2048 / kk;
+1293 if (qchunk > 32) { qchunk = 32; }
+1294 if (qchunk < 4) { return false; }                // `kk > 512` 已挡，这里是兜底
+1335 if (pcq < qchunk) { qchunk = pcq; }
+1336 if (qchunk < 4) { return false; }
+1340 const uint32_t oPOOL = (oJM + (uint32_t)qchunk * MST + 63u) & ~63u;
+1341 const uint32_t oW0 = (oPOOL + (uint32_t)qchunk * PST * 4u + 63u) & ~63u;
+1361 LocalTensor<uint32_t> jm   (TPosition::VECCALC, oJM, (uint32_t)((uint32_t)qchunk * (MST >> 2)));
+1395 for (uint32_t j = 0u; j < seed; ++j) {
+1396 ixt.SetValue(j, (int32_t)j);
+1398 PipeBarrier<PIPE_ALL>();
+1399 for (uint32_t sp = 8u; sp < ntab; sp <<= 1) {
+1403 PipeBarrier<PIPE_V>();
+1406 PipeBarrier<PIPE_ALL>();
+1409 // ================= [v2007] 外层：查询分段 `qoff`（每段 `cnq <= qchunk`、`cnslot <= 2048`）=================
+1410 for (int64_t qoff = 0; qoff < nq; qoff += qchunk) {
+1411 const int64_t cnq    = ((nq - qoff) < qchunk) ? (nq - qoff) : qchunk;
+1420 for (int64_t q = 0; q < cnq; ++q) {
+1423 qy0.SetValue((uint32_t)q, RadiusHalf2Float(yh[0]));
+1424 qy1.SetValue((uint32_t)q, RadiusHalf2Float(yh[1]));
+1427 qy0.SetValue((uint32_t)q, yf[0]);
+1428 qy1.SetValue((uint32_t)q, yf[1]);
+1431 PipeBarrier<PIPE_ALL>();
+1435 Duplicate(jmz, (int32_t)0, (uint32_t)((uint32_t)qchunk * (MST >> 2)));
+1441 for (uint32_t z = 0; z < 32u; ++z) { cntA[z] = 0; }
+1444 for (int64_t nbase = 0; nbase < n && remain > 0; nbase += NB) {
+1458 PipeBarrier<PIPE_V>();   // [v2005 起] Cast 写 raw -> 下面 GatherMask 读 raw（同 pipe 相邻读写）
+1469 GatherMask(c0.template ReinterpretCast<int32_t>(), rawI, pmsk.template ReinterpretCast<uint32_t>(),
+1471 PipeBarrier<PIPE_V>();
+1472 GatherMask(c1.template ReinterpretCast<int32_t>(), rawI, pmsk[nwtot].template ReinterpretCast<uint32_t>(),
+1474 PipeBarrier<PIPE_V>();
+1478 for (uint32_t e = nvu; e < nvu8; ++e) {
+1479 c0.SetValue(e, GRID_FAR);
+1480 c1.SetValue(e, GRID_FAR);
+1482 PipeBarrier<PIPE_ALL>();
+1487 PipeBarrier<PIPE_V>();
+1494 PipeBarrier<PIPE_V>();
+1499 const uint32_t tbMax = (tbc < 1u) ? 1u : ((tbc < 2u) ? tbc : 2u);
+1500 for (int64_t q = 0; q < cnq; ) {
+1505 while (q < cnq && na < tbMax) {
+1514 if (na == 0u) { break; }   // 本段所有查询都已满 K
+1519 for (uint32_t t = 0; t < na; ++t) { ny0[t] = -y0v[t]; ny1[t] = -y1v[t]; }
+1524 for (uint32_t t = 0; t < na; ++t) {
+1539 for (uint32_t t0 = 0; t0 < 4u; ++t0) { selv4[t0] = 0ull; }
+1540 for (uint32_t t = 0; t < na; ++t) {
+1545 GatherMask(selt, ix.template ReinterpretCast<int32_t>(), mkt, true, nvu,
+1547 PipeBarrier<PIPE_V>();
+1551 for (uint32_t t = 0; t < na; ++t) {
+1575 poolc.SetValue((uint32_t)pos, (int32_t)(nbase + (int64_t)li));
+1582 jm.SetValue((uint32_t)((uint32_t)qq * (MST >> 2) + nbi),
+1603 if (remain <= 0) { break; }   // 段内查询全满 K ⇒ 后面的块不用再扫
+1605 PipeBarrier<PIPE_V>();
+1611 PipeBarrier<PIPE_ALL>();
+1612 for (int64_t q = 0; q < cnq; ++q) {
+1624 PipeBarrier<PIPE_V>();
+1625 GatherMask(jseq, poolq, jmq, true, PST, {1, 1, 0, 0}, rsv);
+1626 PipeBarrier<PIPE_V>();
+1628 PipeBarrier<PIPE_V>();
+1631 PipeBarrier<PIPE_V>();
+1632 GatherMask(iseq, jseq, jmq, true, PST, {1, 1, 0, 0}, rsv);
+1633 PipeBarrier<PIPE_V>();
+1635 PipeBarrier<PIPE_V>();
+1646 for (int64_t f = 0; f < cnslot; f += (int64_t)WSLOT4) {
+1657 DataCopyPad(gw0[csbase + f], v0, cp);
+1658 DataCopyPad(gw1[csbase + f], v1, cp);
+1662 PipeBarrier<PIPE_ALL>();
+1732 PipeBarrier<PIPE_V>();
+1739 // ===== [v1996 · 唯一机制变量] `DD == 2`：`Gather` ×2 → `GatherMask` ×2（常量用户掩码）=====
+1745 GatherMask(u.plane(0).template ReinterpretCast<int32_t>(), rawI,
+1747 PipeBarrier<PIPE_V>();
+1748 GatherMask(u.plane(1).template ReinterpretCast<int32_t>(), rawI,
+1751 // ===== [v2015 · 本包唯一机制变量] `DD == 3`：`Gather` ×3 → `GatherMask` ×3（常量周期-3 掩码）=====
+1756 GatherMask(u.plane(0).template ReinterpretCast<int32_t>(), rawI,
+1758 PipeBarrier<PIPE_V>();
+1759 GatherMask(u.plane(1).template ReinterpretCast<int32_t>(), rawI,
+1761 PipeBarrier<PIPE_V>();
+1762 GatherMask(u.plane(2).template ReinterpretCast<int32_t>(), rawI,
+1765 for (int d=0; d<DD; ++d) { Gather(u.plane(d), u.raw, u.stride, 4u*d, (uint32_t)bulk); }
+1767 PipeBarrier<PIPE_ALL>();
+1769 for (int j=bulk; j<len; ++j) {
+1772 for (int d=0; d<DD; ++d) { u.plane(d).SetValue(j, p[d]); }
+1774 if (bulk != len) { PipeBarrier<PIPE_ALL>(); }
+1782 for (int st=0; st<length; st+=u.slab) {
+1786 for (int d=0; d<DD; ++d) {
+1790 PipeBarrier<PIPE_ALL>();
+1793 for (int w=0; w<(len+63)/64; ++w) {
+1795 for (int d=0; d<DD; ++d) {
+1799 words64.SetValue(w,(int64_t)bits);
+1801 PipeBarrier<PIPE_ALL>();
+1803 GatherMask(u.hits, u.stride.template ReinterpretCast<int32_t>(), words, true, (uint32_t)len, {1,1,0,0}, count);
+1804 PipeBarrier<PIPE_ALL>();
+1805 for (int j=0; j<(int)count; ++j) { u.rows.SetValue(found++, st + u.hits.GetValue(j)/(4*DD)); }
+1818 for (int q0 = 0; q0 < nq; q0 += 8) {
+1823 PipeBarrier<PIPE_V>();
+1828 for (int qq = 0; qq < rem; ++qq) {
+1833 for (int d=0; d<DD; ++d) {
+1836 PipeBarrier<PIPE_V>();
+1838 PipeBarrier<PIPE_V>();
+1839 if (d) { Add(u.dist,u.dist,v,al); PipeBarrier<PIPE_V>(); }
+1842 PipeBarrier<PIPE_V>();
+1844 GatherMask(u.hits, u.packed(3).template ReinterpretCast<int32_t>(), u.mask.template ReinterpretCast<uint32_t>(),
+1846 PipeBarrier<PIPE_ALL>();
+1847 PipeBarrier<PIPE_ALL>();
+1862 if (v == (int)i) { hit = 1; break; }
+1873 PipeBarrier<PIPE_ALL>();
+1874 for (int j = wr; j < wr8; ++j) {
+1875 u.i32tie.SetValue((uint32_t)(qq * kk + j), (int32_t)(-1));
+1876 u.idtie.SetValue((uint32_t)(qq * kk + j), -1.0f);
+1882 u.counts.SetValue(q, kk);
+1886 for (int j=0; j<(int)nh && count<a.k; ++j) {
+1893 u.counts.SetValue(q,count);
+1895 PipeBarrier<PIPE_ALL>();
+1899 PipeBarrier<PIPE_ALL>();
+1901 PipeBarrier<PIPE_V>();
+1903 PipeBarrier<PIPE_V>();
+1905 PipeBarrier<PIPE_ALL>();
+1906 for (int h = 0; h < hitCnt; ++h) {
+1913 DataCopyPad(g0, u.o0tie[hqq * kk], {1, (uint32_t)(kk * 8), 0, 0, 0});
+1914 DataCopyPad(g1, u.o1tie[hqq * kk], {1, (uint32_t)(kk * 8), 0, 0, 0});
+1947 for (int q0 = 0; q0 < nq; q0 += qb) {
+1950 for (int qq = 0; qq < rem; ++qq) {
+1954 for (int qq = 0; qq < rem; ++qq) {
+1957 PipeBarrier<PIPE_V>();
+1963 for (int d = 0; d < DD; ++d) {
+1965 for (int t = 0; t < Tb; ++t) {
+1968 PipeBarrier<PIPE_V>();
+1970 PipeBarrier<PIPE_V>();
+1971 if (d) { Add(dB, dB, tgt, (uint32_t)tt); PipeBarrier<PIPE_V>(); }
+1974 for (int t = 0; t < Tb; ++t) {
+1977 PipeBarrier<PIPE_V>();
+1979 PipeBarrier<PIPE_V>();
+1981 PipeBarrier<PIPE_V>();
+1983 PipeBarrier<PIPE_V>();
+1985 PipeBarrier<PIPE_V>();
+1987 PipeBarrier<PIPE_V>();
+1990 PipeBarrier<PIPE_V>();
+1992 PipeBarrier<PIPE_V>();
+1995 for (int t = 0; t < Tb; ++t) {
+1997 PipeBarrier<PIPE_V>();
+2000 PipeBarrier<PIPE_V>();
+2004 GatherMask(u.work[(qq + t) * kk].template ReinterpretCast<int32_t>(),
+2008 PipeBarrier<PIPE_V>();
+2014 for (int qq = cov; qq < rem; ++qq) {
+2016 for (int d=0; d<DD; ++d) {
+2019 PipeBarrier<PIPE_V>();
+2021 PipeBarrier<PIPE_V>();
+2022 if (d) { Add(u.dist,u.dist,v,al); PipeBarrier<PIPE_V>(); }
+2026 PipeBarrier<PIPE_V>();
+2028 PipeBarrier<PIPE_V>();
+2030 PipeBarrier<PIPE_V>();
+2032 PipeBarrier<PIPE_V>();
+2034 PipeBarrier<PIPE_V>();
+2036 PipeBarrier<PIPE_V>();
+2039 PipeBarrier<PIPE_V>();
+2041 PipeBarrier<PIPE_V>();
+2043 GatherMask(u.work[qq*kk].template ReinterpretCast<int32_t>(), u.packed(3).template ReinterpretCast<int32_t>(),
+2045 PipeBarrier<PIPE_V>();
+2048 PipeBarrier<PIPE_ALL>();
+2050 PipeBarrier<PIPE_V>();
+2052 PipeBarrier<PIPE_V>();
+2054 PipeBarrier<PIPE_V>();
+2056 PipeBarrier<PIPE_V>();
+2058 PipeBarrier<PIPE_V>();
+2060 PipeBarrier<PIPE_V>();
+2062 PipeBarrier<PIPE_V>();
+2066 for (int qq = 0; qq < rem; ++qq) {
+2072 DataCopyPad(g0, u.o0tie[qq * kk], {1, (uint32_t)(kk * 8), 0, 0, 0});
+2073 DataCopyPad(g1, u.o1tie[qq * kk], {1, (uint32_t)(kk * 8), 0, 0, 0});
+2084 for (int q=0; q<nq; ++q) {
+2087 for (int d=0; d<DD; ++d) {
+2088 u.ys.SetValue(d*512+q,p[d]);
+2093 u.counts.SetValue(q,0);
+2103 for (int st=0; st<a.n; st+=u.slab) {
+2108 for (int d=0; d<DD; ++d) {
+2111 PipeBarrier<PIPE_V>();
+2113 PipeBarrier<PIPE_V>();
+2115 PipeBarrier<PIPE_V>();
+2116 if (d) { Mul(v,u.work,u.work,al); PipeBarrier<PIPE_V>(); Add(u.dist,u.dist,v,al); }
+2118 PipeBarrier<PIPE_V>();
+2122 PipeBarrier<PIPE_V>();
+2128 GatherMask(u.dist.template ReinterpretCast<int32_t>(),u.work.template ReinterpretCast<int32_t>(),
+2130 PipeBarrier<PIPE_ALL>();
+2134 if (!RadiusCellExact<DD>(a,u,epoch,first,nq,used,false)) { used=0; break; }
+2137 for (int d=0; d<DD; ++d) {
+2139 Maxs(v,u.plane(d),lo[d],al); PipeBarrier<PIPE_V>();
+2140 Mins(v,v,hi[d],al); PipeBarrier<PIPE_V>();
+2141 Sub(u.work,u.plane(d),v,al); PipeBarrier<PIPE_V>();
+2142 if (d) { Mul(v,u.work,u.work,al); PipeBarrier<PIPE_V>(); Add(u.dist,u.dist,v,al); }
+2144 PipeBarrier<PIPE_V>();
+2148 PipeBarrier<PIPE_V>();
+2153 for (int d=0; d<DD; ++d) {
+2155 GatherMask(dest,u.plane(d).template ReinterpretCast<int32_t>(),mask,true,(uint32_t)len,{1,1,0,0},count);
+2157 GatherMask(u.packed(3)[used].template ReinterpretCast<int32_t>(),u.work.template ReinterpretCast<int32_t>(),
+2159 PipeBarrier<PIPE_ALL>();
+2162 for (int j=end; j<used; ++j) {
+2163 for (int d=0; d<DD; ++d) { u.packed(d).SetValue(j, 1.0e30f); }
+2164 u.packed(3).SetValue(j,-1.0f);
+2166 PipeBarrier<PIPE_ALL>();
+2174 if (!RadiusCellExact<DD>(a,u,epoch,first,nq,used,true)) { break; }
+2180 for (int q=0; q<nq; ++q) {
+2182 for (int64_t j=u.counts.GetValue(q); j<a.k; ++j) { a.o0[slot+j]=-1; a.o1[slot+j]=-1; }

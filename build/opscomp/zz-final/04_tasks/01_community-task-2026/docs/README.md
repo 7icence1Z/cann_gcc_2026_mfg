@@ -1,0 +1,94 @@
+# 社区任务书
+
+本目录包含 CANN 社区任务 2026 的所有任务书文档。
+
+## 任务分类
+
+### 2月份发放的任务
+| 任务编号 | 算子名称 |
+|----------|----------|
+| 02-1 | ReduceStdWithMean |
+| 02-1 | ReduceAll |
+| 02-1 | ReduceAny |
+| 02-1 | ReduceLogSumExp |
+| 02-2 | SoftmaxGrad |
+| 02-3 | Tile |
+| 02-4 | AccumulateNv2 |
+| 02-5 | NanToNum |
+| 02-6 | Real |
+| 02-7 | ReduceLogSum |
+| 02-8 | ReduceMeanWithCount |
+| 02-9 | ReduceNansum |
+| 02-10 | ReduceSum |
+| 02-11 | RsqrtGrad |
+| 02-12 | TopKV2 |
+| 02-13 | EluGrad |
+| 02-14 | GeluGradV2 |
+| 02-15 | PreluGradUpdate |
+| 02-16 | ReluGradV2 |
+| 02-17 | ReluV2 |
+| 02-18 | Selu |
+| 02-19 | Softplus |
+| 02-20 | Softshrink |
+| 02-21 | ThresholdGradV2D |
+| 02-22 | IndexFillD |
+| 02-23 | MseLossGrad |
+| 02-24 | SoftMarginLossGrad |
+| 02-25 | SoftMarginLoss |
+| 02-26 | SyncBatchNormBackwardElemt |
+| 02-27 | Quantize |
+
+### 3月份发放的任务
+| 任务编号 | 算子名称 |
+|----------|----------|
+| 03-1 | Roll |
+| 03-2 | SignBitsPack |
+| 03-3 | MaskedScatter |
+| 03-4 | SignBitsUnpack |
+| 03-5 | Atan2 |
+| 03-6 | Cross |
+| 03-7 | DiagPart |
+| 03-8 | SoftmaxCrossEntropyWithLogits |
+| 03-9 | AdamApplyOneWithDecayAssign |
+| 03-10 | AdamApplyOneWithDecay |
+| 03-11 | ApplyAdamW |
+| 03-12 | AscendAntiQuantV2 |
+| 03-13 | BiasAdd |
+| 03-14 | BnTrainingReduce |
+| 03-15 | L2Loss |
+| 03-16 | MaxPool3D |
+| 03-17 | ScatterAdd |
+| 03-18 | ScatterNd |
+| 03-19 | AdamApplyOne |
+| 03-20 | ApplyAdagradD |
+| 03-21 | PreluGradReduce |
+| 03-22 | ReduceStdV2Update |
+
+### 4月份发放的任务
+| 任务编号 | 算子名称 |
+|----------|----------|
+| 04-1 | [SlidingTileAttention](./202604/SlidingTileAttention_task_doc.md) |
+| 04-2 | [IsClose](./202604/IsClose_task_doc.md) |
+| 04-3 | [Pdist](./202604/Pdist_task_doc.md) |
+| 04-4 | [AngleV2](./202604/aclnnAngleV2_task_doc.md) |
+| 04-5 | [Polar](./202604/Polar_task_doc.md) |
+| 04-6 | [Sleep](./202604/Sleep_task_doc.md) |
+| 04-7 | [Equal](./202604/Equal_task_doc.md) |
+| 04-8 | [Logit](./202604/Logit_task_doc.md) |
+| 04-9 | [median](./202604/median_task_doc.md) |
+| 04-10 | [ForeachAddListV2](./202604/ForeachAddListV2_task_doc.md) |
+| 04-11 | [ForeachAddScalarV2](./202604/ForeachAddScalarV2_task_doc.md) |
+| 04-12 | [ForeachSubListV2](./202604/ForeachSubListV2_task_doc.md) |
+| 04-13 | [MaxUnpool3d](./202604/MaxUnpool3d_task_doc.md) |
+| 04-14 | [MaxUnpool2d](./202604/MaxUnpool2d_task_doc.md) |
+| 04-15 | [Sign](./202604/Sign_task_doc.md) |
+| 04-16 | [ForeachMulList](./202604/ForeachMulList_task_doc.md) |
+| 04-17 | [foreach_neg](./202604/foreach_neg_task_doc.md) |
+| 04-18 | [foreach_exp](./202604/foreach_exp_task_doc.md) |
+| 04-19 | [foreach_expm1](./202604/foreach_expm1_task_doc.md) |
+| 04-20 | [Neg](./202604/Neg_task_doc.md) |
+| 04-21 | [ForeachRoundOffNumberV2](./202604/ForeachRoundOffNumberV2_task_doc.md) |
+
+
+## 参考链接
+社区任务发放页面：https://gitcode.com/org/cann/discussions/22

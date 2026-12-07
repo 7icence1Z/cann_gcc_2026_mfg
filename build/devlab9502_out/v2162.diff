@@ -1,0 +1,42 @@
+--- v2136
++++ v2162
+@@ -4508,6 +4508,26 @@
+             RadiusCsrCidPlanesF(DD, u.raw, cidTab, gmn, iv, gn, len, cidPX, cidPY, cidPZ);
+             PipeBarrier<PIPE_ALL>();
+         }
++        // ===== [v2162 · 唯一变量 P1] fp16 档阶段 4 免掉逐点 f32→f16 软件转换（仅 `f16s` 命中）=====
++        //   机制：`RadiusCsrLoadPts`（L3726）把本块**原始 half** 已经 DMA 进 `u.halves[0, bulk*DD)`，
++        //   而 `half -> float` 是**精确**映射（含次正规/inf/nan）⇒ 旧式 `RadiusHalfFromFloat<half>(vx)`
++        //   算出的 `half(float(h))` 与 `h` 的位型**逐位恒等**。故直接取 `u.halves` 的 16 位视图即可，
++        //   每点省掉 2 次 `RadiusF32ToF16Bits`（约 20 条标量 op + 3 个分支的软件 RNE）。
++        //   尾部：`RadiusCsrLoadPts` 只对 `bulk = len & ~15` 段做 `DataCopy`（FP16 ⇒ unit = 16，
++        //   与该函数 L3730 逐字同式），`[bulk, len)` 只进了 `u.raw` ⇒ 这里**一次性补齐** `u.halves`，
++        //   从而热循环里无需任何分支（S 读 S 写，同管道顺序执行，不需要额外屏障）。
++        //   `f16s` 是 `(DD==2) && FP16 && !kW && !haloG` 的编译期可折叠常量 ⇒ fp32 实例
++        //   （c1/c2/c4/c5/c6/c7/c8 全部）本段被整体消除，指令流逐字节不变。
++        if (f16s) {
++            LocalTensor<uint16_t> hb16t = u.halves.template ReinterpretCast<uint16_t>();
++            const int32_t hbulk = len & ~15;
++            for (int32_t t = hbulk; t < len; ++t) {
++                hb16t.SetValue((uint32_t)(t * DD + 0),
++                               RadiusF32ToF16Bits(u.raw.GetValue((uint32_t)(t * DD + 0))));
++                hb16t.SetValue((uint32_t)(t * DD + 1),
++                               RadiusF32ToF16Bits(u.raw.GetValue((uint32_t)(t * DD + 1))));
++            }
++        }
+         const int32_t pb0 = (int32_t)(st - p0);
+         for (int32_t t = 0; t < len; ++t) {
+             const float vx = u.raw.GetValue((uint32_t)(t * DD + 0));
+@@ -4550,8 +4570,10 @@
+                 dst = u.cMy.GetValue((uint32_t)cid) + slot;
+             }
+             if (f16s) {                               // [v2102] 半精度面（仅 D=2/fp16 档）；fp32 档一字未动
+-                hSX[(uint32_t)dst] = RadiusHalfFromFloat<half>(vx);
+-                hSY[(uint32_t)dst] = RadiusHalfFromFloat<half>(vy);
++                // [v2162 · P1] 直接落原始 half 位型（`half->f32` 精确 ⇒ 与旧式软件 RNE 逐位同值）
++                LocalTensor<uint16_t> hb16 = u.halves.template ReinterpretCast<uint16_t>();
++                hSX[(uint32_t)dst] = RadiusHalfFromBits<half>(hb16.GetValue((uint32_t)(t * DD + 0)));
++                hSY[(uint32_t)dst] = RadiusHalfFromBits<half>(hb16.GetValue((uint32_t)(t * DD + 1)));
+             } else {
+                 pSX[(uint32_t)dst] = vx;
+                 pSY[(uint32_t)dst] = vy;

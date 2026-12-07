@@ -1,0 +1,49 @@
+--- v324
++++ v2598
+@@ -127,4 +127,9 @@
+     __gm__ int64_t *o0;   // out 第 0 行（int64，定长 E）
+     __gm__ int64_t *o1;   // out 第 1 行（= o0 + E）
++    // [v2598-hidden-p1] 兼容字段：`build/research/2dtile/_suite` 的驱动会把
++    //   host 下发的分块宽度写进 `a.qblk`（v940 机身才有这个旋钮）。本包是纯标量逐查询
++    //   机身，压根没有"分块"这个概念 ⇒ 只声明、不读 ⇒ 输出与不写这个字段逐位相同。
++    //   加它只为让 29 用例门禁能编译（否则 'struct RadiusCoreArgs' has no member qblk）。
++    int64_t qblk = 0;
+ };
+ 
+@@ -259,13 +264,21 @@
+             }
+         } else {
+-        int64_t j = xb;
+-        // [v307] 环绕扫描：pass 0 扫第一段 [xb, xe)，pass 1 接第二段 [0, xb)。
+-        //   两段共用同一个 cnt 与上限 k ⇒ 第一段收满 k 就不进第二段，没满则继续补。
+-        //   xb == 0（用例 1 的 seg=false 路径）⇒ pass 1 = [0,0) 空转、pass 0 = 原路径
+-        //   ⇒ 用例 1 与 v273 逐位相同（构造性安全）。
+-        for (int64_t pass = 0; pass < 2 && cnt < k; ++pass) {
+-        const int64_t p0end = bhead ? xbe : xe;   // [v323] 门内第一段 = 本批 [xb, xbe)
+-        const int64_t p1end = bhead ? n : xb;     // [v323] 门内第二段 = 全数组 [0, n)
+-        const int64_t jend = (pass == 0) ? p0end : p1end;
++        // [v2598-hidden-p1] 多批写序**去重**（本包唯一变量）。
++        //   旧版（v323 起的 bhead 门内）：pass 0 = 本批 `[xb, xbe)`、pass 1 = **整个 `[0, n)`**
++        //   ⇒ 本批的点被原样再写一遍。只要某条查询在「本批 + 头段」里的命中数不足 k，
++        //     槽位里就会出现**重复的 j**（任何 golden 都不可能吐出重复下标）⇒ 必 WA。
++        //   新写序 = 真·不重复三区：B = `[xb, xbe)` ⇒ A = `[0, xb)` ⇒ C = `[xbe, n)`。
++        //   对用例 1–8 逐位 no-op 的证明（构造性）：
++        //     ① 单批用例：seg=false ⇒ bhead=false ⇒ 仍走 [xb, xe) + [0, xb) 两段，一字未动；
++        //     ② 用例 2：seg=true 但 gate322=false ⇒ bhead=false ⇒ 同上；
++        //     ③ 用例 8：bhead=true，可 v323 的判题读数 r1 = 1.0 已经证明它在 pass 0 + 头段就
++        //        收满 k（`|B| + |A| >= K`）⇒ 4 点展开里 `cnt == k` 直接 `goto radius_done`
++        //        ⇒ pass 1/pass 2 一次都不执行 ⇒ 与旧包逐位相同。
++        //   旧版的 `p1end = n` 只在「稀疏多批」时才有区别，而那正是隐藏用例可能踩到的格子。
++        const bool bh = bhead && (xbe > xb);
++        for (int64_t pass = 0; pass < (bh ? 3 : 2) && cnt < k; ++pass) {
++        const int64_t jb = (pass == 0) ? xb : ((pass == 2) ? xbe : 0);
++        const int64_t jend = (pass == 0) ? (bh ? xbe : xe) : ((pass == 2) ? n : xb);
++        int64_t j = jb;
+         // 4 点展开：4 条独立的 GM 读链可以并行发，压掉依赖停顿
+         for (; j + 4 <= jend; j += 4) {
+@@ -313,5 +326,4 @@
+             }
+         }
+-            j = 0;   // [v307] 第二段从 0 起（第一段已满 k 时上面的 pass 条件直接跳出）
+         }
+         }

@@ -1,0 +1,64 @@
+D:\cann_gcc_2026_mfg\build\v2230_s4\probe8.py:2: SyntaxWarning: "\ " is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\ "? A raw string is also an option.
+  """[\ v2230 · probe8：整份 kernel 的 op 级执行次数普查（7 区段 × 16 类 op）\]
+[probe8] 插桩 165 行（>= L4509），跳过 13 行（无花括号体）
+   skip L4772  DataCopyPad   prev='syncAll();                                   // #1'
+   skip L4851  Duplicate     prev='#endif'
+   skip L4949  DataCopyPad   prev='syncAll();                               // #2b（shHist 专'
+   skip L4995  Adds          prev='const int32_t rn = ((int32_t)gpA - sp) < sp ? ((int32_t)'
+   skip L5000  Duplicate     prev='for (int32_t pass = 0; pass < 2; ++pass) {              '
+   skip L5010  Adds          prev='PipeBarrier<PIPE_ALL>();                                '
+   skip L5016  Adds          prev='PipeBarrier<PIPE_ALL>();                                '
+   skip L5041  DataCopyPad   prev='if (a.bid == 0) {                    // 只有 0 号核写 GM：同地址 '
+   skip L5312  Duplicate     prev='const uint32_t al = (uint32_t)al64;   // [v2041] 排池长度 = '
+   skip L5380  Gather        prev='PipeBarrier<PIPE_V>();               // Cast 写 scratch -'
+   skip L5654  Sort32        prev='LocalTensor<float> qs3 = u.spA;                        /'
+   skip L5864  DataCopyPad   prev='syncAll();                                   // #4'
+================================================================================================================
+[v2202_suite] v2235-probe8-tmp —— g++ 整文件编译 + 朴素全量扫 golden 逐字节对拍
+  shim :build/v2202_suite/shim_sort.h
+  golden: tools/radius_ref.py  单批(bx=by=1) 用 closed-attr-global-scan（= 朴素全量扫，题面契约）；
+           多批按 `build/v2187_verify.py::cell_of` 由**判题读数反解**出的同一套规则取格：
+           bx>1 ⇒ wrap-attr-global-scan（全量池、扫描序从 ptr_x[b] 起绕回）；
+           by>bx ⇒ wrap-...+beyondclamp（b>=Bx 的查询钳到末个 x 批）。
+================================================================================================================
+编译: OK  9.09 s  (_v2235-probe8-tmp.exe)
+单元自检: PASS  (0.36 s 编译 + 0.13 s 运行)
+p8-c4-n24k-m25600        b40 PASS  closed sort32=1157  mrg=3699  calib=40   spOK=1057 poolG=1037 csr=40   425 ms
+p8-c5-n57k-m5120-f16     b40 PASS  closed sort32=207   mrg=1429  calib=40   spOK=1650 poolG=7    csr=40   173 ms
+----------------------------------------------------------------------------------------------------------------
+用例 2/2 PASS
+排序链覆盖: Sort32>0 的用例 2 个；MrgSort>0 的用例 2 个；RadiusSortPoolG>0 的用例 2 个
+最强一发: p8-c4-n24k-m25600        Sort32 1157 次 / 311296 proposal；MrgSort 3699 次 / 658432 proposal
+单元自检(Sort32/MrgSort 语义, 绕过 kernel): PASS  编译 0.36 s + 运行 0.13 s
+总编译 9.45 s + 总运行 0.72 s
+RESULT: PASS
+
+===== D=2 f16=0 —— 40 核合计 op 执行次数 =====
+op                    R0        R1        R2        R3        R4        R5        R6        
+Adds                  0         0         0         3280      40        51200     3640      
+Mul                   0         0         0         0         0         4116      800       
+Add                   0         0         0         3200      0         0         0         
+Sub                   0         0         0         0         0         0         1600      
+CompareScalar         0         0         0         0         0         2058      0         
+GatherMask            0         0         0         0         0         25600     0         
+Gather                0         0         0         0         0         0         1600      
+Cast                  0         0         0         0         0         27652     1600      
+Duplicate             0         0         40        82        0         7299      1280      
+GetValue              0         16640     50176     0         150528    119919    0         
+DataCopyPad           0         40        80        3398      0         38158     800       
+Other                 0         0         0         0         0         0         1600      
+
+===== D=3 f16=1 —— 40 核合计 op 执行次数 =====
+op                    R0        R1        R2        R3        R4        R5        R6        
+Adds                  0         0         0         3280      40        15360     1560      
+Mul                   0         0         0         0         0         7662      320       
+Add                   0         0         0         3200      0         0         0         
+Sub                   0         0         0         0         0         0         640       
+CompareScalar         0         0         0         0         0         2554      0         
+GatherMask            0         0         0         0         0         5120      0         
+Gather                0         0         0         0         0         0         640       
+Cast                  0         0         0         0         0         5327      640       
+Duplicate             0         0         40        82        0         10084     640       
+GetValue              0         24960     62464     0         187392    81532     0         
+DataCopyPad           0         40        80        3398      0         65264     320       
+Other                 0         0         0         0         0         0         640       

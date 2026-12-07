@@ -1,0 +1,29 @@
+--- v2523
++++ v2534
+@@ -3149,7 +3149,11 @@
+         PipeBarrier<PIPE_V>();
+         //   ===== [v2000 · 唯一变量] `Tb = 8` 批量 512 档早退**预扫** =====
++        //   ===== [v2534 · 唯一变量] `alN == 2048` 时跳过两级前缀档 =====
++        //   依据：L3225 逐字「未凑满则整行留给下一档覆盖」⇒ 各档都从 0 重扫、后档覆盖前档；
++        //   `alN == 2048` 时 L3286 的 2048 档覆盖全部 `n` 个点，前档扫的 `[0,512)`/`[0,1024)` 是它的前缀子集，
++        //   而题面 first-K 是扫描序取前 K（`data/statements.md` L271）⇒ 答案逐位相同，本改动**不可能 WA**。
+         uint32_t fastMask = 0u;
+         int64_t qb = 0;
+-        for (; qb + 8 <= gn; qb += 8) {
++        for (; alN != 2048u && qb + 8 <= gn; qb += 8) {
+             float y0v[8], y1v[8];
+             for (int32_t t = 0; t < 8; ++t) {
+@@ -3183,5 +3187,5 @@
+             fastMask |= (bmask << (uint32_t)qb);
+         }
+-        for (; qb + 4 <= gn; qb += 4) {
++        for (; alN != 2048u && qb + 4 <= gn; qb += 4) {
+             float y0v[4], y1v[4];
+             for (int32_t t = 0; t < 4; ++t) {
+@@ -3234,5 +3238,5 @@
+         int32_t stillh[GRP];   //   [v2141] 与 `still[]` 并行：该查询在已扫窗口内的**命中数**（< kk32）
+         int32_t nstill = 0;
+-        if (alN >= 1024u) {
++        if (alN >= 1024u && alN != 2048u) {
+             for (int32_t b0 = 0; b0 < nbad; b0 += 4) {
+                 const int32_t  mm = (((nbad - b0) < 4) ? (nbad - b0) : 4);

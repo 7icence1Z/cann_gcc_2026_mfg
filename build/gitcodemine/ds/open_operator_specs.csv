@@ -1,0 +1,1605 @@
+﻿name,canonical_name,io,tensor_name,shape_pattern,dtype_support,note
+batcheddiaggmmem,batcheddiaggmmem,input,x,"[B,M,D]",float16 / float32,物理样本池；无索引时 M=N
+batcheddiaggmmem,batcheddiaggmmem,input,mu,"[B,K,D]",float16 / float32,初始均值
+batcheddiaggmmem,batcheddiaggmmem,input,var,"[B,K,D]",float16 / float32,初始对角方差，非标准差
+batcheddiaggmmem,batcheddiaggmmem,input,weight,"[B,K]",float16 / float32,初始混合权重，非对数权重
+batcheddiaggmmem,batcheddiaggmmem,input,sample_indices,"[B,N]",int32,默认 None
+batcheddiaggmmem,batcheddiaggmmem,input,epsilon,标量属性,float,默认 0.001
+batcheddiaggmmem,batcheddiaggmmem,input,mu_out,"[B,K,D]",同输入 dtype,更新后的均值
+batcheddiaggmmem,batcheddiaggmmem,input,var_out,"[B,K,D]",同输入 dtype,更新后的对角方差
+batcheddiaggmmem,batcheddiaggmmem,input,weight_out,"[B,K]",同输入 dtype,更新后的混合权重
+swiglu,swiglu,input,input_x,"(..., d)",float16,输入特征张量，支持任意前置维度（如批次、序列长度）
+swiglu,swiglu,input,weight_1,"(d, d)",float16,linear_1 权重矩阵
+swiglu,swiglu,input,bias_1,"(d,)",float16,linear_1 偏置向量
+swiglu,swiglu,input,weight_2,"(d, d)",float16,linear_2 权重矩阵
+swiglu,swiglu,input,bias_2,"(d,)",float16,linear_2 偏置向量
+swiglu,swiglu,output,output,"(..., d)",float16,门控输出张量，形状与input_x一致
+firecandidatedecodefusion,firecandidatedecodefusion,input,raw_pred,"[B,N,6]",float16/float32,"每候选[tx,ty,tw,th,obj_logit,fire_logit]"
+firecandidatedecodefusion,firecandidatedecodefusion,input,priors,"[N,5]",float32,"每候选[gx,gy,stride,anchor_w,anchor_h]；gx/gy为网格坐标"
+firecandidatedecodefusion,firecandidatedecodefusion,input,decoded,"[B,N,5]",float16/float32,"每候选[x,y,w,h,fire_score]；坐标为像素值"
+safetybeltviolationgeometry,safetybeltviolationgeometry,input,person_boxes,"[B,4]",float16/float32,"[x1,y1,x2,y2]；图像坐标原点在左上角，Y向下增大"
+safetybeltviolationgeometry,safetybeltviolationgeometry,input,anchor_points,"[B,2]",float16/float32,"[cx,cy]；cy为安全带挂点纵坐标"
+safetybeltviolationgeometry,safetybeltviolationgeometry,input,waist_ratio,标量,float32,"判定参考线比例，合法范围(0,1]，推荐0.80/0.90/1.00"
+safetybeltviolationgeometry,safetybeltviolationgeometry,input,threshold,[1],float32,非负像素距离容差。传入时形状必须为[1]；未传入时由Host侧按0.0处理，并将0.0作为Tiling参数传递给Kernel。
+safetybeltviolationgeometry,safetybeltviolationgeometry,input,violation_score,"[B,1]",float32,1.0表示低挂高用，0.0表示正常
+fuseddisconnectorkptsoftargmax,fuseddisconnectorkptsoftargmax,input,`feat`,"`[B, 32, H, W]`",float32,
+fuseddisconnectorkptsoftargmax,fuseddisconnectorkptsoftargmax,input,`weight`,"`[4, 32, 3, 3]`",float32,
+fuseddisconnectorkptsoftargmax,fuseddisconnectorkptsoftargmax,input,`bias`,`[4]`,float32,
+mish,mish,input,x,0-8 维，任意 shape,float32、float16、bfloat16,输入张量
+mish,mish,input,y,与 x 相同,与 x 相同,激活结果张量
+bessel_i0e,bessel_i0e,input,x,0-8 维，任意 shape,float32、float16、bfloat16,输入张量
+bessel_i0e,bessel_i0e,input,y,与 x 相同,与 x 相同,计算结果张量
+dot,dot,input,x1,`[N]`（1-D）,float32、float16、bfloat16、int32,第一个输入向量
+dot,dot,input,x2,`[N]`（1-D）,与 x1 相同,第二个输入向量
+dot,dot,input,y,`[1]`,与 x1 相同,点积结果（标量）
+poisson_nll_loss,poisson_nll_loss,input,input_x,0-8 维,float32、float16,预测值
+poisson_nll_loss,poisson_nll_loss,input,target,与 input_x 相同,与 input_x 相同,目标计数
+poisson_nll_loss,poisson_nll_loss,input,log_input,-,-,输入是否已取对数，默认 true
+poisson_nll_loss,poisson_nll_loss,input,full,-,-,是否加 Stirling 项，默认 false
+poisson_nll_loss,poisson_nll_loss,input,eps,-,-,防 `log(0)` 小常数，默认 1e-8，非负
+poisson_nll_loss,poisson_nll_loss,input,reduction,-,-,`none`/`sum`/`mean`，默认 `mean`
+poisson_nll_loss,poisson_nll_loss,input,loss,reduction=none 时同 input_x；否则 `[1]`,与 input_x 相同,损失结果
+reduce_log_sum_exp,reduce_log_sum_exp,input,x,0-8 维，任意 shape,float32、float16、bfloat16,输入张量
+reduce_log_sum_exp,reduce_log_sum_exp,input,axes,`[k]`,int32,归约维度，可含负数；rank=0 时为空
+reduce_log_sum_exp,reduce_log_sum_exp,input,keep_dims,-,-,是否保留归约维，默认 false
+reduce_log_sum_exp,reduce_log_sum_exp,input,y,由 x/axes/keep_dims 决定,与 x 相同,log-sum-exp 结果
+sparsesoftmax,sparsesoftmax,input,src,[*]（任意形状）,float16、float32、bfloat16,源张量，待计算 Softmax 的值
+sparsesoftmax,sparsesoftmax,input,index,[*]（与 src 同形状）,int64,分组索引，指定每个元素所属的组。index 和 ptr 必须提供其中之一
+sparsesoftmax,sparsesoftmax,input,ptr,[num_groups + 1],int64,CSR 格式的分组指针，ptr[i] 到 ptr[i+1] 为第 i 组的元素范围。给定 ptr 时按 CSR 方式计算，效率更高
+sparsesoftmax,sparsesoftmax,input,num_nodes,-,int,节点数量，即 index 中 max_val + 1，默认自动推断
+sparsesoftmax,sparsesoftmax,input,dim,-,int,执行归一化的维度，默认为 0
+mhcexpand,mhcexpand,input,x,"[S, D]",bfloat16、float16,输入张量，S 为 token 数，D 为隐藏层维度
+matmul,matmul,input,a,"[M, K]",float16,左矩阵
+matmul,matmul,input,b,"[K, N]",float16,右矩阵
+matmul,matmul,input,c,"[M, N]",float16,矩阵乘结果（fp32 累加后落 fp16）
+quantbatchmatmulv3pertoken,quantbatchmatmulv3pertoken,input,x1,"[..., M, K]",int8,左矩阵，batch维可选
+quantbatchmatmulv3pertoken,quantbatchmatmulv3pertoken,input,x2,"[..., K, N]",int8,右矩阵，batch维可选
+quantbatchmatmulv3pertoken,quantbatchmatmulv3pertoken,input,scale,"[..., N]",float32,per-channel反量化scale
+quantbatchmatmulv3pertoken,quantbatchmatmulv3pertoken,input,pertoken_scale,"[..., M]",float32,per-token反量化scale
+quantbatchmatmulv3pertoken,quantbatchmatmulv3pertoken,input,transpose_x1,-,bool,x1是否转置，默认False
+quantbatchmatmulv3pertoken,quantbatchmatmulv3pertoken,input,transpose_x2,-,bool,x2是否转置，默认False
+quantbatchmatmulv3pertoken,quantbatchmatmulv3pertoken,input,y,"[..., M, N]","float16, float32, bf16",输出张量
+quantconv2d,quantconv2d,input,x,"(N, C_in, H, W)",INT8 / FLOAT8_E4M3FN / HIFLOAT8,与 filter 数据类型一致
+quantconv2d,quantconv2d,input,filter,"(C_out, C_in/groups, K_h, K_w)",同 x,卷积核
+quantconv2d,quantconv2d,input,scale,"(C_out,)",INT64 / UINT64,整数值低 32 位为 float32 位模式，逐通道缩放因子
+quantconv2d,quantconv2d,input,bias,"(C_out,)",INT32（INT8 路径）/ FLOAT（8bit 浮点路径）,缺省不加载；在累加器一侧相加
+quantconv2d,quantconv2d,input,offset,-,FLOAT,算子未使用（保留接口），缺省不提供
+quantconv2d,quantconv2d,input,y,"(N, C_out, H_out, W_out)",FLOAT / FLOAT16 / BFLOAT16 / HIFLOAT8 / FLOAT8_E4M3FN,数据类型由 dtype 属性指定
+quantconv3d,quantconv3d,input,x,"[N, Cin, D, H, W]",INT8 / HIFLOAT8 / FLOAT8_E4M3FN,量化输入特征图，dtype 必须与 filter 一致
+quantconv3d,quantconv3d,input,filter,"[Co, Cin/G, Kd, Kh, Kw]",INT8 / HIFLOAT8 / FLOAT8_E4M3FN,量化卷积核，与 x 同 dtype
+quantconv3d,quantconv3d,input,scale,[Co],INT64 / UINT64,数值为缩放因子的 FLOAT32 位模式（见 3.7）
+quantconv3d,quantconv3d,input,bias,[Co],INT32（INT8 输入）/ FLOAT（FP8 输入）,逐输出通道偏置，缺省不加
+quantconv3d,quantconv3d,input,offset,"[N, Co, 1, 1, 1]",FLOAT,保留输入，**不参与计算**（可缺省）
+quantconv3d,quantconv3d,input,y,"[N, Co, Do, Ho, Wo]",FLOAT / FLOAT16 / BFLOAT16 / HIFLOAT8 / FLOAT8_E4M3FN,dtype 由属性 `dtype` 决定
+quantconv3d,quantconv3d,input,dtype,-,-,输出数据类型：0=FLOAT，1=FLOAT16，27=BFLOAT16，34=HIFLOAT8，36=FLOAT8_E4M3FN
+quantconv3d,quantconv3d,input,strides,-,-,"[1, 1, sd, sh, sw]，n/c 维必须为 1"
+quantconv3d,quantconv3d,input,pads,-,-,"[head, tail, top, bottom, left, right]，默认 [0,0,0,0,0,0]"
+quantconv3d,quantconv3d,input,dilations,-,-,"[1, 1, td, th, tw]，默认 [1,1,1,1,1]"
+quantconv3d,quantconv3d,input,groups,-,-,分组卷积组数，默认 1
+quantconv3d,quantconv3d,input,data_format,-,-,"仅支持 ""NCDHW""，默认 ""NCDHW"""
+quantconv3d,quantconv3d,input,offset_x,-,-,量化算法偏移，默认 0，不参与计算（见 3.7）
+quantconv3d,quantconv3d,input,round_mode,-,-,"舍入模式，默认 ""rint"""
+quantconv3d,quantconv3d,input,pad_mode,-,-,"填充模式，默认 ""SPECIFIC"""
+stft,stft,input,x,"[L] 或 [B, L]",float32,时序采样序列；不支持 Inf/NaN 与空 Tensor
+stft,stft,input,plan,"[2, K, n_fft]",float32,预计算 DFT 旋转因子矩阵（生成公式见 3.4）
+stft,stft,input,window,[win_length],float32,窗函数；未提供时取全 1 窗
+stft,stft,input,y,"[K, T, 2] 或 [B, K, T, 2]",float32,"最后一维为 [实部, 虚部] 交织"
+stft,stft,input,hop_length,-,-,帧移，缺省 0 视为 n_fft//4
+stft,stft,input,win_length,-,-,窗长，缺省 0 视为 n_fft
+stft,stft,input,normalized,-,-,缺省 false
+stft,stft,input,onesided,-,-,缺省 true，决定输出频点数 K
+stft,stft,input,return_complex,-,-,缺省 true；本题全部用例固定 false
+stft,stft,input,n_fft,-,-,FFT 点数
+addlora,addlora,input,y,"$(B, H_3)$",FLOAT16,待累加更新的隐藏态
+addlora,addlora,input,x,"$(B, H_1)$",FLOAT16,分组前的输入（或秩空间表示）
+addlora,addlora,input,weightB,"$(W, L, H_2, R)$",FLOAT16,第二级LoRA权重（升维）
+addlora,addlora,input,indices,"$(B,)$",INT32,"分组索引，取值$[-1, W]$"
+addlora,addlora,input,weightA,"$(W, L, R, H_1)$",FLOAT16,第一级LoRA权重（降维），缺省时跳过第一级矩阵乘
+addlora,addlora,input,y_out,"$(B, H_3)$",FLOAT16,与y同shape的更新结果
+addlora,addlora,input,layer_idx,-,INT,层索引，默认0
+addlora,addlora,input,scale,-,FLOAT,缩放系数，默认1e-3
+addlora,addlora,input,y_offset,-,INT,y更新起始列偏移，默认0
+addlora,addlora,input,y_slice_size,-,INT,更新切片长度，默认-1（等价于$H_2$）
+deformableconv2d,deformableconv2d,input,x,"[N, inC, inH, inW]",float32/float16/bfloat16,原始特征图
+deformableconv2d,deformableconv2d,input,weight,"[outC, inC/groups, kH, kW]",float32/float16/bfloat16,卷积核，OIHW
+deformableconv2d,deformableconv2d,input,offset,"[N, 3·dg·kH·kW, outH, outW]（modulated=false 时 2·dg·kH·kW）",float32/float16/bfloat16,偏移与掩码，通道布局见 3.2
+deformableconv2d,deformableconv2d,input,bias,[outC],float32/float16/bfloat16,缺省（空指针）时不加偏置
+deformableconv2d,deformableconv2d,input,out,"[N, outC, outH, outW]",float32/float16/bfloat16,卷积结果
+deformableconv2d,deformableconv2d,input,deform_out,"[N, inC, outH·kH, outW·kW]",float32/float16/bfloat16,可变形采样点（im2col 结果）
+deformableconv2d,deformableconv2d,input,kernel_size,list of int（size 2）,-,"[kH, kW]，均大于 0"
+deformableconv2d,deformableconv2d,input,stride,list of int（size 4）,-,"[sN, sC, sH, sW]，N/C 维须为 1"
+deformableconv2d,deformableconv2d,input,padding,list of int（size 4）,-,"[top, bottom, left, right]"
+deformableconv2d,deformableconv2d,input,dilation,"list of int（size 4），默认 [1,1,1,1]",-,"[dN, dC, dH, dW]，N/C 维须为 1"
+deformableconv2d,deformableconv2d,input,groups,int，默认 1,-,卷积分组数
+deformableconv2d,deformableconv2d,input,deformable_groups,int，默认 1,-,可变形分组数
+deformableconv2d,deformableconv2d,input,modulated,bool，默认 true,-,offset 是否含 mask 块
+flashattnlite,flashattnlite,input,q,"3维 (B, S, 128)（逻辑 (B, 1, S, 128)）",bfloat16,物理 ND 连续
+flashattnlite,flashattnlite,input,k,"3维 (B, S, 128)",bfloat16,物理 ND 连续
+flashattnlite,flashattnlite,input,v,"3维 (B, S, 128)",bfloat16,物理 ND 连续
+flashattnlite,flashattnlite,input,out,"3维 (B, S, 128)，同 q",bfloat16,attention 输出
+flashattnlite,flashattnlite,input,softmax_scale,标量,-,默认 1/sqrt(128) ≈ 0.08838834764831843
+rfft1d,rfft1d,input,x,"[..., L]，1~7 维",float32,时域实信号，最后一维为信号长度 L
+rfft1d,rfft1d,input,dft,[1]（虚拟占位）,float32,虚拟占位输入，内容不参与计算（见第二节说明）
+rfft1d,rfft1d,input,y,"[..., N//2+1, 2]（2~8 维）",float32,非负频率复谱，实部/虚部交错
+rfft1d,rfft1d,input,n,-,-,"信号长度 N；缺省 0 = 取 L；显式取值 [1, 262144]"
+rfft1d,rfft1d,input,norm,-,-,归一化模式：0/1 不归一化，2 按 1/N，3 按 1/√N
+hardswish,,input,-,-,-,-
+hardswish,,input,self,"(..., N4, N3, N2, N)",float32,输入张量
+hardswish,,input,out,"(..., N4, N3, N2, N)",float32,激活后的结果张量，形状与输入一致
+selu,,input,self,"(..., N4, N3, N2, N)",float32,输入张量
+selu,,input,out,"(..., N4, N3, N2, N)",float32,激活后的结果张量，形状与输入一致
+celu,,input,self,"(..., N4, N3, N2, N)",float32,输入张量
+celu,,input,alpha,-,-,控制负值区间饱和程度的参数，默认值为1.0
+celu,,input,out,"(..., N4, N3, N2, N)",float32,激活后的结果张量，形状与输入一致
+cube1,,input,-,-,-,
+cube1,,input,`x1`,"`(m, k)` 或 `(k, m)`（由 `transposeX1` 决定）",`INT8`（重点）,
+cube1,,input,`x2`,"`(k, n)` 或 `(n, k)`（由 `transposeX2` 决定）",`INT8`（重点）,
+cube1,,input,`scale`,"`(n,)` 或 `(1,)`",`FLOAT32`,
+cube1,,input,`pertokenScale`,"`(m,)`",`FLOAT32`,
+cube1,,input,`transposeX1`,-,`bool`,
+cube1,,input,`transposeX2`,-,`bool`,
+cube1,,input,`out`,"`(m, n)`",`BFLOAT16`,
+cube2,,input,`x1`,"`(m, k)`",`INT8`,
+cube2,,input,`x2`,"`(k, n)`",`INT8`,
+cube2,,input,`scale`,"`(n,)` 或 `(1,)`",`FLOAT32`,
+cube2,,input,`pertokenScale`,"`(m,)`",`FLOAT32`,
+cube2,,input,`out`,"`(m, n)`",`BFLOAT16`,
+confusion_matrix,confusion_matrix,input,`labels`,`[N]`,`int32` / `int64`,真实标签序列，每个元素为类别索引
+confusion_matrix,confusion_matrix,input,`predictions`,`[N]`,`int32` / `int64`,预测标签序列，与 labels 形状相同
+confusion_matrix,confusion_matrix,input,`weights`,`[N]`,`int32` / `int64` / `float32`,每个样本的权重，默认为 1
+confusion_matrix,confusion_matrix,input,`y`,"`[num_classes, num_classes]`",`int32` （默认int32）,混淆矩阵
+inplace_update,inplace_update,input,`x`,"`[rows, ...]`",`T`,原张量，待更新的目标
+inplace_update,inplace_update,input,`i`,`[n]`,`int32`,索引向量，指定要更新的行位置
+inplace_update,inplace_update,input,`v`,"`[n, ...]`",与 `x` 一致,更新值张量，除第0维外形状与x相同
+inplace_update,inplace_update,input,`y`,与 `x` 相同,与 `x` 一致,输出张量，形状与x相同
+recompute_w_u,recompute_w_u,input,A,"[B, H, T, BT]",bfloat16,注意力权重矩阵
+recompute_w_u,recompute_w_u,input,k,"[B,T,Hg,D]",bfloat16,Key 特征张量
+recompute_w_u,recompute_w_u,input,v,"[B,T,H,D]",bfloat16,Value 特征张量
+recompute_w_u,recompute_w_u,input,beta,"[B, H, T]",bfloat16,缩放系数
+recompute_w_u,recompute_w_u,input,g,"[B, H, T]",float,门控/累积项
+recompute_w_u,recompute_w_u,input,chunk_offsets,[len(NT) + 1],int32,"分块索引列表, NT表示T内的chunk_size个数"
+recompute_w_u,recompute_w_u,input,w,"[B,H,T,D]",bfloat16,k的重计算结果
+recompute_w_u,recompute_w_u,input,u,"[B,H,T,D]",bfloat16,v的重计算结果
+chunk_scaled_dot_kkt,chunk_scaled_dot_kkt,input,k,"[B, T, Hg, K]",bfloat16,
+chunk_scaled_dot_kkt,chunk_scaled_dot_kkt,input,beta,"[B, H, T]",bfloat16,
+chunk_scaled_dot_kkt,chunk_scaled_dot_kkt,input,g_cumsum,"[B, H, T]",float32,
+chunk_scaled_dot_kkt,chunk_scaled_dot_kkt,input,chunk_offsets,[NT+1],int32,
+chunk_scaled_dot_kkt,chunk_scaled_dot_kkt,input,chunk_size,零维,int32,
+chunk_scaled_dot_kkt,chunk_scaled_dot_kkt,input,A,"[B, H, T, BT]",float32,
+causal_conv1d_update,causal_conv1d_update,input,x,"(num_tokens, dim) or (batch, seqlen, dim)",bfloat16,
+causal_conv1d_update,causal_conv1d_update,input,conv_state,"(num_cache_lines, state_len, dim)",bfloat16,
+causal_conv1d_update,causal_conv1d_update,input,weight,"(width, dim)",bfloat16,
+causal_conv1d_update,causal_conv1d_update,input,bias,(dim),bfloat16,
+causal_conv1d_update,causal_conv1d_update,input,query_start_loc,(batch+1),int32,
+causal_conv1d_update,causal_conv1d_update,input,num_accepted_tokens,(batch),int32,
+causal_conv1d_update,causal_conv1d_update,input,conv_state_indices,(batch),int32,
+causal_conv1d_update,causal_conv1d_update,input,activation,-,string,
+causal_conv1d_update,causal_conv1d_update,input,pad_slot_id,-,int32,
+causal_conv1d_update,causal_conv1d_update,output,output,同输入x,bfloat16,
+chunk_gated_delta_rule_fwd_h,chunk_gated_delta_rule_fwd_h,input,k,4维,bfloat16,
+chunk_gated_delta_rule_fwd_h,chunk_gated_delta_rule_fwd_h,input,w,4维,bfloat16,
+chunk_gated_delta_rule_fwd_h,chunk_gated_delta_rule_fwd_h,input,u,4维,bfloat16,
+chunk_gated_delta_rule_fwd_h,chunk_gated_delta_rule_fwd_h,input,g,3维,Float32,
+chunk_gated_delta_rule_fwd_h,chunk_gated_delta_rule_fwd_h,input,initial_state,4维,bfloat16,
+chunk_gated_delta_rule_fwd_h,chunk_gated_delta_rule_fwd_h,input,cu_seqlens,,Int64,
+chunk_gated_delta_rule_fwd_h,chunk_gated_delta_rule_fwd_h,input,chunk_indices,2维,int64,
+chunk_gated_delta_rule_fwd_h,chunk_gated_delta_rule_fwd_h,input,chunk_size,,int64,
+chunk_gated_delta_rule_fwd_h,chunk_gated_delta_rule_fwd_h,input,h,5维,bfloat16,
+chunk_gated_delta_rule_fwd_h,chunk_gated_delta_rule_fwd_h,input,v,4维,bfloat16,
+chunk_gated_delta_rule_fwd_h,chunk_gated_delta_rule_fwd_h,input,final_state,4维,bfloat16,
+cube1,cube1,input,-,-,-,
+cube1,cube1,input,`x1`,"`(m, k)` 或 `(k, m)`（由 `transposeX1` 决定）",`INT8`（重点）,
+cube1,cube1,input,`x2`,"`(k, n)` 或 `(n, k)`（由 `transposeX2` 决定）",`INT8`（重点）,
+cube1,cube1,input,`scale`,"`(n,)` 或 `(1,)`",`FLOAT32`,
+cube1,cube1,input,`pertokenScale`,"`(m,)`",`FLOAT32`,
+cube1,cube1,input,`transposeX1`,-,`bool`,
+cube1,cube1,input,`transposeX2`,-,`bool`,
+cube1,cube1,input,`out`,"`(m, n)`",`BFLOAT16`,
+cube2,cube2,input,`x1`,"`(m, k)`",`INT8`,
+cube2,cube2,input,`x2`,"`(k, n)`",`INT8`,
+cube2,cube2,input,`scale`,"`(n,)` 或 `(1,)`",`FLOAT32`,
+cube2,cube2,input,`pertokenScale`,"`(m,)`",`FLOAT32`,
+cube2,cube2,input,`out`,"`(m, n)`",`BFLOAT16`,
+hardswish,hardswish,input,-,-,-,-
+hardswish,hardswish,input,self,"(..., N4, N3, N2, N)",float32,输入张量
+hardswish,hardswish,input,out,"(..., N4, N3, N2, N)",float32,激活后的结果张量，形状与输入一致
+groupnorm,groupnorm,input,x,"(N, C, H, W) 或 (N, C, D, H, W)","float16, bfloat16",输入张量
+groupnorm,groupnorm,input,gamma,"(C,)",float32,逐通道缩放系数
+groupnorm,groupnorm,input,beta,"(C,)",float32,逐通道偏置
+groupnorm,groupnorm,input,num_groups,-,-,分组数，必须整除C
+groupnorm,groupnorm,input,epsilon,-,-,数值稳定常数，默认1e-5
+groupnorm,groupnorm,input,y,与x一致,与x一致,归一化后的输出
+ctcloss,ctcloss,input,log_probs,"(T, N, C)","float16, float32",输入log概率（已沿类别维做log_softmax）
+ctcloss,ctcloss,input,targets,"(N, S)","int32, int64",目标标签序列(不含blank)，padding值用-1或≥C的值表示
+ctcloss,ctcloss,input,input_lengths,"(N,)",int32,每个batch样本的有效时间步数
+ctcloss,ctcloss,input,target_lengths,"(N,)",int32,每个batch样本的有效目标序列长度
+ctcloss,ctcloss,input,blank,-,-,blank标签索引，默认0
+ctcloss,ctcloss,input,reduction,-,-,"归约方式: 'none', 'mean', 'sum'，默认'mean'"
+ctcloss,ctcloss,input,zero_infinity,-,-,当正无穷时是否置零，默认false
+ctcloss,ctcloss,input,neg_log_likelihood,"(N,) 或 (1,)",float32,"负对数似然损失（reduction='none'时为(N,)，否则为标量）"
+causal_conv1d_update,causal_conv1d_update,input,x,"(num_tokens, dim) or (batch, seqlen, dim)",bfloat16,
+causal_conv1d_update,causal_conv1d_update,input,conv_state,"(num_cache_lines, state_len, dim)",bfloat16,
+causal_conv1d_update,causal_conv1d_update,input,weight,"(width, dim)",bfloat16,
+causal_conv1d_update,causal_conv1d_update,input,bias,(dim),bfloat16,
+causal_conv1d_update,causal_conv1d_update,input,query_start_loc,(batch+1),int32,
+causal_conv1d_update,causal_conv1d_update,input,num_accepted_tokens,(batch),int32,
+causal_conv1d_update,causal_conv1d_update,input,conv_state_indices,(batch),int32,
+causal_conv1d_update,causal_conv1d_update,input,activation,-,string,
+causal_conv1d_update,causal_conv1d_update,input,pad_slot_id,-,int32,
+causal_conv1d_update,causal_conv1d_update,output,output,同输入x,bfloat16,
+chunk_gated_delta_rule_fwd_h,chunk_gated_delta_rule_fwd_h,input,k,4维,bfloat16,
+chunk_gated_delta_rule_fwd_h,chunk_gated_delta_rule_fwd_h,input,w,4维,bfloat16,
+chunk_gated_delta_rule_fwd_h,chunk_gated_delta_rule_fwd_h,input,u,4维,bfloat16,
+chunk_gated_delta_rule_fwd_h,chunk_gated_delta_rule_fwd_h,input,g,3维,Float32,
+chunk_gated_delta_rule_fwd_h,chunk_gated_delta_rule_fwd_h,input,initial_state,4维,bfloat16,
+chunk_gated_delta_rule_fwd_h,chunk_gated_delta_rule_fwd_h,input,cu_seqlens,,Int64,
+chunk_gated_delta_rule_fwd_h,chunk_gated_delta_rule_fwd_h,input,chunk_indices,2维,int64,
+chunk_gated_delta_rule_fwd_h,chunk_gated_delta_rule_fwd_h,input,chunk_size,,int64,
+chunk_gated_delta_rule_fwd_h,chunk_gated_delta_rule_fwd_h,input,h,5维,bfloat16,
+chunk_gated_delta_rule_fwd_h,chunk_gated_delta_rule_fwd_h,input,v,4维,bfloat16,
+chunk_gated_delta_rule_fwd_h,chunk_gated_delta_rule_fwd_h,input,final_state,4维,bfloat16,
+chunk_scaled_dot_kkt,chunk_scaled_dot_kkt,input,k,"[B, T, Hg, K]",bfloat16,
+chunk_scaled_dot_kkt,chunk_scaled_dot_kkt,input,beta,"[B, H, T]",bfloat16,
+chunk_scaled_dot_kkt,chunk_scaled_dot_kkt,input,g_cumsum,"[B, H, T]",float32,
+chunk_scaled_dot_kkt,chunk_scaled_dot_kkt,input,chunk_offsets,[NT+1],int32,
+chunk_scaled_dot_kkt,chunk_scaled_dot_kkt,input,chunk_size,零维,int32,
+chunk_scaled_dot_kkt,chunk_scaled_dot_kkt,input,A,"[B, H, T, BT]",float32,
+confusion_matrix,confusion_matrix,input,`labels`,`[N]`,`int32` / `int64`,真实标签序列，每个元素为类别索引
+confusion_matrix,confusion_matrix,input,`predictions`,`[N]`,`int32` / `int64`,预测标签序列，与 labels 形状相同
+confusion_matrix,confusion_matrix,input,`weights`,`[N]`,`int32` / `int64` / `float32`,每个样本的权重，默认为 1
+confusion_matrix,confusion_matrix,input,`y`,"`[num_classes, num_classes]`",`int32` （默认int32）,混淆矩阵
+inplace_update,inplace_update,input,`x`,"`[rows, ...]`",`T`,原张量，待更新的目标
+inplace_update,inplace_update,input,`i`,`[n]`,`int32`,索引向量，指定要更新的行位置
+inplace_update,inplace_update,input,`v`,"`[n, ...]`",与 `x` 一致,更新值张量，除第0维外形状与x相同
+inplace_update,inplace_update,input,`y`,与 `x` 相同,与 `x` 一致,输出张量，形状与x相同
+recompute_w_u,recompute_w_u,input,A,"[B, H, T, BT]",bfloat16,注意力权重矩阵
+recompute_w_u,recompute_w_u,input,k,"[B,T,Hg,D]",bfloat16,Key 特征张量
+recompute_w_u,recompute_w_u,input,v,"[B,T,H,D]",bfloat16,Value 特征张量
+recompute_w_u,recompute_w_u,input,beta,"[B, H, T]",bfloat16,缩放系数
+recompute_w_u,recompute_w_u,input,g,"[B, H, T]",float,门控/累积项
+recompute_w_u,recompute_w_u,input,chunk_offsets,[len(NT) + 1],int32,"分块索引列表, NT表示T内的chunk_size个数"
+recompute_w_u,recompute_w_u,input,w,"[B,H,T,D]",bfloat16,k的重计算结果
+recompute_w_u,recompute_w_u,input,u,"[B,H,T,D]",bfloat16,v的重计算结果
+topk,topk,input,x,任意形状,float16、float32、int64,输入张量
+topk,topk,input,k,标量,int32,要取出的元素个数
+topk,topk,input,dim,标量,int,指定沿哪个维度进行操作，默认为-1（最后一维）
+topk,topk,input,largest,标量,bool,是否取最大值，默认为true。若为false则取最小值
+topk,topk,input,sorted,标量,bool,是否对输出结果排序，默认为true
+topk,topk,input,values,任意形状,float16、float32、int64,输出的top-k个元素值
+topk,topk,input,indices,任意形状,int32,输出的top-k个元素在输入张量中的索引
+trace,trace,input,self,"(M, N)","float16, float32",输入二维矩阵
+trace,trace,input,out,"(1,)",与 self 一致,对角线元素之和（标量），内部 FP32 累加
+confusionmulgrad,confusionmulgrad,input,input0,"(M, N)","float16, float32",逐元素乘的左操作数
+confusionmulgrad,confusionmulgrad,input,input1,"(M, N)","float16, float32",共享操作数，同时参与两路乘法
+confusionmulgrad,confusionmulgrad,input,input2,"(M, N)","float16, float32",归约乘的右操作数
+confusionmulgrad,confusionmulgrad,input,axis,-,list_int,"归约轴，取值限于 [1]、[0]、[0,1]"
+confusionmulgrad,confusionmulgrad,input,keep_dims,-,bool,默认 false，归约后是否保留长度为 1 的维度
+confusionmulgrad,confusionmulgrad,output,output0,"(M, N)","float16, float32",input0 ⊙ input1，dtype 与输入一致
+confusionmulgrad,confusionmulgrad,output,output1,由 axis/keep_dims 决定,"float16, float32",ReduceSum(input1 ⊙ input2)，dtype 与输入一致
+multiaddrmsnormdynamicquant,multiaddrmsnormdynamicquant,input,x1a,"(B, H)","float16, bfloat16",add 列表首项
+multiaddrmsnormdynamicquant,multiaddrmsnormdynamicquant,input,x1b~x1e,"(B, H)","float16, bfloat16",追加 add 项，未输入时传 None、不参与累加
+multiaddrmsnormdynamicquant,multiaddrmsnormdynamicquant,input,x2,"(B, H)","float16, bfloat16",残差项，与 add 首项先相加
+multiaddrmsnormdynamicquant,multiaddrmsnormdynamicquant,input,gamma,"(H,)","float16, bfloat16",RMSNorm 权重
+multiaddrmsnormdynamicquant,multiaddrmsnormdynamicquant,input,smoothScale1,"(H,)","float16, bfloat16",第一路量化平滑权重（本题固定输入）
+multiaddrmsnormdynamicquant,multiaddrmsnormdynamicquant,input,smoothScale2,"(H,)","float16, bfloat16",第二路量化平滑权重（本题固定输入）
+multiaddrmsnormdynamicquant,multiaddrmsnormdynamicquant,input,epsilon,-,float,默认 1e-6，防止除 0 的小常数，加在 mean(x^2) 之后
+multiaddrmsnormdynamicquant,multiaddrmsnormdynamicquant,input,y1,"(B, H)",int8,第一路量化输出
+multiaddrmsnormdynamicquant,multiaddrmsnormdynamicquant,input,y2,"(B, H)",int8,第二路量化输出
+multiaddrmsnormdynamicquant,multiaddrmsnormdynamicquant,input,x,"(B, H)","float16, bfloat16",多路相加的和，dtype 与输入一致
+multiaddrmsnormdynamicquant,multiaddrmsnormdynamicquant,input,y,"(B, H)","float16, bfloat16",归一化结果，dtype 与输入一致
+multiaddrmsnormdynamicquant,multiaddrmsnormdynamicquant,input,scale1,"(B,)",float32,第一路逐行量化 scale
+multiaddrmsnormdynamicquant,multiaddrmsnormdynamicquant,input,scale2,"(B,)",float32,第二路逐行量化 scale
+mhcsinkhorngrad,mhcsinkhorngrad,output,gradOutput,"(B,S,n,n) 或 (T,n,n)",float32,上游梯度，T = B×S
+mhcsinkhorngrad,mhcsinkhorngrad,input,normOut,"(2*numIters, T, n, n)",float32,前向保存的归一化中间量
+mhcsinkhorngrad,mhcsinkhorngrad,input,sumOut,"(2*numIters, T, n)",float32,前向保存的归约和（按 3.1 协议生成），sumOut[0] 为保留位
+mhcsinkhorngrad,mhcsinkhorngrad,input,gradInput,与 gradOutput 一致,float32,输入 H'_res 的梯度
+quantmatmulsigmoidmulquant,quantmatmulsigmoidmulquant,input,`x1`,"`(M,K)` 或 `(K,M)`",INT8,由 `transposeX1` 决定物理布局
+quantmatmulsigmoidmulquant,quantmatmulsigmoidmulquant,input,`x2`,"`(K,N)` 或 `(N,K)`",INT8,由 `transposeX2` 决定物理布局
+quantmatmulsigmoidmulquant,quantmatmulsigmoidmulquant,input,`x1Scale`,"`(1,)`",FLOAT32,x1 的 T（per-tensor）反量化标量
+quantmatmulsigmoidmulquant,quantmatmulsigmoidmulquant,input,`x2Scale`,"`(1,)`",FLOAT32,x2 的 T（per-tensor）反量化标量
+quantmatmulsigmoidmulquant,quantmatmulsigmoidmulquant,input,`bias`,-,null,本题必须为空，不支持 bias
+quantmatmulsigmoidmulquant,quantmatmulsigmoidmulquant,input,`y`,"`(M,N)`",INT8,全矩阵共享 `yScale` 的量化结果
+quantmatmulsigmoidmulquant,quantmatmulsigmoidmulquant,input,`yScale`,"`(1,)`",FLOAT32,整个 `M*N` 的动态量化 scale
+flashattention,flashattention,input,q,"(B, N, S, D)","float16, float32",查询张量
+flashattention,flashattention,input,k,"(B, N, S, D)","float16, float32",键张量
+flashattention,flashattention,input,v,"(B, N, S, D)","float16, float32",值张量
+flashattention,flashattention,input,attn_mask,"(B, 1, S, S)","float16, float32",加性掩码，非正值，越负越接近屏蔽
+flashattention,flashattention,input,softmax_scale,-,-,缩放因子，≤0 表示使用默认值 $1/\sqrt{D}$
+flashattention,flashattention,input,is_causal,-,-,是否应用因果掩码
+flashattention,flashattention,input,out,"(B, N, S, D)","float16, float32",注意力输出，dtype 与 q 一致
+convtranspose2d,convtranspose2d,input,x,"(N, C_in, H_in, W_in)","float16, float32",输入张量
+convtranspose2d,convtranspose2d,input,w,"(C_in, C_out, kH, kW)","float16, float32",转置卷积权重，与 x 同 dtype
+convtranspose2d,convtranspose2d,input,b,"(C_out,)",float32,per-output-channel 偏置，默认全零
+convtranspose2d,convtranspose2d,input,y,"(N, C_out, H_out, W_out)","float16, float32",转置卷积输出，与 x 同 dtype
+batch_norm_3d,batch_norm_3d,input,x,"(N, C, D, H, W)","float16, float32",输入张量
+batch_norm_3d,batch_norm_3d,input,scale,"(C,)",float32,通道缩放 γ
+batch_norm_3d,batch_norm_3d,input,offset,"(C,)",float32,通道偏置 β
+batch_norm_3d,batch_norm_3d,input,y,"(N, C, D, H, W)","float16, float32",归一化结果，与 x 同 dtype
+batch_norm_3d,batch_norm_3d,input,save_mean,"(C,)",float32,均值
+batch_norm_3d,batch_norm_3d,input,save_variance,"(C,)",float32,方差
+bntrainingupdate,bntrainingupdate,input,x,"(N, C, H, W)","float16, float32",批次数据
+bntrainingupdate,bntrainingupdate,input,sum,"(C,)",float32,元素和（前置 reduce 归约结果）
+bntrainingupdate,bntrainingupdate,input,square_sum,"(C,)",float32,元素平方和（前置 reduce 归约结果）
+bntrainingupdate,bntrainingupdate,input,scale,"(C,)",float32,通道缩放 γ
+bntrainingupdate,bntrainingupdate,input,offset,"(C,)",float32,通道偏置 β
+bntrainingupdate,bntrainingupdate,input,y,"(N, C, H, W)","float16, float32",归一化结果，与 x 同 dtype
+bntrainingupdate,bntrainingupdate,input,save_mean,"(C,)",float32,本批均值
+bntrainingupdate,bntrainingupdate,input,save_variance,"(C,)",float32,本批方差
+depthwiseconv2d,depthwiseconv2d,input,x,"(N, C, H, W)","float16, float32",输入张量
+depthwiseconv2d,depthwiseconv2d,input,w,"(C, 1, kH, kW)","float16, float32",深度卷积权重，与 x 同 dtype
+depthwiseconv2d,depthwiseconv2d,input,b,"(C,)",float32,per-channel 偏置，默认全零
+depthwiseconv2d,depthwiseconv2d,input,y,"(N, C, H_out, W_out)","float16, float32",卷积输出，与 x 同 dtype
+group_norm,group_norm,input,x,"(N, C, H, W) 或 (N, C, D, H, W)","float16, bfloat16",输入张量
+group_norm,group_norm,input,gamma,"(C,)",float32,逐通道缩放系数
+group_norm,group_norm,input,beta,"(C,)",float32,逐通道偏置
+group_norm,group_norm,input,num_groups,-,-,分组数，必须整除C
+group_norm,group_norm,input,epsilon,-,-,数值稳定常数，默认1e-5
+group_norm,group_norm,input,y,与x一致,与x一致,归一化后的输出
+groupnormsiluquant,groupnormsiluquant,input,self,"(N, C, H, W)","float16, float32",输入张量
+groupnormsiluquant,groupnormsiluquant,input,gamma,"(C,)","float16, float32",缩放
+groupnormsiluquant,groupnormsiluquant,input,beta,"(C,)","float16, float32",偏置
+groupnormsiluquant,groupnormsiluquant,input,quantScale,"标量 或 (C,)",float32,量化尺度
+groupnormsiluquant,groupnormsiluquant,input,out,"(N, C, H, W)",int8,量化结果
+groupnormsiluquant,groupnormsiluquant,input,meanOut,"(N, group)","float16, float32",均值，与 self 同 dtype
+groupnormsiluquant,groupnormsiluquant,input,rstdOut,"(N, group)","float16, float32",标准差倒数，与 self 同 dtype
+mseloss,mseloss,input,self,任意形状,"float16, float32",预测值
+mseloss,mseloss,input,target,与 self 相同,"float16, float32",目标值
+mseloss,mseloss,input,out,同 self（none）/ [1]（mean/sum）,"float16, float32",损失，与 self 同 dtype
+cube1,cube1,input,-,-,-,
+cube1,cube1,input,`x1`,"`(m, k)` 或 `(k, m)`（由 `transposeX1` 决定）",`INT8`（重点）,
+cube1,cube1,input,`x2`,"`(k, n)` 或 `(n, k)`（由 `transposeX2` 决定）",`INT8`（重点）,
+cube1,cube1,input,`scale`,"`(n,)` 或 `(1,)`",`FLOAT32`,
+cube1,cube1,input,`pertokenScale`,"`(m,)`",`FLOAT32`,
+cube1,cube1,input,`transposeX1`,-,`bool`,
+cube1,cube1,input,`transposeX2`,-,`bool`,
+cube1,cube1,input,`out`,"`(m, n)`",`BFLOAT16`,
+cube2,cube2,input,`x1`,"`(m, k)`",`INT8`,
+cube2,cube2,input,`x2`,"`(k, n)`",`INT8`,
+cube2,cube2,input,`scale`,"`(n,)` 或 `(1,)`",`FLOAT32`,
+cube2,cube2,input,`pertokenScale`,"`(m,)`",`FLOAT32`,
+cube2,cube2,input,`out`,"`(m, n)`",`BFLOAT16`,
+gategateupact,gategateupact,input,gate1,任意 1~4 维,float16,门控分支输入一
+gategateupact,gategateupact,input,gate2,同 gate1,float16,门控分支输入二
+gategateupact,gategateupact,input,up,同 gate1,float16,投影分支输入
+gategateupact,gategateupact,input,res,同 gate1,float16,输出结果
+gategateupact,gategateupact,input,无,-,-,本算子无属性
+mseloss,mseloss,input,self,任意形状,"float16, float32",预测值
+mseloss,mseloss,input,target,与 self 相同,"float16, float32",目标值
+mseloss,mseloss,input,out,同 self（none）/ [1]（mean/sum）,"float16, float32",损失，与 self 同 dtype
+batch_norm_3d,batch_norm_3d,input,x,"(N, C, D, H, W)","float16, float32",输入张量
+batch_norm_3d,batch_norm_3d,input,scale,"(C,)",float32,通道缩放 γ
+batch_norm_3d,batch_norm_3d,input,offset,"(C,)",float32,通道偏置 β
+batch_norm_3d,batch_norm_3d,input,y,"(N, C, D, H, W)","float16, float32",归一化结果，与 x 同 dtype
+batch_norm_3d,batch_norm_3d,input,save_mean,"(C,)",float32,均值
+batch_norm_3d,batch_norm_3d,input,save_variance,"(C,)",float32,方差
+bntrainingupdate,bntrainingupdate,input,x,"(N, C, H, W)","float16, float32",批次数据
+bntrainingupdate,bntrainingupdate,input,sum,"(C,)",float32,元素和（前置 reduce 归约结果）
+bntrainingupdate,bntrainingupdate,input,square_sum,"(C,)",float32,元素平方和（前置 reduce 归约结果）
+bntrainingupdate,bntrainingupdate,input,scale,"(C,)",float32,通道缩放 γ
+bntrainingupdate,bntrainingupdate,input,offset,"(C,)",float32,通道偏置 β
+bntrainingupdate,bntrainingupdate,input,y,"(N, C, H, W)","float16, float32",归一化结果，与 x 同 dtype
+bntrainingupdate,bntrainingupdate,input,save_mean,"(C,)",float32,本批均值
+bntrainingupdate,bntrainingupdate,input,save_variance,"(C,)",float32,本批方差
+depthwiseconv2d,depthwiseconv2d,input,x,"(N, C, H, W)","float16, float32",输入张量
+depthwiseconv2d,depthwiseconv2d,input,w,"(C, 1, kH, kW)","float16, float32",深度卷积权重，与 x 同 dtype
+depthwiseconv2d,depthwiseconv2d,input,b,"(C,)",float32,per-channel 偏置，默认全零
+depthwiseconv2d,depthwiseconv2d,input,y,"(N, C, H_out, W_out)","float16, float32",卷积输出，与 x 同 dtype
+groupnormsiluquant,groupnormsiluquant,input,self,"(N, C, H, W)","float16, float32",输入张量
+groupnormsiluquant,groupnormsiluquant,input,gamma,"(C,)","float16, float32",缩放
+groupnormsiluquant,groupnormsiluquant,input,beta,"(C,)","float16, float32",偏置
+groupnormsiluquant,groupnormsiluquant,input,quantScale,"标量 或 (C,)",float32,量化尺度
+groupnormsiluquant,groupnormsiluquant,input,out,"(N, C, H, W)",int8,量化结果
+groupnormsiluquant,groupnormsiluquant,input,meanOut,"(N, group)","float16, float32",均值，与 self 同 dtype
+groupnormsiluquant,groupnormsiluquant,input,rstdOut,"(N, group)","float16, float32",标准差倒数，与 self 同 dtype
+compressor_grad,compressor_grad,input,x,"[B, S, H]","bfloat16, float16",前向输入原始数据
+compressor_grad,compressor_grad,input,wkv,"[D, H]","bfloat16, float16",KV 压缩权重（D=512 固定）
+compressor_grad,compressor_grad,input,wgate,"[D, H]","bfloat16, float16",Gate 压缩权重（D=512 固定）
+compressor_grad,compressor_grad,input,d_cmp_kv,"[B, ceil(S/cmp_ratio), D]","bfloat16, float16",上游梯度 dC
+compressor_grad,compressor_grad,input,softmax_score,"[B, ceil(S/cmp_ratio), cmp_ratio, D]","float32, float32",前向导出中间量 S
+compressor_grad,compressor_grad,input,kv,同 softmax_score,"float32, float32",前向导出中间量 K
+compressor_grad,compressor_grad,input,cmp_ratio,-,int,"压缩率 [2, 128]"
+compressor_grad,compressor_grad,input,d_x,"[B, S, H]","bfloat16, float16",x 的梯度
+compressor_grad,compressor_grad,input,d_wkv,"[D, H]","bfloat16, float16",wkv 的梯度
+compressor_grad,compressor_grad,input,d_wgate,"[D, H]","bfloat16, float16",wgate 的梯度
+compressor_grad,compressor_grad,input,d_ape,"[cmp_ratio, D]","float32, float32",APE 位置编码梯度
+ctcloss,ctcloss,input,log_probs,"(T, N, C)","float16, float32",输入log概率（已沿类别维做log_softmax）
+ctcloss,ctcloss,input,targets,"(N, S)","int32, int64",目标标签序列(不含blank)，padding值用-1或≥C的值表示
+ctcloss,ctcloss,input,input_lengths,"(N,)",int32,每个batch样本的有效时间步数
+ctcloss,ctcloss,input,target_lengths,"(N,)",int32,每个batch样本的有效目标序列长度
+ctcloss,ctcloss,input,blank,-,-,blank标签索引，默认0
+ctcloss,ctcloss,input,reduction,-,-,"归约方式: 'none', 'mean', 'sum'，默认'mean'"
+ctcloss,ctcloss,input,zero_infinity,-,-,当正无穷时是否置零，默认false
+ctcloss,ctcloss,input,neg_log_likelihood,"(N,) 或 (1,)",float32,"负对数似然损失（reduction='none'时为(N,)，否则为标量）"
+groupnorm,groupnorm,input,x,"(N, C, H, W) 或 (N, C, D, H, W)","float16, bfloat16",输入张量
+groupnorm,groupnorm,input,gamma,"(C,)",float32,逐通道缩放系数
+groupnorm,groupnorm,input,beta,"(C,)",float32,逐通道偏置
+groupnorm,groupnorm,input,num_groups,-,-,分组数，必须整除C
+groupnorm,groupnorm,input,epsilon,-,-,数值稳定常数，默认1e-5
+groupnorm,groupnorm,input,y,与x一致,与x一致,归一化后的输出
+cube1,cube1,input,-,-,-,
+cube1,cube1,input,`x1`,"`(m, k)` 或 `(k, m)`（由 `transposeX1` 决定）",`INT8`（重点）,
+cube1,cube1,input,`x2`,"`(k, n)` 或 `(n, k)`（由 `transposeX2` 决定）",`INT8`（重点）,
+cube1,cube1,input,`scale`,"`(n,)` 或 `(1,)`",`FLOAT32`,
+cube1,cube1,input,`pertokenScale`,"`(m,)`",`FLOAT32`,
+cube1,cube1,input,`transposeX1`,-,`bool`,
+cube1,cube1,input,`transposeX2`,-,`bool`,
+cube1,cube1,input,`out`,"`(m, n)`",`BFLOAT16`,
+cube2,cube2,input,`x1`,"`(m, k)`",`INT8`,
+cube2,cube2,input,`x2`,"`(k, n)`",`INT8`,
+cube2,cube2,input,`scale`,"`(n,)` 或 `(1,)`",`FLOAT32`,
+cube2,cube2,input,`pertokenScale`,"`(m,)`",`FLOAT32`,
+cube2,cube2,input,`out`,"`(m, n)`",`BFLOAT16`,
+neighborlistpbcfixedk,neighborlistpbcfixedk,input,`pos`,"`[B,N,3]`",float32,笛卡尔坐标，单位 Å
+neighborlistpbcfixedk,neighborlistpbcfixedk,input,`box`,"`[B,3,3]`",float32,晶胞基矢，行主序
+neighborlistpbcfixedk,neighborlistpbcfixedk,input,`idx`,"`[B,N,K]`",int32,邻居索引，空槽为 −1
+neighborlistpbcfixedk,neighborlistpbcfixedk,input,`dist`,"`[B,N,K]`",float32,最小镜像距离，空槽为 +inf
+neighborlistpbcfixedk,neighborlistpbcfixedk,input,`num`,"`[B,N]`",int32,实际邻居数，`≤ K`
+neighborlistpbcfixedk,neighborlistpbcfixedk,input,`r_cut`,标量,float,"截断半径，单位 Å，范围 `[3,8]`，默认 5.0"
+neighborlistpbcfixedk,neighborlistpbcfixedk,input,`K`,标量,int,"邻域槽位容量，范围 `[1,128]`，默认 64"
+meshedgemessagepassing,meshedgemessagepassing,input,`node`,"`[N, d_n]`",float32,节点特征
+meshedgemessagepassing,meshedgemessagepassing,input,`edge_index`,"`[2, E]`",int32,第一行为源节点，第二行为目标节点
+meshedgemessagepassing,meshedgemessagepassing,input,`edge_attr`,"`[E, d_e]`",float32,边特征
+meshedgemessagepassing,meshedgemessagepassing,input,`We`,"`[2·d_n + d_e, d_e]`",float32,边权重
+meshedgemessagepassing,meshedgemessagepassing,input,`be`,`[d_e]`,float32,边偏置
+meshedgemessagepassing,meshedgemessagepassing,input,`Wn`,"`[d_n + d_e, d_n]`",float32,节点权重
+meshedgemessagepassing,meshedgemessagepassing,input,`bn`,`[d_n]`,float32,节点偏置
+meshedgemessagepassing,meshedgemessagepassing,input,`node_out`,"`[N, d_n]`",float32,更新后的节点特征
+meshedgemessagepassing,meshedgemessagepassing,input,`edge_out`,"`[E, d_e]`",float32,更新后的边特征
+meshedgemessagepassing,meshedgemessagepassing,input,`act`,标量,int,整数枚举：0 为 ReLU，1 为 tanh，默认 0；实现按整数值分支，不接受字符串
+meshedgemessagepassing,meshedgemessagepassing,input,`residual`,标量,bool,默认 true
+sphericalharmonicsylm,sphericalharmonicsylm,input,`direction`,"`[B,N,K,3]`",float32,单位方向向量
+sphericalharmonicsylm,sphericalharmonicsylm,input,`ylm`,"`[B,N,K,(lmax+1)²]`",float32,"实球谐基，按 `l, m` 平铺"
+sphericalharmonicsylm,sphericalharmonicsylm,input,`lmax`,标量,int,"取值 `{0,1,2,3,4}`，默认 3"
+radialbasisbatch,radialbasisbatch,input,`d`,"`[B,N,K]`",float32／float16,最小镜像距离
+radialbasisbatch,radialbasisbatch,input,`idx`,"`[B,N,K]`",int32,邻居索引，−1 表示空槽
+radialbasisbatch,radialbasisbatch,input,`rbf`,"`[B,N,K,N_b]`",同 `d`,径向基与包络之积，`F = N_b`
+radialbasisbatch,radialbasisbatch,input,`r_c`,标量,float,"截断半径，范围 `[3,8]` Å，默认 5.0"
+radialbasisbatch,radialbasisbatch,input,`r_min`,标量,float,"下界，范围 `[0.5,2]` Å，默认 0.5"
+radialbasisbatch,radialbasisbatch,input,`N_b`,标量,int,"基函数个数，范围 `[1,16]`，默认 8"
+radialbasisbatch,radialbasisbatch,input,`p`,标量,int,"包络阶数，`{4,5}`，默认 5"
+cgtensorproduct,cgtensorproduct,input,`a`,"`[B,N,2l_1+1]`",float32,左输入，单阶分块
+cgtensorproduct,cgtensorproduct,input,`b`,"`[B,N,2l_2+1]`",float32,右输入，单阶分块
+cgtensorproduct,cgtensorproduct,input,`W`,"`[P,2L_o+1,2l_1+1,2l_2+1]`",float32,路径权重，`L_o = max_p l_out(p)`；第 `p` 路只用前 `2l_out(p)+1` 行
+cgtensorproduct,cgtensorproduct,input,`out`,"`[B,N,Σ(2l_out+1)]`",float32,缩并结果，按 `l_out` 升序分组
+cgtensorproduct,cgtensorproduct,input,`path`,"`[P,4]`",int32,"路径表，每行 `(l_out, offset_a, offset_b, offset_out)`；属性只能承载标量，故以输入张量给出"
+cgtensorproduct,cgtensorproduct,input,`l_1`、`l_2`,标量,int,"全局角量子数，取值 `[0,3]`"
+revinnorm,revinnorm,input,`x`,"`[B,L,C]`",float32,原始序列，允许含 NaN
+revinnorm,revinnorm,input,`y`,"`[B,L,C]`",float32,归一化结果
+revinnorm,revinnorm,input,`mean`,"`[B,C]`",float32,时间轴均值
+revinnorm,revinnorm,input,`std`,"`[B,C]`",float32,时间轴标准差（总体口径）
+revinnorm,revinnorm,input,`eps`,标量,float,默认 `1e-5`
+revinnorm,revinnorm,input,`affine`,标量,bool,默认 false
+revinnorm,revinnorm,input,`gamma`,`[C]`,float32,仿射缩放，`affine=true` 时必需；属性只能承载标量，故按输入张量给出
+revinnorm,revinnorm,input,`beta`,`[C]`,float32,仿射平移，`affine=true` 时必需
+bucketpackmask,bucketpackmask,input,`seqs`,"`[Σlen,C]`",float32／float16,拼接后的原始数据
+bucketpackmask,bucketpackmask,input,`offsets`,`[B+1]`,int32,长度前缀和，首项为 0
+bucketpackmask,bucketpackmask,input,`packed`,"`[G,c,C]`",与 `seqs` 相同,打包结果，未写区为 `pad_value`
+bucketpackmask,bucketpackmask,input,`mask`,"`[G,c]`",int8,有效行标记 0／1
+bucketpackmask,bucketpackmask,input,`inverse`,`[B]`,int32,每条序列的首行号；`len_b = 0` 或长度超过最大上界时为 −1
+bucketpackmask,bucketpackmask,input,`caps`,`[G]`,int32,每个桶的实际容量 `c_j`
+bucketpackmask,bucketpackmask,input,`boundaries`,长度 1–16,int32 列表,分桶上界，严格升序
+bucketpackmask,bucketpackmask,input,`pad_value`,标量,float,默认 0，未写区域统一填充
+patchembedoverlap,patchembedoverlap,input,`x`,"`[B,C,L]`",float32,长序列
+patchembedoverlap,patchembedoverlap,input,`z`,"`[B,C,P,D]`",float32,块序列，`D = patch_len`
+patchembedoverlap,patchembedoverlap,input,`pad_mask`,"`[B,C,P]`",int8,块完整性标记
+patchembedoverlap,patchembedoverlap,input,`patch_len`,标量,int,"范围 `[2,512]`，默认 16"
+patchembedoverlap,patchembedoverlap,input,`stride`,标量,int,"范围 `[1, patch_len]`，默认 8"
+patchembedoverlap,patchembedoverlap,input,`pad`,标量,enum,"`{zero, last}`，默认 zero"
+slidingwindowgather,slidingwindowgather,input,`x`,"`[N,C]`",float32,长序列，`N` 为时间维
+slidingwindowgather,slidingwindowgather,input,`out`,"`[P,win,C]`",float32,窗口张量
+slidingwindowgather,slidingwindowgather,input,`index`,"`[P,win]`",int32,原序列下标
+slidingwindowgather,slidingwindowgather,input,`win`,标量,int,"范围 `[1,8192]`，缺省取默认值 1024"
+slidingwindowgather,slidingwindowgather,input,`stride`,标量,int,不小于 1，缺省取默认值 256
+slidingwindowgather,slidingwindowgather,input,`dilation`,标量,int,"范围 `[1, min(win,64)]`，默认 1"
+bodysliceextract,bodysliceextract,input,`x`,"`[B,D₁,D₂,D₃]`",float32／float16,体数据
+bodysliceextract,bodysliceextract,input,`starts`,"`[B,3]`",int32,起点，可为负
+bodysliceextract,bodysliceextract,input,`sizes`,"`[B,3]`",int32,请求大小
+bodysliceextract,bodysliceextract,input,`steps`,"`[B,3]`",int32,步长，可为负
+bodysliceextract,bodysliceextract,input,`y`,"`[B,S₁,S₂,S₃]`",同输入,块
+bodysliceextract,bodysliceextract,input,`mode`,标量,enum,"`{crop,pad}`，默认 pad"
+bodysliceextract,bodysliceextract,input,`pad_value`,标量,float,默认 0
+sgemmfp16cube,sgemmfp16cube,input,`A`,"`[B,M,K]`（`transpose_a=false`）／`[B,K,M]`（`true`）",float32,"逻辑形状 `[B,M,K]`；`transpose_a=true` 时物理存储为 `[B,K,M]`"
+sgemmfp16cube,sgemmfp16cube,input,`B`,"`[B,K,N]`（`transpose_b=false`）／`[B,N,K]`（`true`）",float32,"逻辑形状 `[B,K,N]`；`transpose_b=true` 时物理存储为 `[B,N,K]`"
+sgemmfp16cube,sgemmfp16cube,input,`C`,"`[B,M,N]`",float32,结果
+sgemmfp16cube,sgemmfp16cube,input,`s_a`,标量,int,"范围 `[0,11]`，默认 11"
+sgemmfp16cube,sgemmfp16cube,input,`s_b`,标量,int,"范围 `[0,11]`，默认 11"
+sgemmfp16cube,sgemmfp16cube,input,`transpose_a`,标量,bool,默认 false
+sgemmfp16cube,sgemmfp16cube,input,`transpose_b`,标量,bool,默认 false
+quantscalecalib,quantscalecalib,input,`x`,"`[..., C]`",float32,校准数据，最后一维为通道维，其余维摊平为样本维
+quantscalecalib,quantscalecalib,input,`scale`,`[C]`,float32,每个通道的缩放因子
+quantscalecalib,quantscalecalib,input,`zp`,`[C]`,int32,每个通道的零点
+quantscalecalib,quantscalecalib,input,`q`,"`[..., C]`",int8,每个元素的整型编码，形状与 `x` 相同
+quantscalecalib,quantscalecalib,input,`mode`,标量,int,"标定模式，取值 `{0,1,2,3}`，默认 0（0 极值对称、1 极值非对称、2 分位数对称、3 幂次对称）"
+quantscalecalib,quantscalecalib,input,`qmin`,标量,int,整型编码下界，默认 −128
+quantscalecalib,quantscalecalib,input,`qmax`,标量,int,整型编码上界，默认 127
+quantscalecalib,quantscalecalib,input,`percentile`,标量,float,"mode 2 的裁剪百分位，区间 `[50, 100)`，默认 99.99"
+fft3dbatchcomplex,fft3dbatchcomplex,input,`x`,"`[batch,Nx,Ny,Nz,2]`",float32,交错复数输入
+fft3dbatchcomplex,fft3dbatchcomplex,input,`y`,"`[batch,Nx,Ny,Nz,2]`",float32,交错复数输出
+fft3dbatchcomplex,fft3dbatchcomplex,input,`inverse`,标量,bool,默认 false
+fft3dbatchcomplex,fft3dbatchcomplex,input,`norm`,标量,enum,"`{backward, ortho}`，默认 backward"
+fft3dbatchcomplex,fft3dbatchcomplex,input,`axes`,标量,int 列表,"`{1,2,3}` 的子集，默认全部"
+edgeindexcoalesce__v2,edgeindexcoalesce,input,`src`,`[K]`,int32,源节点索引
+edgeindexcoalesce__v2,edgeindexcoalesce,input,`dst`,`[K]`,int32,目标节点索引
+edgeindexcoalesce__v2,edgeindexcoalesce,input,`attr`,"`[K, d]`",float32,边特征，缺省时只做索引合并
+edgeindexcoalesce__v2,edgeindexcoalesce,input,`out_src`,`[K']`,int32,合并后的源节点索引，按键升序
+edgeindexcoalesce__v2,edgeindexcoalesce,input,`out_dst`,`[K']`,int32,合并后的目标节点索引
+edgeindexcoalesce__v2,edgeindexcoalesce,input,`out_attr`,"`[K', d]`",float32,累加后的边特征
+edgeindexcoalesce__v2,edgeindexcoalesce,input,`inverse`,`[K]`,int32,输入边到输出位置的映射；同一键的所有边共享同一值，自校验 `out_src[inverse[k]] == src[k]`
+edgeindexcoalesce__v2,edgeindexcoalesce,input,`num_nodes`,标量,int,节点数，用于键编码
+groupedmatmulpertokenquant,groupedmatmulpertokenquant,input,x,"(M, K)",INT8,按专家连续排列的激活，固定不转置
+groupedmatmulpertokenquant,groupedmatmulpertokenquant,input,weight,"(E, K, N)",INT8,每个专家一份权重，固定不转置
+groupedmatmulpertokenquant,groupedmatmulpertokenquant,input,xScale,"(M,)",FLOAT32,每个 token 的反量化因子
+groupedmatmulpertokenquant,groupedmatmulpertokenquant,input,weightScale,"(E, N)",FLOAT32 / BFLOAT16,每个专家、每个输出通道的反量化因子
+groupedmatmulpertokenquant,groupedmatmulpertokenquant,input,groupList,"(E,)",INT64,专家累计结束位置或各专家 token 数
+groupedmatmulpertokenquant,groupedmatmulpertokenquant,input,y,"(M, N)",FLOAT16 / BFLOAT16,反量化后的浮点结果
+groupedmatmulpertokenquant,groupedmatmulpertokenquant,input,groupListType,标量,INT64,0：累计结束位置；1：各专家 token 数
+groupedmatmulpertokenquant,groupedmatmulpertokenquant,output,outputDtype,标量,—,float16 或 bfloat16
+quantmatmulreluquant,quantmatmulreluquant,input,x1,"$(M, K)$",INT8,矩阵乘左矩阵（激活），固定不转置
+quantmatmulreluquant,quantmatmulreluquant,input,x2,"$(N, K)$",INT8,"矩阵乘右矩阵（权重，已转置，逻辑形状 $(K, N)$）"
+quantmatmulreluquant,quantmatmulreluquant,input,x1Scale,"$(M,)$",FLOAT32,per-token 反量化因子
+quantmatmulreluquant,quantmatmulreluquant,input,x2Scale,"$(N,)$",FLOAT32,per-channel 反量化因子
+quantmatmulreluquant,quantmatmulreluquant,input,y,"$(M, N)$",INT8,动态量化后的最终结果
+quantmatmulreluquant,quantmatmulreluquant,input,yScale,"$(M,)$",FLOAT32,每行的动态量化因子
+erf,,input,x,无限制,float32,输入张量
+erf,,input,y,无限制,float32,计算结果张量
+varlenndrotaryposemb,varlenndrotaryposemb,input,x,"(S, N, D)","float16, float32",待旋转张量，S = Σ n_j
+varlenndrotaryposemb,varlenndrotaryposemb,input,frame_tokens,"(F,)",int32,第 j 个存储帧的 token 数 n_j = H_j·W_j
+varlenndrotaryposemb,varlenndrotaryposemb,input,frame_widths,"(F,)",int32,第 j 个存储帧的宽 W_j（须整除 n_j）
+varlenndrotaryposemb,varlenndrotaryposemb,input,frame_deltas,"(F,)",float32,帧时长，时基为其排他前缀和
+varlenndrotaryposemb,varlenndrotaryposemb,input,frame_pos,"(F,)",int32,第 j 个存储帧在时基表中的位置索引（可重复、可乱序）
+varlenndrotaryposemb,varlenndrotaryposemb,input,rope_dim_list,[3],-,"三轴分段 [d_t, d_h, d_w]，各段偶数、和为 D"
+varlenndrotaryposemb,varlenndrotaryposemb,input,theta,-,-,RoPE 基础频率基数，默认 10000.0
+varlenndrotaryposemb,varlenndrotaryposemb,input,y,"(S, N, D)",与 x 一致,旋转位置编码结果
+rotaryposemb,rotaryposemb,input,x,"(B, S, H, rope_dim)","float16, float32",待旋转的 rope 子维度张量
+rotaryposemb,rotaryposemb,input,positions,"(B, S)",int32,每个 token 的位置索引
+rotaryposemb,rotaryposemb,input,theta,-,-,RoPE 基础频率基数，默认 10000.0
+rotaryposemb,rotaryposemb,input,y,与 x 一致,与 x 一致,旋转位置编码后的输出
+groupmatmulgelu,groupmatmulgelu,input,x,"(M, K)",INT8,按专家连续分组的激活，固定不转置
+groupmatmulgelu,groupmatmulgelu,input,weight,"(E, K, N)",INT8,各专家权重，固定不转置
+groupmatmulgelu,groupmatmulgelu,input,scale,"(E, N)",FLOAT32,合并后的 per-channel 反量化因子
+groupmatmulgelu,groupmatmulgelu,input,group_list,"(E,)",INT64,各专家 token 的累积结束位置
+groupmatmulgelu,groupmatmulgelu,input,y,"(M, N)",FLOAT16,GELU 后的最终结果
+batchmatmulmaxsum,batchmatmulmaxsum,input,x1,"逻辑shape固定为$(B,M,K)$；storage shape在`transposeX1=false`时为$(B,M,K)$，`true`时为$(B,K,M)$",FLOAT16、BFLOAT16,Query token embedding
+batchmatmulmaxsum,batchmatmulmaxsum,input,x2,"逻辑shape固定为$(B,K,N)$；storage shape在`transposeX2=false`时为$(B,K,N)$，`true`时为$(B,N,K)$",FLOAT16、BFLOAT16,Document token embedding的矩阵乘布局
+batchmatmulmaxsum,batchmatmulmaxsum,input,y,"$(B,)$",FLOAT32,每个query-document pair的相关性分数
+batchmatmulmaxsum,batchmatmulmaxsum,input,transposeX1,-,BOOL,仅声明x1的storage shape，默认false
+batchmatmulmaxsum,batchmatmulmaxsum,input,transposeX2,-,BOOL,仅声明x2的storage shape，默认false
+grouped_topk_moe,grouped_topk_moe,input,router_logits,"(T, E)","float16, float32",路由 logits
+grouped_topk_moe,grouped_topk_moe,input,expert_bias,"(E,)",float32,负载均衡偏置，仅参与选择
+grouped_topk_moe,grouped_topk_moe,input,n_expert_groups,-,-,分组数 G，默认 8
+grouped_topk_moe,grouped_topk_moe,input,n_limited_groups,-,-,每 token 最多选组数 G_lim，默认 3
+grouped_topk_moe,grouped_topk_moe,input,router_top_k,-,-,每 token 选中专家数 k，默认 8
+grouped_topk_moe,grouped_topk_moe,input,route_scale,-,-,归一化后缩放系数，默认 2.5
+grouped_topk_moe,grouped_topk_moe,input,topk_weights,"(T, k)",与 logits 一致,选中专家的归一化权重
+grouped_topk_moe,grouped_topk_moe,input,topk_ids,"(T, k)",int32,选中专家的 id
+sqrtsoftplustopk,sqrtsoftplustopk,input,router_logits,"(T, E)","float16, float32",路由 logits
+sqrtsoftplustopk,sqrtsoftplustopk,input,k,-,-,top-k 的 k，默认 6
+sqrtsoftplustopk,sqrtsoftplustopk,input,topk_scores,"(T, k)",与 x 一致,选中专家的评分（未归一化）
+sinkhorn_norm,sinkhorn_norm,input,mixes,"(B, S, mix_hc)",float32,混合 logits，mix_hc=(2+H)*H
+sinkhorn_norm,sinkhorn_norm,input,hc_mult,-,-,"副本数 H，默认 4，取值 [2, 128]"
+sinkhorn_norm,sinkhorn_norm,input,hc_sinkhorn_iters,-,-,"迭代轮数，默认 20，取值 [1, 32]"
+sinkhorn_norm,sinkhorn_norm,input,eps,-,-,数值稳定常数，默认 1e-6
+sinkhorn_norm,sinkhorn_norm,input,pre,"(B, S, H)",float32,塌缩权重
+sinkhorn_norm,sinkhorn_norm,input,post,"(B, S, H)",float32,"展开权重，值域 (0, 2)"
+sinkhorn_norm,sinkhorn_norm,input,comb,"(B, S, H, H)",float32,双随机组合矩阵
+addrmsnormbias,addrmsnormbias,input,x,"(..., D)","float16, bfloat16, float32",主输入张量
+addrmsnormbias,addrmsnormbias,input,residual,"(..., D)",与x一致,残差输入张量，shape与x完全一致
+addrmsnormbias,addrmsnormbias,input,gamma,"(D,)",与x一致,RMS归一化的缩放系数
+addrmsnormbias,addrmsnormbias,input,bias,"(D,)",与x一致,逐通道偏置，加在RMS归一化结果之后
+addrmsnormbias,addrmsnormbias,input,epsilon,-,-,RMS计算中的小常数，默认值1e-5
+addrmsnormbias,addrmsnormbias,output,output,"(..., D)",与x一致,残差加 + RMS归一化 + 偏置加法的结果
+clipbyvaluekernel,clipbyvaluekernel,input,x,"(..., N4, N3, N2, N)",float16、float32、int32,输入张量
+clipbyvaluekernel,clipbyvaluekernel,input,clip_value_min,标量或与x同形状,float16、float32、int32,裁剪下界
+clipbyvaluekernel,clipbyvaluekernel,input,clip_value_max,标量或与x同形状,float16、float32、int32,裁剪上界
+clipbyvaluekernel,clipbyvaluekernel,input,y,"(..., N4, N3, N2, N)",与输入类型相同,裁剪结果张量
+addcmulkernel,addcmulkernel,input,input_data,"(..., N4, N3, N2, N)",float16、float32、int8、int32,基准输入张量
+addcmulkernel,addcmulkernel,input,x1,"(..., N4, N3, N2, N)",float16、float32、int8、int32,第一个乘法输入张量
+addcmulkernel,addcmulkernel,input,x2,"(..., N4, N3, N2, N)",float16、float32、int8、int32,第二个乘法输入张量
+addcmulkernel,addcmulkernel,input,value,[1],float16、float32、int8、int32,缩放系数（标量）
+addcmulkernel,addcmulkernel,input,y,"(..., N4, N3, N2, N)",与输入类型相同,计算结果张量，形状与广播后输入一致
+fastgelukernel,fastgelukernel,input,x,"(..., N4, N3, N2, N)",float16、float32,输入张量
+fastgelukernel,fastgelukernel,input,y,"(..., N4, N3, N2, N)",与输入类型相同,计算结果张量
+fastgelugradkernel,fastgelugradkernel,input,dy,"(..., N4, N3, N2, N)",float16、float32,上游梯度张量
+fastgelugradkernel,fastgelugradkernel,input,x,"(..., N4, N3, N2, N)",float16、float32,原始输入张量
+fastgelugradkernel,fastgelugradkernel,input,z,"(..., N4, N3, N2, N)",与输入类型相同,梯度输出张量
+instancenormkernel,instancenormkernel,input,x,"(N, C, H, W)或(N,H,W,C)",float16、float32,输入张量
+instancenormkernel,instancenormkernel,input,gamma,与x同形状,float16、float32,缩放参数
+instancenormkernel,instancenormkernel,input,beta,与x同形状,float16、float32,偏移参数
+instancenormkernel,instancenormkernel,input,data_format,-,-,数据格式，默认NHWC
+instancenormkernel,instancenormkernel,input,epsilon,-,-,数值稳定项，默认0
+instancenormkernel,instancenormkernel,input,y,"(N, C, H, W)或(N,H,W,C)",float16、float32,归一化结果
+instancenormkernel,instancenormkernel,input,mean,"(N, C, 1, 1)",float16、float32,均值张量
+instancenormkernel,instancenormkernel,input,variance,"(N, C, 1, 1)",float16、float32,方差张量
+lessequalkernel,lessequalkernel,input,x1,"(..., N4, N3, N2, N)",float16、float32、int32、int8,第一个输入张量
+lessequalkernel,lessequalkernel,input,x2,"(..., N4, N3, N2, N)",float16、float32、int32、int8,第二个输入张量
+lessequalkernel,lessequalkernel,input,y,"(..., N4, N3, N2, N)",bool,比较结果张量
+mselosskernel,mselosskernel,input,predict,"(..., N4, N3, N2, N)",float16、float32,预测值张量
+mselosskernel,mselosskernel,input,label,"(..., N4, N3, N2, N)",float16、float32,标签值张量
+mselosskernel,mselosskernel,input,reduction,-,none、mean、sum,归约方式，默认mean
+mselosskernel,mselosskernel,input,y,取决于reduction,与输入类型相同,损失值张量
+mselossgradkernel,mselossgradkernel,input,predict,"(..., N4, N3, N2, N)",float16、float32,预测值张量
+mselossgradkernel,mselossgradkernel,input,label,"(..., N4, N3, N2, N)",float16、float32,标签值张量
+mselossgradkernel,mselossgradkernel,input,dout,取决于reduction,float16、float32,上游梯度张量
+mselossgradkernel,mselossgradkernel,input,reduction,-,none、mean、sum,归约方式，默认mean
+mselossgradkernel,mselossgradkernel,input,y,"(..., N4, N3, N2, N)",与输入类型相同,梯度输出张量
+scattermaxkernel,scattermaxkernel,input,var,[N],float16、float32、int32,目标张量
+scattermaxkernel,scattermaxkernel,input,indices,[K],int32,索引张量
+scattermaxkernel,scattermaxkernel,input,updates,[K],float16、float32、int32,更新值张量
+scattermaxkernel,scattermaxkernel,input,use_locking,-,-,是否加锁，默认False
+scattermaxkernel,scattermaxkernel,output,output,[N],与var类型相同,更新后张量
+scattersubkernel,scattersubkernel,input,var,[N],float16、float32、int32、int8,目标张量
+scattersubkernel,scattersubkernel,input,indices,[K],int32,索引张量
+scattersubkernel,scattersubkernel,input,updates,[K],float16、float32、int32、int8,更新值张量
+scattersubkernel,scattersubkernel,input,use_locking,-,-,是否加锁，默认False
+scattersubkernel,scattersubkernel,output,output,[N],与var类型相同,更新后张量
+spencekernel,spencekernel,input,x,"(..., N4, N3, N2, N)",bfloat16、float16、float32,输入张量
+spencekernel,spencekernel,input,y,"(..., N4, N3, N2, N)",与输入类型相同,结果张量
+addcmul__v2,addcmul__v2,input,input_data,"(..., N4, N3, N2, N)",float16、float32、int8、int32,基准输入张量
+addcmul__v2,addcmul__v2,input,x1,"(..., N4, N3, N2, N)",float16、float32、int8、int32,第一个乘法输入张量
+addcmul__v2,addcmul__v2,input,x2,"(..., N4, N3, N2, N)",float16、float32、int8、int32,第二个乘法输入张量
+addcmul__v2,addcmul__v2,input,value,[1],float16、float32、int8、int32,缩放系数（标量）
+addcmul__v2,addcmul__v2,input,y,"(..., N4, N3, N2, N)",与输入类型相同,计算结果张量，形状与广播后输入一致
+clipbyvalue__v2,clipbyvalue__v2,input,x,"(..., N4, N3, N2, N)",float16、float32、int32,输入张量
+clipbyvalue__v2,clipbyvalue__v2,input,clip_value_min,标量或与x同形状,float16、float32、int32,裁剪下界
+clipbyvalue__v2,clipbyvalue__v2,input,clip_value_max,标量或与x同形状,float16、float32、int32,裁剪上界
+clipbyvalue__v2,clipbyvalue__v2,input,y,"(..., N4, N3, N2, N)",与输入类型相同,裁剪结果张量
+fastgelu__v2,fastgelu__v2,input,x,"(..., N4, N3, N2, N)",float16、float32,输入张量
+fastgelu__v2,fastgelu__v2,input,y,"(..., N4, N3, N2, N)",与输入类型相同,计算结果张量
+fastgelugrad__v2,fastgelugrad__v2,input,dy,"(..., N4, N3, N2, N)",float16、float32,上游梯度张量
+fastgelugrad__v2,fastgelugrad__v2,input,x,"(..., N4, N3, N2, N)",float16、float32,原始输入张量
+fastgelugrad__v2,fastgelugrad__v2,input,z,"(..., N4, N3, N2, N)",与输入类型相同,梯度输出张量
+spence__v2,spence__v2,input,x,"(..., N4, N3, N2, N)",bfloat16、float16、float32,输入张量
+spence__v2,spence__v2,input,y,"(..., N4, N3, N2, N)",与输入类型相同,结果张量
+scattermax__v2,scattermax__v2,input,var,[N],float16、float32、int32,目标张量
+scattermax__v2,scattermax__v2,input,indices,[K],int32,索引张量
+scattermax__v2,scattermax__v2,input,updates,[K],float16、float32、int32,更新值张量
+scattermax__v2,scattermax__v2,input,use_locking,-,-,是否加锁，默认False
+scattermax__v2,scattermax__v2,output,output,[N],与var类型相同,更新后张量
+scattersub__v2,scattersub__v2,input,var,[N],float16、float32、int32、int8,目标张量
+scattersub__v2,scattersub__v2,input,indices,[K],int32,索引张量
+scattersub__v2,scattersub__v2,input,updates,[K],float16、float32、int32、int8,更新值张量
+scattersub__v2,scattersub__v2,input,use_locking,-,-,是否加锁，默认False
+scattersub__v2,scattersub__v2,output,output,[N],与var类型相同,更新后张量
+instancenorm__v2,instancenorm__v2,input,x,"(N, C, H, W)或(N,H,W,C)",float16、float32,输入张量
+instancenorm__v2,instancenorm__v2,input,gamma,与x同形状,float16、float32,缩放参数
+instancenorm__v2,instancenorm__v2,input,beta,与x同形状,float16、float32,偏移参数
+instancenorm__v2,instancenorm__v2,input,data_format,-,-,数据格式，默认NHWC
+instancenorm__v2,instancenorm__v2,input,epsilon,-,-,数值稳定项，默认0
+instancenorm__v2,instancenorm__v2,input,y,"(N, C, H, W)或(N,H,W,C)",float16、float32,归一化结果
+instancenorm__v2,instancenorm__v2,input,mean,"(N, C, 1, 1)",float16、float32,均值张量
+instancenorm__v2,instancenorm__v2,input,variance,"(N, C, 1, 1)",float16、float32,方差张量
+lessequal__v2,lessequal__v2,input,x1,"(..., N4, N3, N2, N)",float16、float32、int32、int8,第一个输入张量
+lessequal__v2,lessequal__v2,input,x2,"(..., N4, N3, N2, N)",float16、float32、int32、int8,第二个输入张量
+lessequal__v2,lessequal__v2,input,y,"(..., N4, N3, N2, N)",bool,比较结果张量
+mseloss__v2,mseloss__v2,input,predict,"(..., N4, N3, N2, N)",float16、float32,预测值张量
+mseloss__v2,mseloss__v2,input,label,"(..., N4, N3, N2, N)",float16、float32,标签值张量
+mseloss__v2,mseloss__v2,input,reduction,-,none、mean、sum,归约方式，默认mean
+mseloss__v2,mseloss__v2,input,y,取决于reduction,与输入类型相同,损失值张量
+mselossgrad__v2,mselossgrad__v2,input,predict,"(..., N4, N3, N2, N)",float16、float32,预测值张量
+mselossgrad__v2,mselossgrad__v2,input,label,"(..., N4, N3, N2, N)",float16、float32,标签值张量
+mselossgrad__v2,mselossgrad__v2,input,dout,取决于reduction,float16、float32,上游梯度张量
+mselossgrad__v2,mselossgrad__v2,input,reduction,-,none、mean、sum,归约方式，默认mean
+mselossgrad__v2,mselossgrad__v2,input,y,"(..., N4, N3, N2, N)",与输入类型相同,梯度输出张量
+lpnormv2kernel,lpnormv2kernel,input,x,"(..., N4, N3, N2, N)",float16、float32,输入张量
+lpnormv2kernel,lpnormv2kernel,input,p,-,-,范数阶数，默认2
+lpnormv2kernel,lpnormv2kernel,input,axes,-,-,计算轴，默认空
+lpnormv2kernel,lpnormv2kernel,input,keepdim,-,-,保持维度，默认False
+lpnormv2kernel,lpnormv2kernel,input,epsilon,-,-,数值稳定项，默认1e-12
+lpnormv2kernel,lpnormv2kernel,input,y,取决于axes和keepdim,与输入类型相同,范数结果张量
+ballquerykernel,ballquerykernel,input,input_xyz,"(B, N, 3)","float16, float32",输入点云坐标
+ballquerykernel,ballquerykernel,input,center_xyz,"(B, M, 3)","float16, float32",查询中心点坐标
+ballquerykernel,ballquerykernel,input,xyz_batch_cnt,"(B,)",int32,每个批次的点数（可选）
+ballquerykernel,ballquerykernel,input,center_xyz_batch_cnt,"(B,)",int32,每个批次的中心点数（可选）
+ballquerykernel,ballquerykernel,input,idx,"(B, M, sample_num)",int32,查询结果索引
+ballquerykernel,ballquerykernel,input,min_radius,标量,float,最小查询半径
+ballquerykernel,ballquerykernel,input,max_radius,标量,float,最大查询半径
+ballquerykernel,ballquerykernel,input,sample_num,标量,int,每个中心点返回的最大点数
+depthtospacekernel,depthtospacekernel,input,input_x,"(N, C, H, W)","float16, float32",输入张量
+depthtospacekernel,depthtospacekernel,output,output,"(N, C/r², H×r, W×r)",与input_x类型相同,输出张量
+depthtospacekernel,depthtospacekernel,input,block_size,标量,int,块大小（放大倍数）
+depthtospacekernel,depthtospacekernel,input,mode,标量,str,排列模式
+depthtospacekernel,depthtospacekernel,input,data_format,标量,str,数据格式
+gelukernel,gelukernel,input,input_x,"(..., N)","float16, float32",输入张量
+gelukernel,gelukernel,output,output,"(..., N)",与输入类型相同,输出张量
+globalavgpoolkernel,globalavgpoolkernel,input,x,"(N, C, H, W)","float16, float32",输入张量
+globalavgpoolkernel,globalavgpoolkernel,input,y,"(N, C, 1, 1)",与x类型相同,输出张量
+groupnormv2kernel,groupnormv2kernel,input,input_x,"(N, C, ...)","float16, float32",输入张量
+groupnormv2kernel,groupnormv2kernel,input,input_gamma,"(C,)","float16, float32",缩放参数
+groupnormv2kernel,groupnormv2kernel,input,input_beta,"(C,)","float16, float32",平移参数
+groupnormv2kernel,groupnormv2kernel,output,output,"(N, C, ...)",与input_x类型相同,归一化输出
+groupnormv2kernel,groupnormv2kernel,input,num_groups,标量,int,分组数
+groupnormv2kernel,groupnormv2kernel,input,eps,标量,float,数值稳定性参数
+lerpkernel,lerpkernel,input,start,任意形状,"float16, float32",起始张量
+lerpkernel,lerpkernel,input,end,任意形状,"float16, float32",结束张量
+lerpkernel,lerpkernel,input,weight,标量或广播形状,"float16, float32",插值权重
+lerpkernel,lerpkernel,input,y,广播后形状,与输入类型相同,插值结果
+threennkernel,threennkernel,input,xyz1,"(B, N, 3)",float32,查询点坐标
+threennkernel,threennkernel,input,xyz2,"(B, M, 3)",float32,输入点云坐标
+threennkernel,threennkernel,input,dist,"(B, N, 3)",float32,三个最近邻的距离
+threennkernel,threennkernel,input,indices,"(B, N, 3)",int32,三个最近邻的索引
+trilkernel,trilkernel,input,x,"(..., M, N)","float16, float32",输入张量
+trilkernel,trilkernel,input,y,"(..., M, N)",与x类型相同,下三角矩阵
+trilkernel,trilkernel,input,diagonal,标量,int,对角线位置
+triukernel,triukernel,input,x,"(..., M, N)","float16, float32",输入张量
+triukernel,triukernel,input,y,"(..., M, N)",与x类型相同,上三角矩阵
+triukernel,triukernel,input,diagonal,标量,int,对角线位置
+triu__v2,triu__v2,input,x,"(..., M, N)","float16, float32",输入张量
+triu__v2,triu__v2,input,y,"(..., M, N)",与x类型相同,上三角矩阵
+triu__v2,triu__v2,input,diagonal,标量,int,对角线位置
+tril__v2,tril__v2,input,x,"(..., M, N)","float16, float32",输入张量
+tril__v2,tril__v2,input,y,"(..., M, N)",与x类型相同,下三角矩阵
+tril__v2,tril__v2,input,diagonal,标量,int,对角线位置
+gelu__v2,gelu__v2,input,input_x,"(..., N)","float16, float32",输入张量
+gelu__v2,gelu__v2,output,output,"(..., N)",与输入类型相同,输出张量
+globalavgpool__v2,globalavgpool__v2,input,x,"(N, C, H, W)","float16, float32",输入张量
+globalavgpool__v2,globalavgpool__v2,input,y,"(N, C, 1, 1)",与x类型相同,输出张量
+lerp__v2,lerp__v2,input,start,任意形状,"float16, float32",起始张量
+lerp__v2,lerp__v2,input,end,任意形状,"float16, float32",结束张量
+lerp__v2,lerp__v2,input,weight,标量或广播形状,"float16, float32",插值权重
+lerp__v2,lerp__v2,input,y,广播后形状,与输入类型相同,插值结果
+ballquery__v2,ballquery__v2,input,input_xyz,"(B, N, 3)","float16, float32",输入点云坐标
+ballquery__v2,ballquery__v2,input,center_xyz,"(B, M, 3)","float16, float32",查询中心点坐标
+ballquery__v2,ballquery__v2,input,xyz_batch_cnt,"(B,)",int32,每个批次的点数（可选）
+ballquery__v2,ballquery__v2,input,center_xyz_batch_cnt,"(B,)",int32,每个批次的中心点数（可选）
+ballquery__v2,ballquery__v2,input,idx,"(B, M, sample_num)",int32,查询结果索引
+ballquery__v2,ballquery__v2,input,min_radius,标量,float,最小查询半径
+ballquery__v2,ballquery__v2,input,max_radius,标量,float,最大查询半径
+ballquery__v2,ballquery__v2,input,sample_num,标量,int,每个中心点返回的最大点数
+depthtospace__v2,depthtospace__v2,input,input_x,"(N, C, H, W)","float16, float32",输入张量
+depthtospace__v2,depthtospace__v2,output,output,"(N, C/r², H×r, W×r)",与input_x类型相同,输出张量
+depthtospace__v2,depthtospace__v2,input,block_size,标量,int,块大小（放大倍数）
+depthtospace__v2,depthtospace__v2,input,mode,标量,str,排列模式
+depthtospace__v2,depthtospace__v2,input,data_format,标量,str,数据格式
+threenn__v2,threenn__v2,input,xyz1,"(B, N, 3)",float32,查询点坐标
+threenn__v2,threenn__v2,input,xyz2,"(B, M, 3)",float32,输入点云坐标
+threenn__v2,threenn__v2,input,dist,"(B, N, 3)",float32,三个最近邻的距离
+threenn__v2,threenn__v2,input,indices,"(B, N, 3)",int32,三个最近邻的索引
+groupnormv2__v2,groupnormv2__v2,input,input_x,"(N, C, ...)","float16, float32",输入张量
+groupnormv2__v2,groupnormv2__v2,input,input_gamma,"(C,)","float16, float32",缩放参数
+groupnormv2__v2,groupnormv2__v2,input,input_beta,"(C,)","float16, float32",平移参数
+groupnormv2__v2,groupnormv2__v2,output,output,"(N, C, ...)",与input_x类型相同,归一化输出
+groupnormv2__v2,groupnormv2__v2,input,num_groups,标量,int,分组数
+groupnormv2__v2,groupnormv2__v2,input,eps,标量,float,数值稳定性参数
+cumsumkernel,cumsumkernel,input,x,任意形状,"float16, float32, int32, int8",输入张量
+cumsumkernel,cumsumkernel,input,axis,标量,int32,累积求和的轴
+cumsumkernel,cumsumkernel,input,y,与x相同,与x类型相同,累积求和结果
+cumsumkernel,cumsumkernel,input,exclusive,标量,bool,是否排除当前元素
+cumsumkernel,cumsumkernel,input,reverse,标量,bool,是否反向累积
+asstridedkernel,asstridedkernel,input,input_x,任意形状,"float16, float32, int32",输入张量
+asstridedkernel,asstridedkernel,input,input_size,一维列表,int,输出张量的形状
+asstridedkernel,asstridedkernel,input,input_stride,一维列表,int,输出张量的步长
+asstridedkernel,asstridedkernel,input,input_storage_offset,标量,int,存储偏移量
+asstridedkernel,asstridedkernel,output,output,由size指定,与input_x类型相同,输出张量视图
+histogramkernel,histogramkernel,input,x,任意形状,"float16, float32, int32",输入张量
+histogramkernel,histogramkernel,input,y,"(bins,)",与x类型相同,直方图统计结果
+histogramkernel,histogramkernel,input,bins,标量,int,区间数量
+histogramkernel,histogramkernel,input,min,标量,float,统计范围最小值
+histogramkernel,histogramkernel,input,max,标量,float,统计范围最大值
+reducesumkernel,reducesumkernel,input,x,任意形状,"float16, float32, int32, int8",输入张量
+reducesumkernel,reducesumkernel,input,axes,一维,int32,规约轴列表
+reducesumkernel,reducesumkernel,input,y,规约后形状,与x类型相同,求和结果
+reducesumkernel,reducesumkernel,input,keep_dims,标量,bool,是否保留维度
+reducesumkernel,reducesumkernel,input,ignore_nan,标量,bool,是否忽略NaN
+reducesumkernel,reducesumkernel,input,dtype,标量,string,输出数据类型
+histogram__v2,histogram__v2,input,x,任意形状,"float16, float32, int32",输入张量
+histogram__v2,histogram__v2,input,y,"(bins,)",与x类型相同,直方图统计结果
+histogram__v2,histogram__v2,input,bins,标量,int,区间数量
+histogram__v2,histogram__v2,input,min,标量,float,统计范围最小值
+histogram__v2,histogram__v2,input,max,标量,float,统计范围最大值
+cumsum__v2,cumsum__v2,input,x,任意形状,"float16, float32, int32, int8",输入张量
+cumsum__v2,cumsum__v2,input,axis,标量,int32,累积求和的轴
+cumsum__v2,cumsum__v2,input,y,与x相同,与x类型相同,累积求和结果
+cumsum__v2,cumsum__v2,input,exclusive,标量,bool,是否排除当前元素
+cumsum__v2,cumsum__v2,input,reverse,标量,bool,是否反向累积
+asstrided__v2,asstrided__v2,input,input_x,任意形状,"float16, float32, int32",输入张量
+asstrided__v2,asstrided__v2,input,input_size,一维列表,int,输出张量的形状
+asstrided__v2,asstrided__v2,input,input_stride,一维列表,int,输出张量的步长
+asstrided__v2,asstrided__v2,input,input_storage_offset,标量,int,存储偏移量
+asstrided__v2,asstrided__v2,output,output,由size指定,与input_x类型相同,输出张量视图
+reducesum__v2,reducesum__v2,input,x,任意形状,"float16, float32, int32, int8",输入张量
+reducesum__v2,reducesum__v2,input,axes,一维,int32,规约轴列表
+reducesum__v2,reducesum__v2,input,y,规约后形状,与x类型相同,求和结果
+reducesum__v2,reducesum__v2,input,keep_dims,标量,bool,是否保留维度
+reducesum__v2,reducesum__v2,input,ignore_nan,标量,bool,是否忽略NaN
+reducesum__v2,reducesum__v2,input,dtype,标量,string,输出数据类型
+softmaxrowfp32,softmaxrowfp32,input,x,"(rows, cols)",float32,待归一化的矩阵
+softmaxrowfp32,softmaxrowfp32,input,y,"(rows, cols)",float32,逐行 Softmax 结果
+relu,relu,input,x,任意维度,"float32, float16, bf16, int8, int32, int64",输入张量
+relu,relu,input,y,与x相同,与x相同,输出张量
+softmax,softmax,input,x,任意维度,"float32, float16, bf16",输入张量
+softmax,softmax,input,dim,-,int64,归约维度，默认-1（最后一维）
+softmax,softmax,input,y,与x相同,与x相同,输出张量，沿dim维度和为1
+addrmsnorm,addrmsnorm,input,x1,"(..., N)，rank 2~4",float16 / float32 / bfloat16,主输入张量
+addrmsnorm,addrmsnorm,input,x2,与 x1 相同,float16 / float32 / bfloat16,残差输入张量
+addrmsnorm,addrmsnorm,input,gamma,"(N,)",float16 / float32 / bfloat16,缩放权重，与 x1 同 dtype
+addrmsnorm,addrmsnorm,input,y,"(..., N)，与 x1 相同",float16 / float32 / bfloat16,归一化输出，与输入同 dtype
+addrmsnorm,addrmsnorm,input,rstd,"前导维 (...,)",**float32（固定）**,逐行倒数标准差 1/sqrt(mean(x²)+ε)
+addrmsnorm,addrmsnorm,input,x,"(..., N)，与 x1 相同",float16 / float32 / bfloat16,残差和 x1+x2，与输入同 dtype
+addrmsnorm,addrmsnorm,input,epsilon,标量,float,归一化平滑项，默认 1e-6
+add,add,input,x1,任意ND（与x2可广播）,"float16, float32, int32",加数
+add,add,input,x2,任意ND（与x1可广播）,"float16, float32, int32",加数，与x1同dtype
+add,add,input,y,"broadcast(x1, x2)","float16, float32, int32",与输入同 dtype
+acoshgrad,acoshgrad,input,y,0-8维,float16/bfloat16/float32,"前向acosh的输入，值域[1,+inf)"
+acoshgrad,acoshgrad,input,dy,与y一致,float16/bfloat16/float32,上游梯度，与y同shape同dtype
+acoshgrad,acoshgrad,input,z,与y一致,float16/bfloat16/float32,输入梯度，与y同shape同dtype
+acoshgrad,acoshgrad,input,（无）,-,-,本算子无属性
+adaptiveavgpool2dgrad,adaptiveavgpool2dgrad,input,input_grad,"4D [N, C, H_out, W_out] 或 3D [C, H_out, W_out]",float32/float16/bfloat16,上游梯度
+adaptiveavgpool2dgrad,adaptiveavgpool2dgrad,output,output_grad,orig_input_shape（4D/3D，同秩）,float32/float16/bfloat16,对输入的梯度
+adaptiveavgpool2dgrad,adaptiveavgpool2dgrad,input,orig_input_shape,"长度4 [N, C, H, W] 或长度3 [C, H, W]",-,原始输入形状
+adaptivemaxpool3d,adaptivemaxpool3d,input,x,"5D [N, C, D, H, W] 或 4D [C, D, H, W]",float32/float16/bfloat16,输入体数据；4D 视为 CDHW（无 batch 维）
+adaptivemaxpool3d,adaptivemaxpool3d,input,y,"同 x 维度：5D [N, C, O_D, O_H, O_W] 或 4D [C, O_D, O_H, O_W]",float32/float16/bfloat16,窗口最大值，dtype 与 x 一致
+adaptivemaxpool3d,adaptivemaxpool3d,input,indices,同 y shape,int32/int64,"D·H·W 平坦 argmax（每 (n,c) 或每 c 平面）"
+adaptivemaxpool3d,adaptivemaxpool3d,output,output_size,"长度3 [O_D, O_H, O_W]",-,自适应输出分辨率
+adaptivemaxpool3d,adaptivemaxpool3d,input,indices_dtype,标量,-,3=int32（默认），9=int64
+addn,addn,input,x1,任意 shape（1~6 维）,"float16, float32",输入张量 1
+addn,addn,input,x2,与 x1 相同,"float16, float32",输入张量 2
+addn,addn,input,x3,与 x1 相同,"float16, float32",输入张量 3
+addn,addn,input,y,与 x1 相同,"float16, float32",累加结果
+addn,addn,input,N,-,-,输入路数，本题固定为 3
+addv2,addv2,input,x1,任意ND（与x2可广播）,"float16, float32, int64",加数
+addv2,addv2,input,x2,任意ND（与x1可广播）,"float16, float32, int64",加数，与x1同dtype
+addv2,addv2,input,y,"broadcast(x1, x2)","float16, float32, int64",与输入同 dtype
+adds,adds,input,x,任意ND（1-8维）,"float16, float32, int32",输入张量
+adds,adds,input,y,与x一致,"float16, float32, int32",与x同dtype
+adds,adds,input,value,-,float,加性标量 v
+argmaxwithvalue,argmaxwithvalue,input,x,任意shape（1~8维）,"float16, float32, bfloat16, int32, int64",输入张量
+argmaxwithvalue,argmaxwithvalue,input,indice,见下方shape规则,"int32, int64",最大值下标，dtype由属性indice_dtype决定
+argmaxwithvalue,argmaxwithvalue,input,values,与indice完全一致,与x一致,各归约线的最大值，dtype与x一致
+argmaxwithvalue,argmaxwithvalue,input,dimension,-,int,"reduce轴，取值[-rank, rank-1]，支持负轴"
+argmaxwithvalue,argmaxwithvalue,input,keep_dims,-,bool,默认false。true时输出保留该轴（长度置1）
+argmaxwithvalue,argmaxwithvalue,input,indice_dtype,-,int,输出索引dtype选择器：3=int32（默认），9=int64
+argminwithvalue,argminwithvalue,input,x,任意shape（1~8维）,"float16, float32, bfloat16, int32, int64",输入张量
+argminwithvalue,argminwithvalue,input,indice,见下方shape规则,"int32, int64",最小值下标，dtype由属性indice_dtype决定
+argminwithvalue,argminwithvalue,input,values,与indice完全一致,与x一致,各归约线的最小值，dtype与x一致
+argminwithvalue,argminwithvalue,input,dimension,-,int,"reduce轴，取值[-rank, rank-1]，支持负轴"
+argminwithvalue,argminwithvalue,input,keep_dims,-,bool,默认false。true时输出保留该轴（长度置1）
+argminwithvalue,argminwithvalue,input,indice_dtype,-,int,输出索引dtype选择器：3=int32（默认），9=int64
+asin,asin,input,x,0-8维,bfloat16/float16/float32,"输入张量，值域[-1,1]"
+asin,asin,input,y,与x一致,bfloat16/float16/float32,反正弦结果，与x同shape同dtype
+asin,asin,input,（无）,-,-,本算子无属性
+asingrad,asingrad,input,y,0-8维,float16/float32/bfloat16,"前向asin的输入，值域(-1,1)"
+asingrad,asingrad,input,dy,与y一致,float16/float32/bfloat16,上游梯度，与y同shape同dtype
+asingrad,asingrad,input,z,与y一致,float16/float32/bfloat16,输入梯度，与y同shape同dtype
+asingrad,asingrad,input,（无）,-,-,本算子无属性
+asinh,asinh,input,x,任意shape（0~8维）,"float16, float32, bfloat16",输入张量
+asinh,asinh,input,y,与x完全一致,"float16, float32, bfloat16",输出张量，dtype与x一致
+asinh,asinh,input,无,-,-,本算子无属性
+asinhgrad,asinhgrad,input,y,0-8维,float32/float16/bfloat16,前向asinh的输出，值域全实数
+asinhgrad,asinhgrad,input,dy,与y一致,float32/float16/bfloat16,上游梯度，与y同shape同dtype
+asinhgrad,asinhgrad,input,z,与y一致,float32/float16/bfloat16,输入梯度，与y同shape同dtype
+asinhgrad,asinhgrad,input,（无）,-,-,本算子无属性
+assignadd,assignadd,input,ref,任意ND（与value同形）,"float16, float32, int32",被更新张量
+assignadd,assignadd,input,value,任意ND（与ref同形）,"float16, float32, int32",增量，与ref同dtype
+assignadd,assignadd,input,ref_out,与输入ref一致,"float16, float32, int32",原位写回（同地址）
+assignadd,assignadd,input,use_locking,-,bool,默认 False
+assignsub,assignsub,input,var,任意ND（与value同形）,"float16, float32, int32",被更新张量
+assignsub,assignsub,input,value,任意ND（与var同形）,"float16, float32, int32",减量，与var同dtype
+assignsub,assignsub,input,var_out,与输入var一致,"float16, float32, int32",原位写回（同地址）
+assignsub,assignsub,input,use_locking,-,bool,默认 False
+avgpool1davgmatrix,avgpool1davgmatrix,input,x,"4D [N, C, H, W]",float32/float16/int32,仅使用 shape[3]（宽度 W），数值不参与计算
+avgpool1davgmatrix,avgpool1davgmatrix,input,y,"4D [1, 1, W_out, 16]",float32/float16/int32,平均矩阵权重，dtype 与 x 一致
+avgpool1davgmatrix,avgpool1davgmatrix,input,ksize,标量,-,"池化窗口大小 k ∈ [1, W+p_l+p_r]"
+avgpool1davgmatrix,avgpool1davgmatrix,input,strides,标量,-,滑动步长 s ≥ 1
+avgpool1davgmatrix,avgpool1davgmatrix,input,pads,"长度2 [p_l, p_r]",-,左右填充
+avgpool1davgmatrix,avgpool1davgmatrix,input,ceil_mode,标量,-,输出宽度向上取整，默认 false
+avgpool1davgmatrix,avgpool1davgmatrix,input,count_include_pad,标量,-,窗口计数是否含 padding，默认 false
+axpy,axpy,input,x1,任意ND（与x2可广播）,"bfloat16, float16, float32, int32",公式中的 self
+axpy,axpy,input,x2,任意ND（与x1可广播）,"bfloat16, float16, float32, int32",公式中的 other
+axpy,axpy,input,y,"broadcast(x1, x2)","bfloat16, float16, float32, int32",与输入同 dtype
+axpy,axpy,input,alpha,-,float,乘性系数
+bn3dtrainingreduce,bn3dtrainingreduce,input,x,"[N, C, D, H, W]",float16 / float32 / bfloat16,待规约的 5D 特征图
+bn3dtrainingreduce,bn3dtrainingreduce,input,sum,[C],float32,逐通道和 Σx，dtype 与输入无关恒为 float32
+bn3dtrainingreduce,bn3dtrainingreduce,input,square_sum,[C],float32,逐通道平方和 Σx²，dtype/shape 与 sum 一致
+bn3dtrainingreduce,bn3dtrainingreduce,input,（无）,—,—,本算子无任何属性
+bnll,bnll,input,x,[-2] 任意shape（0-8维）,"float16, float32",BNLL 激活函数的输入张量
+bnll,bnll,input,y,与 x 完全一致,"float16, float32",输出张量，shape/dtype 与 x 一致
+batchnormv3,batchnormv3,input,x,"4D [N,C,H,W] / 5D [N,C,D,H,W]",float16 / float32 / bfloat16,通道维 C 固定在轴 1
+batchnormv3,batchnormv3,input,weight,[C],与 x 一致,缩放系数 γ
+batchnormv3,batchnormv3,input,bias,[C],与 x 一致,平移系数 β
+batchnormv3,batchnormv3,input,running_mean,[C],float32,训练态为更新前值；推理态直接使用
+batchnormv3,batchnormv3,input,running_var,[C],float32,同上，须为正数
+batchnormv3,batchnormv3,input,y,同 x,与 x 一致,归一化仿射结果
+batchnormv3,batchnormv3,input,running_mean_out,[C],float32,训练态为动量更新后值；推理态原样
+batchnormv3,batchnormv3,input,running_var_out,[C],float32,同上
+batchnormv3,batchnormv3,input,save_mean,[C],float32,训练态为批均值；推理态为 running_mean
+batchnormv3,batchnormv3,input,save_rstd,[C],float32,1/sqrt(所用方差+ε)，非方差本身
+batchnormv3,batchnormv3,input,epsilon,标量,float,默认 1e-5
+batchnormv3,batchnormv3,input,momentum,标量,float,默认 0.1
+batchnormv3,batchnormv3,input,is_training,标量,bool,默认 true
+biasaddgrad,biasaddgrad,input,x,任意ND（rank≥2）,"float16, float32, bfloat16, int32, int64",上游梯度
+biasaddgrad,biasaddgrad,input,y,[C]（一维）,"float16, float32, bfloat16, int32, int64",与 x 同 dtype
+biasaddgrad,biasaddgrad,input,data_format,-,str,"通道位置，默认 ""NHWC"""
+binarycrossentropy,binarycrossentropy,input,x,任意rank (1~4维),bfloat16/float16/float32,"预测概率，取值 (0,1)"
+binarycrossentropy,binarycrossentropy,input,y,与x完全一致,bfloat16/float16/float32,"目标值，取值 [0,1]（软标签）"
+binarycrossentropy,binarycrossentropy,input,weight,与x完全一致,bfloat16/float16/float32,逐元素权重，缺省全 1
+binarycrossentropy,binarycrossentropy,output,output,none:同x；mean/sum:标量,bfloat16/float16/float32,与 x 同 dtype
+binarycrossentropy,binarycrossentropy,input,reduction,-,"string，默认""mean""",归约方式 none/mean/sum
+cdist,cdist,input,x1,"[..., P, M]（2-8维）",bfloat16 / float16 / float32,第一个点集，末维为向量长度 M
+cdist,cdist,input,x2,"[..., R, M]（2-8维）",bfloat16 / float16 / float32,第二个点集，与 x1 同 dtype，末维 M 与 x1 一致
+cdist,cdist,input,y,"[..., P, R]",bfloat16 / float16 / float32,成对 p 范数距离矩阵，dtype 与 x1/x2 一致
+cdist,cdist,input,p,-,float,"范数阶数，取值 [0, +∞]，默认 2.0"
+cdistgrad,cdistgrad,input,grad,"[..., P, R]",float32 / float16,上游梯度（对 cdist 前向输出的梯度）
+cdistgrad,cdistgrad,input,x1,"[..., P, M]",float32 / float16,前向输入1（求梯度的目标）
+cdistgrad,cdistgrad,input,x2,"[..., R, M]",float32 / float16,前向输入2
+cdistgrad,cdistgrad,input,cdist,"[..., P, R]",float32 / float16,前向输出（p-范数距离），作为输入给定，算子内部不重算
+cdistgrad,cdistgrad,input,y,"[..., P, M]",float32 / float16,grad 对 x1 的梯度，与 grad 同 dtype
+cdistgrad,cdistgrad,input,p,-,float,范数阶数，默认 2.0（DEFAULT_P_NORM）
+celu,celu,input,x,与输出y一致,"float16, float32",待激活的任意秩张量
+celu,celu,input,y,同x,"float16, float32",输出张量，与x同shape同dtype
+celu,celu,input,alpha1,标量,float,负区指数曲线缩放系数，默认1.0
+celu,celu,input,alpha2,标量,float,负区指数曲线斜率系数，默认1.0，要求>0
+celu,celu,input,alpha3,标量,float,正区线性缩放系数，默认1.0
+cosinesimilarity,cosinesimilarity,input,input_x1,(…)，1~8 维,float32,参与相似度计算的张量一
+cosinesimilarity,cosinesimilarity,input,input_x2,与 input_x1 同 shape,float32,本题用例均为同形输入
+cosinesimilarity,cosinesimilarity,output,output_y,输入 shape 去掉 dim 轴,float32,维度比输入少一维
+cosinesimilarity,cosinesimilarity,input,dim,-,int,归约轴，默认 1，支持负值
+cosinesimilarity,cosinesimilarity,input,eps,-,float,范数下限，默认 1e-8
+crossentropylossgrad,crossentropylossgrad,input,grad_loss,"none:(N,)；mean/sum:0维标量",bfloat16/float16/float32,上游损失梯度
+crossentropylossgrad,crossentropylossgrad,input,log_prob,"(N, C)",bfloat16/float16/float32,正向 logSoftmax 结果
+crossentropylossgrad,crossentropylossgrad,input,target,"(N,)",int64,"类索引，值 ∈ [0,C) 或 ignore_index"
+crossentropylossgrad,crossentropylossgrad,input,weight,"(C,)",float32,逐类权重（恒为 fp32）
+crossentropylossgrad,crossentropylossgrad,input,grad_zloss,同grad_loss,bfloat16/float16/float32,zloss 梯度，当前不支持，恒缺省
+crossentropylossgrad,crossentropylossgrad,input,lse_for_zloss,"(N,)",bfloat16/float16/float32,zloss 中间量，当前不支持，恒缺省
+crossentropylossgrad,crossentropylossgrad,input,x_grad,"(N, C)",bfloat16/float16/float32,与 grad_loss 同 dtype
+crossentropylossgrad,crossentropylossgrad,input,reduction,-,"string，默认""mean""",none/mean/sum
+crossentropylossgrad,crossentropylossgrad,input,ignore_index,-,int，默认-100,被忽略的标签值
+crossentropylossgrad,crossentropylossgrad,input,label_smoothing,-,float，默认0.0,平滑量，当前仅支持 0.0
+crossentropylossgrad,crossentropylossgrad,input,lse_square_scale_for_zloss,-,float，默认0.0,zloss 系数，当前仅支持 0.0
+crossv2,crossv2,input,x1,任意ND（1~8维），dim轴=3,"float16, float32, int32",左操作数
+crossv2,crossv2,input,x2,与x1一致,"float16, float32, int32",右操作数
+crossv2,crossv2,input,y,与x1一致,与x1一致,叉乘结果
+crossv2,crossv2,input,dim,-,-,默认 -65530（自动选第一个尺寸为3的轴），支持负值
+cummin,cummin,input,x,任意shape（1~8维）,"int32, float16, float32, bfloat16",输入张量
+cummin,cummin,input,y,与x完全一致,"int32, float16, float32, bfloat16",累积最小值，dtype与x一致
+cummin,cummin,input,argmin,与x完全一致,int32,各位置前缀最小值下标，固定int32
+cummin,cummin,input,axis,-,int,"扫描轴，默认-1，取值[-rank, rank-1]，支持负轴"
+dilation2d,dilation2d,input,x,"4维 (N,H,W,C) 或 (N,C,H,W)",float16,NHWC 默认
+dilation2d,dilation2d,input,filter,"3维 (fH,fW,C) 或 (C,fH,fW)",float16,C 维须与 x 一致
+dilation2d,dilation2d,input,y,"4维 (N,oH,oW,C) 或 (N,C,oH,oW)",float16,与 x 同排布
+dilation2d,dilation2d,input,strides,长度 4,-,"NHWC [1,sH,sW,1]，NCHW [1,1,sH,sW]，N/C 维必须为 1"
+dilation2d,dilation2d,input,rates,长度 4,-,"NHWC [1,rH,rW,1]，NCHW [1,1,rH,rW]，N/C 维必须为 1"
+dilation2d,dilation2d,input,padding_mode,-,-,"默认 ""SAME""，支持 SAME/VALID/CALCULATED"
+dilation2d,dilation2d,input,pads,长度 4,-,"默认 [0,0,0,0]；CALCULATED 模式 [top,bottom,left,right]，各值 < 有效核尺寸"
+dilation2d,dilation2d,input,ceil_mode,-,-,默认 false；仅 CALCULATED 模式生效
+dilation2d,dilation2d,input,data_format,-,-,"默认 ""NHWC""，支持 NHWC/NCHW"
+div,div,input,x1,任意ND（1-8维）,"float16, float32",被除数
+div,div,input,x2,与x1可广播,"float16, float32",除数
+div,div,input,y,x1与x2广播后shape,"float16, float32",与x1同dtype
+div,div,input,无,-,-,本题无属性
+eltwise,eltwise,input,x,"(N, ...)，N 路沿新增首维堆叠","float16, bfloat16, float32",DYNAMIC 输入物化为单槽位，x[i] 为第 i 路
+eltwise,eltwise,input,N,-,-,"输入张量个数，[1, 32]，等于 x.shape[0]"
+eltwise,eltwise,input,mode,-,-,0=PRODUCT，1=SUM（默认），2=MAX
+eltwise,eltwise,input,coeff,-,-,SUM 加权系数，缺省 []（全 1.0）；mode=0/2 忽略
+eltwise,eltwise,input,y,单路 shape，即 x.shape[1:],与 x 一致,与各路输入同 shape 同 dtype
+embeddingdensegrad,embeddingdensegrad,input,grad,"2-8D [*,...,D]",float32/float16/bfloat16,查表输出的梯度，非尾轴合轴后元素数 = indices 元素数
+embeddingdensegrad,embeddingdensegrad,input,indices,1-8D [*],int32/int64,"查表索引，值域 [0, num_weights)"
+embeddingdensegrad,embeddingdensegrad,input,grad_weight,"2D [num_weights, D]",float32/float16/bfloat16,对权重的梯度
+embeddingdensegrad,embeddingdensegrad,input,num_weights,标量,-,词表大小（输出首轴）
+embeddingdensegrad,embeddingdensegrad,input,padding_idx,标量,-,默认 -1（不处理）；≥0 时该行置 0
+embeddingdensegrad,embeddingdensegrad,input,scale_grad_by_freq,标量,-,默认 false；true 时按词频缩放
+exp,exp,input,x,任意ND,"bfloat16, float16, float32",指数输入
+exp,exp,input,y,同输入shape,"bfloat16, float16, float32",与输入同 dtype
+exp,exp,input,base,-,float,底数，默认 -1.0（自然指数）
+exp,exp,input,scale,-,float,指数线性变换斜率，默认 1.0
+exp,exp,input,shift,-,float,指数线性变换截距，默认 0.0
+expsegsumgrad,expsegsumgrad,output,grad_output,"(..., L, L)，4~5 维",float16 / bfloat16 / float32,上游梯度，末两维相等；支持空 Tensor
+expsegsumgrad,expsegsumgrad,input,grad_self,"(..., L, L)，4~5 维",float16 / bfloat16 / float32,正向输出，shape 与 dtype 与 grad_output 一致
+expsegsumgrad,expsegsumgrad,input,grad_input,"(..., L)，3~4 维",float16 / bfloat16 / float32,维度比输入少一维，dtype 与输入一致
+fastgeluv2,fastgeluv2,input,x,"1D~8D, ND",float16 / float32 / bfloat16,激活函数输入张量
+fastgeluv2,fastgeluv2,input,y,与 x 相同,float16 / float32 / bfloat16,与 x 同 shape 同 dtype
+fastgeluv2,fastgeluv2,input,无,-,-,本算子无属性
+fills,fills,input,x,任意ND（1-8维）,"float16, float32, int32",仅提供shape/dtype元信息
+fills,fills,input,y,与x一致,"float16, float32, int32",与x同shape同dtype
+fills,fills,input,value,-,float,填充值 v
+fusedcrossentropylosswithmaxsum,fusedcrossentropylosswithmaxsum,input,logits_max,1D [BT],float32,逐 token 行最大值
+fusedcrossentropylosswithmaxsum,fusedcrossentropylosswithmaxsum,input,sum_exp_logits,1D [BT],float32,逐 token exp 和
+fusedcrossentropylosswithmaxsum,fusedcrossentropylosswithmaxsum,input,predicted_logits,1D [BT],float32,目标位 logit 与 max 之差
+fusedcrossentropylosswithmaxsum,fusedcrossentropylosswithmaxsum,input,input,-,float32,当前仅支持空指针（预留 matmul 左矩阵）
+fusedcrossentropylosswithmaxsum,fusedcrossentropylosswithmaxsum,input,weight,-,float32,当前仅支持空指针（预留 matmul 右矩阵）
+fusedcrossentropylosswithmaxsum,fusedcrossentropylosswithmaxsum,input,vocab_parallel_logits,"2D [BT,V]","float16, float32, bfloat16",原始 logits（提供时输出 softmax）
+fusedcrossentropylosswithmaxsum,fusedcrossentropylosswithmaxsum,input,loss,1D [BT],float32,逐 token 交叉熵
+fusedcrossentropylosswithmaxsum,fusedcrossentropylosswithmaxsum,input,softmax_logits,"2D [BT,V]",float32,softmax 重建（vocab 提供时）
+fusedcrossentropylosswithmaxsum,fusedcrossentropylosswithmaxsum,input,label_smoothing,-,-,标签平滑系数，默认 0，当前仅支持 0
+gatherelements,gatherelements,input,x,任意ND（1~8维）,"float16, float32, int32, int64",源数据张量
+gatherelements,gatherelements,input,index,与x同秩，非dim轴与x一致,"int32, int64","逐位置索引，值∈[0, x.shape[dim])"
+gatherelements,gatherelements,input,y,与index一致,与x一致,收集结果
+gatherelements,gatherelements,input,dim,-,-,"默认 0，取值 [-x.ndim, x.ndim)"
+gelumul,gelumul,input,input,2~8 维，最后一维为偶数 2d,"float16, float32",输入张量，左右两半拼接而成
+gelumul,gelumul,output,output,与 input 相同但最后一维为 d,"float16, float32",与 input 同 dtype
+gelumul,gelumul,input,approximate,标量,-,"GELU 计算模式：""none""（erf 模式，默认）/ ""tanh""（tanh 模式）"
+greaterequal,greaterequal,input,x1,任意ND（1-8维）,"float16, float32, int32, int64",比较左操作数
+greaterequal,greaterequal,input,x2,与x1可广播,"float16, float32, int32, int64",比较右操作数
+greaterequal,greaterequal,input,y,x1与x2广播后shape,bool,比较结果掩码
+greaterequal,greaterequal,input,无,-,-,本题无属性
+hardshrink,hardshrink,input,input_x,(*) 0-8维,float16/float32/bfloat16,支持空Tensor；非连续Tensor需可处理
+hardshrink,hardshrink,output,output_y,与input_x相同,float16/float32/bfloat16,shape/dtype与输入一致；支持空Tensor
+hardshrink,hardshrink,input,lambd,标量(float),float,收缩阈值，默认0.5
+hardshrinkgrad,hardshrinkgrad,input,gradients,与features同shape,"float16, float32",反向传播中上一步输出的梯度
+hardshrinkgrad,hardshrinkgrad,input,features,与gradients同shape,"float16, float32",前向输入Tensor，作为判据
+hardshrinkgrad,hardshrinkgrad,input,backprops,与输入同shape,"float16, float32",反向传播梯度输出
+hardshrinkgrad,hardshrinkgrad,input,lambd,标量,float,阈值 λ，默认 0.5
+hardsigmoidgrad,hardsigmoidgrad,input,grads,与input_x同shape,"float32, float16",反向传播中上一步输出的梯度
+hardsigmoidgrad,hardsigmoidgrad,input,input_x,与grads同shape,"float32, float16",HardSigmoid前向输入Tensor，作为判界依据
+hardsigmoidgrad,hardsigmoidgrad,input,y,与输入同shape,"float32, float16",反向传播梯度输出
+hardsigmoidgrad,hardsigmoidgrad,input,alpha,标量,float,线性区斜率，默认 1/6
+hardsigmoidgrad,hardsigmoidgrad,input,beta,标量,float,线性区偏置，默认 0.5
+ininferv2,ininferv2,input,x,"[N, C, R...]（≥2维）","float16, float32",dim0=N、dim1=C、后导维展平为归一化轴 R
+ininferv2,ininferv2,input,gamma,"[N, C]（元素数=N*C）",float32,仿射缩放；须与 beta 同有同无
+ininferv2,ininferv2,input,beta,"[N, C]（元素数=N*C）",float32,仿射偏移；须与 gamma 同有同无
+ininferv2,ininferv2,input,mean,"[N, C]（元素数=N*C）",float32,"每 (N,C) 平面均值；实际必须提供"
+ininferv2,ininferv2,input,variance,"[N, C]（元素数=N*C）",float32,"每 (N,C) 平面方差；实际必须提供"
+ininferv2,ininferv2,input,y,同 x,"float16, float32",归一化结果，shape/dtype 均与 x 一致
+ininferv2,ininferv2,input,batch_mean,同 mean,float32,mean 的透传拷贝
+ininferv2,ininferv2,input,batch_variance,同 variance,float32,variance 的透传拷贝
+ininferv2,ininferv2,input,epsilon,-,float32,加到 variance 上的小量，保证数值稳定
+im2col,im2col,input,x,"[N, C, H, W]","float16, float32",输入特征图
+im2col,im2col,input,y,"[N, C*kh*kw, outH, outW]","float16, float32",滑窗展开结果
+im2col,im2col,input,ksizes,长度2,-,"核尺寸 [kh, kw]，均为正"
+im2col,im2col,input,strides,长度2,-,"步长 [sh, sw]，均为正"
+im2col,im2col,input,dilations,长度2,-,"空洞 [dh, dw]，均为正"
+im2col,im2col,input,padding_mode,-,-,"""CALCULATED""(默认)/""SAME""/""VALID"""
+im2col,im2col,input,pads,长度4,-,"[top, bottom, left, right]，>=0，仅 CALCULATED 生效"
+l2loss,l2loss,input,x,任意ND（0~8维，非空）,"float16, float32",待归约张量
+l2loss,l2loss,input,y,0维标量 [],与x一致,平方和的一半
+leakyrelu,leakyrelu,input,x,与输出y一致,"float16, float32",待激活的任意秩张量
+leakyrelu,leakyrelu,input,y,同x,"float16, float32",输出张量，与x同shape同dtype
+leakyrelu,leakyrelu,input,negative_slope,标量,float,负半轴斜率，默认0.0
+less,less,input,x1,任意ND，支持广播,"float16, float32, int32, int64",被比较张量
+less,less,input,x2,任意ND，支持广播,"float16, float32, int32, int64",比较张量，dtype 与 x1 一致
+less,less,input,y,广播结果shape,bool,严格小于判定结果
+less,less,input,无,-,-,本算子无属性
+log1p,log1p,input,x,任意维 (ND),"float16, float32, bfloat16",定义域 x ≥ -1
+log1p,log1p,input,y,与 x 相同,与 x 一致,逐元素结果
+mvnv2,mvnv2,input,x,1-D ~ 8-D ND,"float16, float32",AutoContiguous
+mvnv2,mvnv2,input,y,与 x 相同,"float16, float32",与 x 同 shape 同 dtype
+mvnv2,mvnv2,input,eps,标量,-,防除零小常数，加在 std 上，须 >= 0，默认 1e-9
+mvnv2,mvnv2,input,axes,元素个数 0 ~ rank,-,"规约轴，元素须在 [0, rank) 内，默认 [0, 2, 3]"
+matrixsetdiag,matrixsetdiag,input,x,"batch + (R, C)","float16, float32, bfloat16, int 系列, bool",输入矩阵，秩 ≥ 2
+matrixsetdiag,matrixsetdiag,input,diagonal,"batch + (n,)",与 x 一致,"n = min(R, C)，秩 = x 秩 - 1"
+matrixsetdiag,matrixsetdiag,input,y,与 x 相同,与 x 一致,仅主对角线被替换
+maxpool3dgrad,maxpool3dgrad,input,orig_x,"5维 [N,C,D,H,W] 或 [N,D,H,W,C]","float32, float16, bfloat16",正向池化输入
+maxpool3dgrad,maxpool3dgrad,input,orig_y,5维，同 grads,"float32, float16, bfloat16",仅 shape 校验，数据不参与计算
+maxpool3dgrad,maxpool3dgrad,input,grads,"5维 [N,C,Do,Ho,Wo]（或 NDHWC）","float32, float16, bfloat16",池化输出梯度
+maxpool3dgrad,maxpool3dgrad,input,y,5维，同 orig_x,"float32, float16, bfloat16",池化输入梯度
+maxpool3dgrad,maxpool3dgrad,input,ksize,长度 5,-,"[1,1,kd,kh,kw]（NCDHW）/ [1,kd,kh,kw,1]（NDHWC），N/C 维必须为 1"
+maxpool3dgrad,maxpool3dgrad,input,strides,长度 5,-,"[1,1,sd,sh,sw]（NCDHW）/ [1,sd,sh,sw,1]（NDHWC）"
+maxpool3dgrad,maxpool3dgrad,input,padding,-,-,"默认 ""SAME""，支持 SAME/VALID/CALCULATED（填充 -inf）"
+maxpool3dgrad,maxpool3dgrad,input,pads,长度 6,-,"[d_front,d_back,h_front,h_back,w_front,w_back]，CALCULATED 生效，前侧 pad ≤ k/2"
+maxpool3dgrad,maxpool3dgrad,input,data_format,-,-,"默认 ""NDHWC""，支持 NDHWC/NCDHW"
+maxpool3dgradwithargmax,maxpool3dgradwithargmax,input,x,"5D [N,C,D,H,W] / [N,D,H,W,C]",float32/float16/bfloat16,原始池化输入，数值不参与计算
+maxpool3dgradwithargmax,maxpool3dgradwithargmax,input,grad,"5D [N,C,O_D,O_H,O_W]",float32/float16/bfloat16,池化输出梯度
+maxpool3dgradwithargmax,maxpool3dgradwithargmax,input,argmax,同 grad shape,int32,"每 (n,c) 内 D·H·W 平坦索引"
+maxpool3dgradwithargmax,maxpool3dgradwithargmax,input,y,同 x shape,float32/float16/bfloat16,对 x 的梯度
+maxpool3dgradwithargmax,maxpool3dgradwithargmax,input,ksize,长度3,-,池化窗口
+maxpool3dgradwithargmax,maxpool3dgradwithargmax,input,strides,长度3,-,滑动步长
+maxpool3dgradwithargmax,maxpool3dgradwithargmax,input,pads,长度3,-,各维填充
+maxpool3dgradwithargmax,maxpool3dgradwithargmax,input,dilation,长度3,-,"默认 [1,1,1]"
+maxpool3dgradwithargmax,maxpool3dgradwithargmax,input,ceil_mode,标量,-,默认 false
+maxpool3dgradwithargmax,maxpool3dgradwithargmax,input,data_format,"""NCDHW""/""NDHWC""",-,"默认 ""NCDHW"""
+maxpoolgradgradwithargmax,maxpoolgradgradwithargmax,input,x,"4D [N, H, W, C]",float32/float16/bfloat16,原始池化输入，数值不参与计算
+maxpoolgradgradwithargmax,maxpoolgradgradwithargmax,input,grad,"4D [N, H, W, C]",float32/float16/bfloat16,与 x 同 shape 同 dtype
+maxpoolgradgradwithargmax,maxpoolgradgradwithargmax,input,argmax,"4D [N, H_out, W_out, C]",int32/int64,"batch 内局部索引，值域 [0, H·W·C)"
+maxpoolgradgradwithargmax,maxpoolgradgradwithargmax,input,y,"4D [N, H_out, W_out, C]",float32/float16/bfloat16,与 argmax 同 shape、与 grad 同 dtype
+maxpoolgradgradwithargmax,maxpoolgradgradwithargmax,input,ksize,"长度4 [1, kH, kW, 1]",-,池化窗口
+maxpoolgradgradwithargmax,maxpoolgradgradwithargmax,input,strides,"长度4 [1, sH, sW, 1]",-,滑动步长
+maxpoolgradgradwithargmax,maxpoolgradgradwithargmax,input,padding,"""SAME""/""VALID""",-,填充模式
+maxpoolgradwithargmax,maxpoolgradwithargmax,input,x,"4D [N,H,W,C] / [N,C,H,W]",float32/float16/bfloat16,原始池化输入，数值不参与计算
+maxpoolgradwithargmax,maxpoolgradwithargmax,input,grad,"4D [N,H_out,W_out,C] / [N,C,H_out,W_out]",float32/float16/bfloat16,池化输出梯度
+maxpoolgradwithargmax,maxpoolgradwithargmax,input,argmax,同 grad shape,int32/int64,平坦索引（见 3.2）
+maxpoolgradwithargmax,maxpoolgradwithargmax,input,y,同 x shape,float32/float16/bfloat16,对 x 的梯度
+maxpoolgradwithargmax,maxpoolgradwithargmax,input,ksize,长度4,-,池化窗口（非空间维为 1）
+maxpoolgradwithargmax,maxpoolgradwithargmax,input,strides,长度4,-,滑动步长（非空间维为 1）
+maxpoolgradwithargmax,maxpoolgradwithargmax,input,padding,"""SAME""/""VALID""",-,填充模式
+maxpoolgradwithargmax,maxpoolgradwithargmax,input,include_batch_in_index,标量,-,默认 false
+maxpoolgradwithargmax,maxpoolgradwithargmax,input,data_format,"""NHWC""/""NCHW""",-,"默认 ""NHWC"""
+maxpoolgradwithargmaxv3,maxpoolgradwithargmaxv3,input,x,"4维 [N, C, H, W]（NCHW）或 [N, H, W, C]（NHWC）","float16, float32, bfloat16",仅 shape 参与校验，数据不参与计算
+maxpoolgradwithargmaxv3,maxpoolgradwithargmaxv3,input,grad,"4维 [N, C, Hp, Wp]（NCHW）或 [N, Hp, Wp, C]（NHWC）","float16, float32, bfloat16",池化输出梯度
+maxpoolgradwithargmaxv3,maxpoolgradwithargmaxv3,input,argmax,4维，同 grad,"int32, int64","每 (n,c) 平面内 H·W 展平偏移 ∈ [0, H·W)"
+maxpoolgradwithargmaxv3,maxpoolgradwithargmaxv3,input,y,4维，同 x,"float16, float32, bfloat16",原池化输入梯度
+maxpoolgradwithargmaxv3,maxpoolgradwithargmaxv3,input,ksize,长度 2,-,"[kh, kw]"
+maxpoolgradwithargmaxv3,maxpoolgradwithargmaxv3,input,strides,长度 2,-,"[sh, sw]"
+maxpoolgradwithargmaxv3,maxpoolgradwithargmaxv3,input,pads,长度 2,-,"[ph, pw]"
+maxpoolgradwithargmaxv3,maxpoolgradwithargmaxv3,input,dtype,-,-,默认 3；argmax 数据类型声明（3=int32，9=int64），不影响计算
+maxpoolgradwithargmaxv3,maxpoolgradwithargmaxv3,input,dilation,长度 2,-,"默认 [1, 1]，[dh, dw]"
+maxpoolgradwithargmaxv3,maxpoolgradwithargmaxv3,input,ceil_mode,-,-,默认 false
+maxpoolgradwithargmaxv3,maxpoolgradwithargmaxv3,input,data_format,-,-,"默认 ""NCHW""，支持 ""NHWC"""
+maxpoolv3grad,maxpoolv3grad,input,orig_input,"4维 [N,C,H,W] 或 [N,H,W,C]","float32, float16, bfloat16, int32, uint8",正向池化输入
+maxpoolv3grad,maxpoolv3grad,output,orig_output,4维，同 grad,同 orig_input,仅 shape 校验，数据不参与计算
+maxpoolv3grad,maxpoolv3grad,input,grad,"4维 [N,C,Ho,Wo]（或 NHWC）",同 orig_input,输出梯度
+maxpoolv3grad,maxpoolv3grad,input,out_grad,4维，同 orig_input,同 orig_input,输入梯度
+maxpoolv3grad,maxpoolv3grad,input,ksize,长度 4,-,"[1,1,kh,kw]（NCHW）/ [1,kh,kw,1]（NHWC），N/C 维必须为 1，H/W 维 ∈ [1,255]，global_pooling 时忽略"
+maxpoolv3grad,maxpoolv3grad,input,strides,长度 4,-,"[1,1,sh,sw]（NCHW）/ [1,sh,sw,1]（NHWC），H/W 维 ∈ [1,63]"
+maxpoolv3grad,maxpoolv3grad,input,padding_mode,-,-,"默认 ""CALCULATED""，支持 CALCULATED/SAME/VALID"
+maxpoolv3grad,maxpoolv3grad,input,pads,长度 4,-,"默认 [0,0,0,0]；CALCULATED 模式 [top,bottom,left,right]，各值 ≥ 0"
+maxpoolv3grad,maxpoolv3grad,input,data_format,-,-,"默认 ""NCHW""，支持 NCHW/NHWC（4D ND 直排，不做 5HD 转换）"
+maxpoolv3grad,maxpoolv3grad,input,global_pooling,-,-,默认 false；true 时窗口覆盖整个 H/W，输出 H/W 维为 1
+maxpoolv3grad,maxpoolv3grad,input,ceil_mode,-,-,默认 false；仅 CALCULATED 模式生效（含尾窗舍弃规则）
+memsetv2,memsetv2,input,x,任意ND,"float16, float32, bfloat16, int32, int64, uint8, bool",占位输入，数据不参与计算
+memsetv2,memsetv2,input,x_out,同输入shape,"float16, float32, bfloat16, int32, int64, uint8, bool",与输入同 dtype，整块填充结果
+memsetv2,memsetv2,input,values_int,-,int,int/bool 类 dtype 的填充值列表
+memsetv2,memsetv2,input,values_float,-,float,float 类 dtype 的填充值列表
+mul,mul,input,x1,任意维（1~8 维）,"float16, float32",输入张量
+mul,mul,input,x2,与 x1 同 shape 或一维,"float16, float32",与 x1 同 dtype
+mul,mul,input,y,与 x1 同 shape,"float16, float32",与 x1 同 dtype
+muladdn,muladdn,input,x1,"4-D [N, B, M, 1]",float16/float32,"N个[B,M,1]动态输入沿首维堆叠"
+muladdn,muladdn,input,x2,"4-D [N, B, 1, K]",float16/float32,"N个[B,1,K]动态输入沿首维堆叠，与x1同dtype"
+muladdn,muladdn,input,y,"3-D [B, M, K]",float16/float32,外积累加结果，与x1同dtype
+muladdn,muladdn,input,N,-,-,融合的mul数量，等于x1/x2首维，N≥2
+nantonum,nantonum,input,x,任意ND,"float16, float32, bfloat16",待规整张量
+nantonum,nantonum,input,y,同输入shape,"float16, float32, bfloat16",与输入同 dtype
+nantonum,nantonum,input,nan,-,float,NaN 的替换值
+nantonum,nantonum,input,posinf,-,float,+Inf 的替换值
+nantonum,nantonum,input,neginf,-,float,-Inf 的替换值
+nonfinitecheck,nonfinitecheck,input,tensor_list,任意 rank（1~5 维）,"float16, float32",待检查张量（原算子为动态张量列表，本题钉死单张量）
+nonfinitecheck,nonfinitecheck,input,y=found_flag,[1],float32,存在非有限数为 1.0，否则 0.0（输出类型恒为 float32）
+poissonnllloss,poissonnllloss,input,input_x,任意rank (1~4维),float16/float32,预测值（log 空间或原空间）
+poissonnllloss,poissonnllloss,input,target,与input_x完全一致,float16/float32,计数目标，t ≥ 0
+poissonnllloss,poissonnllloss,input,loss,none:同input_x；mean/sum:标量,float16/float32,与 input_x 同 dtype
+poissonnllloss,poissonnllloss,input,log_input,-,bool，默认true,true: 输入为 lnλ；false: 输入为 λ
+poissonnllloss,poissonnllloss,input,full,-,bool，默认false,是否叠加 Stirling 项
+poissonnllloss,poissonnllloss,input,eps,-,float，默认1e-8,log_input=false 时防 ln(0)，≠ 0
+poissonnllloss,poissonnllloss,input,reduction,-,"string，默认""mean""",none/mean/sum
+pows,pows,input,x1,任意ND,"float16, bfloat16, float32",底数张量
+pows,pows,input,x2,任意ND,"float16, bfloat16, float32",指数张量，形状可与 x1 广播
+pows,pows,input,y,广播后shape,"float16, bfloat16, float32",与输入同 dtype
+pows,pows,input,无,-,-,-
+real,real,input,input,逻辑shape S，rank 1~8,FLOAT、FLOAT16、COMPLEX64、COMPLEX32,复数以「末维2交错float」物化，见3.7
+real,real,output,output,与input逻辑shape一致：S,FLOAT、FLOAT16,dtype按下方映射表由input推导
+real,real,input,Tout,-,INT,期望输出dtype枚举，默认0（ge::DT_FLOAT）；实际输出dtype由input推导
+reducemeanwithcount,reducemeanwithcount,input,x,任意 1~5 维,float32/float16/bfloat16,待归约张量
+reducemeanwithcount,reducemeanwithcount,input,count,与 x 同 shape,float32/float16/bfloat16,逐元素权重（0/1 掩码或软权重）
+reducemeanwithcount,reducemeanwithcount,input,count_sum,与 x 同 shape,float32/float16/bfloat16,逐元素除数（计数和，正数）
+reducemeanwithcount,reducemeanwithcount,input,y,见 3.6 形状规则,与 x 一致,加权归约结果
+reducemeanwithcount,reducemeanwithcount,input,axes,-,int 列表,归约轴；空列表表示全维归约
+reducemeanwithcount,reducemeanwithcount,input,keep_dims,-,bool,归约维是否保留为 1，默认 false
+reducestdv2,reducestdv2,input,x,任意 1~5 维,float32/float16/bfloat16,待归约张量
+reducestdv2,reducestdv2,input,std,见 3.6 形状规则,与 x 一致,归约标准差
+reducestdv2,reducestdv2,input,mean,与 std 同 shape,与 x 一致,归约均值
+reducestdv2,reducestdv2,input,dim,-,int 列表,归约轴；空列表表示全维归约
+reducestdv2,reducestdv2,input,correction,-,int,修正值 δ，默认 0
+reducestdv2,reducestdv2,input,keepdim,-,bool,归约维是否保留为 1，默认 false
+reducestdv2,reducestdv2,input,is_mean_out,-,bool,mean 是否写回，默认 true
+reducevar,reducevar,input,x,0-8维,float16/float32/bfloat16,任意0-8维张量
+reducevar,reducevar,input,var,见keepdim规则,float16/float32/bfloat16,方差，与x同dtype
+reducevar,reducevar,input,mean,见keepdim规则,float16/float32/bfloat16,均值，与x同dtype
+reducevar,reducevar,input,dim,-,list(int),归约维度，支持负索引
+reducevar,reducevar,input,correction,-,int,默认0
+reducevar,reducevar,input,keepdim,-,bool,默认false
+reducevar,reducevar,input,is_mean_out,-,bool,默认true
+relu6d,relu6d,input,x,任意shape（rank 1~8）,float16 / bfloat16 / float32 / int32,输入特征张量
+relu6d,relu6d,input,y,与x相同,float16 / bfloat16 / float32 / int32,shape、dtype均与x一致，无广播、无类型提升
+relu6d,relu6d,input,scale,-,-,阈值缩放系数，上界阈值 = 6*scale，默认1.0
+relugrad,relugrad,input,gradients,与features同shape,"float16, float32",上游传给对应Relu操作的反向传播梯度
+relugrad,relugrad,input,features,与gradients同shape,"float16, float32",作为输入传递给对应Relu操作的特征（前向输入）
+relugrad,relugrad,input,backprops,与features同shape,"float16, float32",公式中的输出张量
+relugradv2,relugradv2,input,gradients,任意 0-8 维,float16 / float32,反向传播中上一步输出的梯度（公式中的 $g$）
+relugradv2,relugradv2,input,mask,任意 0-8 维，与 gradients 完全一致,bool（UINT1）,前向 ReluV2 输出的 0/1 掩码（公式中的 $m$）
+relugradv2,relugradv2,input,backprops,与输入一致,float16 / float32,传给下游的梯度（公式中的 $y$）
+reluv2,reluv2,input,x,x_shape（1~8维）,"float16, float32",待激活的任意维张量，最后一维必须能被8整除
+reluv2,reluv2,input,y,与 x 相同,"float16, float32",ReLU 激活结果，dtype 与 x 一致
+reluv2,reluv2,input,mask,与 x 相同,bool（UINT1）,x>0 位置为1，否则为0；逻辑 shape 与 x 相同
+round,round,input,x,任意ND,"float16, bfloat16, float32, int32",被舍入张量
+round,round,input,y,同输入shape,"float16, bfloat16, float32, int32",与输入同 dtype
+round,round,input,decimals,-,int,十进制舍入位数，默认 0
+scatternonaliasingadd,scatternonaliasingadd,input,x,"任意rank，[D0,...,Dr-1]","float16, float32, int32",基座张量
+scatternonaliasingadd,scatternonaliasingadd,input,indices,"rank≥2，[...,K]","int32, int64",最后一维为索引深度K≤rank(x)
+scatternonaliasingadd,scatternonaliasingadd,input,updates,indices.shape[:-1]+x.shape[K:],"float16, float32, int32",与x同dtype
+scatternonaliasingadd,scatternonaliasingadd,input,y,同x,"float16, float32, int32",独立输出（非别名）
+segsum,segsum,input,x,"(..., L)，3~4 维",float16 / bfloat16 / float32,末维 L 为序列长度；支持空 Tensor
+segsum,segsum,input,y,"(..., L, L)，4~5 维",float16 / bfloat16 / float32,维度比输入多一维，末两维均为 L，dtype 与输入一致
+shrink,shrink,input,input_x,任意shape（rank 1~8，ND）,float16 / float32,公式中的self
+shrink,shrink,output,output_y,与input_x完全相同,float16 / float32,与输入同shape同dtype
+shrink,shrink,input,lambd,标量,float,死区半宽阈值，默认0.5，须非负
+shrink,shrink,input,bias,标量,float,死区外平移量，默认0.0，可正可负
+sigmoidcrossentropylogitsgradv2,sigmoidcrossentropylogitsgradv2,input,predict,任意ND（1~8维）,"float16, float32",预测 logits
+sigmoidcrossentropylogitsgradv2,sigmoidcrossentropylogitsgradv2,input,target,与predict一致,"float16, float32","标签，取值 [0,1]"
+sigmoidcrossentropylogitsgradv2,sigmoidcrossentropylogitsgradv2,input,dout,与predict一致（可广播）,"float16, float32",上游梯度
+sigmoidcrossentropylogitsgradv2,sigmoidcrossentropylogitsgradv2,input,weight,可广播到predict,"float16, float32",逐元素损失权重
+sigmoidcrossentropylogitsgradv2,sigmoidcrossentropylogitsgradv2,input,pos_weight,可广播到predict,"float16, float32",正类权重
+sigmoidcrossentropylogitsgradv2,sigmoidcrossentropylogitsgradv2,input,gradient,与predict一致,与predict一致,逐元素梯度
+sigmoidcrossentropylogitsgradv2,sigmoidcrossentropylogitsgradv2,input,reduction,-,-,归约模式 none/sum/mean，默认 mean
+signbitspack,signbitspack,input,x,[N] 一维,float16/float32,长度N≥1，不支持NaN
+signbitspack,signbitspack,input,y,"[size, P/size] 二维",uint8,符号位打包字节流
+signbitspack,signbitspack,input,size,-,int,输出第一维
+sinkhorn,sinkhorn,input,cost,"(R, C)",float16/bfloat16/float32,"2维成本矩阵，建议取值[0,1]"
+sinkhorn,sinkhorn,input,p,"(R, C)",float16/bfloat16/float32,与cost同shape同dtype，须连续
+sinkhorn,sinkhorn,input,tol,-,-,收敛阈值，默认0.0001
+smoothl1loss,smoothl1loss,input,predict,任意ND（1~8维）,"float16, float32",预测值
+smoothl1loss,smoothl1loss,input,label,与predict一致,"float16, float32",标签值
+smoothl1loss,smoothl1loss,input,loss,与predict一致,与predict一致,逐元素损失（无归约）
+smoothl1loss,smoothl1loss,input,sigma,-,-,分段阈值（beta），默认 1.0，非负
+smoothl1lossgradv2,smoothl1lossgradv2,input,predict,任意ND（1~8维）,"float16, float32",预测值
+smoothl1lossgradv2,smoothl1lossgradv2,input,label,与predict一致,"float16, float32",标签值
+smoothl1lossgradv2,smoothl1lossgradv2,input,dout,与predict一致（或元素数1广播）,"float16, float32",上游梯度
+smoothl1lossgradv2,smoothl1lossgradv2,input,gradient,与predict一致,与predict一致,逐元素梯度
+smoothl1lossgradv2,smoothl1lossgradv2,input,sigma,-,-,分段阈值（beta），默认 1.0，非负
+smoothl1lossgradv2,smoothl1lossgradv2,input,reduction,-,-,归约模式 none/sum/mean，默认 mean
+softshrinkgrad,softshrinkgrad,input,input_grad,0-8维，与input_x同shape,float16/float32/bfloat16,反向传播上一步输出梯度
+softshrinkgrad,softshrinkgrad,input,input_x,0-8维，与input_grad同shape,float16/float32/bfloat16,前向SoftShrink的输入
+softshrinkgrad,softshrinkgrad,output,output_y,与input_x同shape,float16/float32/bfloat16,回传梯度
+softshrinkgrad,softshrinkgrad,input,lambd,标量,float,阈值λ，默认0.5，需≥0
+softmaxgrad,softmaxgrad,input,softmax,"任意 ND，如 [A, D]",float16/float32,softmax 的输出
+softmaxgrad,softmaxgrad,input,grad_softmax,与 softmax 相同,float16/float32,上游梯度
+softmaxgrad,softmaxgrad,input,grad_x,与 softmax 相同,float16/float32,输入侧梯度，同 shape 同 dtype
+softmaxgrad,softmaxgrad,input,axes,-,-,归约轴列表，支持负轴与多轴
+softmaxgradext,softmaxgradext,input,grad,与 x1 相同,float16/bfloat16/float32,上游梯度
+softmaxgradext,softmaxgradext,input,x1,"任意，如 [A, D]",float16/bfloat16/float32,softmax 的输出
+softmaxgradext,softmaxgradext,input,x2,与 x1 相同，或 [1],float16/bfloat16/float32,逐元素缩放因子，支持标量广播
+softmaxgradext,softmaxgradext,input,y,与 grad 相同,float16/bfloat16/float32,与 grad 同 shape 同 dtype
+softmaxgradext,softmaxgradext,input,axes,-,-,reduction 轴
+softmaxgradext,softmaxgradext,input,keep_dims,-,-,归约结果是否保留 reduction 轴
+sort,sort,input,x,任意 1-8 维,int32/int16/int8/uint32/uint16/uint8/bfloat16/float16/float32/int64/uint64,待排序张量
+sort,sort,input,y1,与 x 一致,同 x,排序后的值
+sort,sort,input,y2,与 x 一致,int32/int64,排序索引，dtype 由 y2_dtype 决定
+sort,sort,input,axis,-,-,"排序轴，缺省 -1，范围 [-rank, rank-1]"
+sort,sort,input,descending,-,-,降序排序，缺省 false
+sort,sort,input,stable,-,-,稳定排序，缺省 false
+sort,sort,input,y2_dtype,-,-,"索引 dtype：3(ge::DT_INT32, 缺省) 或 9(ge::DT_INT64)"
+spacetodepth,spacetodepth,input,x,4D（NHWC 或 NCHW）,"float16, float32, int32",由 data_format 解释
+spacetodepth,spacetodepth,input,y,见 3.2 输出形状,"float16, float32, int32",与x同dtype，纯重排
+spacetodepth,spacetodepth,input,block_size,-,int,空间块尺寸 B
+spacetodepth,spacetodepth,input,data_format,-,str,"""NHWC""（默认）/""NCHW"""
+square,square,input,x,ND，与 y 相同,bfloat16/float16/float32/int32/int64,待求平方的张量
+square,square,input,y,ND，与 x 相同,bfloat16/float16/float32/int32/int64,平方结果，shape 与 dtype 均与 x 一致
+square,square,input,无,-,-,本算子无属性
+syncbatchnormbackwardelemt,syncbatchnormbackwardelemt,output,grad_output,"[N, C, ...]，2-8维",float16/bfloat16/float32,正向输出的微分，与 save_input 同 shape
+syncbatchnormbackwardelemt,syncbatchnormbackwardelemt,input,save_input,"[N, C, ...]，2-8维",float16/bfloat16/float32,前向保存的输入，与 grad_output 同 shape
+syncbatchnormbackwardelemt,syncbatchnormbackwardelemt,input,mean,[C],float16/bfloat16/float32,逐通道均值，沿 channel 轴广播
+syncbatchnormbackwardelemt,syncbatchnormbackwardelemt,input,invstd,[C],float16/bfloat16/float32,逐通道标准差倒数，沿 channel 轴广播
+syncbatchnormbackwardelemt,syncbatchnormbackwardelemt,input,weight,[C],float16/bfloat16/float32,逐通道缩放权重 γ，沿 channel 轴广播
+syncbatchnormbackwardelemt,syncbatchnormbackwardelemt,input,mean_dy,[C],float16/bfloat16/float32,梯度均值 mean(sumDy/counter)，沿 channel 轴广播
+syncbatchnormbackwardelemt,syncbatchnormbackwardelemt,input,mean_dy_xmu,[C],float16/bfloat16/float32,梯度与中心化输入乘积均值 mean(sumDyXmu/counter)，沿 channel 轴广播
+syncbatchnormbackwardelemt,syncbatchnormbackwardelemt,input,grad_input,"[N, C, ...]，与 save_input 同 shape",float16/bfloat16/float32,输入张量的梯度
+tensormove,tensormove,input,x,ND，与 y 相同,bool/int8/uint8/int16/uint16/int32/uint32/int64/uint64/float16/bfloat16/float32/double/hifloat8/float8_e5m2/float8_e4m3fn/complex32/complex64,待搬运张量
+tensormove,tensormove,input,y,ND，与 x 相同,bool/int8/uint8/int16/uint16/int32/uint32/int64/uint64/float16/bfloat16/float32/double/hifloat8/float8_e5m2/float8_e4m3fn/complex32/complex64,搬运结果，shape 与 dtype 均与 x 一致
+tensormove,tensormove,input,无,-,-,本算子无属性
+thresholdgradv2d,thresholdgradv2d,output,gradOutput,0-8维，与self广播兼容,float16/float32,上游梯度
+thresholdgradv2d,thresholdgradv2d,input,self,0-8维，与gradOutput广播兼容,float16/float32,正向输入，决定门控掩码
+thresholdgradv2d,thresholdgradv2d,input,out,广播后形状,float16/float32,反向梯度，dtype与输入一致
+thresholdgradv2d,thresholdgradv2d,input,threshold,标量,float,阈值，默认1.0；取0.0时等价ReLUGrad
+topkpqdistancev2,topkpqdistancev2,input,pq_distance,"[batch, element_num]",float16/float32/int32,逐行候选距离，全量有效
+topkpqdistancev2,topkpqdistancev2,input,grouped_extreme_distance,"[batch, element_num/group_size]",同 pq_distance,逐行组极值
+topkpqdistancev2,topkpqdistancev2,input,topk_distance,"[batch, k]",同 pq_distance,逐行 top-k 距离，按 order 有序
+topkpqdistancev2,topkpqdistancev2,input,topk_index,"[batch, k]",int32,选中元素行内位置
+topkpqdistancev2,topkpqdistancev2,input,order,-,-,"""ASC""（缺省，升序取最小 k 个）/ ""DES""（降序取最大 k 个），仅此二值"
+topkpqdistancev2,topkpqdistancev2,input,k,-,-,top-k 的 k
+topkpqdistancev2,topkpqdistancev2,input,group_size,-,-,组距 g
+truncatediv,truncatediv,input,x1,ND，与 y 相同,bfloat16/float16/float32/int8/uint8/int16/int32/int64,被除数
+truncatediv,truncatediv,input,x2,ND，与 x1 相同或为 [] 标量,bfloat16/float16/float32/int8/uint8/int16/int32/int64,除数（ValueDepend 指常量折叠依赖，非输入可省略；支持标量）
+truncatediv,truncatediv,input,y,ND，与 x1 相同,bfloat16/float16/float32/int8/uint8/int16/int32/int64,截断商
+truncatediv,truncatediv,input,无,-,-,本算子无属性
+uniquewithcountsandsorting,uniquewithcountsandsorting,input,x,"任意维度 (rank ∈ [1,8])",float16/float32/int32/int64（原算子另支持全类型）,待去重张量（内部展平）
+uniquewithcountsandsorting,uniquewithcountsandsorting,input,value,"(numel,) 一维",与x一致,升序唯一值，前 num_unique 有效，尾部补 0
+uniquewithcountsandsorting,uniquewithcountsandsorting,input,inverse,"(numel,) 一维",int64,展平元素→唯一值序号；return_inverse=false 时全 0
+uniquewithcountsandsorting,uniquewithcountsandsorting,input,counts,"(numel,) 一维",int64,各唯一值出现次数，尾部补 0；return_counts=false 时全 0
+uniquewithcountsandsorting,uniquewithcountsandsorting,input,sorted,-,bool，默认true,输出恒升序（见 3.7），属性保留为兼容标记
+uniquewithcountsandsorting,uniquewithcountsandsorting,input,return_inverse,-,bool，默认true,false 时 inverse 输出全 0（不适用）
+uniquewithcountsandsorting,uniquewithcountsandsorting,input,return_counts,-,bool，默认true,false 时 counts 输出全 0（不适用）
+addrmsnormqwen3,addrmsnormqwen3,input,x1,"(..., N)，rank 2~4",bfloat16,主输入张量
+addrmsnormqwen3,addrmsnormqwen3,input,x2,与 x1 相同,bfloat16,残差输入张量
+addrmsnormqwen3,addrmsnormqwen3,input,gamma,"(N,)",bfloat16,缩放权重，与 x1 同 dtype
+addrmsnormqwen3,addrmsnormqwen3,input,y,"(..., N)，与 x1 相同",bfloat16,归一化输出，与输入同 dtype
+addrmsnormqwen3,addrmsnormqwen3,input,rstd,"前导维 (...,)",**float32（固定）**,逐行倒数标准差 1/sqrt(mean(x²)+ε)
+addrmsnormqwen3,addrmsnormqwen3,input,x,"(..., N)，与 x1 相同",bfloat16,残差和 x1+x2，与输入同 dtype
+addrmsnormqwen3,addrmsnormqwen3,input,epsilon,标量,float,归一化平滑项，默认 1e-6
+matmulleakyrelu,matmulleakyrelu,input,a,"[M, K]",float16,左矩阵
+matmulleakyrelu,matmulleakyrelu,input,b,"[K, N]",float16,右矩阵
+matmulleakyrelu,matmulleakyrelu,input,y,"[M, N]",float32,融合结果（matmul fp32 累加 + 激活）
+matmulleakyrelu,matmulleakyrelu,input,negative_slope,标量,float,负半轴斜率，默认 0.1
+applyfusedemaadam,applyfusedemaadam,input,grad,与 var 等形（1-8 维）,float32/float16/bfloat16,待更新参数对应的梯度
+applyfusedemaadam,applyfusedemaadam,input,var,1-8 维，任意合法 shape,float32/float16/bfloat16,待更新参数（原位更新）
+applyfusedemaadam,applyfusedemaadam,input,m,与 var 等形,float32/float16/bfloat16,一阶动量（原位更新）
+applyfusedemaadam,applyfusedemaadam,input,v,与 var 等形,float32/float16/bfloat16,二阶动量（原位更新）
+applyfusedemaadam,applyfusedemaadam,input,s,与 var 等形,float32/float16/bfloat16,EMA 影子权重（原位更新）
+applyfusedemaadam,applyfusedemaadam,input,step,[1],int64,优化器当前更新步数（标量张量）
+applyfusedemaadam,applyfusedemaadam,input,var_out,与输入 var 等形,同输入 dtype,更新后的参数
+applyfusedemaadam,applyfusedemaadam,input,m_out,与输入 m 等形,同输入 dtype,更新后的一阶动量（未校正）
+applyfusedemaadam,applyfusedemaadam,input,v_out,与输入 v 等形,同输入 dtype,更新后的二阶动量（未校正）
+applyfusedemaadam,applyfusedemaadam,input,s_out,与输入 s 等形,同输入 dtype,更新后的 EMA 影子权重
+applyfusedemaadam,applyfusedemaadam,input,lr,-,-,学习率，默认 0.001
+applyfusedemaadam,applyfusedemaadam,input,ema_decay,-,-,EMA 衰减速率，默认 0.9999
+applyfusedemaadam,applyfusedemaadam,input,beta1,-,-,一阶动量系数，默认 0.9
+applyfusedemaadam,applyfusedemaadam,input,beta2,-,-,二阶动量系数，默认 0.999
+applyfusedemaadam,applyfusedemaadam,input,eps,-,-,分母数值稳定项，默认 1e-8
+applyfusedemaadam,applyfusedemaadam,input,mode,-,-,1=AdamW 解耦权重衰减，0=L2 正则，默认 1
+applyfusedemaadam,applyfusedemaadam,input,bias_correction,-,-,是否做偏差校正，默认 true
+applyfusedemaadam,applyfusedemaadam,input,weight_decay,-,-,权重衰减系数，默认 0.0
+argmin,argmin,input,x,任意shape（1~8维）,"float16, float32, bfloat16, int32, int64",输入张量
+argmin,argmin,input,dimension,0维标量,"int32, int64","reduce轴，取值[-rank, rank-1]，支持负轴；未提供时传None（全局展平）"
+argmin,argmin,input,y,x去掉reduce轴后的shape；dimension缺省或x为1维时为0维标量,"int32, int64",最小值下标，dtype由属性dtype决定
+argmin,argmin,input,dtype,-,int,输出索引dtype选择器：3=int32（默认），9=int64
+calcbucketslimitandoffset,calcbucketslimitandoffset,input,bucket_list,"(B,)",int32,"桶索引列表，值 ∈ [0, N)，可重复、可乱序"
+calcbucketslimitandoffset,calcbucketslimitandoffset,input,ivf_counts,"(N,)",int32,各桶计数值（非负）
+calcbucketslimitandoffset,calcbucketslimitandoffset,input,ivf_offset,"(N,)",int32 / int64,各桶数据区偏移量
+calcbucketslimitandoffset,calcbucketslimitandoffset,input,buckets_limit,"(B,)",int32,截断后的各桶计数，shape 与 bucket_list 一致
+calcbucketslimitandoffset,calcbucketslimitandoffset,input,buckets_offset,"(B,)",int32 / int64,与 ivf_offset 同 dtype，纯 gather 输出
+calcbucketslimitandoffset,calcbucketslimitandoffset,input,total_limit,-,int,截断后计数总和上限，非负，无默认值
+nonzerowithvalueshape,nonzerowithvalueshape,input,value,1维，[N],"float16, float32, int32, int64, uint8, bool",非零值静态max-size缓冲，N ≥ count
+nonzerowithvalueshape,nonzerowithvalueshape,input,index,"2维，[2, N]",int32,坐标静态max-size缓冲
+nonzerowithvalueshape,nonzerowithvalueshape,input,count,1维，[1],int32,实际非零个数
+nonzerowithvalueshape,nonzerowithvalueshape,input,out_value,1维，[count],与value一致,前 count 个非零值
+nonzerowithvalueshape,nonzerowithvalueshape,input,out_index,"2维，[2, count]",int32,前 2×count 个坐标元素按行主序重排
+nonzerowithvalueshapev2,nonzerowithvalueshapev2,input,value,1维，[N],"float16, float32, int32, int64, uint8, bool",非零值静态max-size缓冲，N ≥ count
+nonzerowithvalueshapev2,nonzerowithvalueshapev2,input,index,"2维，[2, N]",int32,坐标静态max-size缓冲
+nonzerowithvalueshapev2,nonzerowithvalueshapev2,input,count,1维，[1],int32,实际非零个数
+nonzerowithvalueshapev2,nonzerowithvalueshapev2,input,value_out,1维，[count],与输入value一致,前 count 个非零值
+nonzerowithvalueshapev2,nonzerowithvalueshapev2,input,index_out,"2维，[2, count]",int32,前 2×count 个坐标元素按行主序重排
+rmsnormquant,rmsnormquant,input,x,"(…, N)，1-8 维",float16、bfloat16,归一化源数据，不支持空 Tensor
+rmsnormquant,rmsnormquant,input,gamma,"(N,) 或 (1, N)",float16、bfloat16,缩放权重，dtype 与 x 一致，尾维 = N
+rmsnormquant,rmsnormquant,input,beta,"(N,) 或 (1, N)",float16、bfloat16,偏移，dtype 与 x 一致，尾维 = N
+rmsnormquant,rmsnormquant,input,scale,"(1,)",float16、bfloat16,量化 scale 标量张量，值非 0
+rmsnormquant,rmsnormquant,input,offset,"(1,)",int8,量化 offset 标量张量
+rmsnormquant,rmsnormquant,input,y,同 x,int8、int4,量化输出，dtype 由 dst_type 决定
+rmsnormquant,rmsnormquant,input,epsilon,标量,float,默认 0.1，要求为正
+rmsnormquant,rmsnormquant,input,high_precision_mode,标量,bool,默认 false，精度提示，不改变数学语义
+rmsnormquant,rmsnormquant,input,gemma_mode,标量,bool,默认 false，true 时 gamma_eff = gamma + 1
+rmsnormquant,rmsnormquant,input,dst_type,标量,int,默认 2（DT_INT8）；29（DT_INT4）
+topkpqdistance,topkpqdistance,input,actual_count,标量 [],int32,有效元素数 n
+topkpqdistance,topkpqdistance,input,pq_distance,[cap]（cap>=n）,float16/float32,距离值，前 n 个有效
+topkpqdistance,topkpqdistance,input,grouped_extreme_distance,[cap_g]（cap_g>=n/g）,float16/float32,组极值，前 n/g 个有效
+topkpqdistance,topkpqdistance,input,pq_ivf,[cap],int32,桶号，前 n 个有效
+topkpqdistance,topkpqdistance,input,pq_index,[cap],int32,原始索引，前 n 个有效
+topkpqdistance,topkpqdistance,input,topk_distance,[k],同 pq_distance,top-k 距离，按 order 有序
+topkpqdistance,topkpqdistance,input,topk_ivf,[k],int32,选中元素桶号
+topkpqdistance,topkpqdistance,input,topk_index,[k],int32,选中元素原始索引
+topkpqdistance,topkpqdistance,input,order,-,-,"""ASC""（缺省，升序取最小 k 个）/ ""DES""（降序取最大 k 个）"
+topkpqdistance,topkpqdistance,input,k,-,-,top-k 的 k
+topkpqdistance,topkpqdistance,input,group_size,-,-,组距 g
+ampupdatescale,ampupdatescale,input,current_scale,[1],float32/float16/bfloat16,当前loss scale
+ampupdatescale,ampupdatescale,input,growth_tracker,[1],int32,连续正常步计数
+ampupdatescale,ampupdatescale,input,found_inf,[1],float32/float16/bfloat16,与current_scale同dtype，非0为发现异常
+ampupdatescale,ampupdatescale,input,updated_scale,[1],float32/float16/bfloat16,与current_scale同dtype
+ampupdatescale,ampupdatescale,input,updated_growth_tracker,[1],int32,更新后计数
+ampupdatescale,ampupdatescale,input,growth_factor,-,float,增长因子（典型2.0）
+ampupdatescale,ampupdatescale,input,backoff_factor,-,float,回退因子（典型0.5）
+ampupdatescale,ampupdatescale,input,growth_interval,-,int,"增长触发间隔，∈[1, 2^31-1]"
+ctclossv3,ctclossv3,input,log_probs,"(T, N, C)",float32/float16/bfloat16,逐帧对数概率（logSoftmax 结果）
+ctclossv3,ctclossv3,input,targets,"(N, S) 或 (sum(target_lengths),)",int32/int64,目标序列，S ≥ max(target_lengths)
+ctclossv3,ctclossv3,input,input_lengths,"(N,)",int32/int64,"输入帧长，值 ∈ [1, T]"
+ctclossv3,ctclossv3,input,target_lengths,"(N,)",int32/int64,目标长，值 ≥ 1 且 ≤ 对应 input_length
+ctclossv3,ctclossv3,input,neg_log_likelihood,"(N,)",float32/float16/bfloat16,逐样本负对数似然
+ctclossv3,ctclossv3,input,log_alpha,"(N, T, A)",float32/float16/bfloat16,A = ceil8(2·max(target_lengths)+1)，α 轨迹
+ctclossv3,ctclossv3,input,blank,-,int，默认0,"blank 位置，∈ [0, C)"
+ctclossv3,ctclossv3,input,reduction,-,"string，默认""mean""",保留属性，输出恒逐样本（见3.7）
+ctclossv3,ctclossv3,input,zero_infinity,-,bool，默认false,无穷损失是否置零
+ctclossv3grad,ctclossv3grad,input,grad_out,"(N,)",float32/float16/bfloat16,逐样本上游梯度
+ctclossv3grad,ctclossv3grad,input,log_probs,"(T, N, C)",float32/float16/bfloat16,与正向一致
+ctclossv3grad,ctclossv3grad,input,targets,"(N, S) 或 (sum(target_lengths),)",int32/int64,与正向一致
+ctclossv3grad,ctclossv3grad,input,input_lengths,"(N,)",int32/int64,"值 ∈ [1, T]"
+ctclossv3grad,ctclossv3grad,input,target_lengths,"(N,)",int32/int64,值 ≥ 1 且 ≤ 对应 input_length
+ctclossv3grad,ctclossv3grad,input,neg_log_likelihood,"(N,)",float32/float16/bfloat16,正向损失输出
+ctclossv3grad,ctclossv3grad,input,log_alpha,"(N, T, A)",float32/float16/bfloat16,正向 α 轨迹，A=ceil8(2·max(target_lengths)+1)
+ctclossv3grad,ctclossv3grad,input,grad,"(T, N, C)",float32/float16/bfloat16,与 log_probs 同 dtype
+ctclossv3grad,ctclossv3grad,input,blank,-,int，默认0,"blank 位置，∈ [0, C)"
+ctclossv3grad,ctclossv3grad,input,reduction,-,"string，默认""mean""",保留属性（仅校验）
+ctclossv3grad,ctclossv3grad,input,zero_infinity,-,bool，默认false,nll=inf 时整批置零
+casecondition,casecondition,input,x,[3],"int32, int64, uint64",依次为 i、j、k
+casecondition,casecondition,input,y,[]（标量）,int32,case 编号 0~5
+casecondition,casecondition,input,algorithm,-,string,"默认 ""LU""，当前唯一合法值"
+expand,expand,input,x,任意ND（0-8维）,"float16, float32, int32",待扩展张量
+expand,expand,input,shape,一维[k]，k≥x维数,int32,目标shape，维内-1保持；未提供传None
+expand,expand,input,y,由shape推导,"float16, float32, int32",与x同dtype，逐位拷贝
+expand,expand,input,无,-,-,本题无属性
+groupedbiasaddgrad,groupedbiasaddgrad,input,grad_y,"(T, H) 或 (G, C, H)","float16, float32, bfloat16",有 group_idx 时 2 维，无时 3 维
+groupedbiasaddgrad,groupedbiasaddgrad,input,group_idx,"(G,)","int32, int64",每组结束索引或每组行数
+groupedbiasaddgrad,groupedbiasaddgrad,input,grad_bias,"(G, H)",与 grad_y 一致,每组 bias 的梯度
+groupedbiasaddgrad,groupedbiasaddgrad,input,group_idx_type,标量,int,0=结束索引（默认），1=分组大小
+indexcheck,indexcheck,input,bounds,1维，[K],int64,各维度边界值（维度大小），K ≤ 8
+indexcheck,indexcheck,input,indices_list,任意ND张量（K=1单张量形式）,"int64, int32",索引张量，对应bounds[k]，元素支持负索引归一化
+indexcheck,indexcheck,input,y,0维标量,bool,索引合法性检查结果，恒 True（非法输入由执行期报错体现）
+indexput,indexput,input,self,"1-8维，[D0,...,Dr-1]","float32, float16, int32, int64, bfloat16, bool",基座张量
+indexput,indexput,input,indices,"2维，[K, M]，K≤rank(self)","int32, int64",第i行=self第i维索引（已广播到公共长度M）
+indexput,indexput,input,values,广播到[M]+self.shape[K:],与self一致,更新值
+indexput,indexput,input,masks,1维，[K],int64,索引类型标记（0=整数索引；本题限定全0）
+indexput,indexput,input,out,同self,与self一致,独立输出（非别名）
+indextoaddr,indextoaddr,input,base_addr,1维，[2],"int64, uint64","[起始基地址, 结束基地址]"
+indextoaddr,indextoaddr,input,x,1维，[2],"int64, uint64","[块行索引, 块列索引]，dtype与base_addr一致"
+indextoaddr,indextoaddr,input,addrs_table,"2维，[block_size[0], 4]","int64, uint64",地址表，dtype与base_addr一致
+indextoaddr,indextoaddr,input,ori_shape,长度2,-,"原始矩阵shape [R, C]"
+indextoaddr,indextoaddr,input,block_size,长度2,-,"块shape [B_r, B_c]"
+indextoaddr,indextoaddr,input,ori_storage_mode,-,-,"默认""Matrix""，当前仅支持Matrix"
+indextoaddr,indextoaddr,input,block_storage_mode,-,-,"默认""Matrix""，当前仅支持Matrix"
+indextoaddr,indextoaddr,input,rank_id,-,-,默认0，写入地址表列0
+indextoaddr,indextoaddr,input,dtype,-,-,默认0（DT_FLOAT），枚举值映射元素字节数
+inplaceindexfill,inplaceindexfill,input,x,任意维度,"float32, float16, int32, int64, bool",待填充张量
+inplaceindexfill,inplaceindexfill,input,indices,1维，[M],"int32, int64","填充下标，元素 ∈ [-n, n)，允许重复/为空"
+inplaceindexfill,inplaceindexfill,input,value,0维,"float32, float16, int32, int64, bool",填充值，dtype 与 x 一致（is_scalar）
+inplaceindexfill,inplaceindexfill,input,x_out,与输入x一致,"float32, float16, int32, int64, bool",填充后的张量（原地输出）
+inplaceindexfill,inplaceindexfill,input,dim,-,-,"填充轴，取值 [-x.ndim, x.ndim)"
+layernormquant,layernormquant,input,x,"(…, N)",float16 / bfloat16,LayerNorm输入，最后一维为归一化轴
+layernormquant,layernormquant,input,gamma,"(N,)",float16 / bfloat16,缩放权重，逐通道
+layernormquant,layernormquant,input,beta,"(N,)",float16 / bfloat16,偏移权重，逐通道
+layernormquant,layernormquant,input,scale,[1],float16 / bfloat16,量化scale标量；mode0为除数（0按1），mode1为预乘系数
+layernormquant,layernormquant,input,offset,[1],int8,量化零点，仅mode0有效；缺省按0
+layernormquant,layernormquant,input,result,同x,int8,"量化结果，取值[-128, 127]"
+layernormquant,layernormquant,input,scale_out,mode0为[1]；mode1为x剔除最后一维,float32,mode0固定1.0；mode1为逐行动态scale
+layernormquant,layernormquant,input,epsilon,-,-,LN方差的数值稳定项，默认1e-5
+layernormquant,layernormquant,input,quant_mode,-,-,量化模式：0静态（默认）/1动态
+matrixdiagv3,matrixdiagv3,input,x,"(..., D) 或 (..., m, D)","float16, float32, bfloat16, int8/16/32/64, uint8/16/32/64, bool, double",对角线值；带状时倒数第2维 = 对角线条数
+matrixdiagv3,matrixdiagv3,input,k,"(1,) 或 (2,)",int32,"[lower] 或 [lower, upper]，lower ≤ upper"
+matrixdiagv3,matrixdiagv3,input,num_rows,标量,int32,输出行数，-1 表示推断
+matrixdiagv3,matrixdiagv3,input,num_cols,标量,int32,输出列数，-1 表示推断
+matrixdiagv3,matrixdiagv3,input,padding_value,标量,与 x 一致,带外填充值
+matrixdiagv3,matrixdiagv3,input,y,"batch + (R, C)",与 x 一致,单对角线时秩 +1，带状时秩不变
+maxpoolv2,maxpoolv2,input,x,"4维 [N, C, H, W]（NCHW）或 [N, H, W, C]（NHWC）",float16,池化输入
+maxpoolv2,maxpoolv2,input,ksize,1维 [4],int32,"池化窗口张量（NCHW: [1,1,kh,kw]；NHWC: [1,kh,kw,1]，值依赖编译期）"
+maxpoolv2,maxpoolv2,input,strides,1维 [4],int32,步长张量（排布约定同 ksize）
+maxpoolv2,maxpoolv2,input,y,"4维 [N, C, Ho, Wo]（NCHW）或 [N, Ho, Wo, C]（NHWC）",float16,池化输出
+maxpoolv2,maxpoolv2,input,padding,-,-,"""SAME"" 或 ""VALID"""
+maxpoolv2,maxpoolv2,input,data_format,-,-,"默认 ""NCHW""，支持 ""NHWC"""
+nlllossgrad,nlllossgrad,input,x,"[C] / [N,C] / [N,C,H,W]","float16, float32",log-probs（仅参与 shape/寻址，数值不参与计算）
+nlllossgrad,nlllossgrad,input,y_grad,"标量[]（sum/mean）或 [N]/[N,H,W]（none）","float16, float32",上游梯度
+nlllossgrad,nlllossgrad,input,target,"标量[]（1D）/ [N] / [N,H,W]","int32, int64","目标类索引，值∈[0,C) 或 ignore_index"
+nlllossgrad,nlllossgrad,input,weight,[C],"float16, float32",类权重
+nlllossgrad,nlllossgrad,input,total_weight,标量[],"float16, float32",权重和（mean 分母，sum/mean 之外不处理）
+nlllossgrad,nlllossgrad,input,x_grad,与x一致,与x一致,梯度
+nlllossgrad,nlllossgrad,input,reduction,-,-,归约模式 none/sum/mean，默认 mean
+nlllossgrad,nlllossgrad,input,ignore_index,-,-,忽略的目标值，默认 -100
+padv3gradreplicate,padv3gradreplicate,input,x,"[N, C, Hp, Wp]","float32, float16",前向输出处的梯度 gradOutput
+padv3gradreplicate,padv3gradreplicate,input,paddings,[8],"int64, int32",前向填充量，前 4 个元素必须为 0
+padv3gradreplicate,padv3gradreplicate,input,y,"[N, C, H, W]","float32, float16",前向输入处的梯度，dtype 同 x
+padv3gradreplicate,padv3gradreplicate,input,mode,-,string,"填充模式，本题固定 ""edge"""
+padv3gradreplicate,padv3gradreplicate,input,paddings_contiguous,-,bool,"paddings 布局：True 行主序 (begin,end) 对；False 列主序（先全部 begin 后全部 end）"
+reducenansum,reducenansum,input,x,任意ND（0~8维）,"float32, float16, bfloat16",支持空张量
+reducenansum,reducenansum,input,axes,一维[k],"int32, int64",归约轴，可省略（传 None）
+reducenansum,reducenansum,input,y,归约后shape,"float32, float16, bfloat16",与 x 同 dtype
+reducenansum,reducenansum,input,keep_dims,-,bool,默认 false
+reducenansum,reducenansum,input,noop_with_empty_axes,-,bool,默认 true
+repeatinterleave,repeatinterleave,input,x,"1-8维，[D0,...,Dr-1]","float16, float32, bfloat16, int32, int64, bool",待重复张量
+repeatinterleave,repeatinterleave,input,repeats,0/1维，长度1或D_axis,"int32, int64",每元素重复次数，非负
+repeatinterleave,repeatinterleave,input,y,同x（axis维替换为sum(repeats)）,与x一致,连续重复扩展结果
+rightshift,rightshift,input,x,0-8维，任意shape,int8/uint8/int16/uint16/int32/uint32/int64/uint64,待右移的整数张量
+rightshift,rightshift,input,y,0-8维，与x可广播,同x,逐元素移位量，与x同dtype
+rightshift,rightshift,input,z,"与broadcast(x,y)一致",同x,z = x >> y
+rightshift,rightshift,input,无,-,-,本算子无属性
+spacetobatchnd,spacetobatchnd,input,x,"[B, S1..SM, T...]（rank 2~8）","float16, float32, bfloat16, int32（仓内另支持整型/复数等）",被重排张量
+spacetobatchnd,spacetobatchnd,input,block_shape,一维 [M],"int32, int64",每元素 > 0；计算必需
+spacetobatchnd,spacetobatchnd,input,paddings,"二维 [M, 2]","int32, int64",每元素 >= 0；计算必需
+spacetobatchnd,spacetobatchnd,input,y,见 3.2 公式,与 x 一致,纯搬运无损
+spacetobatchnd,spacetobatchnd,input,无,-,-,-
+applymomentum,applymomentum,input,var,"任意ND，如 [M, N]",bfloat16/float16/float32,待更新的参数张量（来自Variable）
+applymomentum,applymomentum,input,accum,与var相同,bfloat16/float16/float32,梯度累积值（来自Variable），shape/dtype须与var一致
+applymomentum,applymomentum,input,lr,标量 [],bfloat16/float16/float32,学习率，0维标量Tensor
+applymomentum,applymomentum,input,grad,与var相同,bfloat16/float16/float32,梯度张量，shape/dtype须与var一致
+applymomentum,applymomentum,input,momentum,标量 [],bfloat16/float16/float32,动量系数，0维标量Tensor
+applymomentum,applymomentum,input,var_out,与输入var相同,bfloat16/float16/float32,更新后的参数张量
+applymomentum,applymomentum,input,use_nesterov,-,Bool,是否使用Nesterov动量，默认False
+applyadagradd,applyadagradd,input,var,var_shape,bfloat16/float16/float32,待更新的参数张量
+applyadagradd,applyadagradd,input,accum,同var_shape,bfloat16/float16/float32,梯度平方累加和，语义上应为正值
+applyadagradd,applyadagradd,input,lr,标量（单元素）,bfloat16/float16/float32,学习率，标量广播
+applyadagradd,applyadagradd,input,grad,同var_shape,bfloat16/float16/float32,本次迭代的梯度
+applyadagradd,applyadagradd,input,var_out,同var_shape,bfloat16/float16/float32,更新后的参数
+applyadagradd,applyadagradd,input,accum_out,同var_shape,bfloat16/float16/float32,更新后的梯度平方累加和
+avgpoolgrad,avgpoolgrad,input,orig_input_shape,1D [4],int32,"原始输入形状：NHWC 时 [N,H,W,C]，NCHW 时 [N,C,H,W]"
+avgpoolgrad,avgpoolgrad,input,input_grad,4D（见下）,float32/float16/bfloat16,池化输出梯度
+avgpoolgrad,avgpoolgrad,input,out_grad,orig_input_shape,float32/float16/bfloat16,对原始输入的梯度
+avgpoolgrad,avgpoolgrad,input,ksize,长度4,-,池化窗口（非空间维为 1）
+avgpoolgrad,avgpoolgrad,input,strides,长度4,-,滑动步长（非空间维为 1）
+avgpoolgrad,avgpoolgrad,input,padding,"""SAME""/""VALID""",-,填充模式
+avgpoolgrad,avgpoolgrad,input,data_format,"""NHWC""/""NCHW""",-,"布局，默认 ""NHWC"""
+broadcastgradientargs,broadcastgradientargs,input,x1,1维，[N1],"int32, int64",原始张量a的shape
+broadcastgradientargs,broadcastgradientargs,input,x2,1维，[N2],"int32, int64",原始张量b的shape，dtype与x1一致
+broadcastgradientargs,broadcastgradientargs,input,y1,1维，动态[k1],"int32, int64","x1侧需梯度约简的维度索引，k1∈[0, max(N1,N2)]"
+broadcastgradientargs,broadcastgradientargs,input,y2,1维，动态[k2],"int32, int64","x2侧需梯度约简的维度索引，k2∈[0, max(N1,N2)]"
+cholesky,cholesky,input,self,"(..., N, N)",float32,对称正定矩阵，末两维相等；批量矩阵沿前置维排布
+cholesky,cholesky,input,out,"(..., N, N)",float32,与 self 同 shape 同 dtype 的三角因子
+cholesky,cholesky,input,upper,-,bool,默认 false；false 输出下三角 L，true 输出上三角 U
+conjugatetranspose,conjugatetranspose,input,x,任意ND（2~7维）,"float16, float32",待转置张量
+conjugatetranspose,conjugatetranspose,input,perm,[rank(x)],"int32, int64",维度排列，元素个数=x维数
+conjugatetranspose,conjugatetranspose,input,y,y[i]=x[perm[i]],"float16, float32",与x同dtype
+dynamicpartition,dynamicpartition,input,x,任意秩（1~8维，含空张量）,float16/float32/int32/bfloat16,待分区数据
+dynamicpartition,dynamicpartition,input,partitions,x 的 shape 前缀（含 0 维标量）,int32,"分区索引，取值 [0, num_partitions)"
+dynamicpartition,dynamicpartition,input,y0,第 i 个: [count_i]+x.shape[m:],同 x,num_partitions 个变长输出
+dynamicpartition,dynamicpartition,input,num_partitions,-,-,分区总数（输出个数），默认 1
+hardtanhgrad,hardtanhgrad,input,result,与 grad 相同，1-8维,bfloat16/float16/float32,"hardtanh前向输出，典型值域[min_val, max_val]，越界值按饱和处理"
+hardtanhgrad,hardtanhgrad,input,grad,与 result 相同，1-8维,bfloat16/float16/float32,反向传播上一步梯度
+hardtanhgrad,hardtanhgrad,input,y,与 result 相同,bfloat16/float16/float32,与输入同shape同dtype
+hardtanhgrad,hardtanhgrad,input,min_val,标量,float,线性区间下限，def构造名义值-1.0
+hardtanhgrad,hardtanhgrad,input,max_val,标量,float,线性区间上限，def构造名义值1.0
+heaviside,heaviside,input,input,1-8维，见3.4,BF16/FP16/FP32,任意实数张量
+heaviside,heaviside,input,values,单元素([]/[1])或与input同形,BF16/FP16/FP32,input为0处的取值
+heaviside,heaviside,output,output,与input同形,BF16/FP16/FP32,数据类型与input一致
+histogramv2,histogramv2,input,x,任意维度（1~5 维）,"float16, float32",待统计的输入张量
+histogramv2,histogramv2,input,min,标量,"float16, float32",统计下限（包含），须满足 min <= max
+histogramv2,histogramv2,input,max,标量,"float16, float32",统计上限（包含），须满足 max >= min
+histogramv2,histogramv2,input,y,"(bins,)",int32,各箱计数结果，初值为 0
+histogramv2,histogramv2,input,bins,-,-,"分箱数量，默认 100，取值范围 [1, 10000]"
+inplaceapplyadamax,inplaceapplyadamax,input,var,"任意 1-8 维，如 [D0,...,Dr]",float32/float16,待更新的权重参数张量
+inplaceapplyadamax,inplaceapplyadamax,input,m,同 var,float32/float16,一阶矩张量
+inplaceapplyadamax,inplaceapplyadamax,input,v,同 var,float32/float16,无穷范数估计张量
+inplaceapplyadamax,inplaceapplyadamax,input,beta1_power,标量（shape [1]）,float32/float16,偏差校正因子 $\beta_1^t$，需 $1-\beta_1^t \neq 0$
+inplaceapplyadamax,inplaceapplyadamax,input,lr,标量（shape [1]）,float32/float16,学习率
+inplaceapplyadamax,inplaceapplyadamax,input,beta1,标量（shape [1]）,float32/float16,"一阶矩衰减系数 $\beta_1 \in [0,1)$"
+inplaceapplyadamax,inplaceapplyadamax,input,beta2,标量（shape [1]）,float32/float16,"无穷范数衰减系数 $\beta_2 \in [0,1)$"
+inplaceapplyadamax,inplaceapplyadamax,input,epsilon,标量（shape [1]）,float32/float16,数值稳定常数 $\epsilon > 0$
+inplaceapplyadamax,inplaceapplyadamax,input,grad,同 var,float32/float16,当前梯度 $g_t$
+inplaceapplyadamax,inplaceapplyadamax,input,var_out,同输入 var,float32/float16,更新后的权重，与输入 var 共享内存（inplace 别名）
+inplaceapplyadamax,inplaceapplyadamax,input,m_out,同输入 var,float32/float16,更新后的一阶矩，与输入 m 共享内存（inplace 别名）
+inplaceapplyadamax,inplaceapplyadamax,input,v_out,同输入 var,float32/float16,更新后的无穷范数，与输入 v 共享内存（inplace 别名）
+inplaceapplyadamax,inplaceapplyadamax,input,use_locking,-,bool,默认 false，语义占位
+inplaceapplymomentum,inplaceapplymomentum,input,var,"任意ND，如 [M, N]",float16/float32/bfloat16,待更新的参数张量（来自Variable）
+inplaceapplymomentum,inplaceapplymomentum,input,accum,与var相同,float16/float32/bfloat16,梯度累积值（来自Variable），shape/dtype须与var一致
+inplaceapplymomentum,inplaceapplymomentum,input,lr,标量 [],float16/float32/bfloat16,学习率，0维标量Tensor
+inplaceapplymomentum,inplaceapplymomentum,input,grad,与var相同,float16/float32/bfloat16,梯度张量，shape/dtype须与var一致
+inplaceapplymomentum,inplaceapplymomentum,input,momentum,标量 [],float16/float32/bfloat16,动量系数，0维标量Tensor
+inplaceapplymomentum,inplaceapplymomentum,input,var_out,与输入var相同,float16/float32/bfloat16,更新后的参数张量，与输入var共享Device内存
+inplaceapplymomentum,inplaceapplymomentum,input,accum_out,与输入accum相同,float16/float32/bfloat16,更新后的梯度累积值，与输入accum共享Device内存
+inplaceapplymomentum,inplaceapplymomentum,input,use_nesterov,-,Bool,是否使用Nesterov动量，默认False
+inplaceapplymomentum,inplaceapplymomentum,input,use_locking,-,Bool,是否使用锁机制保护更新，默认False
+inplaceapplypowersign,inplaceapplypowersign,input,var,任意shape（1~8维）,"float16, float32, bfloat16",待更新参数，与输出var同址
+inplaceapplypowersign,inplaceapplypowersign,input,m,与var完全一致,"float16, float32, bfloat16",动量累积量，与输出m同址
+inplaceapplypowersign,inplaceapplypowersign,input,lr,单元素,"float16, float32, bfloat16",学习率
+inplaceapplypowersign,inplaceapplypowersign,input,logbase,单元素,"float16, float32, bfloat16",衰减底数标度
+inplaceapplypowersign,inplaceapplypowersign,input,sign_decay,单元素,"float16, float32, bfloat16",符号衰减率
+inplaceapplypowersign,inplaceapplypowersign,input,beta,单元素,"float16, float32, bfloat16",动量衰减系数
+inplaceapplypowersign,inplaceapplypowersign,input,grad,与var完全一致,"float16, float32, bfloat16",当前梯度
+inplaceapplypowersign,inplaceapplypowersign,input,var_out,与输入var完全一致,"float16, float32, bfloat16",更新后参数
+inplaceapplypowersign,inplaceapplypowersign,input,m_out,与输入m完全一致,"float16, float32, bfloat16",更新后动量
+inplaceapplypowersign,inplaceapplypowersign,input,use_locking,-,-,是否对更新加锁保护，默认False
+lambnextmv,lambnextmv,input,input_mul3,主张量（5 个主张量同 shape）,float16/float32,已平方梯度 g²，非负
+lambnextmv,lambnextmv,input,input_mul2,主张量,float16/float32,二阶矩 v，非负
+lambnextmv,lambnextmv,input,input_realdiv1,标量（0 维）,float16/float32,偏差校正分母 1−β₂ᵗ
+lambnextmv,lambnextmv,input,input_mul1,主张量,float16/float32,梯度 g
+lambnextmv,lambnextmv,input,input_mul0,主张量,float16/float32,一阶矩 m
+lambnextmv,lambnextmv,input,input_realdiv0,标量（0 维）,float16/float32,偏差校正分母 1−β₁ᵗ
+lambnextmv,lambnextmv,input,input_mul4,主张量,float16/float32,参数 param
+lambnextmv,lambnextmv,input,mul0_x,标量（0 维）,float16/float32,β₁
+lambnextmv,lambnextmv,input,mul1_sub,标量（0 维）,float16/float32,1−β₁
+lambnextmv,lambnextmv,input,mul2_x,标量（0 维）,float16/float32,β₂
+lambnextmv,lambnextmv,input,mul3_sub1,标量（0 维）,float16/float32,1−β₂
+lambnextmv,lambnextmv,input,mul4_x,标量（0 维）,float16/float32,weight decay 系数 wd
+lambnextmv,lambnextmv,input,add2_y,标量（0 维）,float16/float32,分母保护值 ε
+lambnextmv,lambnextmv,input,y1,与主张量同 shape,float16/float32,update（ε 在 sqrt 内）
+lambnextmv,lambnextmv,input,y2,与主张量同 shape,float16/float32,next_m
+lambnextmv,lambnextmv,input,y3,与主张量同 shape,float16/float32,next_v
+lambnextmv,lambnextmv,input,y4,与主张量同 shape,float16/float32,update（ε 在 sqrt 外）
+multilabelmarginloss,multilabelmarginloss,input,x,"(N, C) 或 (C,)",float32/float16/bfloat16,预测得分（未归一化 logit）
+multilabelmarginloss,multilabelmarginloss,input,target,与x完全一致,int32,"变长标签：值 ∈ [0,C)，-1 为终止符"
+multilabelmarginloss,multilabelmarginloss,input,y,"none+2D:(N,)；1D或mean/sum:标量",float32/float16/bfloat16,损失，与 x 同 dtype
+multilabelmarginloss,multilabelmarginloss,input,is_target,与x完全一致,int32,真实标签集合 0/1 掩码
+multilabelmarginloss,multilabelmarginloss,input,reduction,-,"string，默认""mean""",none/mean/sum
+nonzerowithvalue,nonzerowithvalue,input,x,"2维，[R, C]","float32, float16, int32, int64, uint8, bool",严格2D
+nonzerowithvalue,nonzerowithvalue,input,value,1维，[R*C],与x一致,静态max-size，前count个有效
+nonzerowithvalue,nonzerowithvalue,input,index,1维，[2*R*C],int32,坐标主序：前段行号/后段列号，前2*count个有效
+nonzerowithvalue,nonzerowithvalue,input,count,1维，[1],int32,实际非零个数
+padv3,padv3,input,x,1~8 维,float16 / bfloat16 / float32(def 另注册 int8/int16/int32/int64/uint*/double/bool 等),待填充张量
+padv3,padv3,input,paddings,[2*rank],int64(或 int32),"语义张量,布局由 paddings_contiguous 决定"
+padv3,padv3,input,constant_values,[1](标量),与 x 相同,"仅 constant 模式使用,缺省为 0"
+padv3,padv3,input,y,与 x 同 rank,与 x 相同,`y.shape[i] = x.shape[i] + l_i + r_i`
+padv3,padv3,input,mode,-,-,"填充模式,默认 ""constant"""
+padv3,padv3,input,paddings_contiguous,-,-,"paddings 布局标志,默认 true"
+prodforcesea,prodforcesea,input,net_deriv,"[nframes, nloc*nnei*4]",float32,网络对描述符的导数
+prodforcesea,prodforcesea,input,in_deriv,"[nframes, nloc*nnei*4*3]",float32,描述符对坐标的导数
+prodforcesea,prodforcesea,input,nlist,"[nframes, nloc*nnei]",int32,邻居列表，-1 为虚拟邻居
+prodforcesea,prodforcesea,input,natoms,[ntypes+2]（≥3）,int32,natoms[0]=nloc、natoms[1]=nall；缺省时 nall=nloc
+prodforcesea,prodforcesea,input,atom_force,"[nframes, nall, 3]",float32,"原子受力（x,y,z）"
+prodforcesea,prodforcesea,input,n_a_sel,-,int,角向邻居选择数，≥ 0
+prodforcesea,prodforcesea,input,n_r_sel,-,int,径向邻居选择数，≥ 0
+rint,rint,input,x,任意shape（0-8维）,float16/float32/bfloat16,待舍入张量
+rint,rint,input,y,与x相同,float16/float32/bfloat16,最近偶数整数
+rint,rint,input,无,-,-,本算子无属性
+sgd,sgd,input,parameters,"任意ND，如 [M, N]",bfloat16/float16/float32,待更新的权重，无条件被改写
+sgd,sgd,input,gradient,与parameters相同,bfloat16/float16/float32,梯度张量，shape/dtype须与parameters一致
+sgd,sgd,input,learning_rate,标量 [],bfloat16/float16/float32,学习率，元素个数为1的标量Tensor
+sgd,sgd,input,accum,与parameters相同,bfloat16/float16/float32,动量累积量，仅momentum≠0时被算子原位改写
+sgd,sgd,input,momentum,标量 [],bfloat16/float16/float32,动量系数，元素个数为1的标量Tensor；取0（含-0.0）触发不回写
+sgd,sgd,input,stat,与parameters相同,bfloat16/float16/float32,逐元素首步标记，取值0/1（1=首步豁免阻尼）
+sgd,sgd,input,parameters_out,与输入parameters相同,bfloat16/float16/float32,更新后的权重
+sgd,sgd,input,dampening,-,Float,动量阻尼系数，默认0.0；nesterov=true时必须为0
+sgd,sgd,input,weight_decay,-,Float,权重衰减系数，默认0.0；必须≥0
+sgd,sgd,input,nesterov,-,Bool,是否使用Nesterov动量，默认False
+select,select,input,condition,与x1相同,bool,布尔条件张量
+select,select,input,x1,任意shape（0-8维）,bfloat16/float16/float32/int32/int8/uint8/int64/bool,条件为True时选取
+select,select,input,x2,与x1相同,bfloat16/float16/float32/int32/int8/uint8/int64/bool,条件为False时选取
+select,select,input,y,与x1相同,bfloat16/float16/float32/int32/int8/uint8/int64/bool,选择结果，与x1同dtype
+select,select,input,无,-,-,本算子无属性
+selectv2,selectv2,input,condition,可与x1/x2广播,bool,布尔条件张量
+selectv2,selectv2,input,x1,任意shape（0-8维）,bfloat16/float16/float32/int32/int8/uint8/int64,条件为True时选取
+selectv2,selectv2,input,x2,可与x1广播,bfloat16/float16/float32/int32/int8/uint8/int64,条件为False时选取
+selectv2,selectv2,input,y,三输入广播后shape,bfloat16/float16/float32/int32/int8/uint8/int64,选择结果，与x1同dtype
+selectv2,selectv2,input,无,-,-,本算子无属性
+thresholdv2,thresholdv2,input,x,1D~8D 任意shape,float16/float32,输入张量
+thresholdv2,thresholdv2,input,threshold,标量 (单元素),float16/float32,阈值 t，与 x 同 dtype
+thresholdv2,thresholdv2,input,value,标量 (单元素),float16/float32,替换值 v，未提供时取 0
+thresholdv2,thresholdv2,input,y,与 x 相同,float16/float32,输出张量，与 x 同 shape 同 dtype
+thresholdv2,thresholdv2,input,无,-,-,本题无属性

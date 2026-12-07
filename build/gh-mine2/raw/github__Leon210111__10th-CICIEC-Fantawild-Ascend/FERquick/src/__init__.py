@@ -1,0 +1,1 @@
+"""FERquick package."""

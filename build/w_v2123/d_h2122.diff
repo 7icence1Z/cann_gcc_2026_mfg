@@ -1,0 +1,22 @@
+--- A
++++ B
+@@ -97,8 +97,9 @@
+         //   [v2102 · 唯一变量 1] 与 kernel 的两条放宽**逐条同形**（c3 档：`D=2 ∧ fp16 ∧ !kW`）：
+         //     `m` 下界 1024 → 512（仅 `!kW`；`kW` 档 kernel 仍要 1024 ⇒ 这里也仍是 1024）
+         //     `k` 下界 32 → 16（仅 `D=2 ∧ fp16`；其余档 kernel 仍要 32）
+         //   ⇒ 多打开的形状恰好是 kernel 新放进来的那一批，一条不多（避免把 CSR 编进永远进不去的实例）。
++        //   [v2122 · T32 止损] 回退 c6 kAny_h 放行至 T26 (v2102) 已验证门控，先落袋 T31 c3/c4/c5 提速。
+         const bool kW_h = ((k & 7) != 0);
+         const bool f16d2 = (dtype_x == ge::DT_FLOAT16) && (d == 2);
+         const bool csr_shaped = (SMALL_US == 0u) && (bx <= 1u) && (by <= 1u) &&
+                                 ((d == 2) || (d == 3)) && (num_cores_aiv == 40) &&
+@@ -236,8 +237,9 @@
+                 const int64_t nq0  = (m + cap - 1) / cap;      // = ceil(m/cap)
+                 const int64_t bstar = (m + nq0 - 1) / nq0;     // = ceil(m/nq0) ⇒ ceil(m/bstar) == nq0
+                 if ((bstar > 0) && (bstar < (int64_t)cap)) { cap = (int32_t)bstar; }
+             }
++        // [v2121] 回滚 v2115/v2119 thin0/thin1 成本模型降 B（T30 c1 6.853 -> 8.407 us 退化），保留 v2098 bstar
+         }
+         if (cap < block_dim) { block_dim = cap; }
+         if (block_dim < 1) { block_dim = 1; }
+         context->SetBlockDim(block_dim);

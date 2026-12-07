@@ -1,0 +1,43 @@
+{
+  "project": "sherpa-onnx-ascend-310B",
+  "hardware": "Orange Pi AIpro 20T (Ascend 310B1)",
+  "goal": "VAD -> ASR -> TTS end-to-end inference on NPU",
+  "tasks": [
+    {
+      "id": 0,
+      "name": "Harness Engineering",
+      "status": "done",
+      "notes": "Framework established, VAD->ASR->TTS data flow documented"
+    },
+    {
+      "id": 1,
+      "name": "Validate OM Model Path",
+      "status": "closed",
+      "notes": "dymshape not supported on Atlas 310B1 (Ascend official doc). dymdims (model_cann800.om) works correctly. Solution: use dymdims multi-tier om instead."
+    },
+    {
+      "id": 2,
+      "name": "CPU Streaming Baseline",
+      "status": "done",
+      "notes": "zipformer transducer int8, 2 threads, RTF=0.12 on zh.wav (5.6s). Command: sherpa-onnx --provider=cpu --num-threads=2 encoder/decoder/joiner int8 onnx"
+    },
+    {
+      "id": 3,
+      "name": "VAD + Multi-tier NPU Inference",
+      "status": "done",
+      "notes": "sensevoice_dymdims_4tier.om (32/63/93/154 frames), dymdims mode, RTF=0.026. vad_npu_infer.py in harness validates end-to-end pipeline."
+    },
+    {
+      "id": 4,
+      "name": "CPU WebSocket ASR Server",
+      "status": "done",
+      "notes": "sherpa-onnx-online-websocket-server + zipformer transducer int8, port=6006, real-time streaming output validated."
+    },
+    {
+      "id": 5,
+      "name": "NPU WebSocket ASR Server",
+      "status": "pending",
+      "notes": "Lightweight Python websockets server wrapping vad_npu_infer.py for real-time mic input."
+    }
+  ]
+}

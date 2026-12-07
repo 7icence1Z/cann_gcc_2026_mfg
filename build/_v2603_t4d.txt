@@ -1,0 +1,176 @@
+﻿1425         // ================= [v2063 · 本包唯一变量] 命中池 + 位掩码 + 整行装配暂存 =================
+1426         const uint32_t WSLOT4 = 2048u;
+1427         const uint32_t nblk  = (uint32_t)(((int64_t)n + NB - 1) / NB);
+1428         const uint32_t PST   = 32u * nblk;
+1429         const uint32_t MST   = ((4u * nblk + 31u) & ~31u);
+1430         const uint32_t SEQB  = 2u * PST * 4u;
+1431         const uint32_t tailCap = (188u * 1024u) - 2u * WSLOT4 * 8u - ubEnd;
+1432         if (tailCap <= SEQB + 4u * (PST * 4u + MST)) { return false; }
+1433         {
+1434             const uint32_t perQ = PST * 4u + MST;
+1435             const int64_t  pcq  = (int64_t)((tailCap - SEQB) / perQ);
+1436             if (pcq < qchunk) { qchunk = pcq; }
+1437             if (qchunk < 4) { return false; }
+1438         }
+1439         const uint32_t oSEQ  = (ubEnd + 63u) & ~63u;
+1440         const uint32_t oJM   = (oSEQ + SEQB + 63u) & ~63u;
+1441         const uint32_t oPOOL = (oJM + (uint32_t)qchunk * MST + 63u) & ~63u;
+1442         const uint32_t oW0 = (oPOOL + (uint32_t)qchunk * PST * 4u + 63u) & ~63u;
+1443         const uint32_t oW1 = oW0 + WSLOT4 * 8u;
+1444         const uint32_t wEnd = oW1 + WSLOT4 * 8u;
+1445         if (wEnd > (188u * 1024u)) { return false; }
+1446 
+1447         LocalTensor<int32_t>  pmsk (TPosition::VECCALC, oMKP, (uint32_t)(2u * nwtot));
+1448         LocalTensor<uint32_t> ix   (TPosition::VECCALC, oIX,  NBu);
+1449         LocalTensor<int64_t>  ix64 (TPosition::VECCALC, oIX,  (uint32_t)(NBu / 2u));
+1450         LocalTensor<float>    raw  (TPosition::VECCALC, oRAW, (uint32_t)(NBu * (uint32_t)DD));
+1451         LocalTensor<half>     rawH (TPosition::VECCALC, oRAWH,
+1452                                     (uint32_t)(FP16 ? (NBu * (uint32_t)DD) : 1u));
+1453         LocalTensor<float>    c0   (TPosition::VECCALC, oC0,  NBu);
+1454         LocalTensor<float>    c1   (TPosition::VECCALC, oC1,  NBu);
+1455         LocalTensor<float>    d2b  (TPosition::VECCALC, oD2B, 2u * NBu);
+1456         LocalTensor<float>    ttb  (TPosition::VECCALC, oTTB, 2u * NBu);
+1457         LocalTensor<uint8_t>  mk4  (TPosition::VECCALC, oMK4, 576u);
+1458         LocalTensor<float>    qy0  (TPosition::VECCALC, oQY0, 32u);
+1459         LocalTensor<float>    qy1  (TPosition::VECCALC, oQY1, 32u);
+1460         LocalTensor<int32_t>  jseq (TPosition::VECCALC, oSEQ, PST);
+1461         LocalTensor<int32_t>  iseq (TPosition::VECCALC, (uint32_t)(oSEQ + PST * 4u), PST);
+1462         LocalTensor<uint32_t> jm   (TPosition::VECCALC, oJM, (uint32_t)((uint32_t)qchunk * (MST >> 2)));
+1463         LocalTensor<HT>      c0h  (TPosition::VECCALC, oC0H, FP16 ? NBu : 1u);
+1464         LocalTensor<HT>      c1h  (TPosition::VECCALC, oC1H, FP16 ? NBu : 1u);
+1465         LocalTensor<HT>      d2h  (TPosition::VECCALC, oD2B, 4u * NBu);
+1466         LocalTensor<HT>      tth  (TPosition::VECCALC, oTTB, 4u * NBu);
+1467         LocalTensor<int32_t> d2i  (TPosition::VECCALC, oD2B, 2u * NBu);
+1468 
+1469         GlobalTensor<float> gx;
+1470         gx.SetGlobalBuffer(reinterpret_cast<__gm__ float *>(a.x));
+1471         GlobalTensor<half> gxh;
+1472         gxh.SetGlobalBuffer(reinterpret_cast<__gm__ half *>(a.x));
+1473 
+1474         int64_t preNb = -1;
+1475         {
+1476             const int64_t pvalid = (n < NB) ? n : NB;
+1477             if (FP16) {
+1478                 uint32_t pnfh = (uint32_t)(((pvalid * DD) + 15) & ~((int64_t)15));
+1479                 DataCopy(rawH, gxh[(uint32_t)0], pnfh);
+1480             } else {
+1481                 uint32_t pnf8 = (uint32_t)(((pvalid * DD) + 7) & ~((int64_t)7));
+1482                 DataCopy(raw, gx[0], pnf8);
+1483             }
+1484             preNb = 0;
+1485         }
+1486 
+1487         // ===== [v2474 · 本包唯一变量] 索引表建表 O(n) 标量 → O(log n) 向量倍增 ==
+1488         // 逐字同 `RadiusGridScan` L934–949（`v2019`），只把步长 `DD*4` 换成 `1`：
+1489         // 共 `NB/2 = 1024` 次 UB 标量写/核；本包改成 8 次 seed + `ceil(log2(NB/8))` 次 `Adds<int32_t>`。
+1490         {
+1491             LocalTensor<int32_t> ixt = ix.template ReinterpretCast<int32_t>();
+1492             const uint32_t ntab = (uint32_t)NB;
+1493             const uint32_t seed = (ntab < 8u) ? ntab : 8u;
+1494             for (uint32_t j = 0u; j < seed; ++j) {
+1495                 ixt.SetValue(j, (int32_t)j);
+1496             }
+1497             PipeBarrier<PIPE_ALL>();
+1498             for (uint32_t sp = 8u; sp < ntab; sp <<= 1) {
+1499                 const uint32_t cnt = ((ntab - sp) < sp) ? (ntab - sp) : sp;
+1500                 const int32_t  c8  = (int32_t)((cnt + 7u) & ~7u);
+1501                 Adds(ixt[sp], ixt, (int32_t)sp, c8);
+1502                 PipeBarrier<PIPE_V>();
+1503             }
+1504         }
+1505         PipeBarrier<PIPE_ALL>();
+1506         RadiusBuildDeintMask<DD>(pmsk, nwtot);
+1507 
+1508         // ================= [v2007] 外层：查询分段 `qoff`（每段 `cnq <= qchunk`、`cnslot <= 2048`）=================
+1509         for (int64_t qoff = 0; qoff < nq; qoff += qchunk) {
+1510             const int64_t cnq    = ((nq - qoff) < qchunk) ? (nq - qoff) : qchunk;
+1511             const int64_t cqs0   = qs0 + qoff;
+1512             const int64_t csbase = cqs0 * kk;
+1513             const int64_t cnslot = cnq * kk;            // <= 2048（门 3）
+1514             if (cnslot > (int64_t)WSLOT4) { return false; }   // 理论不可达，纯兜底（此时**尚未写任何字节**）
+1515 #ifdef V2007_C3AN_PROBE
+1516             ++g_v2007_chunks;
+1517 #endif
+1518 
+1519             for (int64_t q = 0; q < cnq; ++q) {
+1520                 if (FP16) {
+1521                     __gm__ uint16_t *yh = reinterpret_cast<__gm__ uint16_t *>(a.y) + (cqs0 + q) * DD;
+1522                     qy0.SetValue((uint32_t)q, RadiusHalf2Float(yh[0]));
+1523                     qy1.SetValue((uint32_t)q, RadiusHalf2Float(yh[1]));
+1524                 } else {
+1525                     __gm__ float *yf = reinterpret_cast<__gm__ float *>(a.y) + (cqs0 + q) * DD;
+1526                     qy0.SetValue((uint32_t)q, yf[0]);
+1527                     qy1.SetValue((uint32_t)q, yf[1]);
+1528                 }
+1529             }
+1530             PipeBarrier<PIPE_ALL>();
+1531 
+1532             {
+1533                 LocalTensor<int32_t> jmz = jm.template ReinterpretCast<int32_t>();
+1534                 Duplicate(jmz, (int32_t)0, (uint32_t)((uint32_t)qchunk * (MST >> 2)));
+1535                 SetFlag<HardEvent::V_S>(0);
+1536                 WaitFlag<HardEvent::V_S>(0);
+1537             }
+1538 
+1539             int32_t cntA[32];
+1540             for (uint32_t z = 0; z < 32u; ++z) { cntA[z] = 0; }
+1541             int64_t remain = cnq;
+1542 
+1543             for (int64_t nbase = 0; nbase < n && remain > 0; nbase += NB) {
+1544                 const int64_t valid = ((n - nbase) < NB) ? (n - nbase) : NB;
+1545                 const uint32_t nbi = (uint32_t)(nbase / NB);
+1546                 const uint32_t nvu = (uint32_t)valid;
+1547                 const uint32_t al  = (uint32_t)(((valid + 63) / 64) * 64);
+1548                 const bool pre = (nbase == preNb);
+1549                 if (pre) { preNb = -1; }
+1550 
+1551                 if (FP16) {
+1552                     uint32_t nfh = (uint32_t)(((valid * DD) + 15) & ~((int64_t)15));
+1553                     if (!pre) { DataCopy(rawH, gxh[(uint32_t)(nbase * DD)], nfh); }
+1554                     SetFlag<HardEvent::MTE2_V>(0);
+1555                     WaitFlag<HardEvent::MTE2_V>(0);
+1556                     Cast(raw, rawH, RoundMode::CAST_NONE, (int)(al * DD));
+1557                     PipeBarrier<PIPE_V>();   // [v2005 起] Cast 写 raw -> 下面 GatherMask 读 raw（同 pipe 相邻读写）
+1558                 } else {
+1559                     uint32_t nf8 = (uint32_t)(((valid * DD) + 7) & ~((int64_t)7));
+1560                     if (!pre) { DataCopy(raw, gx[(uint32_t)(nbase * DD)], nf8); }
+1561                     SetFlag<HardEvent::MTE2_V>(0);
+1562                     WaitFlag<HardEvent::MTE2_V>(0);
+1563                 }
+1564                 {
+1565                     const uint32_t nacnt = (uint32_t)(nvu * (uint32_t)DD);
+1566                     LocalTensor<int32_t> rawI = raw.template ReinterpretCast<int32_t>();
+1567                     uint64_t rsv = 0;
+1568                     GatherMask(c0.template ReinterpretCast<int32_t>(), rawI, pmsk.template ReinterpretCast<uint32_t>(),
+1569                                true, nacnt, {1, 1, 0, 0}, rsv);
+1570                     PipeBarrier<PIPE_V>();
+1571                     GatherMask(c1.template ReinterpretCast<int32_t>(), rawI, pmsk[nwtot].template ReinterpretCast<uint32_t>(),
+1572                                true, nacnt, {1, 1, 0, 0}, rsv);
+1573                     PipeBarrier<PIPE_V>();
+1574                 }
+1575                 const uint32_t nvu8 = (uint32_t)((nvu + 7u) & ~7u);
+1576                 if (nvu < al) {
+1577                     for (uint32_t e = nvu; e < nvu8; ++e) {
+1578                         c0.SetValue(e, GRID_FAR);
+1579                         c1.SetValue(e, GRID_FAR);
+1580                     }
+1581                     PipeBarrier<PIPE_ALL>();
+1582                     if (nvu8 < al) {
+1583                         Duplicate(c0[nvu8], GRID_FAR, (uint32_t)(al - nvu8));
+1584                         Duplicate(c1[nvu8], GRID_FAR, (uint32_t)(al - nvu8));
+1585                     }
+1586                     PipeBarrier<PIPE_V>();
+1587                 }
+1588 
+1589                 if constexpr ((DD == 2) && FP16 && RadiusHalfArith<HT>::value) {
+1590                     if (hfastRun) {
+1591                         Cast(c0h, c0, RoundMode::CAST_NONE, (int32_t)al);
+1592                         Cast(c1h, c1, RoundMode::CAST_NONE, (int32_t)al);
+1593                         PipeBarrier<PIPE_V>();
+1594                     }
+1595                 }
+1596 
+1597                 const uint32_t tbc = (uint32_t)(4096u / al);
+1598                 const uint32_t tbMax = (tbc < 1u) ? 1u : ((tbc < 2u) ? tbc : 2u);
+1599                 for (int64_t q = 0; q < cnq; ) {
+1600                     int32_t qi4[4];

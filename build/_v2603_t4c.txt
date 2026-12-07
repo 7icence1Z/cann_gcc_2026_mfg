@@ -1,0 +1,117 @@
+﻿1656                         LocalTensor<int64_t> sel2(TPosition::VECCALC,
+1657                             (uint32_t)(oSEL + t * NBu * 4u), (uint32_t)(NBu >> 1));
+1658                         const int64_t end = kk - (int64_t)cntA[qq];
+1659                         int64_t r = 0;
+1660                         int64_t pos = 0;
+1661                         uint64_t curw = 0ull;
+1662                         while (r < nh && pos < end) {
+1663                             if (((uint32_t)r & 1u) == 0u) { curw = (uint64_t)sel2.GetValue((uint32_t)(r >> 1)); }
+1664                             const uint32_t li = ((((uint32_t)r & 1u) == 0u)
+1665                                                      ? (uint32_t)(curw & 0xFFFFFFFFULL)
+1666                                                      : (uint32_t)((curw >> 32) & 0xFFFFFFFFULL));
+1667                             bool okc = true;
+1668                             if (hfastRun) {
+1669                                 okc = RadiusBandHit<DD>(d2i, c0, c1, (uint32_t)r2LoBits, li,
+1670                                                         (uint32_t)(t * al + li),
+1671                                                         a.r2, y0v[t], y1v[t]);
+1672                             }
+1673                             if (okc) {
+1674                                 poolc.SetValue((uint32_t)pos, (int32_t)(nbase + (int64_t)li));
+1675                                 ++pos;
+1676                             }
+1677                             ++r;
+1678                         }
+1679                         cntA[qq] += (int32_t)pos;
+1680                         if (cntA[qq] >= (int32_t)kk) { --remain; }   // 首次满 K ⇒ 段内未满数减一
+1681                         jm.SetValue((uint32_t)((uint32_t)qq * (MST >> 2) + nbi),
+1682                                     (pos >= 32) ? 0xFFFFFFFFu
+1683                                                 : (uint32_t)((1ULL << (uint32_t)pos) - 1ULL));
+1684 #ifdef V2047_C3_BAND_PROBE
+1685                         g_c3dbg[44] += pos;
+1686                         if (pos > g_c3dbg[46]) { g_c3dbg[46] = pos; }
+1687                         if (a.bid == 0 && g_c3dbg[45] < 8) {
+1688                             const long long k4 = g_c3dbg[45] * 4;
+1689                             g_c3dbg[k4 + 0] = qq;
+1690                             g_c3dbg[k4 + 1] = nh;
+1691                             g_c3dbg[k4 + 2] = pos;
+1692                             g_c3dbg[k4 + 3] = (long long)nbi;
+1693                             ++g_c3dbg[45];
+1694                         }
+1695 #endif
+1696 #ifdef V2007_C3AN_PROBE
+1697                         g_v2007_hits += pos;
+1698 #endif
+1699                     }
+1700                     SetFlag<HardEvent::S_V>(0);
+1701                     WaitFlag<HardEvent::S_V>(0);
+1702                     if (remain <= 0) { break; }   // 段内查询全满 K ⇒ 后面的块不用再扫
+1703                 }
+1704                 PipeBarrier<PIPE_V>();
+1705                 SetFlag<HardEvent::V_MTE2>(1);   // 本块向量读完 raw -> 下一块 MTE2 才可覆盖
+1706                 WaitFlag<HardEvent::V_MTE2>(1);
+1707             }
+1708 
+1709             // ================= [v2063 · 本包唯一变量] 段末整行装配：池 -> 压实 -> Cast(int64) -> 行 =========
+1710             PipeBarrier<PIPE_ALL>();
+1711             for (int64_t q = 0; q < cnq; ++q) {
+1712                 const int64_t qi = cqs0 + q;
+1713                 LocalTensor<int32_t> poolq(TPosition::VECCALC,
+1714                     (uint32_t)(oPOOL + (uint32_t)q * PST * 4u), PST);
+1715                 LocalTensor<uint32_t> jmq(TPosition::VECCALC,
+1716                     (uint32_t)(oJM + (uint32_t)q * MST), nblk);
+1717                 LocalTensor<int64_t> sjr(TPosition::VECCALC,
+1718                     (uint32_t)(oW1 + (uint32_t)(q * kk) * 8u), (uint32_t)kk);
+1719                 LocalTensor<int64_t> sir(TPosition::VECCALC,
+1720                     (uint32_t)(oW0 + (uint32_t)(q * kk) * 8u), (uint32_t)kk);
+1721                 uint64_t rsv = 0ull;
+1722                 Duplicate(jseq, (int32_t)-1, PST);
+1723                 PipeBarrier<PIPE_V>();
+1724                 GatherMask(jseq, poolq, jmq, true, PST, {1, 1, 0, 0}, rsv);
+1725                 PipeBarrier<PIPE_V>();
+1726                 Cast(sjr, jseq, RoundMode::CAST_NONE, (int32_t)kk);
+1727                 PipeBarrier<PIPE_V>();
+1728                 Duplicate(iseq, (int32_t)-1, PST);
+1729                 Duplicate(jseq, (int32_t)qi, PST);          // jseq 已用完，复用成 i 列的源
+1730                 PipeBarrier<PIPE_V>();
+1731                 GatherMask(iseq, jseq, jmq, true, PST, {1, 1, 0, 0}, rsv);
+1732                 PipeBarrier<PIPE_V>();
+1733                 Cast(sir, iseq, RoundMode::CAST_NONE, (int32_t)kk);
+1734                 PipeBarrier<PIPE_V>();
+1735             }
+1736             SetFlag<HardEvent::V_S>(0);
+1737             WaitFlag<HardEvent::V_S>(0);
+1738 
+1739             SetFlag<HardEvent::S_MTE3>(0);
+1740             WaitFlag<HardEvent::S_MTE3>(0);
+1741             GlobalTensor<int64_t> gw0;
+1742             GlobalTensor<int64_t> gw1;
+1743             gw0.SetGlobalBuffer(a.o0);
+1744             gw1.SetGlobalBuffer(a.o1);
+1745             for (int64_t f = 0; f < cnslot; f += (int64_t)WSLOT4) {
+1746                 const int64_t rem = cnslot - f;
+1747                 const int64_t len = (rem < (int64_t)WSLOT4) ? rem : (int64_t)WSLOT4;
+1748                 DataCopyExtParams cp;
+1749                 cp.blockCount = (uint16_t)1u;
+1750                 cp.blockLen   = (uint32_t)(len * 8);
+1751                 cp.srcStride  = 0u;
+1752                 cp.dstStride  = 0u;
+1753                 cp.rsv        = 0u;
+1754                 LocalTensor<int64_t> v0(TPosition::VECCALC, (uint32_t)(oW0 + (uint32_t)(f * 8)), (uint32_t)len);
+1755                 LocalTensor<int64_t> v1(TPosition::VECCALC, (uint32_t)(oW1 + (uint32_t)(f * 8)), (uint32_t)len);
+1756                 DataCopyPad(gw0[csbase + f], v0, cp);
+1757                 DataCopyPad(gw1[csbase + f], v1, cp);
+1758             }
+1759             SetFlag<HardEvent::MTE3_S>(0);
+1760             WaitFlag<HardEvent::MTE3_S>(0);
+1761             PipeBarrier<PIPE_ALL>();
+1762         }
+1763 
+1764 #ifdef V2007_C3AN_PROBE
+1765         ++g_v2007_launch;
+1766         g_v2007_queries += (long long)nq;
+1767 #endif
+1768         return true;
+1769     }
+1770 }
+1771 
+1772 #endif  // RADIUS_HAVE_VEC

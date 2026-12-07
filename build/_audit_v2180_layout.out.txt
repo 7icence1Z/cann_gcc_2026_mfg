@@ -1,0 +1,36 @@
+=== layout self-check (both packages) ===
+csr      DD=2 v2136  ubEnd=188928 (<=192512 OK)  ccap=1280 pcapZ=4096 nmax=1024 spcap=2048  ERRORS
+        !! cOff 32B-rounded write of C=1600 (6400B) exceeds 5120B
+        !! cMy 32B-rounded write of C=1600 (6400B) exceeds 5120B
+        !! cTot 32B-rounded write of C=1600 (6400B) exceeds 5120B
+        !! qOff 32B-rounded write of C=1600 (6400B) exceeds 5120B
+        !! qMy 32B-rounded write of C=1600 (6400B) exceeds 5120B
+        !! qTot 32B-rounded write of C=1600 (6400B) exceeds 5120B
+        !! cAcc 32B-rounded write of C=1600 (6400B) exceeds 5120B
+        !! qAcc 32B-rounded write of C=1600 (6400B) exceeds 5120B
+        !! hrow 32B-rounded write of C=1600 (6400B) exceeds 5120B
+csr      DD=2 v2180  ubEnd=190496 (<=192512 OK)  ccap=1608 pcapZ=2048 nmax=1024 spcap=2048  CLEAN
+csr      DD=3 v2136  ubEnd=181280 (<=192512 OK)  ccap=1736 pcapZ=2048 nmax=1728 spcap=3456  ERRORS
+        !! OVERLAP ppz[78880,87072) x hblk[62496,95264)
+        !! OVERLAP ppj[87072,95264) x hblk[62496,95264)
+csr      DD=3 v2180  ubEnd=181280 (<=192512 OK)  ccap=1736 pcapZ=2048 nmax=1728 spcap=3456  ERRORS
+        !! OVERLAP ppz[78880,87072) x hblk[62496,95264)
+        !! OVERLAP ppj[87072,95264) x hblk[62496,95264)
+
+=== DD==3 (c5) must be BIT-IDENTICAL v2136 -> v2180 ===
+  differing tensors: NONE  -> DD==3 UB layout unchanged
+  ubEnd: 181280 -> 181280
+
+=== DD==2 v2180 key numbers vs static_asserts in source ===
+  ppx     exp=57888   got=57888   OK
+  ppj     exp=98848   got=98848   OK
+  hits    exp=148512  got=148512  OK
+  halves  exp=171040  got=171040  OK
+  row32   exp=174112  got=174112  OK
+  ubEnd   exp=190496  got=190496  OK
+  ppz end == oPJ : True (poison overflow lands in ppj)
+  hblk end == oPZ: True
+  halves end==row32: True
+  row32 end == spA : True
+  ccap >= 1601     : True
+  margin to 192512 : 2016

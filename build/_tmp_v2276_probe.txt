@@ -1,0 +1,99 @@
+======================================================================================================================
+[v2276 薄路径取证] 驱动 = `RadiusRunRange<DD, FP16, true>`（真机 µs 四格的实例化形态）
+  计数器 thin_ent/rej/thin_ok/runseg = 路由；d3gm = D=3 掩码式解交错真执行；tail = 掩码尾字清零真执行
+  用例 22 条 × bn 子档，共 28 次跑；每格与 golden 逐字节比对
+======================================================================================================================
+---- v2266-c2-revert ：D3GM 之前（= v2265 + c2 回滚） ----
+  [v2266-c2-revert] 编译 OK 8.5 s
+  c1thin-d3k8-f32        n512   b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=0   tail=0  Snq=75   gold=OK
+  c1thin-d3k8-f32        n1000  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=0   tail=0  Snq=75   gold=OK
+  c1thin-d3k8-f32        n1024  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=0   tail=0  Snq=75   gold=OK
+  c1thin-d3k8-f32        n1032  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=0   tail=0  Snq=75   gold=OK
+  c1thin-d3k8-f32        n2048  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=0   tail=0  Snq=75   gold=OK
+  c1thin-d3k8-f32        n1024  b1  RUN   ent=0   rej=0   ok=1   runseg=0   d3gm=0   tail=0  Snq=75   gold=OK
+  c1thin-d3k8-f32        n1024  b19 RUN   ent=0   rej=0   ok=19  runseg=0   d3gm=0   tail=0  Snq=75   gold=OK
+  c1thin-d3k8-f32        n1024  b40 RUN   ent=0   rej=0   ok=40  runseg=0   d3gm=0   tail=0  Snq=75   gold=OK
+  c7thin-d3k8-f16        n512   b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=0   tail=0  Snq=75   gold=OK
+  c7thin-d3k8-f16        n1000  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=0   tail=0  Snq=75   gold=OK
+  c7thin-d3k8-f16        n1024  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=0   tail=0  Snq=75   gold=OK
+  c7thin-d3k8-f16        n1032  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=0   tail=0  Snq=75   gold=OK
+  c7thin-d3k8-f16        n2048  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=0   tail=0  Snq=75   gold=OK
+  c7thin-d3k8-f16        n1024  b1  RUN   ent=0   rej=0   ok=1   runseg=0   d3gm=0   tail=0  Snq=75   gold=OK
+  c7thin-d3k8-f16        n1024  b19 RUN   ent=0   rej=0   ok=19  runseg=0   d3gm=0   tail=0  Snq=75   gold=OK
+  c7thin-d3k8-f16        n1024  b40 RUN   ent=0   rej=0   ok=40  runseg=0   d3gm=0   tail=0  Snq=75   gold=OK
+  c1thin-d3k16-f32       n1000  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=0   tail=0  Snq=40   gold=OK
+  c1thin-d3k16-f32       n2048  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=0   tail=0  Snq=40   gold=OK
+  c7thin-d3k16-f16       n1000  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=0   tail=0  Snq=40   gold=OK
+  c7thin-d3k16-f16       n2048  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=0   tail=0  Snq=40   gold=OK
+  c2thin-d2k32-f32-bx2by2 n1024  b1  RUN   ent=1   rej=1   ok=0   runseg=1   d3gm=0   tail=0  Snq=0    gold=OK
+  c2thin-d2k32-f32-bx2by2 n1024  b19 RUN   ent=19  rej=19  ok=0   runseg=19  d3gm=0   tail=0  Snq=0    gold=OK
+  c2thin-d2k32-f32-bx2by2 n1024  b20 RUN   ent=20  rej=20  ok=0   runseg=20  d3gm=0   tail=0  Snq=0    gold=OK
+  c2thin-d2k32-f32-bx2by2 n1024  b40 RUN   ent=40  rej=40  ok=0   runseg=40  d3gm=0   tail=0  Snq=0    gold=OK
+  c8thin-d2k8-f16-by2    n1024  b1  RUN   ent=0   rej=0   ok=1   runseg=0   d3gm=0   tail=0  Snq=40   gold=OK
+  c8thin-d2k8-f16-by2    n1024  b19 RUN   ent=0   rej=0   ok=19  runseg=0   d3gm=0   tail=0  Snq=40   gold=OK
+  c8thin-d2k8-f16-by2    n1024  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=0   tail=0  Snq=40   gold=OK
+  c8thin-d2k8-f16-by2    n1024  b40 RUN   ent=0   rej=0   ok=40  runseg=0   d3gm=0   tail=0  Snq=40   gold=OK
+---- v2276-us4-d3gm-c2rev ：本包（+ D=3 周期 3 GatherMask） ----
+  [v2276-us4-d3gm-c2rev] 编译 OK 8.2 s
+  c1thin-d3k8-f32        n512   b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=20  tail=0  Snq=75   gold=OK
+  c1thin-d3k8-f32        n1000  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=20  tail=20 Snq=75   gold=OK
+  c1thin-d3k8-f32        n1024  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=20  tail=0  Snq=75   gold=OK
+  c1thin-d3k8-f32        n1032  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=20  tail=20 Snq=75   gold=OK
+  c1thin-d3k8-f32        n2048  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=20  tail=0  Snq=75   gold=OK
+  c1thin-d3k8-f32        n1024  b1  RUN   ent=0   rej=0   ok=1   runseg=0   d3gm=0   tail=0  Snq=75   gold=OK
+  c1thin-d3k8-f32        n1024  b19 RUN   ent=0   rej=0   ok=19  runseg=0   d3gm=19  tail=0  Snq=75   gold=OK
+  c1thin-d3k8-f32        n1024  b40 RUN   ent=0   rej=0   ok=40  runseg=0   d3gm=40  tail=0  Snq=75   gold=OK
+  c7thin-d3k8-f16        n512   b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=20  tail=0  Snq=75   gold=OK
+  c7thin-d3k8-f16        n1000  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=20  tail=20 Snq=75   gold=OK
+  c7thin-d3k8-f16        n1024  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=20  tail=0  Snq=75   gold=OK
+  c7thin-d3k8-f16        n1032  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=20  tail=20 Snq=75   gold=OK
+  c7thin-d3k8-f16        n2048  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=20  tail=0  Snq=75   gold=OK
+  c7thin-d3k8-f16        n1024  b1  RUN   ent=0   rej=0   ok=1   runseg=0   d3gm=0   tail=0  Snq=75   gold=OK
+  c7thin-d3k8-f16        n1024  b19 RUN   ent=0   rej=0   ok=19  runseg=0   d3gm=19  tail=0  Snq=75   gold=OK
+  c7thin-d3k8-f16        n1024  b40 RUN   ent=0   rej=0   ok=40  runseg=0   d3gm=40  tail=0  Snq=75   gold=OK
+  c1thin-d3k16-f32       n1000  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=20  tail=20 Snq=40   gold=OK
+  c1thin-d3k16-f32       n2048  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=20  tail=0  Snq=40   gold=OK
+  c7thin-d3k16-f16       n1000  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=20  tail=20 Snq=40   gold=OK
+  c7thin-d3k16-f16       n2048  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=20  tail=0  Snq=40   gold=OK
+  c2thin-d2k32-f32-bx2by2 n1024  b1  RUN   ent=1   rej=1   ok=0   runseg=1   d3gm=0   tail=0  Snq=0    gold=OK
+  c2thin-d2k32-f32-bx2by2 n1024  b19 RUN   ent=19  rej=19  ok=0   runseg=19  d3gm=0   tail=0  Snq=0    gold=OK
+  c2thin-d2k32-f32-bx2by2 n1024  b20 RUN   ent=20  rej=20  ok=0   runseg=20  d3gm=0   tail=0  Snq=0    gold=OK
+  c2thin-d2k32-f32-bx2by2 n1024  b40 RUN   ent=40  rej=40  ok=0   runseg=40  d3gm=0   tail=0  Snq=0    gold=OK
+  c8thin-d2k8-f16-by2    n1024  b1  RUN   ent=0   rej=0   ok=1   runseg=0   d3gm=0   tail=0  Snq=40   gold=OK
+  c8thin-d2k8-f16-by2    n1024  b19 RUN   ent=0   rej=0   ok=19  runseg=0   d3gm=0   tail=0  Snq=40   gold=OK
+  c8thin-d2k8-f16-by2    n1024  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=0   tail=0  Snq=40   gold=OK
+  c8thin-d2k8-f16-by2    n1024  b40 RUN   ent=0   rej=0   ok=40  runseg=0   d3gm=0   tail=0  Snq=40   gold=OK
+---- v2263-us4-d3gm ：另一支血统（v2221+D3GM），只作 D3GM 语义交叉验证 ----
+  [v2263-us4-d3gm] 编译 OK 8.0 s
+  c1thin-d3k8-f32        n512   b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=20  tail=0  Snq=75   gold=OK
+  c1thin-d3k8-f32        n1000  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=20  tail=20 Snq=75   gold=OK
+  c1thin-d3k8-f32        n1024  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=20  tail=0  Snq=75   gold=OK
+  c1thin-d3k8-f32        n1032  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=20  tail=20 Snq=75   gold=OK
+  c1thin-d3k8-f32        n2048  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=20  tail=0  Snq=75   gold=OK
+  c1thin-d3k8-f32        n1024  b1  RUN   ent=0   rej=0   ok=1   runseg=0   d3gm=0   tail=0  Snq=75   gold=OK
+  c1thin-d3k8-f32        n1024  b19 RUN   ent=0   rej=0   ok=19  runseg=0   d3gm=19  tail=0  Snq=75   gold=OK
+  c1thin-d3k8-f32        n1024  b40 RUN   ent=0   rej=0   ok=40  runseg=0   d3gm=40  tail=0  Snq=75   gold=OK
+  c7thin-d3k8-f16        n512   b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=20  tail=0  Snq=75   gold=OK
+  c7thin-d3k8-f16        n1000  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=20  tail=20 Snq=75   gold=OK
+  c7thin-d3k8-f16        n1024  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=20  tail=0  Snq=75   gold=OK
+  c7thin-d3k8-f16        n1032  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=20  tail=20 Snq=75   gold=OK
+  c7thin-d3k8-f16        n2048  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=20  tail=0  Snq=75   gold=OK
+  c7thin-d3k8-f16        n1024  b1  RUN   ent=0   rej=0   ok=1   runseg=0   d3gm=0   tail=0  Snq=75   gold=OK
+  c7thin-d3k8-f16        n1024  b19 RUN   ent=0   rej=0   ok=19  runseg=0   d3gm=19  tail=0  Snq=75   gold=OK
+  c7thin-d3k8-f16        n1024  b40 RUN   ent=0   rej=0   ok=40  runseg=0   d3gm=40  tail=0  Snq=75   gold=OK
+  c1thin-d3k16-f32       n1000  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=20  tail=20 Snq=40   gold=OK
+  c1thin-d3k16-f32       n2048  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=20  tail=0  Snq=40   gold=OK
+  c7thin-d3k16-f16       n1000  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=20  tail=20 Snq=40   gold=OK
+  c7thin-d3k16-f16       n2048  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=20  tail=0  Snq=40   gold=OK
+  c2thin-d2k32-f32-bx2by2 n1024  b1  RUN   ent=1   rej=0   ok=1   runseg=1   d3gm=0   tail=0  Snq=448  gold=OK
+  c2thin-d2k32-f32-bx2by2 n1024  b19 RUN   ent=19  rej=0   ok=19  runseg=19  d3gm=0   tail=0  Snq=448  gold=OK
+  c2thin-d2k32-f32-bx2by2 n1024  b20 RUN   ent=20  rej=0   ok=20  runseg=20  d3gm=0   tail=0  Snq=448  gold=OK
+  c2thin-d2k32-f32-bx2by2 n1024  b40 RUN   ent=40  rej=0   ok=40  runseg=0   d3gm=0   tail=0  Snq=448  gold=DIFF | RT sort32=0 spairs=0 mrg=0 mpairs=0 calib=0 spcal=0 spok=0 poolg=0 qsarm=0 csrok=0 csrno=0
+  c8thin-d2k8-f16-by2    n1024  b1  RUN   ent=0   rej=0   ok=1   runseg=0   d3gm=0   tail=0  Snq=40   gold=OK
+  c8thin-d2k8-f16-by2    n1024  b19 RUN   ent=0   rej=0   ok=19  runseg=0   d3gm=0   tail=0  Snq=40   gold=OK
+  c8thin-d2k8-f16-by2    n1024  b20 RUN   ent=0   rej=0   ok=20  runseg=0   d3gm=0   tail=0  Snq=40   gold=OK
+  c8thin-d2k8-f16-by2    n1024  b40 RUN   ent=0   rej=0   ok=40  runseg=0   d3gm=0   tail=0  Snq=40   gold=OK
+----------------------------------------------------------------------------------------------------------------------
+v2276 vs v2266 逐字节: 相同 28 / 不同 0 / 缺 0（共 28 组）
+v2263(另一支血统) vs v2266 逐字节: 相同 27 / 共 28 组
+总编译 24.7 s

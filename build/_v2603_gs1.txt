@@ -1,0 +1,149 @@
+﻿852 template <int DD, bool FP16>
+853 __aicore__ __attribute__((noinline)) bool RadiusGridScan(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+854                                       int64_t a0, int64_t b0, int64_t a1, int64_t b1) {
+855     // ===== [v431 · 本包唯一变量] NB 按形状派发（cfg = c6 专用）=========================================
+856     const int64_t NB  = ((DD == 2) && (!FP16) && (a.k < 64)) ? (int64_t)512
+857                                                            : (int64_t)GrdChunk<DD>::NB;
+858     const bool segGate = ((qs1 - qs0) * a.k > (int64_t)4096);
+859     const int64_t QM  = GRID_QMAX;
+860     const int64_t n   = a.n;
+861     const int64_t kk  = a.k;
+862     const bool canScan = (a.r > 0.0f) || (a.r2 > 0.0f);
+863 
+864     uint32_t cur = 0u;
+865     const uint32_t LV_MK = (uint32_t)((((NB / 8) + 32) + 31) / 32 * 32);   // 掩码字节数（按 32 B 取整）
+866     const uint32_t oMK  = cur; cur = ((cur + LV_MK + 63u) & ~63u);
+867     const uint32_t oC0  = cur; cur = ((cur + (uint32_t)(NB * 4) + 63u) & ~63u);
+868     const uint32_t oC1  = cur; cur = ((cur + (uint32_t)(NB * 4) + 63u) & ~63u);
+869     const uint32_t oC2  = cur; cur = ((cur + (uint32_t)((DD == 3 ? NB : 1) * 4) + 63u) & ~63u);
+870     const uint32_t oD2  = cur; cur = ((cur + (uint32_t)(NB * 4) + 63u) & ~63u);
+871     const uint32_t oTT  = cur; cur = ((cur + (uint32_t)(NB * 4) + 63u) & ~63u);
+872     const uint32_t oIX  = cur; cur = ((cur + (uint32_t)(NB * 4) + 63u) & ~63u);   // [v427] 空槽（原恒等表 ixs）；[v1996] DD==2 拿它装解交错用户掩码 pmsk（零新增 UB、布局不变）
+873     const uint32_t oIXB = cur; cur = ((cur + (uint32_t)(NRC_GM_PLANE ? 0 : (NB * 4)) + 63u) & ~63u);  // 字节偏移表 ix（仅 B 路）
+874     const uint32_t oRAW = cur; cur = ((cur + (uint32_t)(NRC_GM_PLANE ? 0 : (NB * DD * 4)) + 63u) & ~63u);
+875     const uint32_t oRAWH = cur; cur = ((cur + (uint32_t)((FP16 && !NRC_GM_PLANE) ? (NB * DD * 2) : 0) + 63u) & ~63u);
+876     const uint32_t oQY0 = cur; cur = ((cur + (uint32_t)(QM * 4) + 63u) & ~63u);
+877     const uint32_t oQY1 = cur; cur = ((cur + (uint32_t)(QM * 4) + 63u) & ~63u);
+878     const uint32_t oQY2 = cur; cur = ((cur + (uint32_t)((DD == 3 ? QM : 1) * 4) + 63u) & ~63u);
+879     const uint32_t oQCT = cur; cur = ((cur + (uint32_t)(QM * 4) + 63u) & ~63u);
+880     const uint32_t oQFL = cur; cur = ((cur + (uint32_t)(QM * 4) + 63u) & ~63u);
+881     // ===== [v2571 · 本包唯一机制变量] 查询 y **批载槽**：每 chunk 一次 DMA 把 `nq` 条查询的 y 搬进 UB =====
+882     const uint32_t oQYB  = cur; cur = ((cur + (uint32_t)((QM * DD + 16) * 4) + 63u) & ~63u);
+883     const uint32_t oQYBH = cur; cur = ((cur + (uint32_t)(FP16 ? ((QM * DD + 16) * 2) : 0) + 63u) & ~63u);
+884     const uint32_t ubEnd = cur;
+885     enum { WSLOT = 4096 };                              // 每行攒批槽数（int64）
+886     enum { WCHUNK = 4096 };                             // 单次 DataCopyPad 的槽数上限（=WSLOT ⇒ 恒一次）
+887     const uint32_t oW0 = (ubEnd + 63u) & ~63u;
+888     const uint32_t oW1 = oW0 + (uint32_t)(WSLOT * 8);
+889     const uint32_t wEnd = oW1 + (uint32_t)(WSLOT * 8);
+890     if (ubEnd > (188u * 1024u)) { return false; }
+891     const bool wOK = (wEnd <= (188u * 1024u));
+892     (void)wOK;
+893     // ===== [v2597 · 本包唯一机制变量] 命中行向量写回的 UB：**接在 wEnd 之后** =====
+894     // 既有 16 个偏移一个不动（整块追加）⇒ 未走本路的 shape 不承担布局移位税。
+895     enum { VCAP = 512 };                     // 行宽上限（槽数）：c3 的 kk=64 只用前 64 个
+896     const uint32_t vcap = (DD == 2) ? (uint32_t)VCAP : 8u;
+897     const uint32_t oBW0 = (wEnd + 63u) & ~63u;
+898     const uint32_t oBW1 = oBW0 + vcap * 4u;
+899     const uint32_t vEnd = oBW1 + vcap * 4u;
+900     const bool vOK = wOK && (vEnd <= (188u * 1024u));
+901     LocalTensor<int32_t> rw0(TPosition::VECCALC, oBW0, vcap);   // 整行装配：i 铺 kk 遍
+902     LocalTensor<int32_t> rw1(TPosition::VECCALC, oBW1, vcap);   // 整行装配：j 压实前 kk 个
+903 
+904     LocalTensor<uint8_t>  mk8 (TPosition::VECCALC, oMK,  LV_MK);
+905     LocalTensor<float>    c0  (TPosition::VECCALC, oC0,  (uint32_t)NB);
+906     LocalTensor<float>    c1  (TPosition::VECCALC, oC1,  (uint32_t)NB);
+907     LocalTensor<float>    c2  (TPosition::VECCALC, oC2,  (uint32_t)(DD == 3 ? NB : 1));
+908     LocalTensor<float>    d2  (TPosition::VECCALC, oD2,  (uint32_t)NB);
+909     LocalTensor<float>    tt  (TPosition::VECCALC, oTT,  (uint32_t)NB);
+910     LocalTensor<int32_t>  sel (TPosition::VECCALC, oTT,  (uint32_t)NB);   // GatherMask 落点（int32；复用 tt：不交叠 src）
+911     LocalTensor<int32_t>  pmsk(TPosition::VECCALC, oIX,  (uint32_t)NB);
+912 #if !NRC_GM_PLANE
+913     LocalTensor<uint32_t> ix  (TPosition::VECCALC, oIXB, (uint32_t)NB);   // 字节偏移 e*(DD*4)（Gather 用；uint32 是第 140/144 炮证过的形态）
+914     LocalTensor<int64_t>  ix64(TPosition::VECCALC, oIXB, (uint32_t)(NB / 2));  // [v429] 同址 64 位视图：一次写两个相邻表项
+915 #endif
+916 #if !NRC_GM_PLANE
+917     LocalTensor<float>    raw (TPosition::VECCALC, oRAW, (uint32_t)(NB * DD));
+918     LocalTensor<half>     rawH(TPosition::VECCALC, oRAWH, (uint32_t)((FP16 && !NRC_GM_PLANE) ? (NB * DD) : 1));
+919 #endif
+920     LocalTensor<float>    qy0 (TPosition::VECCALC, oQY0, (uint32_t)QM);
+921     LocalTensor<float>    qy1 (TPosition::VECCALC, oQY1, (uint32_t)QM);
+922     LocalTensor<float>    qy2 (TPosition::VECCALC, oQY2, (uint32_t)(DD == 3 ? QM : 1));
+923     LocalTensor<uint32_t> qct (TPosition::VECCALC, oQCT, (uint32_t)QM);
+924     LocalTensor<uint32_t> qfl (TPosition::VECCALC, oQFL, (uint32_t)QM);
+925     LocalTensor<float>    qyb (TPosition::VECCALC, oQYB,  (uint32_t)(QM * DD + 16));
+926     LocalTensor<half>     qybh(TPosition::VECCALC, oQYBH, (uint32_t)(FP16 ? (QM * DD + 16) : 1));
+927 
+928     __gm__ float *xgp = reinterpret_cast<__gm__ float *>(a.x);
+929     GlobalTensor<float> gx;
+930     gx.SetGlobalBuffer(xgp);
+931     GlobalTensor<half> gxh;
+932     gxh.SetGlobalBuffer(reinterpret_cast<__gm__ half *>(a.x));
+933     // [v2571] y 的两种视图（fp32 / fp16），供批载用
+934     GlobalTensor<float> gy;
+935     gy.SetGlobalBuffer(reinterpret_cast<__gm__ float *>(a.y));
+936     GlobalTensor<half> gyh;
+937     gyh.SetGlobalBuffer(reinterpret_cast<__gm__ half *>(a.y));
+938 
+939 
+940 #if NRC_GM_PLANE
+941     if (n >= 8) {
+942         DataCopyExtParams cpp;
+943         cpp.blockCount = (uint16_t)8u; cpp.blockLen = 4u;
+944         cpp.srcStride = (uint32_t)((DD - 1) * 4); cpp.dstStride = 0u; cpp.rsv = 0u;
+945         DataCopyPadExtParams<float> ppp;
+946         ppp.isPad = false; ppp.leftPadding = 0u; ppp.rightPadding = 0u; ppp.paddingValue = 0.0f;
+947         DataCopyPad(c0, gx[0], cpp, ppp);
+948         DataCopyPad(c1, gx[1], cpp, ppp);
+949         if (DD == 3) { DataCopyPad(c2, gx[2], cpp, ppp); }
+950         SetFlag<HardEvent::MTE2_V>(0);
+951         WaitFlag<HardEvent::MTE2_V>(0);
+952         bool ok = true;
+953         for (uint32_t e = 0; e < 8u; ++e) {
+954             if (c0.GetValue(e) != xgp[e * (uint32_t)DD + 0u]) { ok = false; }
+955             if (c1.GetValue(e) != xgp[e * (uint32_t)DD + 1u]) { ok = false; }
+956             if (DD == 3) {
+957                 if (c2.GetValue(e) != xgp[e * (uint32_t)DD + 2u]) { ok = false; }
+958             }
+959         }
+960         if (!ok) { return false; }
+961     }
+962 #endif
+963 
+964 // ===== [v373 · 第 161 炮] 造表只造**会被读到**的项（本炮唯一变量）=====
+965     const uint32_t ntab = (uint32_t)((n < NB) ? n : NB);
+966     // [v2597] 表项步长：DD==2 存**点号 j**（stride 1，命中行向量写回可直接 `Adds` 进 o1 行）；
+967     //   DD==3 仍存字节偏移（`Gather(c0, raw, ix, ...)` 要的就是它，不动）。
+968     const int32_t st = (int32_t)((DD == 2) ? 1 : (DD * 4));
+969 
+970     int64_t preNb = -1;
+971 #if !NRC_GM_PLANE
+972     {
+973         const int64_t pLo = a.n0;
+974         const int64_t pHi = n;
+975         if (pLo < pHi) {
+976             const int64_t pvalid = ((pHi - pLo) < NB) ? (pHi - pLo) : NB;
+977             if (FP16) {
+978                 const uint32_t pnfh = (uint32_t)(((pvalid * DD) + 15) & ~((int64_t)15));
+979                 DataCopy(rawH, gxh[(uint32_t)(pLo * DD)], pnfh);
+980             } else {
+981                 const uint32_t pnf8 = (uint32_t)(((pvalid * DD) + 7) & ~((int64_t)7));
+982                 DataCopy(raw, gx[(uint32_t)(pLo * DD)], pnf8);
+983             }
+984             preNb = pLo;
+985         }
+986     }
+987 #endif
+988 
+989 #if !NRC_GM_PLANE
+990     // ===== [v429 · 本包唯一变量] 在 v427「一张表顶两张」之上，再把这张表做成**两项一次 64 位标量写** ==
+991     // ===== [v2019 · 小格 P1] `RadiusGridScan` 建表 O(n) 标量 → O(log n) 向量倍增（与 RadiusSmallDirect L3048 同源）=====
+992     {
+993         LocalTensor<int32_t> ixi_tab = ix.template ReinterpretCast<int32_t>();
+994         const uint32_t seed = (ntab < 8u) ? ntab : 8u;
+995         for (uint32_t j = 0u; j < seed; ++j) {
+996             ixi_tab.SetValue(j, (int32_t)j * st);
+997         }
+998         PipeBarrier<PIPE_ALL>();
+999         for (uint32_t sp = 8u; sp < ntab; sp <<= 1) {
+1000             const uint32_t cnt = ((ntab - sp) < sp) ? (ntab - sp) : sp;

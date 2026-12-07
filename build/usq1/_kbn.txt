@@ -1,0 +1,5 @@
+2973:     const int64_t bn_u  = a.bn;
+5748:     const int64_t bn = static_cast<int64_t>(GetBlockNum());
+5749:     const int64_t bid = static_cast<int64_t>(GetBlockIdx());
+5996:             const int64_t bn = static_cast<int64_t>(GetBlockNum());
+5997:             const int64_t bid = static_cast<int64_t>(GetBlockIdx());

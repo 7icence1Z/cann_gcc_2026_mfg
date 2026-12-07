@@ -1,0 +1,282 @@
+
+/workspace/run_9502/inst/v2325_b4/install/vendors/customize/op_impl/ai_core/tbe/kernel/ascend910b/radius/Radius_22c53a4a18159d4472122ada819cb76f.o:	file format elf64-hiipu
+
+Disassembly of section .text:
+
+000000000009d854 <Radius_22c53a4a18159d4472122ada819cb76f_513_mix_aiv>:
+   c3300:				02184b01	INSERT 		X12, #1, #4, #0
+   c3304:				071a0000	MOV 		X13, #0
+   c3308:				40000005	JUMP 		#799516 <Radius_22c53a4a18159d4472122ada819cb76f_513_mix_aiv+0x25ac8>
+   c330c:				081ad001	ADD.s64 	X13, X13, #1
+   c3310:				0a40d028	CMP.NE.s64	X13, #40
+   c3314:				40200002	JUMPC 		#799516 <Radius_22c53a4a18159d4472122ada819cb76f_513_mix_aiv+0x25ac8>
+   c3318:				4000000f	JUMP 		#799572 <Radius_22c53a4a18159d4472122ada819cb76f_513_mix_aiv+0x25b00>
+   c331c:				4a097f87	JUMPCMP.LT.u64	#799500, 	X0, 	X7 <Radius_22c53a4a18159d4472122ada819cb76f_513_mix_aiv+0x25ab8>
+   c3320:				08a0000c	SUB.s64 	X16, X0, #12
+   c3324:				4b097f4a	JUMPCMP.LT.u64	#799500, 	X16, 	X10 <Radius_22c53a4a18159d4472122ada819cb76f_513_mix_aiv+0x25ab8>
+   c3328:				02208800	MOV 		X16, X8
+   c332c:				0020d204	MADD.s64 	X16, X13, X4
+   c3330:				0824d028	ADD.s64 	X18, X13, #40
+   c3334:				02269800	MOV 		X19, X9
+   c3338:				00272284	MADD.s64 	X19, X18, X5
+   c333c:				02a10a00	ZEROEXT.u32 	X16, X16
+   c3340:				02e00202	SHL.b64 	X16, #2
+   c3344:				00202801	ADD.s64 	X16, X2, X16
+   c3348:				02a53a00	ZEROEXT.u32 	X18, X19
+   c334c:				6be1262e	MOV_UB_TO_OUT_ALIGN.b32	[X16], [X18], X12, X11
+   c3350:				4000ffef	JUMP 		#799500 <Radius_22c53a4a18159d4472122ada819cb76f_513_mix_aiv+0x25ab8>
+   c3354:				40e01800	BAR.ALL <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv+0x6>
+   c3358:				40e01800	BAR.ALL <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv+0x6>
+   c335c:				41f0140c	SET_CROSS_CORE.MTE3  	X3 <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv+0x5>
+   c3360:				41ec000e	WAIT_FLAG_DEV 	#14 <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv+0xe>
+   c3364:				0301ede0	LD.b8 		X0, [X30], #-544, #0
+   c3368:				07060009	MOV 		X3, #9
+   c336c:				4a090163	JUMPCMP.LT.u64	#799640, 	X0, 	X3 <Radius_22c53a4a18159d4472122ada819cb76f_513_mix_aiv+0x25b44>
+   c3370:				0880000c	SUB.s64 	X0, X0, #12
+   c3374:				07060003	MOV 		X3, #3
+   c3378:				4a090103	JUMPCMP.LT.u64	#799640, 	X0, 	X3 <Radius_22c53a4a18159d4472122ada819cb76f_513_mix_aiv+0x25b44>
+   c337c:				0381edd4	LD.b32 		X0, [X30], #-556, #0
+   c3380:				02064800	MOV 		X3, X4
+   c3384:				03c5e8a8	LD.b64 		X2, [X30], #-1880, #0
+   c3388:				02c60212	SHL.b64 	X3, #18
+   c338c:				02064b01	INSERT 		X3, #1, #4, #0
+   c3390:				070a0000	MOV 		X5, #0
+   c3394:				6b802196	MOV_OUT_TO_UB_ALIGN.b32	[X0], [X2], X3, X5
+   c3398:				03c1ea28	LD.b64 		X0, [X30], #-1496, #0
+   c339c:				03f000a0	LD.b64 		X24, [X0], #160, #0
+   c33a0:				49840040	JUMPCMP.NE.s64	#799656, 	X24, 	#0 <Radius_22c53a4a18159d4472122ada819cb76f_513_mix_aiv+0x25b54>
+   c33a4:				40000013	JUMP 		#799728 <Radius_22c53a4a18159d4472122ada819cb76f_513_mix_aiv+0x25b9c>
+   c33a8:				0301eea0	LD.b8 		X0, [X30], #-352, #0
+   c33ac:				07060009	MOV 		X3, #9
+   c33b0:				4a090483	JUMPCMP.LT.u64	#799808, 	X0, 	X3 <Radius_22c53a4a18159d4472122ada819cb76f_513_mix_aiv+0x25bec>
+   c33b4:				0880000c	SUB.s64 	X0, X0, #12
+   c33b8:				07060003	MOV 		X3, #3
+   c33bc:				4a090423	JUMPCMP.LT.u64	#799808, 	X0, 	X3 <Radius_22c53a4a18159d4472122ada819cb76f_513_mix_aiv+0x25bec>
+   c33c0:				00018203	MUL.s64 	X0, X24, X4
+   c33c4:				03c5e8a8	LD.b64 		X2, [X30], #-1880, #0
+   c33c8:				0387ee94	LD.b32 		X3, [X30], #-364, #0
+   c33cc:				02800a00	ZEROEXT.u32 	X0, X0
+   c33d0:				020a4800	MOV 		X5, X4
+   c33d4:				02c00202	SHL.b64 	X0, #2
+   c33d8:				02ca0212	SHL.b64 	X5, #18
+   c33dc:				00002001	ADD.s64 	X0, X2, X0
+   c33e0:				020a4b01	INSERT 		X5, #1, #4, #0
+   c33e4:				070e0000	MOV 		X7, #0
+   c33e8:				6b86029e	MOV_OUT_TO_UB_ALIGN.b32	[X3], [X0], X5, X7
+   c33ec:				40000015	JUMP 		#799808 <Radius_22c53a4a18159d4472122ada819cb76f_513_mix_aiv+0x25bec>
+   c33f0:				07000000	MOV 		X0, #0
+   c33f4:				80400080	MOVEMASK 	MASK[1], X0 <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv+0x1>
+   c33f8:				0381ee94	LD.b32 		X0, [X30], #-364, #0
+   c33fc:				02063880	MOV		X3, CTRL
+   c3400:				02478b01	INSERT 		X3, #1, #56, #0
+   c3404:				02063900	MOV		CTRL, X3
+   c3408:				07060001	MOV 		X3, #1
+   c340c:				07470001	MOVK 		X3, #1, #1
+   c3410:				07870008	MOVK 		X3, #8, #2
+   c3414:				07c70100	MOVK 		X3, #256, #3
+   c3418:				070a0000	MOV 		X5, #0
+   c341c:				80400010	MOVEMASK 	MASK[0], X4 <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv>
+   c3420:				8280500c	MOVEV.b32	[X0], X5, X3, MASK
+   c3424:				02063880	MOV		X3, CTRL
+   c3428:				02478b00	INSERT 		X3, #0, #56, #0
+   c342c:				07000001	MOV 		X0, #1
+   c3430:				02063900	MOV		CTRL, X3
+   c3434:				02000080	NEG.s64 	X0, X0
+   c3438:				80400080	MOVEMASK 	MASK[1], X0 <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv+0x1>
+   c343c:				80400000	MOVEMASK 	MASK[0], X0 <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv>
+   c3440:				03c1e950	LD.b64 		X0, [X30], #-1712, #0
+   c3444:				03c7e9b0	LD.b64 		X3, [X30], #-1616, #0
+   c3448:				02104800	MOV 		X8, X4
+   c344c:				02d00202	SHL.b64 	X8, #2
+   c3450:				00000183	MUL.s64 	X0, X0, X3
+   c3454:				04c1e928	ST.b64 		X0, [X30], #-1752, #0
+   c3458:				40e01800	BAR.ALL <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv+0x6>
+   c345c:				038beb94	LD.b32 		X5, [X30], #-1132, #0
+   c3460:				0395eef4	LD.b32 		X10, [X30], #-268, #0
+   c3464:				0397ef54	LD.b32 		X11, [X30], #-172, #0
+   c3468:				0393efb4	LD.b32 		X9, [X30], #-76, #0
+   c346c:				03a1e014	LD.b32 		X16, [X30], #20, #0
+   c3470:				039be0d4	LD.b32 		X13, [X30], #212, #0
+   c3474:				02063880	MOV		X3, CTRL
+   c3478:				02478b01	INSERT 		X3, #1, #56, #0
+   c347c:				02063900	MOV		CTRL, X3
+   c3480:				07060001	MOV 		X3, #1
+   c3484:				07470001	MOVK 		X3, #1, #1
+   c3488:				07870008	MOVK 		X3, #8, #2
+   c348c:				07000000	MOV 		X0, #0
+   c3490:				08184008	ADD.s64 	X12, X4, #8
+   c3494:				07c70100	MOVK 		X3, #256, #3
+   c3498:				070e0000	MOV 		X7, #0
+   c349c:				80400080	MOVEMASK 	MASK[1], X0 <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv+0x1>
+   c34a0:				00330881	ADD.s64 	X25, X16, X17
+   c34a4:				07260004	MOV 		X19, #4
+   c34a8:				0728000c	MOV 		X20, #12
+   c34ac:				072c0010	MOV 		X22, #16
+   c34b0:				072e0014	MOV 		X23, #20
+   c34b4:				80400030	MOVEMASK 	MASK[0], X12 <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv>
+   c34b8:				8294700c	MOVEV.b32	[X10], X7, X3, MASK
+   c34bc:				07060001	MOV 		X3, #1
+   c34c0:				039dedd4	LD.b32 		X14, [X30], #-556, #0
+   c34c4:				07470001	MOVK 		X3, #1, #1
+   c34c8:				07870808	MOVK 		X3, #2056, #2
+   c34cc:				07c70100	MOVK 		X3, #256, #3
+   c34d0:				40e00400	BAR.V <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv+0x1>
+   c34d4:				80400010	MOVEMASK 	MASK[0], X4 <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv>
+   c34d8:				97d4e38c	VADDS.f32	[X10], [X14], X7, X3, MASK
+   c34dc:				02243880	MOV		X18, CTRL
+   c34e0:				02658b00	INSERT 		X18, #0, #56, #0
+   c34e4:				02072900	MOV		CTRL, X18
+   c34e8:				07240008	MOV 		X18, #8
+   c34ec:				070e0001	MOV 		X7, #1
+   c34f0:				020e7080	NEG.s64 	X7, X7
+   c34f4:				0e810300	STI.b32 	0, [X16], X6, #0 <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv>
+   c34f8:				09a79909	STP.b32 	X19, X18, [X25], #4
+   c34fc:				09a99b19	STP.b32 	X20, X22, [X25], #12
+   c3500:				07260018	MOV 		X19, #24
+   c3504:				0728001c	MOV 		X20, #28
+   c3508:				8040009c	MOVEMASK 	MASK[1], X7 <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv+0x1>
+   c350c:				09af99a9	STP.b32 	X23, X19, [X25], #20
+   c3510:				04a9901c	ST.b32 		X20, [X25], #28, #0
+   c3514:				8040001c	MOVEMASK 	MASK[0], X7 <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv>
+   c3518:				40e01800	BAR.ALL <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv+0x6>
+   c351c:				00264902	SUB.s64 	X19, X4, X18
+   c3520:				02a73980	SIGNEXT.s32 	X19, X19
+   c3524:				02a92980	SIGNEXT.s32 	X20, X18
+   c3528:				00273a08	MIN.s64  	X19, X19, X20
+   c352c:				02292800	MOV 		X20, X18
+   c3530:				02e80202	SHL.b64 	X20, #2
+   c3534:				022c3880	MOV		X22, CTRL
+   c3538:				8040004c	MOVEMASK 	MASK[0], X19 <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv>
+   c353c:				00274801	ADD.s64 	X19, X20, X16
+   c3540:				026d8b01	INSERT 		X22, #1, #56, #0
+   c3544:				02a73a00	ZEROEXT.u32 	X19, X19
+   c3548:				02076900	MOV		CTRL, X22
+   c354c:				02a94980	SIGNEXT.s32 	X20, X20
+   c3550:				02e40201	SHL.b64 	X18, #1
+   c3554:				02a52980	SIGNEXT.s32 	X18, X18
+   c3558:				80400080	MOVEMASK 	MASK[1], X0 <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv+0x1>
+   c355c:				0000493e	CMP.GT.s64	X4, X18
+   c3560:				97270a0c	VADDS.s32	[X19], [X16], X20, X3, MASK
+   c3564:				02263880	MOV		X19, CTRL
+   c3568:				02678b00	INSERT 		X19, #0, #56, #0
+   c356c:				02073900	MOV		CTRL, X19
+   c3570:				8040009c	MOVEMASK 	MASK[1], X7 <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv+0x1>
+   c3574:				8040001c	MOVEMASK 	MASK[0], X7 <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv>
+   c3578:				40e00400	BAR.V <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv+0x1>
+   c357c:				4020ffe8	JUMPC 		#800028 <Radius_22c53a4a18159d4472122ada819cb76f_513_mix_aiv+0x25cc8>
+   c3580:				02003880	MOV		X0, CTRL
+   c3584:				02418b01	INSERT 		X0, #1, #56, #0
+   c3588:				02060900	MOV		CTRL, X0
+   c358c:				07000001	MOV 		X0, #1
+   c3590:				07410001	MOVK 		X0, #1, #1
+   c3594:				07810808	MOVK 		X0, #2056, #2
+   c3598:				070e0004	MOV 		X7, #4
+   c359c:				07060000	MOV 		X3, #0
+   c35a0:				07c10100	MOVK 		X0, #256, #3
+   c35a4:				020e7080	NEG.s64 	X7, X7
+   c35a8:				8040008c	MOVEMASK 	MASK[1], X3 <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv+0x1>
+   c35ac:				0028d881	ADD.s64 	X20, X13, X17
+   c35b0:				80400010	MOVEMASK 	MASK[0], X4 <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv>
+   c35b4:				971b0380	VADDS.s32	[X13], [X16], X7, X0, MASK
+   c35b8:				020e3880	MOV		X7, CTRL
+   c35bc:				024f8b00	INSERT 		X7, #0, #56, #0
+   c35c0:				02067900	MOV		CTRL, X7
+   c35c4:				40e00400	BAR.V <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv+0x1>
+   c35c8:				0190d320	ST.b32 		X8, [X13], X6, #0
+   c35cc:				40e01800	BAR.ALL <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv+0x6>
+   c35d0:				02244800	MOV 		X18, X4
+   c35d4:				07260000	MOV 		X19, #0
+   c35d8:				02e40232	SHL.b64 	X18, #50
+   c35dc:				07e71f00	MOVK 		X19, #7936, #3
+   c35e0:				00e5298a	AND.b64  	X18, X18, X19
+   c35e4:				070e0001	MOV 		X7, #1
+   c35e8:				00ed250b	OR.b64  	X22, X18, X10
+   c35ec:				020e7080	NEG.s64 	X7, X7
+   c35f0:				026c3b01	INSERT 		X22, #1, #35, #0
+   c35f4:				8040001c	MOVEMASK 	MASK[0], X7 <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv>
+   c35f8:				07240028	MOV 		X18, #40
+   c35fc:				00e6490a	AND.b64  	X19, X4, X18
+   c3600:				0a013000	CMP.EQ.s64	X19, #0
+   c3604:				8016db4a	VGATHER.b32	[X11], [[X13]], X22, MASK
+   c3608:				40200012	JUMPC 		#800336 <Radius_22c53a4a18159d4472122ada819cb76f_513_mix_aiv+0x25dfc>
+   c360c:				072e0001	MOV 		X23, #1
+   c3610:				022f7080	NEG.s64 	X23, X23
+   c3614:				07241f00	MOV 		X18, #7936
+   c3618:				02ef3240	SHL.b64 	X23, X19
+   c361c:				07340000	MOV 		X26, #0
+   c3620:				02ef7180	NOT.b64 	X23, X23
+   c3624:				00e4890a	AND.b64  	X18, X8, X18
+   c3628:				07b50008	MOVK 		X26, #8, #2
+   c362c:				8040005c	MOVEMASK 	MASK[0], X23 <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv>
+   c3630:				002eb901	ADD.s64 	X23, X11, X18
+   c3634:				0024d901	ADD.s64 	X18, X13, X18
+   c3638:				07f50100	MOVK 		X26, #256, #3
+   c363c:				02a52a00	ZEROEXT.u32 	X18, X18
+   c3640:				02af7a00	ZEROEXT.u32 	X23, X23
+   c3644:				00f4ad0b	OR.b64  	X26, X10, X26
+   c3648:				8040008c	MOVEMASK 	MASK[1], X3 <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv+0x1>
+   c364c:				802f2d4a	VGATHER.b32	[X23], [[X18]], X26, MASK
+   c3650:				0a013000	CMP.EQ.s64	X19, #0
+   c3654:				40e01800	BAR.ALL <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv+0x6>
+   c3658:				8040008c	MOVEMASK 	MASK[1], X3 <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv+0x1>
+   c365c:				02063880	MOV		X3, CTRL
+   c3660:				02478b01	INSERT 		X3, #1, #56, #0
+   c3664:				02063900	MOV		CTRL, X3
+   c3668:				07060101	MOV 		X3, #257
+   c366c:				07470801	MOVK 		X3, #2049, #1
+   c3670:				07870808	MOVK 		X3, #2056, #2
+   c3674:				07c70100	MOVK 		X3, #256, #3
+   c3678:				80400010	MOVEMASK 	MASK[0], X4 <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv>
+   c367c:				07240008	MOV 		X18, #8
+   c3680:				02252080	NEG.s64 	X18, X18
+   c3684:				85d4a58c	VADD.f32	[X10], [X10], [X11], X3, MASK
+   c3688:				40e00400	BAR.V <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv+0x1>
+   c368c:				971b0900	VADDS.s32	[X13], [X16], X18, X0, MASK
+   c3690:				02003880	MOV		X0, CTRL
+   c3694:				02418b00	INSERT 		X0, #0, #56, #0
+   c3698:				02060900	MOV		CTRL, X0
+   c369c:				40e00400	BAR.V <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv+0x1>
+   c36a0:				0190d320	ST.b32 		X8, [X13], X6, #0
+   c36a4:				04914004	ST.b32 		X8, [X20], #4, #0
+   c36a8:				40e01800	BAR.ALL <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv+0x6>
+   c36ac:				8040001c	MOVEMASK 	MASK[0], X7 <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv>
+   c36b0:				8016db4a	VGATHER.b32	[X11], [[X13]], X22, MASK
+   c36b4:				40200013	JUMPC 		#800512 <Radius_22c53a4a18159d4472122ada819cb76f_513_mix_aiv+0x25eac>
+   c36b8:				070e0001	MOV 		X7, #1
+   c36bc:				07000000	MOV 		X0, #0
+   c36c0:				020e7080	NEG.s64 	X7, X7
+   c36c4:				80400080	MOVEMASK 	MASK[1], X0 <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv+0x1>
+   c36c8:				07001f00	MOV 		X0, #7936
+   c36cc:				02cf3240	SHL.b64 	X7, X19
+   c36d0:				07240000	MOV 		X18, #0
+   c36d4:				02ce7180	NOT.b64 	X7, X7
+   c36d8:				00c0800a	AND.b64  	X0, X8, X0
+   c36dc:				07a50008	MOVK 		X18, #8, #2
+   c36e0:				07e50100	MOVK 		X18, #256, #3
+   c36e4:				8040001c	MOVEMASK 	MASK[0], X7 <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv>
+   c36e8:				000eb001	ADD.s64 	X7, X11, X0
+   c36ec:				0000d001	ADD.s64 	X0, X13, X0
+   c36f0:				02800a00	ZEROEXT.u32 	X0, X0
+   c36f4:				028e7a00	ZEROEXT.u32 	X7, X7
+   c36f8:				00e4a90b	OR.b64  	X18, X10, X18
+   c36fc:				800e094a	VGATHER.b32	[X7], [[X0]], X18, MASK
+   c3700:				0a013000	CMP.EQ.s64	X19, #0
+   c3704:				40e01800	BAR.ALL <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv+0x6>
+   c3708:				020e3880	MOV		X7, CTRL
+   c370c:				024f8b01	INSERT 		X7, #1, #56, #0
+   c3710:				02067900	MOV		CTRL, X7
+   c3714:				070e0001	MOV 		X7, #1
+   c3718:				07000000	MOV 		X0, #0
+   c371c:				074f0001	MOVK 		X7, #1, #1
+   c3720:				80400080	MOVEMASK 	MASK[1], X0 <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv+0x1>
+   c3724:				078f0808	MOVK 		X7, #2056, #2
+   c3728:				07cf0100	MOVK 		X7, #256, #3
+   c372c:				80400010	MOVEMASK 	MASK[0], X4 <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv>
+   c3730:				85d4a58c	VADD.f32	[X10], [X10], [X11], X3, MASK
+   c3734:				07060010	MOV 		X3, #16
+   c3738:				02063080	NEG.s64 	X3, X3
+   c373c:				40e00400	BAR.V <Radius_22c53a4a18159d4472122ada819cb76f_256_mix_aiv+0x1>
+   c3740:				971b019c	VADDS.s32	[X13], [X16], X3, X7, MASK
+   c3744:				02063880	MOV		X3, CTRL
+   c3748:				02478b00	INSERT 		X3, #0, #56, #0
+   c374c:				02063900	MOV		CTRL, X3

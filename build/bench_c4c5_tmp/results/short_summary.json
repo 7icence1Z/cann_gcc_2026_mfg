@@ -1,0 +1,62 @@
+[
+  {
+    "tag": "v2597-c3vec",
+    "case": "c5small",
+    "m": 1515,
+    "n": 60000,
+    "D": 3,
+    "r": 0.5,
+    "rc": 124,
+    "log": "/tmp/bench_c4c5_40aiv/logs/short_v2597-c3vec_c5small.log",
+    "output": "/tmp/bench_c4c5_40aiv/results/v2597-c3vec_c5small_0.5.bin",
+    "output_exists": false
+  },
+  {
+    "tag": "v2606-c5fast",
+    "case": "c5small",
+    "m": 1515,
+    "n": 60000,
+    "D": 3,
+    "r": 0.5,
+    "rc": 124,
+    "log": "/tmp/bench_c4c5_40aiv/logs/short_v2606-c5fast_c5small.log",
+    "output": "/tmp/bench_c4c5_40aiv/results/v2606-c5fast_c5small_0.5.bin",
+    "output_exists": false
+  },
+  {
+    "tag": "v2597-c3vec",
+    "case": "c4small",
+    "m": 7585,
+    "n": 20480,
+    "D": 2,
+    "r": 0.1,
+    "rc": 1,
+    "log": "/tmp/bench_c4c5_40aiv/logs/short_v2597-c3vec_c4small.log",
+    "output": "/tmp/bench_c4c5_40aiv/results/v2597-c3vec_c4small_0.1.bin",
+    "output_exists": false
+  },
+  {
+    "tag": "v2599-c4cellub",
+    "case": "c4small",
+    "m": 7585,
+    "n": 20480,
+    "D": 2,
+    "r": 0.1,
+    "rc": 124,
+    "log": "/tmp/bench_c4c5_40aiv/logs/short_v2599-c4cellub_c4small.log",
+    "output": "/tmp/bench_c4c5_40aiv/results/v2599-c4cellub_c4small_0.1.bin",
+    "output_exists": false
+  },
+  {
+    "tag": "v2597-unclamped",
+    "case": "c4small",
+    "m": 7585,
+    "n": 20480,
+    "D": 2,
+    "r": 0.1,
+    "rc": 124,
+    "log": "/tmp/bench_c4c5_40aiv/logs/short_v2597-unclamped_c4small.log",
+    "output": "/tmp/bench_c4c5_40aiv/results/v2597-unclamped_c4small_0.1.bin",
+    "output_exists": false
+  }
+]

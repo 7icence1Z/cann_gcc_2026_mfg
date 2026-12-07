@@ -1,0 +1,29 @@
+{
+ "generated": "2026-11-17 21:39",
+ "source_lib": "算子库（只读转换，库零改动）",
+ "counts": {
+  "analysis_docs": 179,
+  "source_files": 24846
+ },
+ "files": [
+  "docs_analysis.jsonl",
+  "code_elec.jsonl",
+  "code_cann.jsonl",
+  "code_s5s6_2024.jsonl",
+  "code_skill.jsonl",
+  "index.jsonl"
+ ],
+ "schema": {
+  "id": "sha1(path+content)[:12]",
+  "category": "analysis_doc|sync|ledger|root_meta|source_code",
+  "season": "电力赛|S5|S6|2024冠军赛|CANN案例|CANN参考库|官方公开|Skill库|资料|项目",
+  "team": "队伍/来源",
+  "operator": "算子名",
+  "path": "库内相对路径",
+  "lang": "语言",
+  "lines": "行数",
+  "bytes": "字节数",
+  "content": "全文"
+ },
+ "note": "我方源码已移回 桌面\\其他比赛\\（见 _MOVE_BACK_MAP.tsv），本数据集只含大佬代码与全部 AI 分析文档"
+}

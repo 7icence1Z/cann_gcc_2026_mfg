@@ -1,0 +1,74 @@
+{
+  "v2571-yub": {
+    "op_host/radius.cpp": {
+      "source_md5": "b1388428c26c362b432e9d82a2a81a3f",
+      "scratch_md5": "f977b3ba43c0098f22f800c67289c3fc"
+    },
+    "op_kernel/radius.cpp": {
+      "source_md5": "c362617b95b74b3378008a3432fb4f86",
+      "scratch_md5": "c362617b95b74b3378008a3432fb4f86"
+    },
+    "op_kernel/radius_tiling.h": {
+      "source_md5": "1036a15004028cf2b3069319c56a7618",
+      "scratch_md5": "1036a15004028cf2b3069319c56a7618"
+    },
+    "op_kernel/tiling_key_radius.h": {
+      "source_md5": "afada4ae46bf3485043760dd0bd40bde",
+      "scratch_md5": "afada4ae46bf3485043760dd0bd40bde"
+    }
+  },
+  "v2597-c3vec": {
+    "op_host/radius.cpp": {
+      "source_md5": "b1388428c26c362b432e9d82a2a81a3f",
+      "scratch_md5": "f977b3ba43c0098f22f800c67289c3fc"
+    },
+    "op_kernel/radius.cpp": {
+      "source_md5": "20146f360e3e88ad00181a2aca9a1c96",
+      "scratch_md5": "20146f360e3e88ad00181a2aca9a1c96"
+    },
+    "op_kernel/radius_tiling.h": {
+      "source_md5": "1036a15004028cf2b3069319c56a7618",
+      "scratch_md5": "1036a15004028cf2b3069319c56a7618"
+    },
+    "op_kernel/tiling_key_radius.h": {
+      "source_md5": "afada4ae46bf3485043760dd0bd40bde",
+      "scratch_md5": "afada4ae46bf3485043760dd0bd40bde"
+    }
+  },
+  "v2599-c4cellub": {
+    "op_host/radius.cpp": {
+      "source_md5": "b1388428c26c362b432e9d82a2a81a3f",
+      "scratch_md5": "f977b3ba43c0098f22f800c67289c3fc"
+    },
+    "op_kernel/radius.cpp": {
+      "source_md5": "6169449ba42769086032603d0b19c597",
+      "scratch_md5": "6169449ba42769086032603d0b19c597"
+    },
+    "op_kernel/radius_tiling.h": {
+      "source_md5": "1036a15004028cf2b3069319c56a7618",
+      "scratch_md5": "1036a15004028cf2b3069319c56a7618"
+    },
+    "op_kernel/tiling_key_radius.h": {
+      "source_md5": "afada4ae46bf3485043760dd0bd40bde",
+      "scratch_md5": "afada4ae46bf3485043760dd0bd40bde"
+    }
+  },
+  "v2606-c5fast": {
+    "op_host/radius.cpp": {
+      "source_md5": "b1388428c26c362b432e9d82a2a81a3f",
+      "scratch_md5": "f977b3ba43c0098f22f800c67289c3fc"
+    },
+    "op_kernel/radius.cpp": {
+      "source_md5": "f0a4e5fc4f585fed3730c0405c4b82c3",
+      "scratch_md5": "f0a4e5fc4f585fed3730c0405c4b82c3"
+    },
+    "op_kernel/radius_tiling.h": {
+      "source_md5": "1036a15004028cf2b3069319c56a7618",
+      "scratch_md5": "1036a15004028cf2b3069319c56a7618"
+    },
+    "op_kernel/tiling_key_radius.h": {
+      "source_md5": "afada4ae46bf3485043760dd0bd40bde",
+      "scratch_md5": "afada4ae46bf3485043760dd0bd40bde"
+    }
+  }
+}

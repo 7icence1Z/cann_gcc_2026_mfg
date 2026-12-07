@@ -1,0 +1,339 @@
+### adds=142 dels=64 hunks=11
+--- ops\radius\v2136-c2-thin-unlock\op_kernel\radius.cpp
++++ ops\radius\v2149-us4-break\op_kernel\radius.cpp
+@@ -2283,8 +2283,22 @@
+ static long long g_v2093_qv_query = 0;   // 压实段覆盖的查询数（应 == m）
+ static long long g_v2093_qv_save  = 0;   // 相对父包省下的 `PIPE_V` 道数 = 3*(rem-1)
+ #endif
+ 
++#ifdef V2149_PROBE
++// ===== [v2149 · 插桩] 只在 `-DV2149_PROBE` 下编进门禁 TU（提交构建无此宏 ⇒ 0 字节）=====
++//   AGENTS §9 ⑳ / `v1032`·`v1231`·`v1290` 三次教训：新分支"本地全绿"只等于"旧路自比旧路"，
++//   必须报**真实执行计数**，否则无从判断三条新机制到底跑没跑。本包三条机制各自计数：
++//     ① 距离链三缓冲塌缩（D=3 / D=2 两种形态分别计）—— 每批 +1；
++//     ② 压实直接发布进 `cS` 行（省掉 `tmpf` 拷贝段）—— 每查询 +1；
++//     ③ `segA` 三区序向量发布（v2143）—— 每查询 +1，且累计写入槽数。
++static long long g_v2149_dist3 = 0;      // ① `DD==3` 的四段链批次数
++static long long g_v2149_dist2 = 0;      // ① `DD==2` 的三段链批次数
++static long long g_v2149_pubd  = 0;      // ② 直接发布到 `cS` 的查询数
++static long long g_v2149_segq  = 0;      // ③ 走 `segA` 向量发布的查询数
++static long long g_v2149_segn  = 0;      // ③ 其写出的槽数（head + tail）
++#endif
++
+ #ifdef RADIUS_HAVE_VEC
+ template <int DD, bool FP16>
+ __aicore__ inline bool RadiusSmallDirect(const RadiusCoreArgs &a, int64_t qs0, int64_t qs1,
+                                          int64_t a0, int64_t b0, int64_t a1, int64_t b1,
+@@ -2485,8 +2499,24 @@
+         Adds(ixf[sp], ixf, (float)(int32_t)sp,    c8);   // AICore 禁 `(float)<unsigned>` ⇒ 必须过 int32_t 中转
+         PipeBarrier<PIPE_V>();
+     }
+ 
++    //   ===== [v2149 · 机制③] `DD==3` 的毒尾提前到 x DMA 等待**之前**发射 =====
++    //   父包把这三条 `Duplicate`（长度 `pfl = al - pf <= 64` lane）放在 `MTE2_V` **之后**、
++    //   `Gather` 之前 ⇒ 白占一段"已无活可干、纯等 DMA"的时间。它们只写 `c0/c1/c2` 的 `[pf, al)`
++    //   尾部：既不读任何缓冲，也不与在飞 DMA 的落点（`oRAW` / `oRAWH` / `oYDC`）相交
++    //   ⇒ 可整段搬到等待之前，与 DMA 尾巴**真重叠**。`Gather` 之后 `[pf, nvu)` 照样被覆写
++    //   ⇒ 语义仍是"先毒后填"，与父包逐位相同（无 `DD==2` 副作用：那是另一分支）。
++    if constexpr (DD != 2) {
++        const uint32_t pf0  = (nvu / 64u) * 64u;
++        const uint32_t pfl0 = al - pf0;
++        if (pfl0 > 0u) {
++            Duplicate(c0[pf0], GRID_FAR, pfl0);
++            Duplicate(c1[pf0], GRID_FAR, pfl0);
++            Duplicate(c2[pf0], GRID_FAR, pfl0);
++            PipeBarrier<PIPE_V>();
++        }
++    }
+     SetFlag<HardEvent::MTE2_V>(0);
+     WaitFlag<HardEvent::MTE2_V>(0);
+     if (FP16) {
+         Cast(raw, rawH, RoundMode::CAST_NONE, (int32_t)(al * (uint32_t)DD));
+@@ -2523,16 +2553,9 @@
+             }
+             PipeBarrier<PIPE_V>();
+         }
+     } else {
+-        const uint32_t pf  = (nvu / 64u) * 64u;
+-        const uint32_t pfl = al - pf;
+-        if (pfl > 0u) {
+-            Duplicate(c0[pf], GRID_FAR, pfl);
+-            Duplicate(c1[pf], GRID_FAR, pfl);
+-            if (DD == 3) { Duplicate(c2[pf], GRID_FAR, pfl); }
+-            PipeBarrier<PIPE_V>();
+-        }
++        //   [v2149 · 机制③] 毒尾已提前到上面 `MTE2_V` 等待之前发射（见那处注释），这里只剩解交错。
+         Gather(c0, raw, ix, 0u, nvu);
+         Gather(c1, raw, ix, 4u, nvu);
+         if (DD == 3) { Gather(c2, raw, ix, 8u, nvu); }
+         PipeBarrier<PIPE_V>();
+@@ -2558,27 +2581,51 @@
+     LocalTensor<float> tmpf(TPosition::VECCALC, oTT, NBB);   // 压实缓冲（容量 NBB >= nvu）
+     LocalTensor<float> ft  (TPosition::VECCALC, oD2, NBB);   // 魔数链累加器（整批，前 tot8 lane）
+     LocalTensor<float> cS  (TPosition::VECCALC, oIX,         1024u);
+     LocalTensor<float> qv  (TPosition::VECCALC, oIX + 4096u, 1024u);
++    //   ===== [v2149 · 机制①] 第三个差向量缓冲（`DD==3` 才用）=====
++    //   落点 `oRAW`：`raw` 的全部消费者只有造表后那 3 条 `Gather`（`DD==3`）/ 2 条 `GatherMask`（`DD==2`），
++    //   都在 `prep` 里、批次循环之前 ⇒ 循环一开始 `oRAW` 的 24 KB 全是死区。
++    //   容量上界：本支恒有 `tl = rem*as <= Tb*as <= NBB = 4096` float ⇒ 4096*4 = 16 KB <= 24576 B。
++    LocalTensor<float> dz  (TPosition::VECCALC, oRAW,  NB * 3u);
+     LocalTensor<uint32_t> mk8U = mk8.template ReinterpretCast<uint32_t>();   // 128 个 32-bit 掩码字 = 4096 bit
+ 
+     //   ===== [v2006 · 动作 2/3] 批量宽度 `Tb = min(4, 4096 / as)` =====
+     const int32_t Tb = ((int32_t)(NBB / as) > 4) ? 4 : (int32_t)(NBB / as);
+     //   ===== [v2136 · 唯一变量②] `segA` 的 y 批号游标（与 `RadiusScanQuery` 的标量支同式）=====
+     //   标量支（本文件 L3262-3281）每查询 `while (py[b+1] <= i) ++b;`，b 单调不减 ⇒
+     //   本核的查询区间 `[qs0, qs1)` 连续，故只需**一次**二分定初值 + 每查询至多一次推进。
+     //   `px`/`py` 的读是 GM 标量读（≈73 cycle/次）；每查询只多读 1 次 `py[b+1]`。
+-    int64_t scB = 0;
++    //   ===== [v2143 · 唯一变量] `segA` 的 `px`/`py` 标量 GM 读改为**逐批缓存** =====
++    //   父包（v2136）每查询读 3 次 GM 标量（`py[b+1]` / `px[b]` / `px[b+1]`，每次 ≈73 cycle，
++    //   `OPLAW.md` §2 的 73.4）⇒ 每查询 ≈219 cycle 纯粹花在"批号 → 窗口"的查表上。
++    //   但 `scB` 对 `qi` **单调不减**、且本核查询区间 `[qs0, qs1)` 连续 ⇒ 两条表都只在
++    //   "推进批号"或"钳位"那一刻才需要重读；其余查询命中寄存器。
++    int64_t scB = 0;       // y 批号游标（对 `qi` 单调不减）
++    int64_t cPy1 = 0;      // 缓存 `a.py[scB + 1]`
++    int64_t cScB = -1;     // 已缓存的批号（-1 = 未缓存）
++    int64_t cXb = 0;       // 缓存 `a.px[scB]`
++    int64_t cXe = 0;       // 缓存 `a.px[scB + 1]`
+     if (segA) {
+         int64_t lo2 = 0;
+         int64_t hi2 = a.by - 1;
+         while (lo2 < hi2) {
+             const int64_t mid = (lo2 + hi2 + 1) >> 1;
+             if (a.py[mid] <= qs0) { lo2 = mid; } else { hi2 = mid - 1; }
+         }
+-        scB = lo2;
++        scB = lo2;                 // [v2143] 初值二分（每核仅一次）
++        cPy1 = a.py[scB + 1];      // [v2143] `scB <= a.by - 1`（上面二分的上界）⇒ `py` 有 `by + 1` 项，恒合法
+     }
+     int64_t qseg = nq;      // 本段的查询上界（相对 `qs0`）
++    //   ===== [v2149 · 机制④] `qv`（魔数链的"每行常向量"）提前到批次循环**之前**造 =====
++    //   父包把它放在循环之后、魔数链第一句 ⇒ 这 `nq` 条 `Duplicate` 与 `Cast(o1i, cS)` 串成一条链，
++    //   每条约 `kk8` lane（1 repeat），纯属给尾部加 `nq` 个发射槽。它只依赖 `qs0/nq/kk8`（与批无关），
++    //   落点 `oIX + 4096`..`oIX + 8192` 在 `prep` 之后是死区（`ix`/`pmsk` 只被 `prep` 的
++    //   `Gather`/`GatherMask` 读；`cS` 占 `oIX`..`oIX + 4096`，与 `qv` 不相交）
++    //   ⇒ 整段上提，与下面"逐查询标量取 y"（S pipe）**真重叠**，尾部少 `nq` 个发射槽。
++    for (int64_t q = 0; q < nq; ++q) {
++        Duplicate(qv[(uint32_t)(q * kk8)], (float)(int32_t)(qs0 + q + 1), (uint32_t)kk8i);
++    }
+     for (int64_t qcur = 0; qcur < nq; qcur = qseg) {
+         qseg = nq;
+     for (int64_t q0 = qcur; q0 < qseg; q0 += (int64_t)Tb) {
+         const int32_t rem = (int32_t)(((qseg - q0) < (int64_t)Tb) ? (qseg - q0) : (int64_t)Tb);
+@@ -2602,24 +2649,39 @@
+             for (int32_t t = 0; t < rem; ++t) {
+                 RadiusLoadPoint<DD, FP16>(a.y, qs0 + q0 + (int64_t)t, yy0[t], yy1[t], yy2[t]);
+             }
+         }
+-        for (int32_t t = 0; t < rem; ++t) { Adds(d2[t * asw], c0, -yy0[t], al); }
++        //   ===== [v2149 · 机制①] 距离链：`DD==3` 8 段 → 4 段、`DD==2` 5 段 → 3 段 =====
++        //   父包形态（每个坐标**各跑一遍** `Adds → Mul`，串成一条链）：
++        //     Adds(x) →[V] Mul(x²) → Adds(y) →[V] Mul(y²) →[V] Add(x²+y²)
++        //     → Adds(z) →[V] Mul(z²) →[V] Add(+z²)                   = 8 段 / 7 道 `PIPE_V`
++        //   本包形态（三个差向量落**互不相交**的缓冲 ⇒ 三族 op 可同段发射）：
++        //     Adds(x),Adds(y),Adds(z) →[V] Mul(x²),Mul(y²),Mul(z²) →[V] Add(x²+y²) →[V] Add(+z²)
++        //                                                            = 4 段 / 3 道 `PIPE_V`
++        //   **逐位相同的依据**：每个 lane 的表达式仍是 `((x-yx)^2 + (y-yy)^2) + (z-yz)^2`，
++        //   加法**结合顺序一字不改**（先 x²+y²、再 +z²），`Adds`/`Mul` 的标量实参逐个照抄父包
++        //   ⇒ IEEE 单精度逐位可复现，与"谁先发射"无关。
++        //   **不需要额外屏障**：段内三族 op 的读集（`c0/c1/c2`，本批只读）与写集
++        //   （`d2`/`tt`/`dz` 三个不同缓冲、同一族内步长 `asw >= al` 互不相交）都不冲突；
++        //   段间那道 `PIPE_V` 覆盖"上段全部写 → 下段全部读"（已按 §4 纪律 0 插齐）。
++        for (int32_t t = 0; t < rem; ++t) {
++            Adds(d2[t * asw], c0, -yy0[t], al);
++            Adds(tt[t * asw], c1, -yy1[t], al);
++            if (DD == 3) { Adds(dz[t * asw], c2, -yy2[t], al); }
++        }
+         PipeBarrier<PIPE_V>();
+         Mul(d2, d2, d2, (uint32_t)tl);
+-        for (int32_t t = 0; t < rem; ++t) { Adds(tt[t * asw], c1, -yy1[t], al); }
+-        PipeBarrier<PIPE_V>();
+         Mul(tt, tt, tt, (uint32_t)tl);
++        if (DD == 3) { Mul(dz, dz, dz, (uint32_t)tl); }
+         PipeBarrier<PIPE_V>();
+         Add(d2, d2, tt, (uint32_t)tl);
+         if (DD == 3) {
+             PipeBarrier<PIPE_V>();
+-            for (int32_t t = 0; t < rem; ++t) { Adds(tt[t * asw], c2, -yy2[t], al); }
+-            PipeBarrier<PIPE_V>();
+-            Mul(tt, tt, tt, (uint32_t)tl);
+-            PipeBarrier<PIPE_V>();
+-            Add(d2, d2, tt, (uint32_t)tl);
+-        }
++            Add(d2, d2, dz, (uint32_t)tl);
++        }
++#ifdef V2149_PROBE
++        if (DD == 3) { ++g_v2149_dist3; } else { ++g_v2149_dist2; }
++#endif
+         //   ===== [v2006 · 动作 3] `ignSame` 的毒化整批一次 =====
+         if (a.ignSame) {
+             //   [v2098 · ②] 两道 `PIPE_ALL` → 精确事件：V(整批 `d2` 写完) → S(`SetValue` 投毒)，
+             //   再 S → V(下面 `CompareScalar`)。这两道只管 S↔V 一件事，没有 MTE2/MTE3 依赖。
+@@ -2653,9 +2715,12 @@
+                 CompareScalar(mk8, d2[t * asw], a.r2, CMPMODE::LE, al);
+                 PipeBarrier<PIPE_V>();
+             }
+             if (!segA) {
+-                Duplicate(tmpf[t * asw], -1.0f, kk8i);   // 尾部空槽 -1（只 kk8 格，1 repeat/查询）
++                //   ===== [v2149 · 机制②] 预填直接落在**发布行** `cS` 上（父包落在 `tmpf` 再整段搬运）=====
++                //   `cS` 行偏移 `(q0+t)*kk8` 恒是 `kk8*4 B` 的整数倍、`kk8 % 8 == 0` ⇒ **32 B 对齐**
++                //   （`GatherMask` 落点要求），且 `k` 条查询的行互不相交 ⇒ 段内无需屏障。
++                Duplicate(cS[(uint32_t)((q0 + (int64_t)t) * kk8)], -1.0f, kk8i);
+             } else {
+                 // [v2136] 三区序要重排，-1 的预填必须落在**发布行** `cS` 上（`tmpf` 在这一支不用）
+                 Duplicate(cS[(uint32_t)((q0 + (int64_t)t) * kk8)], -1.0f, kk8i);
+             }
+@@ -2663,19 +2728,25 @@
+         if (!segA) {
+         PipeBarrier<PIPE_V>();                       // 预填 → GatherMask
+         for (int32_t t = 0; t < rem; ++t) {
+             const uint32_t mOff = batchMask ? (uint32_t)((t * asw) >> 5u) : 0u;
++            const uint32_t rowOff = (uint32_t)((q0 + (int64_t)t) * kk8);
+             uint64_t selv = 0;                       // 只作 GatherMask 的引用左值，**永不读**
+-            GatherMask(tmpf[t * asw].template ReinterpretCast<int32_t>(),
++            //   ===== [v2149 · 机制②] 压实**直接写进发布行** `cS[rowOff]`（32 B 对齐）=====
++            //   父包：`GatherMask → tmpf[t*asw]`，再 `Adds(cS[rowOff], tmpf[t*asw], 0.0f, kk8)` 整段搬
++            //   （`rem` 条拷贝 + 两道 `PIPE_V`：`GatherMask→Adds` 与 `Adds→下一轮写 tmpf` 的 WAR）。
++            //   本包：预填 `-1` 与压实**都落在 `cS` 行上**，两者之间那道 `PIPE_V`（上面已有）就够：
++            //     前 `c` 槽由 `GatherMask` 覆写成升序点号、后 `kk8-c` 槽保持预填的 `-1`
++            //   ⇒ 发布行的最终内容与父包"拷贝"路径**逐字节相同**（`Adds(x,0.0f)` 是精确恒等拷贝，
++            //     因为 `cS` 里只会有 0..n-1 的整数点号与 `-1`）。省 `rem` 条 `Adds` + 1 道 `PIPE_V`。
++            GatherMask(cS[rowOff].template ReinterpretCast<int32_t>(),
+                        ixf.template ReinterpretCast<int32_t>(),
+                        mk8U[mOff], true, nvu, {1, 1, 0, 0}, selv);
+         }
+-        PipeBarrier<PIPE_V>();                       // GatherMask → Adds
+-        for (int32_t t = 0; t < rem; ++t) {
+-            const uint32_t rowOff = (uint32_t)((q0 + (int64_t)t) * kk8);
+-            Adds(cS[rowOff], tmpf[t * asw], 0.0f, kk8i);      // 发布前 kk8 个浮点点号（纯拷贝）
+-        }
+-        PipeBarrier<PIPE_V>();                       // 读 tmpf ⇒ 下一轮 Duplicate 覆写它（WAR）
++        PipeBarrier<PIPE_V>();                       // GatherMask(写 cS) → 下面魔数链读 cS
++#ifdef V2149_PROBE
++        g_v2149_pubd += (long long)rem;
++#endif
+         } else {
+         //   ===== [v2136 · 唯一变量③] `segA`：golden「三区序」的向量-标量混合实现 =====
+         //   golden（`RadiusScanQuery` 的 probe 支，本文件 L213-241，v313 定案）逐槽规则：
+         //     c    = 本批窗 `[xb, xbe)` 内的命中数（不计 ignSame 的自命中）；
+@@ -2690,9 +2761,11 @@
+         //        （容量 `as >= al >= nvu` ⇒ 压不满即溢出，`d2` 此时已被 `CompareScalar` 消费完）；
+         //     ② 读 `selv`（rsvdCnt）= 命中总数 H —— 每批一次 V→S（不是每查询；真机先例 L1515-1530）；
+         //     ③ 这张表**已经升序** ⇒ 二分两个切点即可：`nA = #{< xb}`、`nAC = #{< xbe}`
+         //        ⇒ 表 = `A ++ B ++ C`、`|B| = c = nAC - nA`，无需任何额外掩码/计数；
+-        //     ④ 标量按 golden 的槽序写发布行 `cS`（≤ K 次 `SetValue`，K <= 64）。
++        //     ④ ~~标量按 golden 的槽序写发布行 `cS`（≤ K 次 `SetValue`，K <= 64）~~
++        //        ⇒ **[v2143] 已改为 3 条变长向量 `Adds`**（三个源区间在升序表里都是连续段 ⇒ 整段搬），
++        //        每查询的 `2K × 7.4` cycle 串行 UB 标量访问归零；只有 `c` 仍必须是标量（见下）。
+         //   为什么"必须把 c 变成标量"是结构性的：golden 的切点是数据相关的 `c`，
+         //   任何"静态掩码 + 一次压实"都表达不出"前 c 个"；标量支同样要 c ⇒ 同价，不是本实现的缺陷。
+         int64_t selCnt[4] = {0, 0, 0, 0};
+         for (int32_t t = 0; t < rem; ++t) {
+@@ -2707,19 +2780,22 @@
+         SetFlag<HardEvent::V_S>(0);
+         WaitFlag<HardEvent::V_S>(0);                 // V(压实) → S(下面标量读表)
+         for (int32_t t = 0; t < rem; ++t) {
+             const int64_t qi = qs0 + q0 + (int64_t)t;
+-            while ((scB + 1) < a.by && a.py[scB + 1] <= qi) { ++scB; }   // 与标量支 L3263 同式
+-            int64_t xb = 0;
+-            int64_t xbe = 0;
+-            if (scB < a.bx) {
+-                xb  = a.px[scB];
+-                xbe = a.px[scB + 1];
+-            } else {
+-                scB = a.bx - 1;                      // 与标量支 L3276 同式（host 已保证 bx >= 1）
+-                xb  = a.px[scB];
+-                xbe = a.px[scB + 1];
+-            }
++            //   [v2143] 原式 `while ((scB+1) < a.by && a.py[scB+1] <= qi) ++scB;` —— 每查询一次 GM 标量读。
++            //   改成"推进时才重读"：条件用缓存值，仅在真的推进/钳位那一刻刷新表项，语义逐位不变
++            //   （`scB` 只由本推进决定，表项只由 `scB` 决定 ⇒ 缓存命中时读到的值与重读相同）。
++            while ((scB + 1) < a.by && cPy1 <= qi) {
++                ++scB;
++                cPy1 = a.py[scB + 1];
++            }
++            if (scB >= a.bx) {
++                scB = a.bx - 1;                      // 与标量支 L3263 同式（host 已保证 bx >= 1）
++                cPy1 = a.py[scB + 1];                // 钳位只在 `by > bx` 时发生 ⇒ `scB+1 <= by`，合法
++            }
++            if (cScB != scB) { cScB = scB; cXb = a.px[scB]; cXe = a.px[scB + 1]; }
++            const int64_t xb = cXb;
++            const int64_t xbe = cXe;
+             const uint32_t base = (uint32_t)(t * asw);
+             const uint32_t rowOff = (uint32_t)((q0 + (int64_t)t) * kk8);
+             const int64_t H = selCnt[t];
+             int64_t nA = 0;
+@@ -2741,33 +2817,37 @@
+                     if ((int64_t)d2.GetValue(base + (uint32_t)mid) < xbe) { lo2 = mid + 1; } else { hi2 = mid; }
+                 }
+                 nAC = lo2;
+             }
+-            int64_t nSl = 0;
+-            if (xbe > xb) {                          // 三区序（golden 的 probe 支）
++            //   ===== [v2143 · 唯一变量] 三区序的发布：≤2K 次 UB 标量 `GetValue`+`SetValue` → 3 条向量拷贝 =====
++            //   父包逐槽写：head 段 `ch` 次 + tail 段 `min(H-nAC, kk-ch)` 次 + 环绕段 `min(nA, ·)` 次，
++            //   每槽 = 1 次 `d2.GetValue` + 1 次 `cS.SetValue`（UB 标量访问 7.4 cycle/次，`OPLAW.md` §2）
++            //   ⇒ 每查询 ≈ `2K × 7.4` cycle，纯串行、不随 `K` 摊薄。
++            //   但三个源区间在升序表 `F` 里**都是连续段**（`F[0,ch)` / `F[s0,·)` / `F[0,nA)`）⇒ 整段可向量搬。
++            //   `Adds(dst, src, 0.0f, n)` = 逐 lane 拷贝（`d2` 的命中项是 `ixf` 的恒等值 0.0f/1.0f/…，
++            //   加 0.0f 逐位不变；`-0.0f` 不可能出现 ⇒ 无 ±0 翻转面）；`cS` 行已由上面 `Duplicate(-1.0f)`
++            //   预填 ⇒ 只覆写 `[0, ch+nb+nc)`，剩余空槽仍是 -1，与逐槽版逐位相同。
++            const int64_t s0 = (xbe > xb) ? nAC : nA;     // tail 起点（空窗从 nA 起环绕）
++            int64_t ch = 0;
++            if (xbe > xb) {
+                 const int64_t cW = nAC - nA;         // c = 窗内命中数
+-                const int64_t ch = (cW < kk) ? cW : kk;
+-                for (int64_t s = 0; s < ch; ++s) {   // head = F[0, min(c,K))
+-                    cS.SetValue(rowOff + (uint32_t)nSl, d2.GetValue(base + (uint32_t)s));
+-                    ++nSl;
+-                }
+-            }
+-            // tail：窗内从第 nAC 个（= xbe 之后）起；空窗（`xbe <= xb`，v313 不成立）从第 nA 个（= xb）起环绕
+-            int64_t s = (xbe > xb) ? nAC : nA;
+-            while (s < H && nSl < kk) {
+-                cS.SetValue(rowOff + (uint32_t)nSl, d2.GetValue(base + (uint32_t)s));
+-                ++s;
+-                ++nSl;
+-            }
+-            s = 0;
+-            while (s < nA && nSl < kk) {             // tail 第二段 = [0, xb) 升序 = F[0, nA)
+-                cS.SetValue(rowOff + (uint32_t)nSl, d2.GetValue(base + (uint32_t)s));
+-                ++s;
+-                ++nSl;
+-            }
++                ch = (cW < kk) ? cW : kk;
++            }
++            int64_t nb = H - s0;
++            if (nb < 0) { nb = 0; }
++            if (nb > (kk - ch)) { nb = kk - ch; }
++            int64_t nc = nA;
++            if (nc > (kk - ch - nb)) { nc = kk - ch - nb; }
++            if (ch > 0) { Adds(cS[rowOff], d2[base], 0.0f, (int32_t)ch); }
++            if (nb > 0) { Adds(cS[rowOff + (uint32_t)ch], d2[base + (uint32_t)s0], 0.0f, (int32_t)nb); }
++            if (nc > 0) { Adds(cS[rowOff + (uint32_t)(ch + nb)], d2[base], 0.0f, (int32_t)nc); }
++#ifdef V2149_PROBE
++            ++g_v2149_segq;                       // [v2149] 机制③：真的走 `segA` 向量发布的查询数
++            g_v2149_segn += (ch + nb + nc);       //             其写出的槽数（head + tail）
++#endif
+         }
+         SetFlag<HardEvent::S_V>(0);
+-        WaitFlag<HardEvent::S_V>(0);                 // S(标量写 cS) → V(下面魔数链读 cS)
++        WaitFlag<HardEvent::S_V>(0);                 // [v2143] 保留：S(二分读 `d2`) → V(三条拷贝读 `d2` + 写 `cS`)
+         }
+ #ifdef V2093_QVPROBE
+         ++g_v2093_qv_batch;
+         g_v2093_qv_query += (long long)rem;
+@@ -2776,11 +2856,9 @@
+     }
+     }   // end `for (qcur …)`（恒只跑一圈：`qseg == nq`）
+ 
+     //   ===== [v1998] 整批浮点魔数链（原"每查询 5 条串行 op + 5 道屏障"）=====
+-    for (int64_t q = 0; q < nq; ++q) {
+-        Duplicate(qv[(uint32_t)(q * kk8)], (float)(int32_t)(qs0 + q + 1), (uint32_t)kk8i);
+-    }
++    //   [v2149 · 机制④] `qv` 的 `nq` 条 `Duplicate` 已上提到批次循环之前（见那处注释）。
+     PipeBarrier<PIPE_V>();
+     Cast(o1i, cS, RoundMode::CAST_ROUND, tot8i);   // o1 行：命中 -> j，空槽 -> -1（整批 1 条）
+     Mins(ft, cS, 0.0f, tot8i);                     // 魔数链①：命中 0   / 空槽 -1
+     PipeBarrier<PIPE_V>();

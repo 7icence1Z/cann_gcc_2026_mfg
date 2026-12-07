@@ -1,0 +1,58 @@
+32:     __gm__ int64_t *o0;   // out 第 0 行（int64，定长 E）
+33:     __gm__ int64_t *o1;   // out 第 1 行（= o0 + E）
+181: __aicore__ inline void RadiusPut(__gm__ int64_t *o0, __gm__ int64_t *o1, int64_t s,
+184:     if (s >= a0 && s < b0) { o0[s] = vi; }
+185:     if (s >= a1 && s < b1) { o1[s] = vj; }
+202:                                        __gm__ int64_t *o0, __gm__ int64_t *o1,
+224:                         RadiusPut(o0, o1, slot + cnt, i, t, a0, b0, a1, b1);
+235:                             RadiusPut(o0, o1, slot + cnt, i, t, a0, b0, a1, b1);
+255:                     RadiusPut(o0, o1, slot + cnt, i, j + 0, a0, b0, a1, b1);
+262:                     RadiusPut(o0, o1, slot + cnt, i, j + 1, a0, b0, a1, b1);
+269:                     RadiusPut(o0, o1, slot + cnt, i, j + 2, a0, b0, a1, b1);
+276:                     RadiusPut(o0, o1, slot + cnt, i, j + 3, a0, b0, a1, b1);
+286:                     RadiusPut(o0, o1, slot + cnt, i, j, a0, b0, a1, b1);
+298:         RadiusPut(o0, o1, slot + c, -1, -1, a0, b0, a1, b1);
+378:                             RadiusPut(a.o0, a.o1, slot[q] + cnt[q], i0 + q, j + u, a0, b0, a1, b1);
+5101:                         RADIUS_ROWSCAL(a.o1, slot, u.row32, 0, kk);
+5106:                         Cast(u.row64(), u.row32, RoundMode::CAST_NONE, kk8);
+5110:                         DataCopyPad(gO1[(uint32_t)slot], u.row64(), {1u, (uint32_t)(kk8 * 8), 0u, 0u, 0u});
+5124:                 int32_t rowBe = (int32_t)(((int32_t)RadiusCsrUB<DD>::pcap / 2) / kk8);
+5125:                 if (rowBe < 1) { rowBe = 1; }
+5126:                 for (int32_t t0 = 0; t0 < qm; t0 += rowBe) {
+5127:                     int32_t nb = qm - t0; if (nb > rowBe) { nb = rowBe; }
+5128:                     Duplicate(u.row32, (int32_t)-1, (uint32_t)(nb * kk8));
+5131:                         Cast(u.row64(), u.row32, RoundMode::CAST_NONE, (uint32_t)(nb * kk8));
+5139:                             RADIUS_ROWSCAL(a.o1, (int64_t)qi * kk, u.row32, (int64_t)t * kk8, kk);
+5142:                             DataCopyPad(gST[(uint32_t)(qi * rst)], u.row32[(uint32_t)(t * kk8)],
+5145:                             DataCopyPad(gO1[(uint32_t)(qi * kk)], u.row64()[(uint32_t)(t * kk8)],
+5146:                                         {1u, (uint32_t)(kk8 * 8), 0u, 0u, 0u});
+5164:     int32_t rowB = (int32_t)(((int32_t)RadiusCsrUB<DD>::pcap / 2) / kk8);
+5165:     if (rowB < 1) { rowB = 1; }
+5166:     if (rowB > 64) { rowB = 64; }        // [v2051] 记账栈数组上界（`kk8 >= 32` ⇒ 实际上 <= 64，恒不触发）
+5169:         // [v2114] kScal：o1 行已在阶段 5 逐命中标量写回，本阶段无批量可压实
+5171:         rowB = (rowB / qa) * qa; if (rowB < qa) { rowB = qa; }
+5187:         for (int32_t t = 0; t < ((rowB * rst + 31) >> 5); ++t) { mw.SetValue((uint32_t)t, pat[t % nwp]); }
+5189:         for (int32_t tb = 0; tb < (int32_t)nq; tb += rowB) {
+5190:             int32_t nb = (int32_t)nq - tb; if (nb > rowB) { nb = rowB; }
+5203:             RPAD((int64_t)(q0 + tb) * (int64_t)kk * 8, (int64_t)nb * (int64_t)kk8 * 8);
+5212:     // [v2121 M2(a)] 阶段 6 向量化 out[0] 填充：预建 slot 坡道 u.ppx[r2*kk8 + s] = (float)s
+5213:     //   与行号字节偏移表 u.ppj(int32)[r2*kk8 + s] = r2*4，批内 0 次标量 GetValue/SetValue/V_S。
+5214:     const bool vecOut0 = (rowB * kk8 <= 2048);
+5217:         for (int32_t s = 0; s < kk8; ++s) { u.ppx.SetValue((uint32_t)s, (float)s); }
+5219:         for (int32_t r2 = 1; r2 < rowB; ++r2) {
+5220:             Adds(u.ppx[(uint32_t)(r2 * kk8)], u.ppx[0u], 0.0f, (uint32_t)kk8);
+5222:         for (int32_t r2 = 0; r2 < rowB; ++r2) {
+5223:             Duplicate(rOff[(uint32_t)(r2 * kk8)], (int32_t)(r2 * 4), (uint32_t)kk8);
+5225:         const uint32_t rb8 = (uint32_t)((rowB + 7) & ~7);
+5229:     for (int32_t tb = 0; tb < (int32_t)nq; tb += rowB) {
+5230:         int32_t nb = (int32_t)nq - tb; if (nb > rowB) { nb = rowB; }
+5235:             const uint32_t totN = (uint32_t)(nb * kk8);
+5264:             Duplicate(u.row32, (int32_t)-1, (uint32_t)(nb * kk8));       // 整批一次铺 -1
+5270:                 int32_t c2 = cnt; if (c2 > kk8) { c2 = kk8; }
+5273:                 if (cntA > 0) { Duplicate(u.row32[r2 * kk8], (int32_t)qi, (uint32_t)cntA); }
+5278:                     u.row32.SetValue((uint32_t)(r2 * kk8 + s), (int32_t)-1);
+5285:             RADIUS_ROWSCAL(a.o0, (q0 + tb + r2) * kk, u.row32, (int64_t)r2 * kk8, kk);
+5297:             RPAD((int64_t)(q0 + tb) * (int64_t)kk * 8, (int64_t)nb * (int64_t)kk8 * 8);
+5301:             Cast(u.row64(), u.row32, RoundMode::CAST_NONE, (uint32_t)(nb * kk8));
+5305:             RPAD((int64_t)(q0 + tb) * (int64_t)kk * 8, (int64_t)nb * (int64_t)kk8 * 8);
+5307:                         {1u, (uint32_t)(nb * kk8 * 8), 0u, 0u, 0u});

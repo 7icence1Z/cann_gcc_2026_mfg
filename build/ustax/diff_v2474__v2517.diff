@@ -1,0 +1,43 @@
+--- v2474-t4tab/op_kernel/radius.cpp
++++ v2517-us4defma/op_kernel/radius.cpp
+@@ -2632,26 +2632,28 @@
+                 RadiusLoadPoint<DD, FP16>(a.y, qs0 + q0 + (int64_t)t, yy0[t], yy1[t], yy2[t]);
+             }
+         }
+-        //   ===== [v2335-us4-fma · 唯一变量] 平方距离链：`Mul + Add`（两次舍入）→ `MulAddDst`（单次舍入）=====
+-        //   改前：D=3 = `3 Adds(Sub) + 3 Mul + 2 Add` = 8 条向量 op；D=2 = `2 Adds + 2 Mul + 1 Add` = 5 条。
+-        //   改后：D=3 = `3 Adds + 1 Mul + 2 MulAddDst` = 6 条（−25%）；D=2 = `2 Adds + 1 Mul + 1 MulAddDst` = 4 条。
+-        //   语义：`MulAddDst(dst, s0, s1, n)` 逐字同 `dst = dst + s0*s1`（真机先例
+-        //   `refs/others/code/op_kernel/pinv_stable.h` L409 的 count 重载）。
+-        //   ⚠️ 唯一代价：末位舍入由"先乘（舍）再加（舍）"变成"乘加单次舍入" ⇒ 只可能通过边界翻转改结果，
+-        //      判据见本包 NOTES.md §5（预登记：`precision_ratio` 任一格 < 1 即判死）。
+-        //   两条 `Adds` 先一起发（分别写 `d2`/`tt`，互不依赖），原先是"`Adds(d2)` → 屏障 → `Mul(d2)` →
+-        //   `Adds(tt)` → 屏障"，现在合并成一段 ⇒ 顺带省掉 1 道 `PipeBarrier<PIPE_V>`（屏障数 6→4 / 3→2）。
++        //   ===== [v2517-us4defma · 唯一变量] 撤掉 [v2335-us4-fma]，退回 `Mul + Add` 两次舍入 =====
++        //   依据（判题读数，两个独立发）：
++        //     带 FMA：c1 7.024 / 7.170 · c7 7.177 / 7.250 · c8 6.917 / 7.267
++        //     无 FMA：c1 6.890      · c7 7.057      · c8 6.817       （纪录提交 v2202-c5-cidfold）
++        //   ⇒ 三个 µs 格 × 两发 = 6/6 同向更慢。`MulAddDst` 在这颗核上不是免费的融合，
++        //     而且它顺带少掉的 2 道 `PipeBarrier<PIPE_V>` 也没换来时间。
++        //   负结果后来被并进了 t4tab 这条栈底，四天来一直在付这笔钱。
+         for (int32_t t = 0; t < rem; ++t) { Adds(d2[t * asw], c0, -yy0[t], al); }
++        PipeBarrier<PIPE_V>();
++        Mul(d2, d2, d2, (uint32_t)tl);
+         for (int32_t t = 0; t < rem; ++t) { Adds(tt[t * asw], c1, -yy1[t], al); }
+         PipeBarrier<PIPE_V>();
+-        Mul(d2, d2, d2, (uint32_t)tl);
++        Mul(tt, tt, tt, (uint32_t)tl);
+         PipeBarrier<PIPE_V>();
+-        MulAddDst(d2, tt, tt, (uint32_t)tl);          // d2 = dx*dx + dy*dy（融合，单次舍入）
++        Add(d2, d2, tt, (uint32_t)tl);
+         if (DD == 3) {
+             PipeBarrier<PIPE_V>();
+             for (int32_t t = 0; t < rem; ++t) { Adds(tt[t * asw], c2, -yy2[t], al); }
+             PipeBarrier<PIPE_V>();
+-            MulAddDst(d2, tt, tt, (uint32_t)tl);      // d2 += dz*dz（融合，单次舍入）
++            Mul(tt, tt, tt, (uint32_t)tl);
++            PipeBarrier<PIPE_V>();
++            Add(d2, d2, tt, (uint32_t)tl);
+         }
+         //   ===== [v2006 · 动作 3] `ignSame` 的毒化整批一次 =====
+         if (a.ignSame) {
